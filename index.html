@@ -7,22 +7,23 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root {
-    --bg-main: #0c0d0f;
-    --surface: #14161b;
-    --surface-card: #1a1d24;
-    --border-color: rgba(245,158,11,0.15);
-    --gold: #f59e0b;
-    --gold-light: #fbbf24;
-    --text-main: #f1f3f5;
-    --text-muted: #8b93a1;
-    --green: #10b981;
-    --orange: #f97316;
+    --bg-top: #0A1A2F;
+    --bg-bottom: #00040A;
+    --surface: rgba(18,52,74,0.55);
+    --surface-solid: #0d1f33;
+    --border-color: rgba(212,175,55,0.18);
+    --gold: #D4AF37;
+    --gold-light: #e6c869;
+    --text-main: #F5F7FA;
+    --text-muted: #8FA0B3;
+    --green: #1DB954;
+    --amber: #FFB347;
     --red: #ef4444;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
-    background: var(--bg-main);
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
     color: var(--text-main);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     min-height: 100vh;
@@ -34,8 +35,8 @@ body::before {
     position: fixed;
     top: 50%; left: 50%;
     transform: translate(-50%, -50%);
-    width: 480px; height: 480px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='90' fill='none' stroke='%23f59e0b' stroke-width='6' opacity='0.12'/%3E%3Cpolygon points='100,35 145,150 125,150 100,75 75,150 55,150' fill='%23f59e0b' opacity='0.1'/%3E%3C/svg%3E");
+    width: 520px; height: 520px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='90' fill='none' stroke='%23D4AF37' stroke-width='5' opacity='0.10'/%3E%3Cpolygon points='100,35 148,155 124,155 100,80 76,155 52,155' fill='%23D4AF37' opacity='0.08'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: center;
     background-size: contain;
@@ -46,97 +47,101 @@ body::before {
 
 header {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 16px 18px; background: var(--surface);
+    padding: 16px 18px; background: rgba(10,26,47,0.85);
+    backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border-color);
     position: sticky; top: 0; z-index: 50;
 }
 .logo-group { display: flex; align-items: center; gap: 8px; }
 .logo-svg { width: 30px; height: 30px; }
-.logo-text { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.08em; color: var(--gold); }
-.bell-btn { position: relative; background: none; border: none; cursor: pointer; color: var(--text-muted); padding: 6px; font-size: 1.1rem; }
-.bell-dot { position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); display: none; }
+.logo-text { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.1em; color: var(--gold); }
+.bell-btn { position: relative; background: none; border: none; cursor: pointer; color: var(--gold); padding: 6px; font-size: 1.15rem; }
+.bell-dot { position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--amber); display: none; }
 
 .card {
-    background: var(--surface-card);
+    background: linear-gradient(160deg, rgba(18,52,74,0.55), rgba(10,26,47,0.75));
     border: 1px solid var(--border-color);
-    border-radius: 14px;
+    border-radius: 16px;
     padding: 16px;
     margin-bottom: 12px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
 }
-.kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
-.kpi-card { text-align: center; padding: 14px 8px; }
-.kpi-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700; margin-bottom: 6px; }
-.kpi-value { font-size: 1.35rem; font-weight: 800; color: var(--gold); }
+.kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+.kpi-card { text-align: center; padding: 16px 8px; }
+.kpi-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-muted); font-weight: 700; margin-bottom: 8px; }
+.kpi-value { font-size: 1.4rem; font-weight: 800; color: var(--gold); }
 
-.greeting { font-size: 1.3rem; font-weight: 800; margin: 18px 0 4px; }
+.greeting { font-size: 1.35rem; font-weight: 800; margin: 20px 0 4px; color: var(--text-main); }
 .greeting-sub { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 14px; }
 
-.quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+.quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
 .quick-btn {
-    background: var(--surface-card); border: 1px solid var(--border-color);
-    border-radius: 10px; padding: 12px 8px; color: var(--gold);
-    font-size: 0.78rem; font-weight: 700; text-align: center; cursor: pointer;
+    background: linear-gradient(160deg, rgba(18,52,74,0.5), rgba(10,26,47,0.7));
+    border: 1px solid var(--border-color);
+    border-radius: 12px; padding: 16px 8px; color: var(--gold);
+    font-size: 0.8rem; font-weight: 700; text-align: center; cursor: pointer;
 }
 
-.section-title { display: flex; justify-content: space-between; align-items: center; font-weight: 800; margin: 20px 0 10px; }
+.section-title { display: flex; justify-content: space-between; align-items: center; font-weight: 800; margin: 22px 0 12px; color: var(--text-main); }
 .section-title span.link { color: var(--gold); font-size: 0.8rem; font-weight: 700; cursor: pointer; }
 
 .projet-card { display: flex; gap: 12px; padding: 14px; margin-bottom: 10px; align-items: center; cursor: pointer; }
 .projet-thumb {
-    width: 58px; height: 58px; border-radius: 10px; flex-shrink: 0;
-    background: linear-gradient(135deg, #2a2e38, #1a1d24);
+    width: 58px; height: 58px; border-radius: 12px; flex-shrink: 0;
+    background: linear-gradient(160deg, #1a3550, #0d1f33);
     display: flex; align-items: center; justify-content: center;
     font-size: 1.4rem; color: var(--gold); font-weight: 800;
+    border: 1px solid var(--border-color);
 }
 .projet-info { flex: 1; min-width: 0; }
-.projet-nom { font-weight: 800; font-size: 0.95rem; }
+.projet-nom { font-weight: 800; font-size: 0.95rem; color: var(--text-main); }
 .projet-adresse { color: var(--text-muted); font-size: 0.75rem; margin: 2px 0 6px; }
-.badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; margin-right: 6px; }
-.badge-actif { background: rgba(16,185,129,0.15); color: var(--green); }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; margin-right: 6px; }
+.badge-actif { background: rgba(29,185,84,0.15); color: var(--green); border: 1px solid rgba(29,185,84,0.4); }
+.badge-attente { background: rgba(255,179,71,0.15); color: var(--amber); border: 1px solid rgba(255,179,71,0.4); }
 .projet-budget { color: var(--text-muted); font-size: 0.75rem; }
 .projet-metrics { display: flex; gap: 12px; margin-top: 8px; font-size: 0.7rem; color: var(--text-muted); }
 .projet-metrics b { color: var(--text-main); display: block; font-size: 0.82rem; }
 
-.ring-wrap { position: relative; width: 62px; height: 62px; flex-shrink: 0; }
+.ring-wrap { position: relative; width: 64px; height: 64px; flex-shrink: 0; }
 .ring-wrap svg { transform: rotate(-90deg); }
 .ring-val { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 800; color: var(--gold); }
 
 .form-card input, .form-card select, .form-card textarea {
-    width: 100%; padding: 10px; margin-bottom: 10px;
-    background: var(--surface); border: 1px solid var(--border-color);
-    border-radius: 8px; color: var(--text-main); font-size: 0.9rem; font-family: inherit;
+    width: 100%; padding: 11px; margin-bottom: 10px;
+    background: rgba(0,4,10,0.5); border: 1px solid var(--border-color);
+    border-radius: 9px; color: var(--text-main); font-size: 0.9rem; font-family: inherit;
 }
 .form-card label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 4px; font-weight: 700; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-.btn { width: 100%; padding: 13px; border-radius: 10px; border: none; font-weight: 800; font-size: 0.85rem; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; }
-.btn-gold { background: linear-gradient(135deg, #d97706, var(--gold), var(--gold-light)); color: #1a1200; box-shadow: 0 6px 16px rgba(245,158,11,0.25); }
-.btn-secondary { background: var(--surface-card); color: var(--gold); border: 1px solid var(--border-color); }
-.btn-pdf { background: var(--green); color: #052e19; display: none; margin-top: 8px; }
-.btn-small { background: rgba(245,158,11,0.08); color: var(--gold); border: 1px dashed var(--gold); border-radius: 8px; padding: 9px; font-size: 0.78rem; width: 100%; cursor: pointer; margin-top: 6px; }
+.btn { width: 100%; padding: 14px; border-radius: 11px; border: none; font-weight: 800; font-size: 0.85rem; cursor: pointer; text-transform: uppercase; letter-spacing: 0.06em; }
+.btn-gold { background: linear-gradient(135deg, #b8912b, var(--gold), var(--gold-light)); color: #14100a; box-shadow: 0 6px 18px rgba(212,175,55,0.3); }
+.btn-secondary { background: rgba(18,52,74,0.5); color: var(--gold); border: 1px solid var(--border-color); }
+.btn-pdf { background: var(--green); color: #04220f; display: none; margin-top: 8px; }
+.btn-small { background: rgba(212,175,55,0.08); color: var(--gold); border: 1px dashed var(--gold); border-radius: 9px; padding: 10px; font-size: 0.78rem; width: 100%; cursor: pointer; margin-top: 6px; }
 .btn-remove { background: none; border: none; color: var(--red); font-size: 0.72rem; padding: 4px 0; cursor: pointer; font-weight: 700; }
 
 .mode-toggle { display: flex; gap: 6px; margin: 10px 0; }
-.mode-btn { flex: 1; padding: 7px; font-size: 0.72rem; border-radius: 7px; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); cursor: pointer; }
-.mode-btn.active { background: var(--gold); color: #1a1200; border-color: var(--gold); font-weight: 800; }
-.slider-row label { display: flex; justify-content: space-between; font-size: 0.75rem; }
+.mode-btn { flex: 1; padding: 8px; font-size: 0.72rem; border-radius: 8px; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); cursor: pointer; }
+.mode-btn.active { background: var(--gold); color: #14100a; border-color: var(--gold); font-weight: 800; }
+.slider-row label { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); }
 .slider-row .marge-val { color: var(--gold); font-weight: 800; }
 input[type=range] { width: 100%; accent-color: var(--gold); }
 .result-line { display: flex; justify-content: space-between; font-size: 0.78rem; padding: 3px 0; color: var(--text-muted); }
 .result-line.total { color: var(--gold); font-weight: 800; font-size: 0.92rem; border-top: 1px solid var(--border-color); margin-top: 6px; padding-top: 8px; }
-.ligne-block { border: 1px solid var(--border-color); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: rgba(0,0,0,0.2); }
+.ligne-block { border: 1px solid var(--border-color); border-radius: 11px; padding: 12px; margin-bottom: 10px; background: rgba(0,4,10,0.35); }
 
 .devis-card { padding: 14px; margin-bottom: 10px; }
 .devis-header { display: flex; justify-content: space-between; }
-.devis-titre { font-weight: 800; }
+.devis-titre { font-weight: 800; color: var(--text-main); }
 .devis-montant { color: var(--gold); font-weight: 800; }
-.badge-vert { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid var(--green); padding: 3px 10px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; }
-.badge-orange { background: rgba(249,115,22,0.15); color: var(--orange); border: 1px solid var(--orange); padding: 3px 10px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; }
+.badge-vert { background: rgba(29,185,84,0.15); color: var(--green); border: 1px solid var(--green); padding: 3px 10px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; }
+.badge-orange { background: rgba(255,179,71,0.15); color: var(--amber); border: 1px solid var(--amber); padding: 3px 10px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; }
 .devis-actions { display: flex; gap: 6px; margin-top: 8px; }
-.devis-actions button { flex: 1; padding: 8px; font-size: 0.7rem; border-radius: 7px; border: 1px solid var(--border-color); background: transparent; color: var(--text-main); cursor: pointer; font-weight: 700; }
+.devis-actions button { flex: 1; padding: 9px; font-size: 0.7rem; border-radius: 8px; border: 1px solid var(--border-color); background: rgba(18,52,74,0.4); color: var(--text-main); cursor: pointer; font-weight: 700; }
 
-.notif-item { padding: 10px 0; border-bottom: 1px solid var(--border-color); font-size: 0.82rem; }
+.notif-item { padding: 10px 0; border-bottom: 1px solid var(--border-color); font-size: 0.82rem; color: var(--text-main); }
 .notif-item:last-child { border-bottom: none; }
 .notif-date { color: var(--text-muted); font-size: 0.68rem; margin-top: 2px; }
 
@@ -145,36 +150,38 @@ input[type=range] { width: 100%; accent-color: var(--gold); }
 
 .nav-bottom {
     position: fixed; bottom: 0; left: 0; right: 0;
-    background: var(--surface); border-top: 1px solid var(--border-color);
-    display: flex; justify-content: space-around; padding: 10px 0; z-index: 60;
+    background: rgba(10,26,47,0.92);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border-color);
+    display: flex; justify-content: space-around; padding: 11px 0; z-index: 60;
     max-width: 640px; margin: 0 auto;
 }
-.nav-btn { background: none; border: none; color: var(--text-muted); font-size: 0.68rem; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.nav-btn { background: none; border: none; color: var(--text-muted); font-size: 0.68rem; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .nav-btn.active { color: var(--gold); }
 
-.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:200; }
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,4,10,0.75); z-index:200; }
 .modal-overlay.open { display:flex; align-items:flex-end; justify-content:center; }
-.modal-sheet { background:var(--surface); width:100%; max-width:640px; max-height:88vh; overflow-y:auto; border-radius:18px 18px 0 0; padding:16px; }
-.modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.modal-sheet { background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom)); width:100%; max-width:640px; max-height:88vh; overflow-y:auto; border-radius:20px 20px 0 0; padding:18px; border-top: 1px solid var(--border-color); }
+.modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
 .modal-close { background:none; border:none; color:var(--text-muted); font-size:1.3rem; cursor:pointer; }
 .tabs-row { display:flex; gap:6px; overflow-x:auto; margin-bottom:14px; }
-.tab-btn { background:var(--surface-card); border:1px solid var(--border-color); color:var(--text-muted); padding:7px 14px; border-radius:20px; font-size:0.75rem; white-space:nowrap; cursor:pointer; }
-.tab-btn.active { background:var(--gold); color:#1a1200; font-weight:800; border-color:var(--gold); }
+.tab-btn { background:rgba(18,52,74,0.4); border:1px solid var(--border-color); color:var(--text-muted); padding:7px 14px; border-radius:20px; font-size:0.75rem; white-space:nowrap; cursor:pointer; }
+.tab-btn.active { background:var(--gold); color:#14100a; font-weight:800; border-color:var(--gold); }
 .tab-panel { display:none; }
 .tab-panel.active { display:block; }
 .photo-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px; }
-.photo-grid img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:8px; }
+.photo-grid img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:9px; border: 1px solid var(--border-color); }
 .cr-item { padding:10px; border-bottom:1px solid var(--border-color); }
 .cr-item:last-child { border-bottom:none; }
-.cr-titre { font-weight:700; font-size:0.88rem; }
-.cr-contenu { font-size:0.82rem; color:var(--text-main); }
+.cr-titre { font-weight:700; font-size:0.88rem; color: var(--text-main); }
+.cr-contenu { font-size:0.82rem; color:var(--text-muted); }
 </style>
 </head>
 <body>
 
 <header>
     <div class="logo-group">
-        <svg class="logo-svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="85" fill="none" stroke="#f59e0b" stroke-width="12"/><polygon points="100,35 145,150 125,150 100,75 75,150 55,150" fill="#f59e0b"/></svg>
+        <svg class="logo-svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="85" fill="none" stroke="#D4AF37" stroke-width="12"/><polygon points="100,35 148,155 124,155 100,80 76,155 52,155" fill="#D4AF37"/></svg>
         <span class="logo-text">ASSAWIN</span>
     </div>
     <button class="bell-btn" onclick="toggleNotifs()">
@@ -280,7 +287,7 @@ input[type=range] { width: 100%; accent-color: var(--gold); }
 <div class="modal-overlay" id="projet-modal">
     <div class="modal-sheet">
         <div class="modal-header">
-            <span style="font-weight:800; font-size:1.1rem;" id="modal-titre">Projet</span>
+            <span style="font-weight:800; font-size:1.1rem; color:var(--text-main);" id="modal-titre">Projet</span>
             <button class="modal-close" onclick="closeProjetModal()">&#10005;</button>
         </div>
         <div class="tabs-row">
@@ -361,9 +368,9 @@ function formatMoney(val) {
 }
 
 function ringSVG(pct, color) {
-    const r = 26, c = 2 * Math.PI * r;
+    const r = 27, c = 2 * Math.PI * r;
     const offset = c - (Math.min(Math.max(pct,0),100) / 100) * c;
-    return '<div class="ring-wrap"><svg width="62" height="62"><circle cx="31" cy="31" r="' + r + '" stroke="#2a2e38" stroke-width="6" fill="none"/><circle cx="31" cy="31" r="' + r + '" stroke="' + color + '" stroke-width="6" fill="none" stroke-dasharray="' + c + '" stroke-dashoffset="' + offset + '" stroke-linecap="round"/></svg><div class="ring-val">' + Math.round(pct) + '%</div></div>';
+    return '<div class="ring-wrap"><svg width="64" height="64"><circle cx="32" cy="32" r="' + r + '" stroke="rgba(255,255,255,0.08)" stroke-width="6" fill="none"/><circle cx="32" cy="32" r="' + r + '" stroke="' + color + '" stroke-width="6" fill="none" stroke-dasharray="' + c + '" stroke-dashoffset="' + offset + '" stroke-linecap="round"/></svg><div class="ring-val">' + Math.round(pct) + '%</div></div>';
 }
 
 async function register() {
@@ -484,7 +491,7 @@ async function loadProjectsDetail() {
 
         container.innerHTML = details.map(d => {
             const initiale = (d.nom_projet || "?").charAt(0).toUpperCase();
-            const color = d.taux_marque_pct >= 30 ? "var(--green)" : d.taux_marque_pct >= 15 ? "var(--gold)" : "var(--orange)";
+            const color = d.taux_marque_pct >= 30 ? "var(--green)" : d.taux_marque_pct >= 15 ? "var(--gold)" : "var(--amber)";
             const nomEchap = d.nom_projet.replace(/'/g, "");
             return '<div class="card projet-card" onclick="openProjetModal(\'' + d.id_projet + '\',\'' + nomEchap + '\')">' +
                 '<div class="projet-thumb">' + initiale + '</div>' +
@@ -829,10 +836,10 @@ function telechargerPdfResume(id_devis) {
     if (!devis) return;
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
-    const gold = [245,158,11], dark=[30,30,30], muted=[120,120,120];
+    const gold = [212,175,55], dark=[20,16,10], muted=[120,120,120];
     doc.setFillColor(...gold); doc.rect(0,0,210,24,'F');
-    doc.setFontSize(18); doc.setTextColor(255,255,255); doc.text("ASSAWIN PRO",14,16);
-    doc.setFontSize(10); doc.text("DEVIS - RESUME",155,16);
+    doc.setFontSize(18); doc.setTextColor(20,16,10); doc.text("ASSAWIN",14,16);
+    doc.setFontSize(10); doc.text("DEVIS - RESUME",165,16);
     let y = 40;
     doc.setTextColor(...dark); doc.setFontSize(15); doc.text(devis.reference || "Devis",14,y); y+=12;
     const lines = [["Total HT",devis.total_ht,false],["TVA",devis.total_tva,false],["Total TTC",devis.total_ttc,true],["Marge brute",devis.marge_brute_eur,false],["Taux de marque",devis.taux_marque_pct+" %",false],["Acompte",devis.acompte_montant,false]];
@@ -844,7 +851,7 @@ function telechargerPdfResume(id_devis) {
         y+=8;
     });
     y+=15; doc.setFontSize(8); doc.setTextColor(...muted);
-    doc.text("Résumé généré via ASSAWIN PRO.",14,y);
+    doc.text("Résumé généré via ASSAWIN.",14,y);
     doc.save((devis.reference||"devis")+"-resume.pdf");
 }
 
@@ -852,10 +859,10 @@ function generatePDF() {
     if (!lastDevis) return;
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
-    const gold=[245,158,11], dark=[30,30,30], muted=[120,120,120];
+    const gold=[212,175,55], dark=[20,16,10], muted=[120,120,120];
     doc.setFillColor(...gold); doc.rect(0,0,210,24,'F');
-    doc.setFontSize(18); doc.setTextColor(255,255,255); doc.text("ASSAWIN PRO",14,16);
-    doc.setFontSize(10); doc.text("DEVIS",175,16);
+    doc.setFontSize(18); doc.setTextColor(20,16,10); doc.text("ASSAWIN",14,16);
+    doc.setFontSize(10); doc.text("DEVIS",185,16);
     let y = 36;
     doc.setTextColor(...dark); doc.setFontSize(15); doc.text(lastDevis.titre,14,y); y+=10;
     doc.setFillColor(245,245,247); doc.roundedRect(14,y,182,22,2,2,'F');
@@ -864,7 +871,7 @@ function generatePDF() {
     doc.setTextColor(...dark);
     doc.text(lastDevis.nomProjet,48,y+7); doc.text(String(lastDevis.reference||"N/A"),40,y+14); doc.text(new Date().toLocaleDateString('fr-FR'),145,y+7);
     y+=32;
-    doc.setFillColor(30,30,30); doc.rect(14,y,182,8,'F');
+    doc.setFillColor(20,16,10); doc.rect(14,y,182,8,'F');
     doc.setTextColor(255,255,255); doc.setFontSize(9);
     doc.text("Désignation",18,y+5.5); doc.text("Qté",110,y+5.5); doc.text("Unité",126,y+5.5); doc.text("Prix U. HT",148,y+5.5); doc.text("Total HT",174,y+5.5);
     y+=8;
@@ -883,7 +890,7 @@ function generatePDF() {
         doc.text(label,120,y); doc.text(formatMoney(val),174,y); y+=7;
     });
     y+=15; doc.setFontSize(8); doc.setTextColor(...muted);
-    doc.text("Devis généré via ASSAWIN PRO — Document sous réserve d'acceptation. Validité 30 jours.",14,y);
+    doc.text("Devis généré via ASSAWIN — Document sous réserve d'acceptation. Validité 30 jours.",14,y);
     doc.save((lastDevis.reference||"devis")+".pdf");
 }
 </script>
