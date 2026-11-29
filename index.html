@@ -764,6 +764,28 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
 .login-brand .wordmark { animation: aw-fade .12s .35s backwards, aw-beat .8s .4s 2, aw-vanish .001s 2s forwards; }
 #login-section, #to-register, #register-section, #to-login { animation: aw-fade .4s .5s ease-in backwards; }
 @media (prefers-reduced-motion: reduce) { .login-brand img.assawin-mark, .login-brand .wordmark, #login-section, #to-register, #register-section, #to-login { animation: none !important; } }
+
+/* Suivi de chantier — palette forêt / sauge */
+#view-suivi { --sv-bg: #0C1116; --sv-surf: rgba(23,36,42,.78); --sv-sauge: #286B72; --sv-em: #10A38F; --sv-soft: #5C9E9A; --sv-txt: #E0E4E6; }
+.sv-card { background: var(--sv-surf); border: 1px solid rgba(92,158,154,.35); border-radius: 22px; padding: 14px 14px 12px; margin-bottom: 12px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 10px 28px rgba(0,0,0,.35), inset 0 1px 1px rgba(255,255,255,.08); color: var(--sv-txt); }
+.sv-t { font-weight: 800; color: #fff; text-align: center; margin-bottom: 10px; letter-spacing: .02em; }
+.sv-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0 10px; }
+.sv-nom { font-size: 1.2rem; font-weight: 800; color: #fff; overflow-wrap: anywhere; }
+.sv-legende { display: flex; flex-wrap: wrap; gap: 10px; font-size: .72rem; color: #A9BAC8; margin-bottom: 10px; } .sv-legende i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+.anneau { position: relative; flex-shrink: 0; } .anneau .ring-txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; font-size: .95rem; } .anneau .ring-txt small { font-size: .6rem; margin-left: 1px; opacity: .8; }
+.lot-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid rgba(224,228,230,.08); cursor: pointer; } .lot-row:first-of-type { border-top: 0; }
+.dot-l { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 10px currentColor; }
+.lot-mid { flex: 1; min-width: 0; } .lot-nom { font-size: .86rem; font-weight: 600; color: #fff; overflow-wrap: anywhere; }
+.barre { height: 6px; border-radius: 6px; background: rgba(224,228,230,.10); margin-top: 6px; overflow: hidden; } .barre i { display: block; height: 100%; border-radius: 6px; transition: width .4s; }
+.lot-dr { text-align: right; flex-shrink: 0; } .lot-dr b { display: block; font-size: .85rem; color: #fff; } .lot-dr span { font-size: .72rem; font-weight: 700; }
+.jauge-wrap { position: relative; width: 210px; margin: 0 auto; } .jauge { width: 100%; display: block; }
+.jauge-val { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; } .jauge-val b { display: block; font-size: 1.35rem; color: #fff; } .jauge-val span { font-size: .68rem; color: #A9BAC8; }
+.bud-row { display: flex; justify-content: space-between; margin-top: 6px; } .bud-row small { display: block; font-size: .68rem; color: #A9BAC8; text-transform: uppercase; letter-spacing: .05em; } .bud-row b { color: #fff; font-size: 1rem; }
+.plan-row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; font-size: .84rem; color: #E0E4E6; border-top: 1px solid rgba(224,228,230,.08); } .plan-row:first-of-type { border-top: 0; } .plan-row em { font-style: normal; font-size: .72rem; color: var(--sv-soft); margin-left: 4px; }
+.plan-edit { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .plan-edit input { flex: 1; min-width: 130px; }
+.av-val { text-align: center; font-size: 1.1rem; color: #A9BAC8; margin: 14px 0 4px; } .av-val b { font-size: 2.6rem; color: #fff; } #av-range { width: 100%; accent-color: #10A38F; height: 34px; } .av-rapide { justify-content: center; margin: 6px 0 10px; }
+.pl-l { flex: 1; min-width: 130px; font-size: .68rem; color: #A9BAC8; text-transform: uppercase; letter-spacing: .04em; } .pl-l input { margin-top: 4px; }
+.av-rapide { flex-wrap: nowrap !important; gap: 6px; } .av-rapide .mini-btn { flex: 1; padding: 10px 4px; }
 </style>
 </head>
 <body>
@@ -944,6 +966,11 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
     </section>
 
     <!-- ============ ARTICLES ============ -->
+    <section class="view" id="view-suivi">
+        <span class="back-link" onclick="showView('chantiers')">&lsaquo; Chantiers</span>
+        <div id="suivi-body"><p style="color:var(--text-muted)">Chargement...</p></div>
+    </section>
+
     <section class="view" id="view-articles">
         <span class="back-link" onclick="showView('entreprise')">&lsaquo; Entreprise</span>
         <div class="view-title">Articles &amp; unités <span class="link" onclick="toggleArticleForm()">+ Nouveau</span></div>
@@ -1505,6 +1532,7 @@ async function loadProjectsDetail() {
             container.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem;'>Aucun chantier pour l'instant.</p>";
             return;
         }
+        let suiviMap = {}; try { const rs = await fetch(API_URL + "/api/v1/suivi/", { headers: authHeaders() }); if (rs.ok) (await rs.json()).chantiers.forEach(x => suiviMap[x.id_projet] = x); } catch (e) {}
         const details = await Promise.all(projets.map(async p => {
             try {
                 const r = await fetch(API_URL + "/api/v1/projets/" + p.id_projet + "/detail", { headers: { "Authorization": "Bearer " + token } });
@@ -1512,11 +1540,13 @@ async function loadProjectsDetail() {
             } catch { return { ...p, chiffre_affaires: 0, marge_brute_eur: 0, taux_marque_pct: 0 }; }
         }));
 
+        details.forEach(d => { d._sv = suiviMap[d.id_projet] || null; });
+        details.sort((a, b) => ((b._sv && b._sv.avancement_pct) || 0) - ((a._sv && a._sv.avancement_pct) || 0));   // du plus avancé au moins avancé
         container.innerHTML = details.map(d => {
             const initiale = (d.nom_projet || "?").charAt(0).toUpperCase();
             const color = d.taux_marque_pct >= 30 ? "var(--green)" : d.taux_marque_pct >= 15 ? "var(--gold)" : "var(--amber)";
             const nomEchap = d.nom_projet.replace(/'/g, "");
-            return '<div class="card projet-card" onclick="openProjetModal(\'' + d.id_projet + '\',\'' + nomEchap + '\')">' +
+            return '<div class="card projet-card" onclick="ouvrirSuivi(\'' + d.id_projet + '\')">' +
                 '<div class="projet-thumb">' + initiale + '</div>' +
                 '<div class="projet-info">' +
                 '<div class="projet-nom">' + d.nom_projet + '</div>' +
@@ -1525,7 +1555,7 @@ async function loadProjectsDetail() {
                 '<span class="projet-budget">Budget : ' + formatMoney(d.budget_initial_ht) + '</span>' +
                 '<div class="projet-metrics"><div>CA<b>' + formatMoney(d.chiffre_affaires) + '</b></div><div>Marge<b>' + formatMoney(d.marge_brute_eur) + '</b></div><div>Devis<b>' + d.nombre_devis + '</b></div></div>' +
                 '</div>' +
-                ringSVG(d.taux_marque_pct, color) +
+                (d._sv ? anneauAvancement(d._sv, 64) : ringSVG(d.taux_marque_pct, color)) +
                 '</div>';
         }).join("");
     } catch (err) {
@@ -2123,13 +2153,93 @@ function playLightSpeedImpactSound(travelDuration = 0.28) {
     } catch (e) {}
 })();
 
+
+/* ================= Suivi de chantier : lots colorés, budget, planning ================= */
+const SV = { termine: "#10A38F", en_cours: "#E8B93A", retard: "#F2706B", a_faire: "#F2706B", restant: "rgba(242,112,107,.40)", piste: "rgba(224,228,230,.10)" };
+const SV_LIB = { termine: "Terminé", en_cours: "En cours", retard: "En retard", a_faire: "À faire" };
+let suiviCourant = null;
+
+/* Anneau multi-segments : terminé (émeraude) · en cours (ambre) · restant à faire (corail) */
+function anneauAvancement(sv, taille) {
+    const t = taille || 64, r = t / 2 - 6, c = 2 * Math.PI * r, seg = sv.segments || { termine: 0, en_cours: 0, restant: 100 };
+    let off = 0;
+    const arcs = [["termine", seg.termine], ["en_cours", seg.en_cours], ["restant", seg.restant]].map(([k, v]) => {
+        const len = Math.max(0, v) / 100 * c, el = len > 0.1 ? '<circle cx="' + t / 2 + '" cy="' + t / 2 + '" r="' + r + '" fill="none" stroke="' + SV[k] + '" stroke-width="6" stroke-dasharray="' + len + ' ' + (c - len) + '" stroke-dashoffset="' + (-off) + '"/>' : "";
+        off += len; return el;
+    }).join("");
+    return '<div class="ring-wrap anneau" style="width:' + t + 'px;height:' + t + 'px"><svg width="' + t + '" height="' + t + '" style="transform:rotate(-90deg)"><circle cx="' + t / 2 + '" cy="' + t / 2 + '" r="' + r + '" fill="none" stroke="' + SV.piste + '" stroke-width="6"/>' + arcs + '</svg><div class="ring-txt">' + Math.round(sv.avancement_pct) + '<small>%</small></div></div>';
+}
+/* Demi-jauge de marge */
+function jaugeMarge(taux) {
+    const R = 52, L = Math.PI * R, v = taux === null || taux === undefined ? 0 : Math.max(0, Math.min(100, taux)) / 100 * L;
+    const col = taux === null || taux === undefined ? SV.piste : taux >= 30 ? SV.termine : taux >= 15 ? SV.en_cours : SV.retard;
+    const arc = 'M 14 66 A ' + R + ' ' + R + ' 0 0 1 118 66';
+    return '<svg viewBox="0 0 132 76" class="jauge"><path d="' + arc + '" fill="none" stroke="' + SV.piste + '" stroke-width="12" stroke-linecap="round"/><path d="' + arc + '" fill="none" stroke="' + col + '" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + v + ' ' + L + '"/></svg>' +
+        '<div class="jauge-val"><b>' + (taux === null || taux === undefined ? "—" : String(taux).replace(".", ",") + " %") + '</b><span>Marge brute</span></div>';
+}
+function jourFr(iso) { if (!iso) return "à définir"; const [y, m, d] = iso.split("-"); return d + "/" + m + "/" + y; }
+function etatPlanning(iso, pctFait) { if (!iso) return ""; const j = Math.round((new Date(iso + "T00:00:00") - new Date(new Date().toDateString())) / 86400000); return j <= 0 && pctFait ? "Terminé" : j <= 0 ? "En cours" : "À venir"; }
+
+async function ouvrirSuivi(pid) { showView('suivi'); document.getElementById('suivi-body').innerHTML = '<p style="color:var(--text-muted)">Chargement...</p>'; await chargerSuivi(pid); }
+async function chargerSuivi(pid) {
+    try {
+        const r = await fetch(API_URL + "/api/v1/suivi/" + pid, { headers: authHeaders() });
+        const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(msgErreur(d, "chargement impossible", r.status));
+        suiviCourant = d; rendreSuivi();
+    } catch (e) { document.getElementById('suivi-body').innerHTML = '<div class="alert-banner" style="display:flex"><span class="dot">!</span><span>' + esc(msgReseau(e)) + '</span></div>'; }
+}
+function rendreSuivi() {
+    const d = suiviCourant, b = d.budget, pl = d.planning, nom = x => esc(x.replace(/^LOT\s*\d+\s*/i, "") || x);
+    const lots = d.lots.length ? d.lots.map(l => '<div class="lot-row" onclick="editerAvancement(\'' + encodeURIComponent(l.nom_lot) + '\')"><span class="dot-l" style="background:' + SV[l.etat] + '"></span><div class="lot-mid"><div class="lot-nom">' + nom(l.nom_lot) + '</div>' +
+        '<div class="barre"><i style="width:' + l.pct + '%;background:' + SV[l.etat] + '"></i></div></div><div class="lot-dr"><b>' + eur(l.montant_ht) + '</b><span style="color:' + SV[l.etat] + '">' + (l.etat === "termine" ? "Terminé" : l.pct > 0 ? Math.round(l.pct) + " %" : SV_LIB[l.etat]) + '</span></div></div>').join("")
+        : '<p class="hint-line">Aucun lot : l\'avancement se suit sur les lots des devis signés de ce chantier.</p>';
+    const jal = d.lots.map(l => '<div class="plan-row"><span>' + nom(l.nom_lot) + '</span><span style="color:' + SV[l.etat] + '">' + (l.etat === "termine" ? "Terminé" : l.pct > 0 ? Math.round(l.pct) + " % " + (l.etat === "retard" ? "· en retard" : "· en cours") : SV_LIB[l.etat]) + '</span></div>').join("");
+    const jr = pl.jours_restants, liv = !pl.date_livraison ? "" : pl.en_retard ? '<span style="color:' + SV.retard + '">En retard de ' + Math.abs(jr) + ' j</span>' : jr === null ? "" : jr >= 0 ? '<span style="color:var(--text-muted)">J-' + jr + '</span>' : "";
+    document.getElementById('suivi-body').innerHTML =
+        '<div class="sv-head"><div><div class="sv-nom">' + esc(d.nom) + '</div><div class="row-sub">' + esc(d.adresse || "Adresse non renseignée") + '</div></div>' + anneauAvancement(d, 72) + '</div>' +
+        '<div class="sv-legende"><span><i style="background:' + SV.termine + '"></i>Terminé</span><span><i style="background:' + SV.en_cours + '"></i>En cours</span><span><i style="background:' + SV.retard + '"></i>Retard / à faire</span></div>' +
+        '<div class="sv-card"><div class="sv-t">Maîtrise des lots</div>' + lots + '</div>' +
+        '<div class="sv-card"><div class="sv-t">Suivi budgétaire</div><div class="jauge-wrap">' + jaugeMarge(b.taux_marque_pct) + '</div>' +
+        '<div class="bud-row"><div><small>CA total</small><b>' + eur(b.ca_total) + '</b></div><div style="text-align:right"><small>Coûts</small><b>' + (b.couts === null ? "—" : eur(b.couts)) + '</b></div></div>' +
+        (b.couts === null && b.ca_total > 0 ? '<div class="hint-line">Coûts à renseigner (déboursés du devis ou achats rattachés au chantier).</div>' : '') + '</div>' +
+        '<div class="sv-card"><div class="sv-t">Planning d\'avancement</div>' +
+        '<div class="plan-row"><span>Démarrage</span><span>' + jourFr(pl.date_debut) + ' <em>' + etatPlanning(pl.date_debut, d.avancement_pct > 0) + '</em></span></div>' + jal +
+        '<div class="plan-row"><span>Livraison prévue</span><span>' + jourFr(pl.date_livraison) + ' ' + liv + '</span></div>' +
+        '<div class="plan-edit"><label class="pl-l">Démarrage<input type="date" id="pl-debut" value="' + (pl.date_debut || "") + '"></label><label class="pl-l">Livraison prévue<input type="date" id="pl-liv" value="' + (pl.date_livraison || "") + '"></label><button class="mini-btn" onclick="enregistrerPlanning()">Enregistrer les dates</button></div></div>' +
+        '<button class="btn btn-secondary" onclick="openProjetModal(\'' + d.id_projet + '\',\'' + esc(d.nom).replace(/'/g, "") + '\')">Devis, photos et comptes rendus</button>';
+}
+function editerAvancement(lotEnc) {
+    const nomLot = decodeURIComponent(lotEnc), l = suiviCourant.lots.find(x => x.nom_lot === nomLot); if (!l) return;
+    const m = document.getElementById('detail-modal'), c = document.getElementById('detail-content');
+    document.getElementById('detail-titre').textContent = "Avancement du lot";
+    c.innerHTML = '<div class="row-title">' + esc(nomLot) + '</div><div class="row-sub">' + eur(l.montant_ht) + ' HT</div>' +
+        '<div class="av-val"><b id="av-aff">' + Math.round(l.pct) + '</b> %</div><input type="range" id="av-range" min="0" max="100" step="5" value="' + Math.round(l.pct) + '" oninput="document.getElementById(\'av-aff\').textContent=this.value">' +
+        '<div class="btn-row av-rapide">' + [0, 25, 50, 75, 100].map(v => '<button class="mini-btn" onclick="document.getElementById(\'av-range\').value=' + v + ';document.getElementById(\'av-aff\').textContent=' + v + '">' + v + ' %</button>').join("") + '</div>' +
+        '<div class="btn-row"><button class="btn btn-gold" onclick="enregistrerAvancement(\'' + lotEnc + '\')">Enregistrer</button></div>';
+    m.classList.add('open');
+}
+async function enregistrerAvancement(lotEnc) {
+    try {
+        const r = await fetch(API_URL + "/api/v1/suivi/" + suiviCourant.id_projet + "/lots", { method: "PUT", headers: authHeaders(), body: JSON.stringify({ nom_lot: decodeURIComponent(lotEnc), pct: +document.getElementById('av-range').value }) });
+        const d = await r.json().catch(() => ({})); if (!r.ok) { toast("Erreur : " + msgErreur(d, "enregistrement impossible", r.status)); return; }
+        suiviCourant = d; closeDetail(); rendreSuivi(); toast("Avancement enregistré");
+    } catch (e) { toast(msgReseau(e)); }
+}
+async function enregistrerPlanning() {
+    try {
+        const r = await fetch(API_URL + "/api/v1/suivi/" + suiviCourant.id_projet + "/planning", { method: "PUT", headers: authHeaders(), body: JSON.stringify({ date_debut: document.getElementById('pl-debut').value || null, date_livraison: document.getElementById('pl-liv').value || null }) });
+        const d = await r.json().catch(() => ({})); if (!r.ok) { toast("Erreur : " + msgErreur(d, "enregistrement impossible", r.status)); return; }
+        suiviCourant = d; rendreSuivi(); toast("Planning enregistré");
+    } catch (e) { toast(msgReseau(e)); }
+}
+
 function logout() { token = null; location.reload(); }
 
 /* ---------- Navigation entre vues ---------- */
 function showView(name) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById('view-' + name).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (name === 'articles' || name === 'admin' ? 'entreprise' : name)));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (name === 'suivi' ? 'chantiers' : name === 'articles' || name === 'admin' ? 'entreprise' : name)));
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (name === 'home') loadDashboard();
     if (name === 'chantiers') loadProjectsDetail();
