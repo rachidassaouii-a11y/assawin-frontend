@@ -658,6 +658,30 @@ body { padding-bottom: calc(110px + env(safe-area-inset-bottom)) !important; }
 label { color: #C5D2DC; font-weight: 600; }
 .card { border-color: rgba(255,255,255,.20); }
 .tab-btn.active { color: #2B1700; background: linear-gradient(135deg, #FFC15E, #F08A00); }
+body:not(.logged) header { display: none !important; }
+body:not(.logged) { padding-top: 6vh; }
+
+/* ===== Formulaire de devis, détails, listes : verre sombre à fort contraste ===== */
+.ligne-block { background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.18); border-radius: 18px; box-shadow: inset 0 1px 1px rgba(255,255,255,.12); }
+.ligne-block label, .slider-row label, .form-card label, .form-card .lbl { color: #C5D2DC !important; opacity: 1 !important; }
+.mode-btn { background: rgba(255,255,255,.08) !important; color: #C5D2DC !important; border: 1px solid rgba(255,255,255,.22) !important; font-weight: 700; padding: 10px 8px; }
+.mode-btn.active { background: linear-gradient(135deg, #FFC15E, #F08A00) !important; color: #2B1700 !important; border-color: transparent !important; box-shadow: 0 0 16px rgba(255,181,71,.35); }
+.slider-row .marge-val { color: #FFD08A !important; }
+input[type=range] { accent-color: #FFB547; background: transparent !important; box-shadow: none !important; border: none !important; padding: 0 !important; }
+.result-line { border-color: rgba(255,255,255,.12); color: #EAF2F7; }
+.result-line.total { color: #FFD08A !important; }
+.add-line, .btn-dashed, [onclick="addLigne()"] { color: #FFD08A; border-color: rgba(255,181,71,.6); background: rgba(255,181,71,.08); }
+.link-danger, .ligne-block .remove, .ligne-block a { color: #FF9A92; }
+.projet-card, .devis-card, .client-card { background: var(--glass); border: 1px solid rgba(255,255,255,.18); }
+.projet-nom, .devis-ref { color: #FFFFFF; }
+.modal-sheet h2, .modal-sheet h3, .modal-title { color: #FFFFFF; }
+.modal-sheet .result-line span:first-child { color: #A9BAC8; }
+.modal-sheet .result-line span:last-child { color: #FFFFFF; font-weight: 700; }
+.modal-sheet .result-line.total span { color: #FFD08A !important; }
+.modal-sheet { max-height: 88vh; overflow-y: auto; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.devis-montant { color: #FFD08A !important; }
+.photo-grid img, .photo-item img { border: 1px solid rgba(255,255,255,.25); border-radius: 14px; }
+.btn-remove { color: #FF9A92 !important; background: rgba(255,80,70,.10) !important; border: 1px solid rgba(255,80,70,.4) !important; border-radius: 12px; padding: 9px 12px; font-weight: 700; width: 100%; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -1117,6 +1141,7 @@ async function login() {
         document.getElementById('register-section').style.display = "none";
         document.getElementById('to-login').style.display = "none";
         document.getElementById('app').style.display = "block";
+        document.body.classList.add('logged');
         document.getElementById('nav-bottom').style.display = "flex";
         document.getElementById('login-brand').style.display = "none";
         loadCompany();
