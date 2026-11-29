@@ -761,7 +761,8 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
 @keyframes aw-fade { from { opacity: 0; } to { opacity: 1; } }
 .login-brand img.assawin-mark { animation: aw-drop .15s .15s cubic-bezier(.6,0,.9,0) backwards, aw-shake .14s .3s ease-in-out forwards; }
 @keyframes aw-vanish { to { opacity: 0; visibility: hidden; } }
-.login-brand .wordmark { animation: aw-fade .12s .35s backwards, aw-beat .8s .4s 2, aw-vanish .001s 2s forwards; }
+@keyframes aw-fly { 0% { transform: translateX(-130vw) skewX(-25deg); filter: blur(7px); opacity: 1; } 100% { transform: none; filter: none; opacity: 1; } }
+.login-brand .wordmark { animation: aw-fly .14s .3s cubic-bezier(.1,.9,.2,1) backwards, aw-vanish .001s .9s forwards; }
 #login-section, #to-register, #register-section, #to-login { animation: aw-fade .4s .5s ease-in backwards; }
 @media (prefers-reduced-motion: reduce) { .login-brand img.assawin-mark, .login-brand .wordmark, #login-section, #to-register, #register-section, #to-login { animation: none !important; } }
 
