@@ -708,6 +708,32 @@ input[type=range] { accent-color: #FFB547; background: transparent !important; b
 #company-form .file-btn { width: 100%; text-align: center; margin-top: 6px; }
 .onboard-card label { display: block; margin: 10px 0 5px; } .onboard-card input, .onboard-card select { display: block; width: 100%; box-sizing: border-box; padding: 13px 14px; border-radius: 14px; font-size: 1rem; }
 .onboard-card .btn { width: 100%; }
+
+/* Cockpit By Assawin */
+.annonce { padding: 12px 14px; margin-bottom: 10px; border-radius: 20px; border-color: rgba(255,181,71,.6); box-shadow: 0 0 22px rgba(255,181,71,.18), var(--shadow); }
+.annonce .an-t { font-weight: 800; color: #FFD08A; margin-bottom: 3px; } .annonce .an-m { color: #EAF2F7; font-size: .85rem; margin-bottom: 8px; overflow-wrap: anywhere; }
+.sante-bloc { padding: 14px; margin-bottom: 12px; }
+.sante-l { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; color: #fff; margin-top: 6px; }
+.pastille { padding: 4px 11px; border-radius: 999px; font-size: .74rem; font-weight: 800; }
+.pastille.ok { background: rgba(44,229,154,.16); color: #5CF0B4; box-shadow: 0 0 14px rgba(44,229,154,.3); } .pastille.ko { background: rgba(255,80,70,.2); color: #FF9A92; }
+.sante-ko { padding: 16px; display: flex; flex-direction: column; gap: 6px; border-color: rgba(255,90,80,.7); color: #FFD3CF; } .sante-ko small { color: #A9BAC8; }
+.tuiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+.tuile { background: rgba(255,255,255,.07); border: 1px solid var(--edge); border-radius: 16px; padding: 12px 6px; text-align: center; box-shadow: inset 0 1px 1px rgba(255,255,255,.12); }
+.tuile b { display: block; font-size: 1.3rem; color: #fff; font-variant-numeric: tabular-nums; } .tuile span { font-size: .62rem; letter-spacing: .05em; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+.tuile.alerte { border-color: rgba(255,90,80,.7); box-shadow: 0 0 18px rgba(255,70,60,.3); } .tuile.alerte b { color: #FF9A92; }
+.err { padding: 12px 14px; margin-bottom: 8px; } .err.resolue { opacity: .6; }
+.err-t { display: flex; justify-content: space-between; align-items: center; } .err-d { color: var(--text-muted); font-size: .72rem; }
+.err-m { font-weight: 700; color: #fff; margin: 6px 0 2px; overflow-wrap: anywhere; }
+.err details { margin-top: 6px; } .err summary { color: #FFD08A; font-size: .78rem; cursor: pointer; }
+.err pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .68rem; color: #C5D2DC; background: rgba(0,0,0,.35); border-radius: 10px; padding: 8px; max-height: 220px; overflow: auto; }
+.compte { padding: 12px 14px; margin-bottom: 8px; } .compte.susp { border-color: rgba(255,90,80,.6); }
+.switch { position: relative; display: inline-block; width: 52px; height: 30px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.switch i { position: absolute; inset: 0; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid var(--edge); transition: .2s; cursor: pointer; }
+.switch i::before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: .2s; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.switch input:checked + i { background: rgba(44,229,154,.55); border-color: #2CE59A; box-shadow: 0 0 14px rgba(44,229,154,.45); }
+.switch input:checked + i::before { transform: translateX(22px); }
+textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12px 14px; font: inherit; }
 </style>
 </head>
 <body>
@@ -760,6 +786,7 @@ input[type=range] { accent-color: #FFB547; background: transparent !important; b
 
     <!-- ============ ACCUEIL ============ -->
     <section class="view active" id="view-home">
+        <div class="glass annonce" id="annonce" style="display:none"></div>
         <div class="status-pill" id="status-actif" style="display:none">
             <span class="pin"></span><span id="status-actif-txt"></span><span class="status-time" id="status-time"></span>
         </div>
@@ -774,7 +801,7 @@ input[type=range] { accent-color: #FFB547; background: transparent !important; b
         </div>
 
         <div class="pills">
-            <button class="pill amber" onclick="voiceDevis()"><span class="p-ico">&#127908;</span>Devis Vocal</button>
+            <button class="pill amber" id="tile-vocal" onclick="voiceDevis()"><span class="p-ico">&#127908;</span>Devis Vocal</button>
             <button class="pill cyan" onclick="scanFacture()"><span class="p-ico">&#129534;</span>Scan facture</button>
             <button class="pill blue" onclick="soon('Plan, métré et scan drone / LiDAR')"><span class="soon-dot">Bientôt</span><span class="p-ico">&#128208;</span>Plan &amp; métré</button>
             <button class="pill green" onclick="showView('chantiers')"><span class="p-ico">&#128101;</span>Équipe / Projets</button>
@@ -914,6 +941,14 @@ input[type=range] { accent-color: #FFB547; background: transparent !important; b
         <div id="articles-list"><p style="color:var(--text-muted); font-size:.85rem;">Chargement...</p></div>
     </section>
 
+    <!-- ============ COCKPIT BY ASSAWIN (propriétaire uniquement) ============ -->
+    <section class="view" id="view-admin">
+        <span class="back-link" onclick="showView('entreprise')">&lsaquo; Entreprise</span>
+        <div class="view-title">Cockpit By Assawin <span class="link" onclick="adminTab(adminOnglet)">Actualiser</span></div>
+        <div class="chips" id="admin-tabs"></div>
+        <div id="admin-body"><p style="color:var(--text-muted)">Chargement...</p></div>
+    </section>
+
     <!-- ============ ENTREPRISE ============ -->
     <section class="view" id="view-entreprise">
         <div class="view-title">Entreprise <span class="link" onclick="ouvrirFormSociete('edit')">Modifier</span></div>
@@ -984,6 +1019,9 @@ input[type=range] { accent-color: #FFB547; background: transparent !important; b
         <div class="card menu-list">
             <div class="row-item" onclick="showView('articles')"><div class="row-main"><div class="row-title">Articles &amp; unités de vente</div><div class="row-sub">Prix de vente, prix de revient, TVA</div></div><span class="st st-SIGNE">Ouvrir</span></div>
             <div class="row-item" onclick="soon('Rapports (ventes, TVA, bénéfice)')"><div class="row-main"><div class="row-title">Rapports</div><div class="row-sub">Ventes, paiements, TVA, bénéfice par article</div></div><span class="st st-BROUILLON">Bientôt</span></div>
+            <div class="row-item" id="row-admin" style="display:none" onclick="showView('admin')"><div class="row-main"><div class="row-title">Cockpit By Assawin</div><div class="row-sub">Santé, erreurs, comptes, options et annonces</div></div><span class="st st-FACTURE">Admin</span></div>
+            <div class="row-item" id="row-drone" style="display:none" onclick="soon('Scan Drone / LiDAR (bêta)')"><div class="row-main"><div class="row-title">Scan Drone / LiDAR</div><div class="row-sub">Relevé de mesures — en préparation</div></div><span class="st st-ENVOYE">Bêta</span></div>
+            <div class="row-item" id="row-ar" style="display:none" onclick="soon('Mode Lunettes AR (bêta)')"><div class="row-main"><div class="row-title">Mode Lunettes AR</div><div class="row-sub">Métrés en réalité augmentée — en préparation</div></div><span class="st st-ENVOYE">Bêta</span></div>
             <div class="row-item" id="row-import" style="display:none" onclick="importSts()"><div class="row-main"><div class="row-title">Importer mes données historiques</div><div class="row-sub">Clients, chantiers, devis, articles (sans doublon)</div></div><span class="st st-SIGNE">Importer</span></div>
             <div class="row-item" onclick="logout()"><div class="row-main"><div class="row-title">Se déconnecter</div></div></div>
         </div>
@@ -1214,6 +1252,7 @@ async function login() {
         document.getElementById('nav-bottom').style.display = "flex";
         document.getElementById('login-brand').style.display = "none";
         loadCompany();
+        loadConfig();
         loadDashboard();
         loadClients();
         loadProjectsDetail();
@@ -1851,18 +1890,173 @@ async function terminerOnboarding() {
         appliquerEtat(d); toast("Bienvenue, " + nom + " !");
     } catch (e) { st.textContent = "Erreur réseau : " + e.message; }
 }
+
+/* ================= Signalement automatique des erreurs (journal du Cockpit) ================= */
+const _fetch0 = window.fetch.bind(window);
+window.fetch = async function (...a) {   // compte suspendu : on coupe proprement la session
+    const r = await _fetch0(...a);
+    if (r.status === 403 && token) { try { const d = await r.clone().json(); if (d.detail && /suspendu/i.test(d.detail)) { toast(d.detail); setTimeout(() => location.reload(), 2500); } } catch (e) {} }
+    return r;
+};
+let _vus = new Set(), _nbSignal = 0;
+function ecranCourant() { const v = document.querySelector('.view.active'); return token ? (v ? v.id.replace('view-', '') : 'app') : 'connexion'; }
+function signalerErreur(type, message, detail) {
+    try {
+        if (!token || _nbSignal >= 15) return;
+        const cle = type + "|" + message; if (_vus.has(cle)) return; _vus.add(cle); _nbSignal++;
+        _fetch0(API_URL + "/api/v1/logs/", { method: "POST", headers: authHeaders(), body: JSON.stringify({ type, ecran: ecranCourant(), message: String(message || "").slice(0, 300), detail: String(detail || "").slice(0, 3500) }) }).catch(() => {});
+    } catch (e) {}
+}
+window.addEventListener('error', ev => signalerErreur('front', ev.message || "Erreur JavaScript", (ev.filename || "") + ":" + ev.lineno + ":" + ev.colno + "\n" + ((ev.error && ev.error.stack) || "")));
+window.addEventListener('unhandledrejection', ev => signalerErreur('front', "Promesse rejetée : " + ((ev.reason && ev.reason.message) || ev.reason), (ev.reason && ev.reason.stack) || ""));
+
+/* ================= Configuration : interrupteurs + annonce ================= */
+let FLAGS = { devis_vocal: true, scan_drone: false, lunettes_ar: false };
+async function loadConfig() {
+    try {
+        const r = await fetch(API_URL + "/api/v1/config/", { headers: authHeaders() }); if (!r.ok) return;
+        const d = await r.json(); FLAGS = Object.assign(FLAGS, d.flags || {}); appliquerFlags(); afficherAnnonce(d.annonce);
+    } catch (e) {}
+}
+function appliquerFlags() {
+    const v = FLAGS.devis_vocal;
+    ['tile-vocal', 'voice-bar'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = v ? "" : "none"; });
+    document.getElementById('row-drone').style.display = FLAGS.scan_drone ? "" : "none";
+    document.getElementById('row-ar').style.display = FLAGS.lunettes_ar ? "" : "none";
+}
+function afficherAnnonce(a) {
+    const el = document.getElementById('annonce'); if (!el) return;
+    let vue = null; try { vue = localStorage.getItem('assawin_annonce_vue'); } catch (e) {}
+    if (!a || vue === a.id) { el.style.display = "none"; return; }
+    el.innerHTML = '<div class="an-t">&#128226; ' + esc(a.titre) + '</div><div class="an-m">' + esc(a.message) + '</div><button class="chip" onclick="fermerAnnonce(\'' + a.id + '\')">Compris</button>';
+    el.style.display = "block";
+}
+function fermerAnnonce(id) { try { localStorage.setItem('assawin_annonce_vue', id); } catch (e) {} document.getElementById('annonce').style.display = "none"; }
+
+/* ================= Cockpit By Assawin ================= */
+let adminOnglet = 'sante', adminTimer = null, adminFiltre = 'ouvertes';
+async function verifierAdmin() {
+    try { const r = await fetch(API_URL + "/api/v1/admin/acces", { headers: authHeaders() }); document.getElementById('row-admin').style.display = r.ok ? "" : "none"; } catch (e) {}
+}
+async function adminGet(chemin, opts) {
+    const r = await fetch(API_URL + "/api/v1/admin" + chemin, Object.assign({ headers: authHeaders() }, opts || {}));
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "Erreur " + r.status);
+    return d;
+}
+function ouvrirAdmin() { adminTab(adminOnglet); }
+function dureeFr(s) { s = Math.round(s); if (s < 90) return s + " s"; if (s < 5400) return Math.round(s / 60) + " min"; if (s < 172800) return Math.round(s / 3600) + " h"; return Math.round(s / 86400) + " j"; }
+function ilYa(iso) { if (!iso) return "jamais"; const s = (Date.now() - new Date(iso + (/Z|[+-]\d\d:?\d\d$/.test(iso) ? "" : "Z")).getTime()) / 1000; return s < 60 ? "à l'instant" : "il y a " + dureeFr(s); }
+function dateFr(iso) { if (!iso) return ""; const d = new Date(iso + (/Z|[+-]\d\d:?\d\d$/.test(iso) ? "" : "Z")); return d.toLocaleDateString("fr-FR") + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); }
+async function adminTab(nom) {
+    adminOnglet = nom; clearInterval(adminTimer); adminTimer = null;
+    const tabs = [["sante", "Santé"], ["erreurs", "Erreurs"], ["comptes", "Sociétés"], ["options", "Options"]];
+    document.getElementById('admin-tabs').innerHTML = tabs.map(([k, l]) => '<button class="chip' + (k === nom ? ' active' : '') + '" onclick="adminTab(\'' + k + '\')">' + l + '</button>').join("");
+    const body = document.getElementById('admin-body'); body.innerHTML = '<p style="color:var(--text-muted)">Chargement...</p>';
+    try {
+        if (nom === 'sante') { await rendreSante(); adminTimer = setInterval(() => { if (adminOnglet === 'sante' && document.getElementById('view-admin').classList.contains('active')) rendreSante(); else clearInterval(adminTimer); }, 20000); }
+        else if (nom === 'erreurs') await rendreErreurs();
+        else if (nom === 'comptes') await rendreComptes();
+        else await rendreOptions();
+    } catch (e) { body.innerHTML = '<div class="alert-banner" style="display:flex"><span class="dot">!</span><span>' + esc(e.message) + '</span></div>'; }
+}
+async function rendreSante() {
+    const t0 = performance.now(); let d;
+    try { d = await adminGet("/sante"); } catch (e) {
+        document.getElementById('admin-body').innerHTML = '<div class="glass sante-ko"><b>Serveur injoignable</b><span>' + esc(e.message) + '</span><small>S\'il vient de se réveiller (hébergement gratuit), réessayez dans 30 à 60 secondes.</small></div>'; return;
+    }
+    const ms = Math.round(performance.now() - t0), s = d.serveur, b = d.base, st = d.stats;
+    const pastille = (ok, txt) => '<span class="pastille ' + (ok ? 'ok' : 'ko') + '">' + txt + '</span>';
+    const tuile = (v, l) => '<div class="tuile"><b>' + v + '</b><span>' + l + '</span></div>';
+    document.getElementById('admin-body').innerHTML =
+        '<div class="glass sante-bloc"><div class="sante-l"><span>Serveur (Render)</span>' + pastille(s.en_ligne, s.en_ligne ? "En ligne" : "Hors ligne") + '</div>' +
+        '<div class="hint-line">Réponse en ' + ms + ' ms · démarré il y a ' + dureeFr(s.demarre_il_y_a_s) + ' · Python ' + esc(s.python) + '</div>' +
+        '<div class="sante-l"><span>Base de données (' + (b.type === 'postgresql' ? 'Neon PostgreSQL' : esc(b.type)) + ')</span>' + pastille(b.connectee, b.connectee ? "Connectée" : "Erreur") + '</div>' +
+        '<div class="hint-line">' + (b.connectee ? 'Latence ' + b.latence_ms + ' ms' + (b.taille_mo !== null ? ' · taille ' + b.taille_mo + ' Mo' : '') + (b.version ? ' · ' + esc(b.version) : '') : esc(b.erreur || "")) + '</div></div>' +
+        '<div class="tuiles">' + tuile(st.entreprises, "Entreprises") + tuile(st.utilisateurs, "Utilisateurs") + tuile(st.utilisateurs_actifs_7j, "Actifs 7 j") + tuile(st.utilisateurs_actifs_30j, "Actifs 30 j") +
+        tuile(st.devis_total, "Devis créés") + tuile(st.devis_30j, "Devis 30 j") + tuile(st.chantiers, "Chantiers") + tuile(st.clients, "Clients") + tuile(st.achats, "Achats") + tuile(st.comptes_suspendus, "Suspendus") +
+        '<div class="tuile ' + (st.erreurs_ouvertes ? 'alerte' : '') + '" onclick="adminFiltre=\'ouvertes\';adminTab(\'erreurs\')"><b>' + st.erreurs_ouvertes + '</b><span>Erreurs ouvertes</span></div>' + tuile(st.erreurs_24h, "Erreurs 24 h") + '</div>' +
+        '<div class="hint-line" style="text-align:center">Actualisation automatique toutes les 20 s</div>';
+}
+async function rendreErreurs() {
+    const q = adminFiltre === 'ouvertes' ? "?ouvertes=true" : adminFiltre === 'toutes' ? "" : "?type=" + adminFiltre;
+    const d = await adminGet("/erreurs" + q);
+    const filtres = [["ouvertes", "Ouvertes"], ["toutes", "Toutes"], ["serveur", "Serveur"], ["pdf", "PDF"], ["voix", "Voix"], ["front", "Écran"]];
+    window._erreurs = d.erreurs;
+    document.getElementById('admin-body').innerHTML = '<div class="chips">' + filtres.map(([k, l]) => '<button class="chip' + (adminFiltre === k ? ' active' : '') + '" onclick="adminFiltre=\'' + k + '\';rendreErreursSafe()">' + l + '</button>').join("") + '</div>' +
+        (d.erreurs.length ? d.erreurs.map((e, i) => '<div class="card err ' + (e.resolu ? 'resolue' : '') + '"><div class="err-t"><span class="st st-' + (e.type === 'serveur' ? 'RETARD' : e.type === 'pdf' ? 'ENVOYE' : e.type === 'voix' ? 'FACTURE' : 'BROUILLON') + '">' + esc(e.type) + '</span><span class="err-d">' + dateFr(e.date) + '</span></div>' +
+            '<div class="err-m">' + esc(e.message) + '</div><div class="row-sub">Écran : ' + esc(e.ecran || "?") + ' · ' + esc(e.utilisateur || "visiteur") + '</div>' +
+            (e.detail ? '<details><summary>Détail technique</summary><pre>' + esc(e.detail) + '</pre></details>' : '') +
+            '<div class="row-actions"><button class="mini-btn" onclick="copierErreur(' + i + ')">Copier</button><button class="mini-btn" onclick="resoudreErreur(\'' + e.id + '\',' + (!e.resolu) + ')">' + (e.resolu ? "Rouvrir" : "Marquer résolue") + '</button></div></div>').join("")
+            : '<p style="color:var(--text-muted)">Aucune erreur ' + (adminFiltre === 'ouvertes' ? "ouverte" : "dans cette catégorie") + '. &#127881;</p>') +
+        '<button class="btn btn-secondary" style="margin-top:8px" onclick="purgerErreurs()">Purger les erreurs résolues</button>';
+}
+function rendreErreursSafe() { rendreErreurs().catch(e => toast(e.message)); }
+function copierErreur(i) {
+    const e = window._erreurs[i], t = "[" + e.type + "] " + dateFr(e.date) + " — écran : " + e.ecran + " — " + e.utilisateur + "\n" + e.message + "\n" + (e.detail || "");
+    try { navigator.clipboard.writeText(t).then(() => toast("Détail copié")); } catch (x) { toast("Copie impossible"); }
+}
+async function resoudreErreur(id, v) { try { await adminGet("/erreurs/" + id + "/resolu", { method: "POST", headers: authHeaders(), body: JSON.stringify({ resolu: v }) }); rendreErreursSafe(); } catch (e) { toast(e.message); } }
+async function purgerErreurs() { if (!confirm("Supprimer définitivement les erreurs marquées résolues ?")) return; try { const d = await adminGet("/erreurs", { method: "DELETE" }); toast(d.supprimees + " erreur(s) supprimée(s)"); rendreErreursSafe(); } catch (e) { toast(e.message); } }
+async function rendreComptes() {
+    const d = await adminGet("/comptes");
+    document.getElementById('admin-body').innerHTML = d.comptes.map(c => '<div class="card compte' + (c.suspendu ? ' susp' : '') + '"><div class="devis-header"><span class="devis-titre">' + esc((c.societes[0] && c.societes[0].nom) || c.nom || c.email) + '</span>' +
+        (c.proprietaire ? '<span class="st st-FACTURE">Propriétaire</span>' : c.suspendu ? '<span class="st st-RETARD">Suspendu</span>' : '<span class="st st-SIGNE">Actif</span>') + '</div>' +
+        '<div class="row-sub">' + esc(c.email) + (c.societes.length > 1 ? ' · ' + c.societes.length + ' sociétés : ' + esc(c.societes.map(x => x.nom).join(", ")) : (c.societes.length ? '' : ' · onboarding non terminé')) + '</div>' +
+        '<div class="row-sub">Inscrit le ' + dateFr(c.inscrit_le).split(" ")[0] + ' · actif ' + ilYa(c.derniere_activite) + ' · ' + c.devis + ' devis · ' + c.chantiers + ' chantiers · ' + c.clients + ' clients</div>' +
+        '<div class="row-actions"><button class="mini-btn" onclick="apercuCompte(\'' + c.id + '\')">Assister</button>' +
+        (c.proprietaire ? '' : c.suspendu ? '<button class="mini-btn" onclick="changerCompte(\'' + c.id + '\',\'reactiver\')">Réactiver</button>' : '<button class="mini-btn" style="color:var(--red)" onclick="changerCompte(\'' + c.id + '\',\'suspendre\')">Suspendre</button>') + '</div></div>').join("") +
+        '<p class="hint-line">« Assister » ouvre une vue en lecture seule du compte (sociétés, derniers devis, erreurs récentes) sans vous y connecter.</p>';
+}
+async function changerCompte(id, action) {
+    if (action === 'suspendre' && !confirm("Suspendre ce compte ? L'utilisateur sera déconnecté et ne pourra plus se connecter.")) return;
+    try { await adminGet("/comptes/" + id + "/" + action, { method: "POST" }); toast(action === 'suspendre' ? "Compte suspendu" : "Compte réactivé"); rendreComptes(); } catch (e) { toast(e.message); }
+}
+async function apercuCompte(id) {
+    const m = document.getElementById('detail-modal'), c = document.getElementById('detail-content'), t = document.getElementById('detail-titre');
+    t.textContent = "Assistance (lecture seule)"; c.innerHTML = "Chargement..."; m.classList.add('open');
+    try {
+        const d = await adminGet("/comptes/" + id + "/apercu"), k = d.compte;
+        c.innerHTML = '<div class="row-title">' + esc(k.email) + '</div><div class="row-sub">' + esc(k.nom || "") + ' · actif ' + ilYa(k.derniere_activite) + (k.suspendu ? ' · SUSPENDU' : '') + '</div>' +
+            '<div class="lot-titre" style="color:#fff">Sociétés</div>' + (k.societes.length ? k.societes.map(x => '<div class="row-item"><div class="row-main"><div class="row-title">' + esc(((x.forme_juridique || "") + " " + x.nom).trim()) + (x.active ? ' ✓' : '') + '</div><div class="row-sub">SIRET : ' + esc(x.siret || "non renseigné") + ' · logo : ' + (x.a_logo ? "oui" : "non") + '</div></div></div>').join("") : '<p>Aucune société (onboarding non terminé).</p>') +
+            '<div class="lot-titre" style="color:#fff">Derniers devis</div>' + (d.derniers_devis.length ? d.derniers_devis.map(x => '<div class="row-item"><div class="row-main"><div class="row-title">' + esc((x.numero ? "N° " + x.numero + " · " : "") + (x.reference || "")) + '</div><div class="row-sub">' + esc(x.statut || "") + ' · ' + dateFr(x.date) + '</div></div><div class="row-amount">' + eur(x.total_ttc) + '</div></div>').join("") : '<p>Aucun devis.</p>') +
+            '<div class="lot-titre" style="color:#fff">Erreurs récentes</div>' + (d.erreurs_recentes.length ? d.erreurs_recentes.map(x => '<div class="row-item"><div class="row-main"><div class="row-title">' + esc(x.message) + '</div><div class="row-sub">' + esc(x.type) + ' · ' + esc(x.ecran || "") + ' · ' + dateFr(x.date) + (x.resolu ? ' · résolue' : '') + '</div></div></div>').join("") : '<p>Aucune erreur.</p>');
+    } catch (e) { c.innerHTML = "Erreur : " + esc(e.message); }
+}
+async function rendreOptions() {
+    const d = await adminGet("/options");
+    document.getElementById('admin-body').innerHTML =
+        '<div class="section-title" style="margin-top:0">Innovations à la carte</div><div class="card menu-list">' + d.flags.map(f => '<div class="row-item"><div class="row-main"><div class="row-title">' + esc(f.libelle) + '</div><div class="row-sub">' + esc(f.description) + (f.disponible ? '' : ' <b style="color:#FFD08A">Fonction en préparation : l\'interrupteur est prêt, elle n\'est pas encore livrée.</b>') + '</div></div>' +
+            '<label class="switch"><input type="checkbox" ' + (f.actif ? 'checked' : '') + ' onchange="basculerOption(\'' + f.cle + '\',this.checked)"><i></i></label></div>').join("") + '</div>' +
+        '<div class="hint-line">Les interrupteurs s\'appliquent à tous les utilisateurs, à leur prochaine ouverture ou connexion.</div>' +
+        '<div class="section-title">Annonce à tous les utilisateurs</div><div class="card form-card"><label>Titre</label><input type="text" id="an-titre" maxlength="120" placeholder="Ex: Nouveauté : devis par lots" /><label>Message</label><textarea id="an-msg" rows="3" maxlength="1000" placeholder="Ce qui change, en deux phrases…"></textarea>' +
+        '<button class="btn btn-gold" onclick="publierAnnonce()">Publier l\'annonce</button><div id="an-status" style="text-align:center;color:var(--text-muted);font-size:.8rem;margin-top:6px"></div></div>' +
+        (d.annonces.length ? '<div class="card menu-list">' + d.annonces.map(a => '<div class="row-item"><div class="row-main"><div class="row-title">' + esc(a.titre) + '</div><div class="row-sub">' + esc(a.message) + ' · ' + dateFr(a.date).split(" ")[0] + '</div><div class="row-actions"><button class="mini-btn" onclick="majAnnonce(\'' + a.id + '\',' + (!a.actif) + ')">' + (a.actif ? "Retirer" : "Republier") + '</button><button class="mini-btn" style="color:var(--red)" onclick="supprimerAnnonce(\'' + a.id + '\')">Supprimer</button></div></div><span class="st ' + (a.actif ? 'st-SIGNE' : 'st-BROUILLON') + '">' + (a.actif ? "En ligne" : "Retirée") + '</span></div>').join("") + '</div>' : '');
+}
+async function basculerOption(cle, v) {
+    try { await adminGet("/options/" + cle, { method: "PUT", headers: authHeaders(), body: JSON.stringify({ actif: v }) }); FLAGS[cle] = v; appliquerFlags(); toast((v ? "Activé : " : "Désactivé : ") + cle.replace("_", " ")); } catch (e) { toast(e.message); rendreOptions(); }
+}
+async function publierAnnonce() {
+    const titre = document.getElementById('an-titre').value.trim(), message = document.getElementById('an-msg').value.trim(), st = document.getElementById('an-status');
+    if (!titre || !message) { st.textContent = "Titre et message obligatoires."; return; }
+    try { await adminGet("/annonces", { method: "POST", headers: authHeaders(), body: JSON.stringify({ titre, message }) }); toast("Annonce publiée"); try { localStorage.removeItem('assawin_annonce_vue'); } catch (e) {} loadConfig(); rendreOptions(); } catch (e) { st.textContent = e.message; }
+}
+async function majAnnonce(id, v) { try { await adminGet("/annonces/" + id, { method: "PUT", headers: authHeaders(), body: JSON.stringify({ actif: v }) }); loadConfig(); rendreOptions(); } catch (e) { toast(e.message); } }
+async function supprimerAnnonce(id) { if (!confirm("Supprimer cette annonce ?")) return; try { await adminGet("/annonces/" + id, { method: "DELETE" }); loadConfig(); rendreOptions(); } catch (e) { toast(e.message); } }
+
 function logout() { token = null; location.reload(); }
 
 /* ---------- Navigation entre vues ---------- */
 function showView(name) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById('view-' + name).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (name === 'articles' ? 'entreprise' : name)));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (name === 'articles' || name === 'admin' ? 'entreprise' : name)));
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (name === 'home') loadDashboard();
     if (name === 'chantiers') loadProjectsDetail();
     if (name === 'devis') loadDevisList();
-    if (name === 'entreprise') { loadCompany(); loadClients(); verifierImport(); }
+    if (name === 'entreprise') { loadCompany(); loadClients(); verifierImport(); verifierAdmin(); }
+    if (name === 'admin') ouvrirAdmin();
     if (name === 'achats') loadAchats();
     if (name === 'articles') loadArticles();
 }
@@ -2249,7 +2443,7 @@ async function validateSign() {
         if (sigSoc) { doc.text("Pour l'entreprise", 115, 98); doc.addImage(sigSoc, "PNG", 115, 104, 60, 30); }
         doc.setFontSize(8); doc.text("Ce document atteste l'accord du client sur le devis référencé ci-dessus.", 20, 280);
         doc.save("Accord_signe_" + (x.numero_devis || "devis") + ".pdf");
-    } catch (e) { document.getElementById('sign-status').textContent = "PDF indisponible : " + e.message; return; }
+    } catch (e) { document.getElementById('sign-status').textContent = "PDF indisponible : " + e.message; signalerErreur("pdf", "PDF d'accord signé : " + e.message, e.stack); return; }
     closeSign();
     await setStatut(signDevisId, 'SIGNE');
 }
@@ -2339,7 +2533,7 @@ async function importSts() {
 /* ---------- Dictée vocale (Web Speech API, Chrome/Android) ---------- */
 function toggleDictation(onEnd) {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { toast("Dictée indisponible sur ce navigateur : utilisez Chrome."); return; }
+    if (!SR) { toast("Dictée indisponible sur ce navigateur : utilisez Chrome."); signalerErreur("voix", "Reconnaissance vocale indisponible sur ce navigateur", navigator.userAgent); return; }
     const btn = document.getElementById('mic-btn'), sub = document.getElementById('voice-sub'), use = document.getElementById('voice-use');
     if (recog) { recog.stop(); return; }
     recog = new SR(); recog.lang = "fr-FR"; recog.interimResults = true; recog.continuous = true;
@@ -2349,7 +2543,7 @@ function toggleDictation(onEnd) {
         let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + " ";
         transcript = t.trim(); sub.textContent = transcript || "Je vous écoute…";
     };
-    recog.onerror = e => { sub.textContent = e.error === "not-allowed" ? "Micro refusé : autorisez-le dans le navigateur." : "Dictée interrompue (" + e.error + ")."; };
+    recog.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') signalerErreur('voix', 'Reconnaissance vocale : ' + e.error, navigator.userAgent); sub.textContent = e.error === "not-allowed" ? "Micro refusé : autorisez-le dans le navigateur." : "Dictée interrompue (" + e.error + ")."; };
     recog.onend = () => {
         btn.classList.remove('on'); recog = null;
         if (transcript) { use.style.display = "block"; if (typeof onEnd === "function") onEnd(); }
@@ -2730,7 +2924,7 @@ async function telechargerPdfDevis(id) {
         const nomC = ((det.client && det.client.nom) || "client").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "");
         res.doc.save("Devis_" + (det.numero_devis || "devis") + "_" + nomC + ".pdf");
         toast(res.pages > 3 ? "PDF de " + res.pages + " pages : le devis dépasse les 3 pages prévues, à alléger." : "PDF téléchargé (" + res.pages + " page" + (res.pages > 1 ? "s" : "") + ")");
-    } catch (e) { toast("PDF impossible : " + e.message); }
+    } catch (e) { toast("PDF impossible : " + e.message); signalerErreur("pdf", "Génération du PDF de devis : " + e.message, e.stack); }
 }
 function generatePDF() { if (lastDevis && lastDevis.id_devis) telechargerPdfDevis(lastDevis.id_devis); }
 </script>
