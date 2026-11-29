@@ -859,6 +859,10 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
 .plus-menu button { display: block; width: 100%; text-align: left; background: rgba(23,36,42,.8); border: 1px solid rgba(92,158,154,.35); border-radius: 16px; padding: 14px; margin-bottom: 10px; color: #E0E4E6; cursor: pointer; } .plus-menu b { display: block; color: #fff; } .plus-menu span { font-size: .78rem; color: #A9BAC8; }
 .sv-actions { margin: 4px 0 12px; }
 .cr-form { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; display: block !important; } .cr-form .df-btn { width: 100%; } .cr-form .btn-row { display: block; }
+.soc-compact{display:flex;align-items:center;gap:10px;cursor:pointer;padding:12px 14px}
+.soc-compact .preview{flex:1;min-width:0;margin:0}
+.soc-compact .preview img.pv{max-height:44px}
+.soc-more{color:#F5A623;font-weight:700;font-size:.85rem;white-space:nowrap}
 </style>
 <script>try{if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}catch(e){}</script>
 </head>
@@ -1112,13 +1116,23 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
 
     <!-- ============ ENTREPRISE ============ -->
     <section class="view" id="view-entreprise">
-        <div class="view-title">Entreprise <span class="link" onclick="ouvrirFormSociete('edit')">Modifier</span></div>
+        <div class="view-title">Entreprise</div>
         <div class="soc-switch" id="soc-switch"></div>
 
-        <div class="card company-card">
+        <div class="card company-card soc-compact" onclick="ouvrirFicheSociete()">
             <div class="preview" id="company-preview"></div>
+            <span class="soc-more">Fiche société / Modifier &rsaquo;</span>
+        </div>
+
+        <div class="modal-overlay" id="societe-modal" style="z-index:400" onclick="if(event.target===this)fermerFicheSociete()">
+        <div class="modal-sheet">
+            <div class="modal-header"><div class="modal-title">Fiche société</div><button class="modal-close" onclick="fermerFicheSociete()">&times;</button></div>
             <div class="identite" id="company-identite"></div>
-            <button class="btn btn-secondary" onclick="choisirLogo('company')">&#128444;&#65039; Changer le logo</button>
+            <div id="soc-actions" style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+                <button class="btn btn-gold" onclick="ouvrirFormSociete('edit')">Modifier</button>
+                <button class="btn btn-secondary" onclick="choisirLogo('company')">&#128444;&#65039; Changer le logo</button>
+                <button class="btn btn-secondary" onclick="choisirLogo('signature')">&#9997;&#65039; Signature / cachet</button>
+            </div>
             <div id="company-form" style="display:none; margin-top:12px" class="form-card">
                 <div class="form-titre" id="co-form-titre">Modifier la société</div>
                 <label>Raison sociale *</label><input type="text" id="co-nom" />
@@ -1146,6 +1160,7 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
                 <button class="btn btn-danger" id="btn-del-societe" onclick="supprimerSociete()" style="margin-top:6px; display:none">Supprimer cette société</button>
             </div>
             <div id="co-status" style="text-align:center; color:var(--text-muted); font-size:0.8rem; margin-top:8px;"></div>
+        </div>
         </div>
         <input type="file" id="img-file" accept="image/*" style="display:none" onchange="imageChoisie(this)" />
 
@@ -2171,10 +2186,13 @@ function ouvrirFormSociete(mode) {
     document.getElementById('co-logo-etat').textContent = formMode === 'edit' && c.logo_data ? "Logo enregistré." : "Aucun logo.";
     document.getElementById('co-sig-etat').textContent = formMode === 'edit' && c.signature_data ? "Signature / cachet enregistré." : "Aucune signature.";
     document.getElementById('co-status').textContent = "";
+    const mod = document.getElementById('societe-modal'); if (mod) mod.classList.add('open');
     document.getElementById('company-form').style.display = "block";
     document.getElementById('company-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function fermerFormSociete() { document.getElementById('company-form').style.display = "none"; }
+function ouvrirFicheSociete() { const m = document.getElementById('societe-modal'); if (m) { fermerFormSociete(); m.classList.add('open'); } }
+function fermerFicheSociete() { const m = document.getElementById('societe-modal'); if (m) m.classList.remove('open'); fermerFormSociete(); }
 function corpsSociete(c, extra) {
     return Object.assign({ nom: c.nom, forme_juridique: c.forme_juridique, code: c.code, adresse: c.adresse, telephone: c.telephone, mobile: c.mobile, email: c.email,
         siret: c.siret, tva_intra: c.tva_intra, code_ape: c.code_ape, mentions: c.mentions, coordonnees_bancaires: c.coordonnees_bancaires, tva_debits: !!c.tva_debits }, extra || {});
