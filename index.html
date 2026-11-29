@@ -927,6 +927,15 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
             <button class="voice-use" id="voice-use" onclick="useTranscript()">&rarr; Devis</button>
         </div>
 
+        <div id="voice-transcript-banner" style="display:none; background:rgba(23,36,42,0.9); border:1px solid rgba(92,158,154,0.4); border-radius:12px; padding:10px 12px; margin-bottom:12px; color:#E0E4E6;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:12px; color:#5C9E9A; font-weight:600;">
+                <span>Dictée vocale (relecture)</span>
+                <button type="button" onclick="reparseVoiceTranscript()" style="background:rgba(16,163,143,0.18); color:#10A38F; border:1px solid rgba(16,163,143,0.45); border-radius:6px; padding:3px 8px; font-size:11px; cursor:pointer;">Relire &amp; remplir</button>
+            </div>
+            <textarea id="voice-transcript-text" rows="2" oninput="lastVoiceTranscript = this.value; previewDictee(parseDictationIntoQuote(this.value))" style="width:100%; background:#0C1116; color:#E0E4E6; border:1px solid rgba(40,107,114,0.5); border-radius:8px; padding:6px 8px; font-size:13px; resize:vertical;"></textarea>
+            <div id="voice-parse-preview" style="margin-top:8px; font-size:12px; line-height:1.5; color:#A9BAC8;"></div>
+        </div>
+
         <div id="demo-banner-home"></div>
         <div class="hm-titre hm-titre-row"><span>Chantiers en cours</span><a onclick="showView('devis')">Devis &amp; factures &rsaquo;</a></div>
         <div id="home-chantiers"><p style="color:var(--text-muted); font-size:.85rem">Chargement...</p></div>
@@ -3021,7 +3030,7 @@ function segmentDictee() {
 function terminerDictee() {
     const sub = document.getElementById('voice-sub'), use = document.getElementById('voice-use');
     dictEtat = "idle"; majBoutonsDictee();
-    if (transcript) { sub.textContent = transcript; use.style.display = "block"; if (typeof dictFin === "function") dictFin(); }
+    if (transcript) { sub.textContent = transcript; use.style.display = "block"; remplirBoiteTranscription(transcript); if (typeof dictFin === "function") dictFin(); }
     else { sub.textContent = "Rien entendu. Réessayez."; setTimeout(() => { if (dictEtat === 'idle') document.getElementById('voice-bar').style.display = "none"; }, 2500); }
 }
 function toggleDictation(onEnd) {
@@ -3030,7 +3039,7 @@ function toggleDictation(onEnd) {
     if (dictEtat === 'rec') { dictEtat = "pause"; majBoutonsDictee(); if (recog) recog.stop(); else { dictBase = transcript; majBoutonsDictee(); } return; }   // pause
     if (dictEtat === 'pause') { dictEtat = "rec"; majBoutonsDictee(); segmentDictee(); return; }                                                            // reprise
     document.getElementById('voice-bar').style.display = ""; document.getElementById('mic-banner').style.display = "none";
-    transcript = ""; dictBase = ""; dictFin = onEnd; document.getElementById('voice-use').style.display = "none";
+    transcript = ""; dictBase = ""; dictFin = onEnd; document.getElementById('voice-use').style.display = "none"; voiceBatch = 0; lastVoiceTranscript = ""; { const bx = document.getElementById('voice-transcript-banner'); if (bx) { bx.style.display = "none"; afficherBoiteTranscription(false); bx.style.display = "none"; document.getElementById('voice-transcript-text').value = ""; } }
     dictEtat = "rec"; majBoutonsDictee(); segmentDictee();
 }
 function stopDictation() {   // bouton « Fin »
@@ -3039,16 +3048,153 @@ function stopDictation() {   // bouton « Fin »
     terminerDictee();
 }
 function voiceDevis() { showView('home'); toggleDictation(); }
+/* ---------- Dictée → lignes de devis (relecture, analyse, ré-analyse) ---------- */
+let lastVoiceTranscript = "", voiceBatch = 0;
+function normalizeForMatch(str) { return String(str || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim(); }
+function parseFrNumber(raw) {
+    if (raw === undefined || raw === null) return null;
+    const val = parseFloat(String(raw).replace(/\s+/g, "").replace(",", "."));
+    return Number.isFinite(val) ? val : null;
+}
+function normalizeUnitBTP(raw) {
+    const u = normalizeForMatch(raw).replace(/\s+/g, " ");
+    if (!u) return "forfait";
+    if (["m2", "m²", "metre carre", "metres carres", "m carre"].includes(u)) return "m²";
+    if (["ml", "metre lineaire", "metres lineaires", "lineaire"].includes(u)) return "ml";
+    if (["m3", "m³", "metre cube", "metres cubes", "m cube"].includes(u)) return "m³";
+    if (["forfait", "forfaits", "forfaitaire", "global", "fft"].includes(u)) return "forfait";
+    if (["u", "unite", "unites", "piece", "pieces"].includes(u)) return "u";
+    if (["j", "jour", "jours", "journee", "journees"].includes(u)) return "jour";
+    if (["h", "heure", "heures"].includes(u)) return "heure";
+    return raw;
+}
+/* le formulaire de devis choisit un chantier (pas un client) : on repère son nom dans la dictée */
+function detectClientFromTranscript(rawText) {
+    const normText = normalizeForMatch(rawText), sel = document.getElementById("devis-projet");
+    if (!sel) return { clientId: "", clientLabel: "" };
+    for (const opt of Array.from(sel.options)) {
+        if (!opt.value) continue;
+        const label = opt.textContent.trim(), n = normalizeForMatch(label.replace(/\s*[–—-].*$/, ""));
+        if (n.length >= 3 && normText.includes(n)) return { clientId: opt.value, clientLabel: label.replace(/\s*[–—-].*$/, "") };
+    }
+    return { clientId: "", clientLabel: "" };
+}
+/* mots-clés → lot proposé (index dans LOTS) quand le lot n'est pas dicté */
+const VOICE_LOTS = [
+    [/démoli|demoli|dépose|depose|curage|piquage|évacuation|evacuation|benne/i, 1], [/maçonn|maconn|béton|beton|dalle|fondation|agglo|ferraill|terrassement|parpaing|coffrage/i, 2],
+    [/charpente|couverture|toiture|zinguerie|gouttière|gouttiere|tuile/i, 3], [/enduit|façade|facade|ravalement/i, 4],
+    [/fenêtre|fenetre|baie vitrée|baie vitree|volet|menuiserie ext|porte d'entrée|porte d'entree|porte-fenêtre/i, 5],
+    [/isolation|placo|ba ?13|cloison|plâtre|platre|doublage|faux plafond|bande à joint|bandes à joints/i, 6],
+    [/plomberie|sanitaire|\bwc\b|douche|lavabo|baignoire|chauffe-eau|robinet|évier|evier/i, 7],
+    [/électric|electric|prise|interrupteur|vmc|chauffage|radiateur|clim|tableau élec|tableau elec|luminaire|point lumineux|consuel/i, 8],
+    [/carrelage|parquet|ragréage|ragreage|peinture|bloc-porte|porte intérieure|porte interieure|plinthe|faïence|faience|stratifié|stratifie/i, 9],
+    [/carport|vrd|nettoyage|remise des clés|remise des cles/i, 10]
+];
+function lotFromPhrase(seg) {
+    const m = /\blot\s*(\d{1,2})\b/i.exec(seg); if (m && LOTS[+m[1] - 1]) return LOTS[+m[1] - 1];
+    for (const [re, i] of VOICE_LOTS) if (re.test(seg)) return LOTS[i];
+    return "";
+}
+function setLotOnLineBlock(block, lotValue) {
+    if (!block || !lotValue) return;
+    const nom = LOTS.find(l => normalizeForMatch(l) === normalizeForMatch(lotValue)) || lotValue;
+    fixerLot(block, nom);                        // select des lots existants, sinon « Autre lot » + nom libre
+}
+const VOICE_UNITS = "m²|m2|m³|m3|mètres?\\s+carrés?|metres?\\s+carres?|mètres?\\s+linéaires?|metres?\\s+lineaires?|mètres?\\s+cubes?|metres?\\s+cubes?|ml|forfaits?|unités?|unites?|pièces?|pieces?|jours?|journées?|journees?|heures?|h|u";
+function parseDictationIntoQuote(rawText) {
+    const text = String(rawText || "").replace(/\s+/g, " ").trim();
+    const { clientId, clientLabel } = detectClientFromTranscript(text);
+    const projectMatch = text.match(/(?<!fin de |nettoyage de )\b(?:[Cc]hantier|[Pp]rojet|[Dd]evis)\s+(?:de\s+|pour\s+)?([A-ZÉÈÀÙÂÊÎÔÛÇ][^,.;\n\d€]*?)(?=\s+\d|\s*[,.;]|$)/);
+    const clientMatch = text.match(/\b(?:[Cc]lient|[Mm]onsieur|[Mm]adame|M\.|[Mm]me)\s+([A-ZÉÈÀÙÂÊÎÔÛÇ][a-zà-öø-ÿ-]+(?:\s+[A-ZÉÈÀÙÂÊÎÔÛÇ][a-zà-öø-ÿ-]+)?)/);
+    const titreSuggere = clientLabel ? "Devis — " + clientLabel : clientMatch ? "Devis " + clientMatch[1].trim() : projectMatch ? projectMatch[1].trim() : "";
+    // découpage en lignes ; la virgule décimale (40,5) n'est pas un séparateur
+    let segments = (" " + text + " ").replace(/\s*(?:à la ligne|a la ligne|nouvelle ligne|ligne suivante|ensuite|puis|et aussi|point-virgule)\s*/gi, "|").replace(/[;\n]+/g, "|").replace(/\.(?=\s|$)/g, "|").replace(/,(?!\d)/g, "|").split("|").map(s => s.trim()).filter(Boolean);
+    segments = segments.flatMap(p => { const m = p.split(/\s+et\s+/i); return m.length > 1 && m.every(x => /\d/.test(x)) ? m : [p]; });
+    const numPattern = "(\\d+(?:[.,]\\d+)?)";
+    let currentLot = ""; const lignes = [];
+    for (let seg of segments) {
+        const lot = lotFromPhrase(seg); if (lot) currentLot = lot;
+        // prix uniquement s'il est dicté (« 25 € », « à 25 euros », « pour 1200 € » = total) ; sinon vide et signalé
+        let prixManuel = null, estTotal = false;
+        const pm = new RegExp("(?:(à|a|pour|au prix de|prix|tarif)\\s+)?" + numPattern + "\\s*(?:€|euros?|eur)(?:\\s*(?:ht|hors taxes?))?(?:\\s+(?:le|la|du|par|l')\\s*(?:m²|m2|m|ml|u|unité|unite|jour|heure|forfait))?", "i").exec(seg);
+        if (pm) { prixManuel = parseFrNumber(pm[2]); estTotal = /^pour$/i.test(pm[1] || ""); seg = seg.replace(pm[0], " "); }
+        let quantite = null, unite = "forfait";
+        const qm = new RegExp(numPattern + "\\s*(" + VOICE_UNITS + ")(?![a-zà-ÿ])", "i").exec(seg);
+        if (qm) { quantite = parseFrNumber(qm[1]); unite = normalizeUnitBTP(qm[2]); seg = seg.replace(qm[0], " "); }
+        else { const lm = /(?:^|\s)(\d+(?:[.,]\d+)?)\s+(?=[a-zà-ÿ])/i.exec(seg); if (lm && !/\blot\s*$/i.test(seg.slice(0, lm.index))) { quantite = parseFrNumber(lm[1]); unite = "u"; seg = seg.replace(lm[0], " "); } }
+        if (!quantite || quantite <= 0) quantite = 1;
+        if (prixManuel !== null && estTotal) prixManuel = Math.round(prixManuel / quantite * 100) / 100;
+        let designation = seg.replace(/\blot\s*\d{0,2}\s*[:\-–]?/i, " ").replace(/\b(?:client|chantier|projet)\s+[A-ZÉÈÀÙÂÊÎÔÛÇ][a-zà-öø-ÿ-]+(?:\s+[A-ZÉÈÀÙÂÊÎÔÛÇ][a-zà-öø-ÿ-]+)?/g, " ")
+            .replace(/^\s*(?:ajoute(?:r|z)?|prévois|prevois|prévoir|prevoir|il faut|je veux|rajoute(?:r)?)\s+/i, "").replace(/\s+/g, " ").replace(/^(?:de |d'|du |des |en |sur |à |a )/i, "").replace(/^[\s\-–:]+|[\s\-–:]+$/g, "").trim();
+        if (!designation) { if (lot && !pm && !qm) continue; designation = "Prestation"; }        // phrase réduite à un lot : pas de ligne
+        if (/^(?:devis|chantier|projet|client)\b/i.test(designation) && !pm && !qm) continue;      // en-tête : sert au titre, pas de ligne
+        designation = designation.charAt(0).toUpperCase() + designation.slice(1);
+        lignes.push({ lot: currentLot, designation, quantite, unite, prixManuel, lotDeviné: !!lot && !/\blot\s*\d/i.test(segments.join(" ")) });
+    }
+    return { clientId, titreSuggere, lignes };
+}
+function previewDictee(parsed) {
+    const el = document.getElementById('voice-parse-preview'); if (!el) return;
+    const sans = parsed.lignes.filter(l => l.prixManuel === null).length;
+    el.innerHTML = parsed.lignes.length ? parsed.lignes.map(l => "• " + esc(l.designation) + " — " + String(l.quantite).replace(".", ",") + " " + esc(l.unite) + " — " + (l.prixManuel === null ? '<b style="color:#E07A5F">prix à saisir</b>' : eur(l.prixManuel) + " HT")).join("<br>") +
+        '<div style="margin-top:4px;color:#E8B93A">' + parsed.lignes.length + " ligne(s)" + (sans ? " · " + sans + " sans prix : à compléter" : "") + ". Lots proposés, à vérifier.</div>" : "Aucune ligne reconnue : précisez par exemple « carrelage 20 m² à 90 euros ».";
+}
+function applyParsedDictation(rawText, opts) {
+    const cleanText = String(rawText || "").trim(); if (!cleanText) return 0;
+    const clearExistingLines = !!(opts && opts.clearExistingLines);
+    lastVoiceTranscript = cleanText;
+    const ta = document.getElementById("voice-transcript-text"); if (ta && ta.value !== cleanText) ta.value = cleanText;
+    const parsed = parseDictationIntoQuote(cleanText); previewDictee(parsed);
+    const projEl = document.getElementById("devis-projet"); if (parsed.clientId && projEl && !projEl.value) projEl.value = parsed.clientId;
+    const titre = document.getElementById("devis-titre");
+    // phrase sans quantité ni prix et devis sans titre : elle sert d'intitulé (comportement historique)
+    if (titre && !titre.value.trim() && !parsed.titreSuggere && parsed.lignes.length && parsed.lignes.every(l => l.prixManuel === null && l.quantite === 1 && l.unite === "forfait" && !l.lot)) { titre.value = cleanText.charAt(0).toUpperCase() + cleanText.slice(1); return 0; }
+    if (titre && !titre.value.trim() && parsed.titreSuggere) titre.value = parsed.titreSuggere;
+    if (clearExistingLines) document.querySelectorAll('#lignes-container .ligne-block[data-voice-batch="' + voiceBatch + '"]').forEach(b => b.remove());   // uniquement les lignes issues de cette dictée
+    document.querySelectorAll('#lignes-container .ligne-block').forEach(b => { if (!b.dataset.voiceBatch && !b.querySelector('[data-field="designation"]').value.trim()) b.remove(); });   // ligne vide initiale
+    parsed.lignes.forEach(item => {
+        addLigne(item.lot || undefined);
+        const n = ligneCounter, b = document.getElementById("ligne-" + n); if (!b) return;
+        b.dataset.voiceBatch = voiceBatch;
+        const set = (f, v) => { b.querySelector('[data-field="' + f + '"]').value = v; };
+        set('designation', item.designation); set('quantite', item.quantite); set('unite', item.unite);
+        if (item.lot) setLotOnLineBlock(b, item.lot);
+        setMode(n, "direct");
+        const prixInput = b.querySelector('[data-field="prix_manuel"]');
+        if (item.prixManuel !== null) prixInput.value = item.prixManuel;
+        else { prixInput.value = ""; prixInput.placeholder = "Prix à saisir"; prixInput.style.borderColor = "#E07A5F"; prixInput.addEventListener('input', () => { prixInput.style.borderColor = ""; }, { once: true }); }
+        recalc(n);
+    });
+    majRecapDevis();
+    const sans = parsed.lignes.filter(l => l.prixManuel === null).length;
+    toast(parsed.lignes.length ? (sans ? "Dictée ajoutée : " + sans + " ligne(s) sans prix dicté à compléter" : "Dictée ajoutée au devis") : "Aucune ligne reconnue");
+    return parsed.lignes.length;
+}
+function afficherBoiteTranscription(dansFormulaire) {
+    const box = document.getElementById('voice-transcript-banner'); if (!box) return;
+    if (dansFormulaire) { const f = document.getElementById('devis-form'); if (f && box.parentNode !== f) f.insertBefore(box, f.firstChild); }
+    else { const v = document.getElementById('voice-bar'); if (v && box.previousElementSibling !== v) v.insertAdjacentElement('afterend', box); }
+    box.style.display = "block";
+}
+function remplirBoiteTranscription(texte) {
+    lastVoiceTranscript = texte; const ta = document.getElementById('voice-transcript-text'); if (ta) ta.value = texte;
+    afficherBoiteTranscription(false); previewDictee(parseDictationIntoQuote(texte));
+}
 async function useTranscript() {
-    if (!transcript) return;
-    showView('devis');
-    const f = document.getElementById('devis-form');
-    if (f.style.display !== "block") await toggleDevisForm();
-    const titre = document.getElementById('devis-titre');
-    if (!titre.value.trim()) titre.value = transcript.charAt(0).toUpperCase() + transcript.slice(1);
-    else { addLigne(); const b = document.getElementById('ligne-' + ligneCounter); if (b) b.querySelector('[data-field="designation"]').value = transcript; }
-    document.getElementById('voice-use').style.display = "none";
-    toast("Dictée ajoutée au devis");
+    const ta = document.getElementById("voice-transcript-text");
+    const sourceText = ((ta && ta.value.trim()) || lastVoiceTranscript || (typeof transcript === "string" ? transcript : "") || "").trim();   // le texte relu/corrigé prime
+    if (!sourceText) return;
+    showView("devis");
+    const f = document.getElementById("devis-form"); if (f && f.style.display !== "block") await toggleDevisForm();
+    afficherBoiteTranscription(true);
+    voiceBatch = Date.now();
+    applyParsedDictation(sourceText, { clearExistingLines: false });
+    const useBtn = document.getElementById("voice-use"); if (useBtn) useBtn.style.display = "none";
+}
+function reparseVoiceTranscript() {
+    const ta = document.getElementById("voice-transcript-text"), editedText = ((ta && ta.value) || "").trim(); if (!editedText) return;
+    if (!voiceBatch) { lastVoiceTranscript = editedText; previewDictee(parseDictationIntoQuote(editedText)); return; }
+    applyParsedDictation(editedText, { clearExistingLines: true });
 }
 
 async function chargerDevisPourModification(id_devis) {
