@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>STS CONSTRUCTION — By Assawin</title>
+<title>Assawin</title>
 <meta name="theme-color" content="#FBF9F5">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
@@ -499,7 +499,7 @@ body { background: #0A0F14; color: var(--ink); }
     box-shadow: inset 0 1px 1px rgba(255,255,255,.22), inset 0 -1px 1px rgba(255,255,255,.04), var(--shadow); }
 .glass::after, .card::after { background: radial-gradient(120% 70% at 0% 0%, rgba(255,255,255,.12), rgba(255,255,255,0) 55%); }
 header { background: rgba(12,18,24,.62); border-bottom: 1px solid var(--edge); box-shadow: 0 8px 30px rgba(0,0,0,.4); }
-/* le vrai logo STS (texte sombre) reste lisible sur une plaque de verre clair */
+/* le logo de la société (souvent à texte sombre) reste lisible sur une plaque de verre clair */
 .logo-plate, header #company-logo { background: rgba(255,255,255,.92); border-radius: 14px; padding: 5px 10px; box-shadow: inset 0 1px 1px #fff, 0 0 18px rgba(255,255,255,.12); }
 .company-name { color: var(--ink); }
 .byline { background: rgba(255,255,255,.10); border: 1px solid var(--edge); color: var(--ink); box-shadow: inset 0 1px 1px rgba(255,255,255,.18); }
@@ -692,6 +692,22 @@ input[type=range] { accent-color: #FFB547; background: transparent !important; b
 .recap-row.tot { border-bottom: none; font-size: .95rem; } .recap-row.tot b { color: #FFD08A; }
 .lot-titre { color: #FF8F87; font-weight: 800; font-size: .8rem; letter-spacing: .02em; margin: 14px 0 4px; }
 .lot-tot { display: flex; justify-content: space-between; gap: 8px; background: rgba(255,255,255,.08); border-radius: 10px; padding: 7px 10px; font-weight: 800; margin-top: 4px; font-size: .84rem; }
+
+/* Marque blanche : écran d'accueil d'un nouveau compte, sélecteur de sociétés, recadrage */
+.wordmark { font-size: 2rem; font-weight: 800; letter-spacing: .04em; background: linear-gradient(135deg, #3DE0F5, #2CE59A); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+.login-brand { margin: 24px 0 -14px; } .login-brand .wordmark + div { color: #A9BAC8; font-size: .8rem; font-weight: 500; }
+.onboard { position: fixed; inset: 0; z-index: 90; display: none; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; background: rgba(6,10,14,.88); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.onboard-card { width: 100%; max-width: 400px; padding: 22px 18px; margin: auto; }
+.ob-txt { color: #C5D2DC; font-size: .88rem; margin: 6px 0 14px; }
+.ob-logo { min-height: 84px; border: 1px dashed rgba(255,255,255,.3); border-radius: 16px; margin: 12px 0 10px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: .8rem; background: rgba(255,255,255,.05); }
+.ob-logo img { max-height: 76px; max-width: 80%; background: rgba(255,255,255,.92); border-radius: 10px; padding: 6px 10px; }
+.soc-switch { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.form-titre { font-weight: 800; color: #fff; margin-bottom: 4px; } .opt { font-weight: 500; color: var(--text-muted); font-size: .72rem; }
+.crop-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-bottom: 10px; }
+.crop-sliders label { display: block; font-size: .72rem; color: #C5D2DC; }
+#company-form .file-btn { width: 100%; text-align: center; margin-top: 6px; }
+.onboard-card label { display: block; margin: 10px 0 5px; } .onboard-card input, .onboard-card select { display: block; width: 100%; box-sizing: border-box; padding: 13px 14px; border-radius: 14px; font-size: 1rem; }
+.onboard-card .btn { width: 100%; }
 </style>
 </head>
 <body>
@@ -699,8 +715,8 @@ input[type=range] { accent-color: #FFB547; background: transparent !important; b
 
 <header>
     <div class="brand">
-        <img id="company-logo" src="logo-sts.png" alt="" onerror="this.style.display='none';document.getElementById('company-name').style.display='block'">
-        <span class="company-name" id="company-name" style="display:none">STS CONSTRUCTION</span>
+        <img id="company-logo" src="" alt="" style="display:none">
+        <span class="company-name" id="company-name">Assawin</span>
     </div>
     <div class="header-right">
         <span class="byline">By Assawin</span>
@@ -717,7 +733,7 @@ input[type=range] { accent-color: #FFB547; background: transparent !important; b
         <div id="notif-list"><p style="color:var(--text-muted); font-size:0.85rem;">Chargement...</p></div>
     </div>
 
-    <div class="login-brand" id="login-brand"><img src="logo-sts.png" alt="STS CONSTRUCTION"><div>By Assawin</div></div>
+    <div class="login-brand" id="login-brand"><div class="wordmark">Assawin</div><div>Devis, chantiers et marges du BTP</div></div>
     <div class="card form-card" id="login-section" style="display:block; max-width:360px; margin:40px auto;">
         <input type="email" id="login-email" placeholder="Email" autocomplete="username" />
         <div class="pw-wrap"><input type="password" id="login-password" placeholder="Mot de passe" autocomplete="current-password" /><button type="button" class="pw-eye" onclick="togglePw('login-password',this)" aria-label="Afficher le mot de passe">&#128065;</button></div>
@@ -900,13 +916,17 @@ input[type=range] { accent-color: #FFB547; background: transparent !important; b
 
     <!-- ============ ENTREPRISE ============ -->
     <section class="view" id="view-entreprise">
-        <div class="view-title">Entreprise <span class="link" onclick="toggleCompanyForm()">Modifier</span></div>
+        <div class="view-title">Entreprise <span class="link" onclick="ouvrirFormSociete('edit')">Modifier</span></div>
+        <div class="soc-switch" id="soc-switch"></div>
 
         <div class="card company-card">
             <div class="preview" id="company-preview"></div>
             <div class="identite" id="company-identite"></div>
-            <div id="company-form" style="display:none" class="form-card">
-                <label>Nom de la société</label><input type="text" id="co-nom" />
+            <button class="btn btn-secondary" onclick="choisirLogo('company')">&#128444;&#65039; Changer le logo</button>
+            <div id="company-form" style="display:none; margin-top:12px" class="form-card">
+                <div class="form-titre" id="co-form-titre">Modifier la société</div>
+                <label>Raison sociale *</label><input type="text" id="co-nom" />
+                <label>Forme juridique</label><select id="co-forme"><option value="">—</option><option>SAS</option><option>SASU</option><option>SARL</option><option>EURL</option><option>SA</option><option>SCI</option><option>EI</option><option>Auto-entrepreneur</option><option>Autre</option></select>
                 <label>Adresse</label><input type="text" id="co-adresse" />
                 <div class="row2">
                     <div><label>Téléphone</label><input type="tel" id="co-tel" /></div>
@@ -915,22 +935,28 @@ input[type=range] { accent-color: #FFB547; background: transparent !important; b
                 <label>Email</label><input type="email" id="co-email" />
                 <div class="row2">
                     <div><label>SIRET</label><input type="text" id="co-siret" /></div>
-                    <div><label>N° TVA</label><input type="text" id="co-tva" /></div>
+                    <div><label>N° TVA intracom.</label><input type="text" id="co-tva" /></div>
                 </div>
-                <label>Mention sur les documents</label><input type="text" id="co-mentions" />
-                <label>Coordonnées bancaires <span style="font-weight:500;color:var(--text-muted)">(champ libre, réservé aux factures)</span></label><input type="text" id="co-banque" placeholder="Facultatif" />
-                <label class="file-btn">Téléverser / remplacer le logo<input type="file" accept="image/*" onchange="uploadCompanyImage(this,'logo')"></label>
-                <label class="file-btn">Téléverser / remplacer la signature<input type="file" accept="image/*" onchange="uploadCompanyImage(this,'signature')"></label>
-                <button class="btn btn-gold" onclick="saveCompany()">Enregistrer</button>
+                <label>Code APE</label><input type="text" id="co-ape" placeholder="Ex: 4332B" />
+                <label>Mentions légales <span class="opt">(imprimées sur les devis)</span></label><input type="text" id="co-mentions" placeholder="Ex: capital, RCS, assurance décennale…" />
+                <label>Coordonnées bancaires <span class="opt">(facultatif, réservé aux factures)</span></label><input type="text" id="co-banque" placeholder="Facultatif" />
+                <button type="button" class="file-btn" onclick="choisirLogo('company')">&#128444;&#65039; Logo : importer ou remplacer</button>
+                <div class="hint-line" id="co-logo-etat"></div>
+                <button type="button" class="file-btn" onclick="choisirLogo('signature')">&#9997;&#65039; Signature / cachet : importer ou remplacer</button>
+                <div class="hint-line" id="co-sig-etat"></div>
+                <button class="btn btn-gold" id="btn-save-societe" onclick="saveCompany()">Enregistrer</button>
+                <button class="btn btn-secondary" onclick="fermerFormSociete()" style="margin-top:6px">Annuler</button>
+                <button class="btn btn-danger" id="btn-del-societe" onclick="supprimerSociete()" style="margin-top:6px; display:none">Supprimer cette société</button>
             </div>
-            <div id="co-status" style="text-align:center; color:var(--text-muted); font-size:0.78rem; margin-top:8px;"></div>
+            <div id="co-status" style="text-align:center; color:var(--text-muted); font-size:0.8rem; margin-top:8px;"></div>
         </div>
+        <input type="file" id="img-file" accept="image/*" style="display:none" onchange="imageChoisie(this)" />
 
 <div class="section-title" id="clients-title">Clients <span class="link" onclick="toggleClientForm()">+ Ajouter</span></div>
 
         <div class="card form-card" id="client-form">
             <label>Nom / Raison sociale</label>
-            <input type="text" id="cli-nom" placeholder="Ex: Mme Delaine" />
+            <input type="text" id="cli-nom" placeholder="Ex: Mme Dupont" />
             <label>Type</label>
             <select id="cli-type">
                 <option value="particulier">Particulier</option>
@@ -958,13 +984,43 @@ input[type=range] { accent-color: #FFB547; background: transparent !important; b
         <div class="card menu-list">
             <div class="row-item" onclick="showView('articles')"><div class="row-main"><div class="row-title">Articles &amp; unités de vente</div><div class="row-sub">Prix de vente, prix de revient, TVA</div></div><span class="st st-SIGNE">Ouvrir</span></div>
             <div class="row-item" onclick="soon('Rapports (ventes, TVA, bénéfice)')"><div class="row-main"><div class="row-title">Rapports</div><div class="row-sub">Ventes, paiements, TVA, bénéfice par article</div></div><span class="st st-BROUILLON">Bientôt</span></div>
-            <div class="row-item" onclick="importSts()"><div class="row-main"><div class="row-title">Importer mes données STS</div><div class="row-sub">Identité, clients, chantiers, devis, articles (sans doublon)</div></div><span class="st st-SIGNE">Importer</span></div>
+            <div class="row-item" id="row-import" style="display:none" onclick="importSts()"><div class="row-main"><div class="row-title">Importer mes données historiques</div><div class="row-sub">Clients, chantiers, devis, articles (sans doublon)</div></div><span class="st st-SIGNE">Importer</span></div>
             <div class="row-item" onclick="logout()"><div class="row-main"><div class="row-title">Se déconnecter</div></div></div>
         </div>
         <div id="import-status" style="text-align:center; color:var(--text-muted); font-size:0.8rem; margin-top:8px;"></div>
     </section>
 
 </div>
+</div>
+
+
+<div class="onboard" id="onboarding" style="display:none">
+    <div class="glass onboard-card">
+        <div class="wordmark">Bienvenue</div>
+        <p class="ob-txt">Configurez votre entreprise. Son nom et son logo apparaîtront en haut de l'application et sur vos devis.</p>
+        <label>Nom de l'entreprise *</label><input type="text" id="ob-nom" placeholder="Ex: Dupont Bâtiment" autocomplete="organization" />
+        <label>Forme juridique</label><select id="ob-forme"><option value="">—</option><option>SAS</option><option>SASU</option><option>SARL</option><option>EURL</option><option>SA</option><option>SCI</option><option>EI</option><option>Auto-entrepreneur</option><option>Autre</option></select>
+        <div class="ob-logo" id="ob-logo-prev">Aucun logo pour l'instant</div>
+        <button type="button" class="btn btn-secondary" onclick="choisirLogo('onboarding')">&#128444;&#65039; Importer mon logo</button>
+        <button class="btn btn-gold" onclick="terminerOnboarding()" style="margin-top:8px">Commencer</button>
+        <div id="ob-status" style="text-align:center; color:#FFB4AE; font-size:.85rem; margin-top:8px;"></div>
+        <div class="hint-line" style="text-align:center">SIRET, TVA, adresse… se complètent plus tard dans l'onglet Entreprise.</div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="crop-modal" style="z-index:130">
+    <div class="modal-sheet">
+        <div class="modal-header"><div class="modal-title" id="crop-titre">Recadrer</div><button class="modal-close" onclick="fermerRecadrage()">&times;</button></div>
+        <canvas id="crop-canvas" style="display:block; margin:0 auto 10px; border-radius:12px; max-width:100%"></canvas>
+        <div class="crop-sliders">
+            <label>Haut <input type="range" min="0" max="45" value="0" data-c="t" oninput="majRecadrage(this)"></label>
+            <label>Bas <input type="range" min="0" max="45" value="0" data-c="b" oninput="majRecadrage(this)"></label>
+            <label>Gauche <input type="range" min="0" max="45" value="0" data-c="l" oninput="majRecadrage(this)"></label>
+            <label>Droite <input type="range" min="0" max="45" value="0" data-c="r" oninput="majRecadrage(this)"></label>
+        </div>
+        <button class="btn btn-secondary" onclick="rognerAuto()">Rogner automatiquement les marges</button>
+        <button class="btn btn-gold" onclick="validerRecadrage()" style="margin-top:6px">Valider</button>
+    </div>
 </div>
 
 <nav class="nav-bottom" id="nav-bottom" style="display:none">
@@ -1117,6 +1173,7 @@ async function register() {
     const email = document.getElementById('reg-email').value;
     const password = document.getElementById('reg-password').value;
     const entreprise = document.getElementById('reg-entreprise').value;
+    nomInscription = (entreprise || '').trim();
     const statusDiv = document.getElementById('auth-status');
     if (!nom || !email || !password) { statusDiv.textContent = "Nom, email et mot de passe obligatoires."; return; }
     statusDiv.textContent = "Création du compte...";
@@ -1603,66 +1660,196 @@ function badgeStatut(st) { return '<span class="st st-' + esc(st) + '">' + esc(S
 /* ---------- Société (marque blanche, enregistrée sur l'appareil) ---------- */
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
-let company = null;
+let company = null, companies = [], formMode = 'edit', imgCible = 'company', pendingLogo, pendingSig, obLogo = null, nomInscription = "";
+function appliquerEtat(d) {
+    company = d.entreprise || null; companies = d.entreprises || [];
+    applyCompany();
+    if (d.onboarding_requis) showOnboarding(); else hideOnboarding();
+}
 async function loadCompany() {
     try {
         const r = await fetch(API_URL + "/api/v1/entreprise/", { headers: authHeaders() });
-        if (r.ok) { const d = await r.json(); company = d.entreprise; }
+        if (r.ok) appliquerEtat(await r.json());
     } catch (e) {}
-    applyCompany();
 }
 function applyCompany() {
-    const nom = (company && company.nom) || "STS CONSTRUCTION";
-    const logo = company && company.logo_data;
-    const img = document.getElementById('company-logo');
-    const label = document.getElementById('company-name');
-    img.style.display = ""; img.src = logo || "logo-sts.png";
-    label.textContent = nom;
-    label.style.display = logo ? "block" : "none";   // le logo STS contient déjà le nom
-    document.title = nom + " — By Assawin";
-    const pv = document.getElementById('company-preview');
-    if (pv) pv.innerHTML = '<img class="pv" src="' + esc(logo || "logo-sts.png") + '" alt="">' + (logo ? '<b>' + esc(nom) + '</b>' : '') +
-        (company && company.signature_data ? '<img class="pv" style="height:40px;margin-left:auto" src="' + esc(company.signature_data) + '" alt="Signature">' : '');
+    const nom = (company && company.nom) || "Assawin", logo = company && company.logo_data;
+    const img = document.getElementById('company-logo'), label = document.getElementById('company-name');
+    if (logo) { img.src = logo; img.style.display = ""; label.style.display = "none"; }
+    else { img.style.display = "none"; label.textContent = nom; label.style.display = "block"; }
+    document.title = (company ? nom + " — " : "") + "Assawin";
     const c = company || {};
+    const pv = document.getElementById('company-preview');
+    if (pv) pv.innerHTML = (logo ? '<img class="pv" src="' + esc(logo) + '" alt="">' : '') + '<b>' + esc(((c.forme_juridique || "") + " " + (company ? c.nom : "")).trim() || "Aucune société") + '</b>' +
+        (c.signature_data ? '<img class="pv" style="height:40px;margin-left:auto" src="' + esc(c.signature_data) + '" alt="Signature">' : '');
     const idt = document.getElementById('company-identite');
-    if (idt) idt.innerHTML = company ? [["Adresse", c.adresse], ["Téléphone", c.telephone], ["Mobile", c.mobile], ["Email", c.email], ["SIRET", c.siret], ["TVA intracom.", c.tva_intra], ["Mention", c.mentions], ["Coordonnées bancaires", c.coordonnees_bancaires]]
-        .filter(x => x[1]).map(x => '<div><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>').join("")
-        : '<div><span>Identité non renseignée</span><b>Importez vos données STS ou cliquez sur Modifier</b></div>';
-    [["co-nom", c.nom || nom], ["co-adresse", c.adresse], ["co-tel", c.telephone], ["co-mobile", c.mobile], ["co-email", c.email], ["co-siret", c.siret], ["co-tva", c.tva_intra], ["co-mentions", c.mentions], ["co-banque", c.coordonnees_bancaires]]
-        .forEach(([id, v]) => { const e = document.getElementById(id); if (e) e.value = v || ""; });
+    if (idt) idt.innerHTML = company ? [["Adresse", c.adresse], ["Téléphone", c.telephone], ["Mobile", c.mobile], ["Email", c.email], ["SIRET", c.siret], ["TVA intracom.", c.tva_intra], ["Code APE", c.code_ape], ["Mentions légales", c.mentions], ["Coordonnées bancaires", c.coordonnees_bancaires]]
+        .filter(x => x[1]).map(x => '<div><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>').join("") || '<div><span>Complétez votre fiche</span><b>Touchez « Modifier »</b></div>'
+        : '<div><span>Aucune société</span><b>Ajoutez-en une</b></div>';
+    const sw = document.getElementById('soc-switch');
+    if (sw) sw.innerHTML = companies.map(x => '<button class="chip' + (x.actif ? ' active' : '') + '" onclick="activerSociete(\'' + x.id + '\')">' + esc(x.nom) + '</button>').join("") +
+        '<button class="chip" onclick="ouvrirFormSociete(\'new\')">+ Ajouter une société</button>';
 }
-function toggleCompanyForm() { const f = document.getElementById('company-form'); f.style.display = f.style.display === "block" ? "none" : "block"; }
-async function putCompany(extra, okMsg) {
-    const st = document.getElementById('co-status');
-    const g = id => (document.getElementById(id).value || "").trim();
-    const body = Object.assign({
-        nom: g('co-nom') || (company && company.nom) || "STS CONSTRUCTION", code: company && company.code, adresse: g('co-adresse'), telephone: g('co-tel'),
-        mobile: g('co-mobile'), email: g('co-email'), siret: g('co-siret'), tva_intra: g('co-tva'), mentions: g('co-mentions'), coordonnees_bancaires: g('co-banque'),
-        logo_data: company && company.logo_data, signature_data: company && company.signature_data
-    }, extra || {});
+async function activerSociete(id) {
+    const cible = companies.find(x => x.id === id); if (!cible || cible.actif) return;
     try {
-        const r = await fetch(API_URL + "/api/v1/entreprise/", { method: "PUT", headers: authHeaders(), body: JSON.stringify(body) });
-        const d = await r.json();
-        if (!r.ok) { st.textContent = "Erreur : " + (d.detail || r.status); return; }
-        company = d.entreprise || body; await loadCompany(); st.textContent = okMsg;
+        const r = await fetch(API_URL + "/api/v1/entreprise/" + id + "/activer", { method: "POST", headers: authHeaders() });
+        if (r.ok) { appliquerEtat(await r.json()); fermerFormSociete(); toast("Société active : " + cible.nom); }
+    } catch (e) { toast("Erreur réseau"); }
+}
+function ouvrirFormSociete(mode) {
+    formMode = mode; pendingLogo = undefined; pendingSig = undefined;
+    const c = mode === 'edit' ? (company || {}) : {};
+    if (mode === 'edit' && !company) formMode = 'new';
+    [["co-nom", c.nom], ["co-forme", c.forme_juridique], ["co-adresse", c.adresse], ["co-tel", c.telephone], ["co-mobile", c.mobile], ["co-email", c.email], ["co-siret", c.siret], ["co-tva", c.tva_intra], ["co-ape", c.code_ape], ["co-mentions", c.mentions], ["co-banque", c.coordonnees_bancaires]]
+        .forEach(([id, v]) => { document.getElementById(id).value = v || ""; });
+    document.getElementById('co-form-titre').textContent = formMode === 'new' ? "Nouvelle société" : "Modifier la société";
+    document.getElementById('btn-save-societe').textContent = formMode === 'new' ? "Ajouter cette société" : "Enregistrer";
+    document.getElementById('btn-del-societe').style.display = formMode === 'edit' && companies.length > 1 ? "block" : "none";
+    document.getElementById('co-logo-etat').textContent = formMode === 'edit' && c.logo_data ? "Logo enregistré." : "Aucun logo.";
+    document.getElementById('co-sig-etat').textContent = formMode === 'edit' && c.signature_data ? "Signature / cachet enregistré." : "Aucune signature.";
+    document.getElementById('co-status').textContent = "";
+    document.getElementById('company-form').style.display = "block";
+    document.getElementById('company-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function fermerFormSociete() { document.getElementById('company-form').style.display = "none"; }
+function corpsSociete(c, extra) {
+    return Object.assign({ nom: c.nom, forme_juridique: c.forme_juridique, code: c.code, adresse: c.adresse, telephone: c.telephone, mobile: c.mobile, email: c.email,
+        siret: c.siret, tva_intra: c.tva_intra, code_ape: c.code_ape, mentions: c.mentions, coordonnees_bancaires: c.coordonnees_bancaires }, extra || {});
+}
+async function saveCompany() {
+    const st = document.getElementById('co-status'), g = id => (document.getElementById(id).value || "").trim();
+    if (!g('co-nom')) { st.textContent = "La raison sociale est obligatoire."; return; }
+    const base = corpsSociete(formMode === 'edit' && company ? company : {}, {});
+    const body = Object.assign(base, { nom: g('co-nom'), forme_juridique: g('co-forme'), adresse: g('co-adresse'), telephone: g('co-tel'), mobile: g('co-mobile'), email: g('co-email'),
+        siret: g('co-siret'), tva_intra: g('co-tva'), code_ape: g('co-ape'), mentions: g('co-mentions'), coordonnees_bancaires: g('co-banque') });
+    if (pendingLogo !== undefined) body.logo_data = pendingLogo;
+    if (pendingSig !== undefined) body.signature_data = pendingSig;
+    const creation = formMode === 'new';
+    try {
+        const r = await fetch(API_URL + "/api/v1/entreprise/" + (creation ? "" : company.id), { method: creation ? "POST" : "PUT", headers: authHeaders(), body: JSON.stringify(body) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { st.textContent = "Erreur : " + (typeof d.detail === "string" ? d.detail : r.status); return; }
+        appliquerEtat(d); fermerFormSociete(); toast(creation ? "Société ajoutée et activée" : "Société enregistrée");
     } catch (e) { st.textContent = "Erreur réseau : " + e.message; }
 }
-function saveCompany() { putCompany({}, "Société enregistrée."); }
-function uploadCompanyImage(input, kind) {
+async function supprimerSociete() {
+    if (!company || !confirm("Supprimer la société « " + company.nom + " » ?")) return;
+    const st = document.getElementById('co-status');
+    try {
+        const r = await fetch(API_URL + "/api/v1/entreprise/" + company.id, { method: "DELETE", headers: authHeaders() });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { st.textContent = "Erreur : " + (typeof d.detail === "string" ? d.detail : r.status); return; }
+        appliquerEtat(d); fermerFormSociete(); toast("Société supprimée");
+    } catch (e) { st.textContent = "Erreur réseau"; }
+}
+
+/* ---------- Logo / signature : galerie du téléphone, recadrage, enregistrement ---------- */
+function choisirLogo(cible) { imgCible = cible; const f = document.getElementById('img-file'); f.value = ""; f.click(); }
+function imageChoisie(input) {
     const f = input.files && input.files[0]; if (!f) return;
     const r = new FileReader();
     r.onload = () => {
         const img = new Image();
-        img.onload = () => {
-            const k = Math.min(1, (kind === 'logo' ? 600 : 500) / img.width);
-            const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-            const data = c.toDataURL('image/png');
-            putCompany(kind === 'logo' ? { logo_data: data } : { signature_data: data }, kind === 'logo' ? "Logo mis à jour." : "Signature enregistrée.");
-        };
+        img.onload = () => ouvrirRecadrage(img, imgCible === 'signature' ? "Recadrer la signature / le cachet" : "Recadrer le logo");
+        img.onerror = () => toast("Image illisible");
         img.src = r.result;
     };
     r.readAsDataURL(f);
+}
+let crop = null;
+function ouvrirRecadrage(img, titre) {
+    crop = { img, l: 0, r: 0, t: 0, b: 0 };
+    document.getElementById('crop-titre').textContent = titre;
+    document.querySelectorAll('#crop-modal input[type=range]').forEach(i => i.value = 0);
+    document.getElementById('crop-modal').classList.add('open');
+    dessinerRecadrage();
+}
+function fermerRecadrage() { document.getElementById('crop-modal').classList.remove('open'); crop = null; }
+function majRecadrage(el) {
+    const k = el.dataset.c; crop[k] = +el.value;
+    const opp = { l: 'r', r: 'l', t: 'b', b: 't' }[k];
+    if (crop[k] + crop[opp] > 90) { crop[k] = 90 - crop[opp]; el.value = crop[k]; }
+    dessinerRecadrage();
+}
+function dessinerRecadrage() {
+    if (!crop) return;
+    const cv = document.getElementById('crop-canvas'), img = crop.img;
+    const k = Math.min(1, Math.min(window.innerWidth - 70, 360) / img.naturalWidth, 260 / img.naturalHeight);
+    const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+    cv.width = w; cv.height = h; const g = cv.getContext('2d');
+    g.fillStyle = "#e9edf1"; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+    const x0 = w * crop.l / 100, x1 = w * (1 - crop.r / 100), y0 = h * crop.t / 100, y1 = h * (1 - crop.b / 100);
+    g.fillStyle = "rgba(5,10,16,.62)";
+    g.fillRect(0, 0, w, y0); g.fillRect(0, y1, w, h - y1); g.fillRect(0, y0, x0, y1 - y0); g.fillRect(x1, y0, w - x1, y1 - y0);
+    g.strokeStyle = "#3DE0F5"; g.lineWidth = 2; g.strokeRect(x0 + 1, y0 + 1, x1 - x0 - 2, y1 - y0 - 2);
+}
+function rognerAuto() {
+    if (!crop) return;
+    try {
+        const img = crop.img, c = document.createElement('canvas'), W = Math.min(400, img.naturalWidth), H = Math.round(img.naturalHeight * W / img.naturalWidth);
+        c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(img, 0, 0, W, H);
+        const d = g.getImageData(0, 0, W, H).data; let x0 = W, x1 = -1, y0 = H, y1 = -1;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4, contenu = d[i + 3] > 24 && !(d[i] > 244 && d[i + 1] > 244 && d[i + 2] > 244);
+            if (contenu) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        }
+        if (x1 < 0) { toast("Rien à rogner"); return; }
+        const pad = 1.5, cl = v => Math.max(0, Math.min(45, v));
+        crop.l = cl(x0 / W * 100 - pad); crop.r = cl((W - 1 - x1) / W * 100 - pad); crop.t = cl(y0 / H * 100 - pad); crop.b = cl((H - 1 - y1) / H * 100 - pad);
+        document.querySelectorAll('#crop-modal input[type=range]').forEach(i => i.value = Math.round(crop[i.dataset.c]));
+        dessinerRecadrage();
+    } catch (e) { toast("Rognage automatique indisponible : utilisez les curseurs"); }
+}
+function validerRecadrage() {
+    if (!crop) return;
+    const img = crop.img, sw = img.naturalWidth, sh = img.naturalHeight;
+    const sx = sw * crop.l / 100, sy = sh * crop.t / 100, cw = sw * (1 - (crop.l + crop.r) / 100), ch = sh * (1 - (crop.t + crop.b) / 100);
+    let data = null;
+    for (const maxW of [600, 480, 360]) {
+        const k = Math.min(1, maxW / cw), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(cw * k)); c.height = Math.max(1, Math.round(ch * k));
+        c.getContext('2d').drawImage(img, sx, sy, cw, ch, 0, 0, c.width, c.height);
+        data = c.toDataURL('image/png'); if (data.length < 380000) break;
+        const g = c.getContext('2d'); g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+        data = c.toDataURL('image/jpeg', 0.85); if (data.length < 380000) break;
+    }
+    const cible = imgCible; fermerRecadrage(); appliquerImage(cible, data);
+}
+async function appliquerImage(cible, data) {
+    if (cible === 'onboarding') { obLogo = data; document.getElementById('ob-logo-prev').innerHTML = '<img src="' + esc(data) + '" alt="">'; return; }
+    const champ = cible === 'signature' ? 'signature_data' : 'logo_data', libelle = cible === 'signature' ? "Signature / cachet" : "Logo";
+    const formNeuf = document.getElementById('company-form').style.display === "block" && formMode === 'new';
+    if (formNeuf || !company) {
+        if (cible === 'signature') pendingSig = data; else pendingLogo = data;
+        document.getElementById(cible === 'signature' ? 'co-sig-etat' : 'co-logo-etat').textContent = libelle + " choisi : enregistrez la société pour l'appliquer.";
+        return;
+    }
+    try {  // société existante : enregistrement immédiat, affichage immédiat en tête de l'application
+        const r = await fetch(API_URL + "/api/v1/entreprise/" + company.id, { method: "PUT", headers: authHeaders(), body: JSON.stringify(corpsSociete(company, { [champ]: data })) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { toast("Erreur : " + (typeof d.detail === "string" ? d.detail : r.status)); return; }
+        appliquerEtat(d); toast(libelle + " mis à jour");
+        const e = document.getElementById(cible === 'signature' ? 'co-sig-etat' : 'co-logo-etat'); if (e) e.textContent = libelle + " enregistré.";
+    } catch (e) { toast("Erreur réseau"); }
+}
+
+/* ---------- Onboarding : première connexion d'un nouveau compte ---------- */
+function showOnboarding() {
+    const o = document.getElementById('onboarding'); if (o.style.display === "flex") return;
+    obLogo = null; document.getElementById('ob-logo-prev').textContent = "Aucun logo pour l'instant";
+    document.getElementById('ob-nom').value = nomInscription || ""; document.getElementById('ob-status').textContent = "";
+    o.style.display = "flex";
+}
+function hideOnboarding() { document.getElementById('onboarding').style.display = "none"; }
+async function terminerOnboarding() {
+    const nom = document.getElementById('ob-nom').value.trim(), st = document.getElementById('ob-status');
+    if (!nom) { st.textContent = "Indiquez le nom de votre entreprise."; return; }
+    try {
+        const r = await fetch(API_URL + "/api/v1/entreprise/", { method: "POST", headers: authHeaders(), body: JSON.stringify({ nom, forme_juridique: document.getElementById('ob-forme').value || null, logo_data: obLogo || null }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { st.textContent = "Erreur : " + (typeof d.detail === "string" ? d.detail : r.status); return; }
+        appliquerEtat(d); toast("Bienvenue, " + nom + " !");
+    } catch (e) { st.textContent = "Erreur réseau : " + e.message; }
 }
 function logout() { token = null; location.reload(); }
 
@@ -1675,7 +1862,7 @@ function showView(name) {
     if (name === 'home') loadDashboard();
     if (name === 'chantiers') loadProjectsDetail();
     if (name === 'devis') loadDevisList();
-    if (name === 'entreprise') { loadCompany(); loadClients(); }
+    if (name === 'entreprise') { loadCompany(); loadClients(); verifierImport(); }
     if (name === 'achats') loadAchats();
     if (name === 'articles') loadArticles();
 }
@@ -1921,7 +2108,7 @@ function envoyerMessage(canal, tel, msg) {
     if (canal === 'wa') window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(msg), "_blank");
     else window.location.href = "sms:" + (num ? "+" + num : "") + "?&body=" + encodeURIComponent(msg);
 }
-function societe() { return (company && company.nom) || "STS CONSTRUCTION"; }
+function societe() { return (company && company.nom) || ""; }
 function relancerDevis(id, canal) {
     const x = (dashDetails && dashDetails.devis || []).find(d => d.id_devis === id); if (!x) return;
     const c = clientParNom(x.client);
@@ -1958,7 +2145,7 @@ async function facturerDevis(id) {
 function chantierActif() {
     if (!dashDetails) return null;
     const l = dashDetails.projets.filter(p => p.statut === 'EN_COURS' && p.client);
-    return l.find(p => /delaine/i.test(p.client)) || l[0] || null;
+    return l[0] || null;
 }
 let actifPhoto = {};   // id_projet -> dernière photo
 function renderChantierActif() {
@@ -2104,10 +2291,13 @@ function renderDevisList() {
 }
 function setDevisFilter(k) { devisFilter = k; renderDevisList(); }
 
-/* ---------- Import des données STS ---------- */
+/* ---------- Import des données historiques (compte propriétaire uniquement) ---------- */
+async function verifierImport() {
+    try { const r = await fetch(API_URL + "/api/v1/import/sts/disponible", { headers: authHeaders() }); if (r.ok) document.getElementById('row-import').style.display = (await r.json()).disponible ? "" : "none"; } catch (e) {}
+}
 async function importSts() {
     const st = document.getElementById('import-status');
-    if (!confirm("Importer les clients, chantiers et devis historiques STS ? (aucun doublon créé si déjà importé)")) return;
+    if (!confirm("Importer les clients, chantiers et devis historiques ? (aucun doublon créé si déjà importé)")) return;
     st.textContent = "Import en cours...";
     try {
         const r = await fetch(API_URL + "/api/v1/import/sts", { method: "POST", headers: authHeaders() });
@@ -2395,13 +2585,13 @@ function imagePourPdf(src) {
 /* Construit le PDF A4 portrait. k = échelle de police (réduite si le devis dépasse 3 pages). */
 function construireDevisPdf(det, soc, logo, sigImg, k) {
     const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: "a4" });
-    const W = 210, H = 297, M = 12, CW = W - 2 * M, BAS = H - 22, HAUT2 = 22;
+    const W = 210, H = 297, M = 12, CW = W - 2 * M, BAS = H - 26, HAUT2 = 22;
     const RED = [185, 28, 28], GRIS = [232, 233, 236], TXT = [20, 24, 32], MUTED = [90, 98, 110];
     const col = [{ w: 72, a: "l" }, { w: 14, a: "r" }, { w: 11, a: "c" }, { w: 23, a: "r" }, { w: 26, a: "r" }, { w: 13, a: "c" }, { w: 27, a: "r" }];
     const cx = []; col.reduce((x, c) => { cx.push(x); return x + c.w; }, M);
     const tx = (txt, i, y, o) => { const c = col[i]; const x = c.a === "r" ? cx[i] + c.w - 1.5 : c.a === "c" ? cx[i] + c.w / 2 : cx[i] + 1.5; doc.text(String(txt), x, y, Object.assign({ align: c.a === "r" ? "right" : c.a === "c" ? "center" : "left" }, o || {})); };
     const fs = n => doc.setFontSize(n * k), lh = 3.5 * k;
-    const nom = soc.nom || "STS CONSTRUCTION", sas = /^sas\b/i.test(nom) ? nom : "SAS " + nom;
+    const nom = soc.nom || "", sas = [soc.forme_juridique, nom].filter(Boolean).join(" ");
     const cli = det.client || {}, ch = det.chantier || {};
     let y = M;
 
@@ -2502,7 +2692,7 @@ function construireDevisPdf(det, soc, logo, sigImg, k) {
     doc.setDrawColor(120); doc.setLineWidth(0.3); doc.roundedRect(M, y, bw, hSig - 2, 1.5, 1.5);
     doc.roundedRect(M + bw + 6, y, bw, hSig - 2, 1.5, 1.5);
     doc.setFont("helvetica", "bold"); fs(8); doc.setTextColor(...TXT);
-    doc.text("Le client", M + 3, y + 4.5); doc.text("Pour " + nom, M + bw + 9, y + 4.5);
+    doc.text("Le client", M + 3, y + 4.5); doc.text(nom ? "Pour " + nom : "Pour l'entreprise", M + bw + 9, y + 4.5);
     doc.setFont("helvetica", "normal"); fs(7); doc.setTextColor(...MUTED);
     doc.text("Date et signature précédées de la mention", M + 3, y + 8.4); doc.text("« Lu et approuvé, bon pour accord »", M + 3, y + 11.6);
     doc.text("Date et signature", M + bw + 9, y + 8.4);
@@ -2510,14 +2700,17 @@ function construireDevisPdf(det, soc, logo, sigImg, k) {
 
     /* --- Pied de page légal + pagination « Page x/y » + By Assawin --- */
     const n = doc.getNumberOfPages(), siret = soc.siret, tva = (soc.tva_intra || "").replace(/\s+/g, "");
-    const legal = [sas, soc.adresse, siret && "SIRET " + siret, tva && "TVA " + tva].filter(Boolean).join(" – ");
+    const legal = [sas, soc.adresse, siret && "SIRET " + siret, tva && "TVA " + tva, soc.code_ape && "APE " + soc.code_ape].filter(Boolean).join(" – ");
+    const contact = [soc.telephone && "Tél : " + soc.telephone, soc.email, soc.mentions].filter(Boolean).join("  |  ");
+    doc.setFont("helvetica", "normal"); fs(7);
+    const lL = legal ? doc.splitTextToSize(legal, CW) : [], lC = contact ? doc.splitTextToSize(contact, CW) : [];
+    const yDebut = H - 9.5 - (lL.length + lC.length - 1) * 3.1;
     for (let p = 1; p <= n; p++) {
-        doc.setPage(p); doc.setDrawColor(200); doc.setLineWidth(0.2); doc.line(M, H - 17, W - M, H - 17);
+        doc.setPage(p); doc.setDrawColor(200); doc.setLineWidth(0.2); doc.line(M, yDebut - 3.6, W - M, yDebut - 3.6);
         doc.setFont("helvetica", "normal"); fs(7); doc.setTextColor(...MUTED);
-        doc.text(doc.splitTextToSize(legal, CW), W / 2, H - 13.5, { align: "center" });
-        doc.text([soc.telephone && "Tél : " + soc.telephone, soc.email].filter(Boolean).join("  |  "), W / 2, H - 9.5, { align: "center" });
-        doc.text("Page " + p + "/" + n, W - M, H - 5.5, { align: "right" });
-        doc.setFont("helvetica", "bold"); doc.text("By Assawin", M, H - 5.5);
+        let yy = yDebut; lL.concat(lC).forEach(t => { doc.text(t, W / 2, yy, { align: "center" }); yy += 3.1; });
+        doc.text("Page " + p + "/" + n, W - M, H - 5, { align: "right" });
+        doc.setFont("helvetica", "bold"); doc.text("By Assawin", M, H - 5);
     }
     return { doc, pages: n };
 }
@@ -2527,12 +2720,15 @@ async function telechargerPdfDevis(id) {
         toast("Préparation du PDF…");
         const det = await chargerDetailDevis(id);
         if (!company) await loadCompany();
-        const soc = company || { nom: "STS CONSTRUCTION" };
-        const logo = await imagePourPdf(soc.logo_data || "logo-sts.png"), sig = soc.signature_data ? await imagePourPdf(soc.signature_data) : null;
+        let soc = company || {};
+        if (det.entreprise_id && (!company || company.id !== det.entreprise_id)) {   // devis émis sous une autre société
+            try { const rs = await fetch(API_URL + "/api/v1/entreprise/" + det.entreprise_id, { headers: authHeaders() }); if (rs.ok) soc = (await rs.json()).entreprise || soc; } catch (e) {}
+        }
+        const logo = soc.logo_data ? await imagePourPdf(soc.logo_data) : null, sig = soc.signature_data ? await imagePourPdf(soc.signature_data) : null;
         let res = null;
         for (const k of [1, 0.93, 0.86, 0.8]) { res = construireDevisPdf(det, soc, logo, sig, k); if (res.pages <= 3) break; }
         const nomC = ((det.client && det.client.nom) || "client").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "");
-        res.doc.save("Devis_STS_" + (det.numero_devis || "devis") + "_" + nomC + ".pdf");
+        res.doc.save("Devis_" + (det.numero_devis || "devis") + "_" + nomC + ".pdf");
         toast(res.pages > 3 ? "PDF de " + res.pages + " pages : le devis dépasse les 3 pages prévues, à alléger." : "PDF téléchargé (" + res.pages + " page" + (res.pages > 1 ? "s" : "") + ")");
     } catch (e) { toast("PDF impossible : " + e.message); }
 }
