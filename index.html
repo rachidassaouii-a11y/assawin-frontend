@@ -2088,6 +2088,40 @@ async function publierAnnonce() {
 async function majAnnonce(id, v) { try { await adminGet("/annonces/" + id, { method: "PUT", headers: authHeaders(), body: JSON.stringify({ actif: v }) }); loadConfig(); rendreOptions(); } catch (e) { toast(e.message); } }
 async function supprimerAnnonce(id) { if (!confirm("Supprimer cette annonce ?")) return; try { await adminGet("/annonces/" + id, { method: "DELETE" }); loadConfig(); rendreOptions(); } catch (e) { toast(e.message); } }
 
+
+/* ================= Son d'intro : vitesse de la lumière + impact ================= */
+let audioCtx = null;
+function getAudioContext() {
+    if (!audioCtx) { const C = window.AudioContext || window.webkitAudioContext; if (C) audioCtx = new C(); }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
+}
+function playLightSpeedImpactSound(travelDuration = 0.28) {
+    const ctx = getAudioContext(); if (!ctx) return;
+    const now = ctx.currentTime, impactTime = now + travelDuration;
+    const whooshOsc = ctx.createOscillator(), whooshGain = ctx.createGain(), whooshFilter = ctx.createBiquadFilter();
+    whooshOsc.type = "sawtooth"; whooshOsc.frequency.setValueAtTime(140, now); whooshOsc.frequency.exponentialRampToValueAtTime(1450, impactTime - 0.015);
+    whooshFilter.type = "bandpass"; whooshFilter.frequency.setValueAtTime(350, now); whooshFilter.frequency.exponentialRampToValueAtTime(2600, impactTime - 0.015); whooshFilter.Q.setValueAtTime(2.2, now);
+    whooshGain.gain.setValueAtTime(0.001, now); whooshGain.gain.linearRampToValueAtTime(0.16, impactTime - 0.02); whooshGain.gain.setValueAtTime(0.0001, impactTime);
+    whooshOsc.connect(whooshFilter); whooshFilter.connect(whooshGain); whooshGain.connect(ctx.destination);
+    whooshOsc.start(now); whooshOsc.stop(impactTime + 0.01);
+    const subOsc = ctx.createOscillator(), subGain = ctx.createGain();
+    subOsc.type = "sine"; subOsc.frequency.setValueAtTime(165, impactTime); subOsc.frequency.exponentialRampToValueAtTime(38, impactTime + 0.18);
+    subGain.gain.setValueAtTime(0.001, impactTime); subGain.gain.linearRampToValueAtTime(0.42, impactTime + 0.006); subGain.gain.exponentialRampToValueAtTime(0.001, impactTime + 0.22);
+    subOsc.connect(subGain); subGain.connect(ctx.destination); subOsc.start(impactTime); subOsc.stop(impactTime + 0.24);
+    const clickOsc = ctx.createOscillator(), clickGain = ctx.createGain();
+    clickOsc.type = "triangle"; clickOsc.frequency.setValueAtTime(920, impactTime); clickOsc.frequency.exponentialRampToValueAtTime(120, impactTime + 0.045);
+    clickGain.gain.setValueAtTime(0.22, impactTime); clickGain.gain.exponentialRampToValueAtTime(0.001, impactTime + 0.05);
+    clickOsc.connect(clickGain); clickGain.connect(ctx.destination); clickOsc.start(impactTime); clickOsc.stop(impactTime + 0.06);
+}
+/* Synchronisé avec l'animation du logo (chute à 0,3 s, impact à 0,6 s). Les navigateurs ne laissent jouer un son qu'après un geste de l'utilisateur : sinon, silence. */
+(function () {
+    try {
+        if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        setTimeout(() => { try { const c = getAudioContext(); if (c && c.state === "running") playLightSpeedImpactSound(0.3); } catch (e) {} }, 300);
+    } catch (e) {}
+})();
+
 function logout() { token = null; location.reload(); }
 
 /* ---------- Navigation entre vues ---------- */
