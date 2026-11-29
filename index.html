@@ -822,6 +822,8 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
 .hm-act svg { width: 26px; height: 26px; stroke: #5C9E9A; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .hm-act:active { transform: scale(.96); }
 .hm-mic { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 9px 12px; margin-bottom: 12px; border-radius: 14px; background: rgba(23,36,42,.7); border: 1px solid rgba(232,185,58,.45); color: #E0E4E6; font-size: .78rem; }
 .hm-mic span { flex: 1 1 100%; } .hm-x { margin-left: auto; background: none; border: 0; color: #A9BAC8; font-size: 1.3rem; line-height: 1; }
+.unit-chips { display:flex; gap:6px; flex-wrap:wrap; margin:-2px 0 8px; } .unit-chips button { background:rgba(92,158,154,.16); color:#9FD0CC; border:1px solid rgba(92,158,154,.4); border-radius:999px; padding:3px 11px; font-size:.74rem; font-weight:700; cursor:pointer; }
+.sep-btn { margin:10px 0 4px; display:block; } .cat-hint { font-size:.72rem; color:#E8B93A; margin:4px 0 6px; }
 .hm-titre-row { display:flex; justify-content:space-between; align-items:baseline; } .hm-titre-row a { font-size:.74rem; font-weight:700; color:#5C9E9A; cursor:pointer; }
 .hm-demo { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:9px 12px; border-radius:14px; border:1px dashed rgba(232,185,58,.55); background:rgba(232,185,58,.10); color:#F2C94C; font-size:.74rem; font-weight:700; margin:0 0 10px; }
 .hm-demo span { flex:1 1 150px; } .hm-demo button { background:none; border:1px solid rgba(232,185,58,.5); color:#F2C94C; border-radius:10px; padding:5px 10px; font-size:.72rem; font-weight:800; cursor:pointer; }
@@ -1682,6 +1684,7 @@ function addLigne(lotInitial) {
             <input type="text" placeholder="Unité" value="u" data-field="unite" />
             <input type="number" placeholder="Qté" value="1" data-field="quantite" oninput="recalc(${id})" />
         </div>
+        <div class="unit-chips">${["m²", "m³", "ml", "forfait", "u"].map(u => '<button type="button" onclick="choisirUnite(' + id + ',\'' + u + '\')">' + u + '</button>').join("")}</div>
         <div class="mode-toggle">
             <button type="button" class="mode-btn active" data-mode="inverse" onclick="setMode(${id}, 'inverse')">Chiffrage inversé</button>
             <button type="button" class="mode-btn" data-mode="direct" onclick="setMode(${id}, 'direct')">Prix direct</button>
@@ -1705,11 +1708,73 @@ function addLigne(lotInitial) {
         <div class="result-line"><span>Prix unitaire HT</span><span data-out="prix-unitaire">0,00 €</span></div>
         <div class="result-line"><span>Marge unitaire</span><span data-out="marge-unitaire">0,00 €</span></div>
         <div class="result-line total"><span>Total ligne HT</span><span data-out="total-ligne">0,00 €</span></div>
+        <button type="button" class="mini-btn sep-btn" onclick="separerFourniturePose(${id})">Séparer fourniture / pose</button>
         <button type="button" class="btn-remove" onclick="removeLigne(${id})">Retirer cette intervention</button>
     `;
     container.appendChild(block);
     fixerLot(block, lotInitial || (precedent ? lotDuBloc(precedent) : LOTS[0]));
     recalc(id);
+}
+function choisirUnite(id, u) {
+    const b = document.getElementById('ligne-' + id); if (!b) return;
+    b.querySelector('[data-field="unite"]').value = u;
+    if (b.dataset.split) {                                   // pose ou fourniture séparée : le forfait vaut 1, les autres unités reprennent la quantité de l'ouvrage
+        const q = b.querySelector('[data-field="quantite"]');
+        if (u === "forfait") q.value = 1; else if (b.dataset.qteInitiale && parseFloat(q.value) === 1) q.value = b.dataset.qteInitiale;
+        appliquerPrixCatalogue(id);
+    }
+    recalc(id);
+}
+/* Base d'articles (celle de l'écran Articles) : prix de vente / revient pour la désignation et l'unité choisies */
+async function assurerArticles() {
+    if (typeof articlesCache !== "undefined" && !articlesCache.length) { try { const r = await fetch(API_URL + "/api/v1/articles/", { headers: authHeaders() }); if (r.ok) articlesCache = (await r.json()).articles || []; } catch (e) {} }
+}
+function trouverArticleLigne(designation, role, unite) {   // les dimensions (60x60) ne servent pas à la recherche
+    const mots = normalizeForMatch(designation).split(/[^a-z0-9]+/).filter(m => m.length > 3 && !/\d/.test(m) && !/^(pose|fourniture|intervention)$/.test(m)), u = normalizeForMatch(unite).replace("m2", "m²").replace("m3", "m³");
+    if (!mots.length) return null;
+    let best = null, bestScore = 0;
+    for (const a of (typeof articlesCache !== "undefined" ? articlesCache : [])) {
+        if (a.prix_vente_ht == null || normalizeForMatch(a.unite).replace("m2", "m²").replace("m3", "m³") !== u) continue;
+        const lib = normalizeForMatch(a.designation), communs = mots.filter(m => lib.includes(m)).length; if (communs < Math.max(1, Math.ceil(mots.length * 0.6))) continue;
+        const estPose = /pose|main d.?oeuvre|intervention/.test(lib), estFourn = /fourniture/.test(lib);
+        const score = communs + (role === "pose" ? (estPose ? 2 : -2) : (estFourn ? 2 : estPose ? -2 : 0));
+        if (score > bestScore) { best = a; bestScore = score; }
+    }
+    return best;
+}
+function appliquerPrixCatalogue(id) {
+    const b = document.getElementById('ligne-' + id); if (!b || !b.dataset.split) return;
+    const pi = b.querySelector('[data-field="prix_manuel"]'), de = b.querySelector('[data-field="debourse_sec_unitaire_direct"]'), tva = b.querySelector('[data-field="taux_tva"]');
+    let hint = b.querySelector('.cat-hint'); if (hint) hint.remove();
+    if (pi.value !== "" && b.dataset.prixCatalogue !== "1") return;            // un prix saisi à la main n'est jamais écrasé
+    const des = b.querySelector('[data-field="designation"]').value.replace(/^(?:fourniture|pose)\s*:\s*/i, ""), art = trouverArticleLigne(des, b.dataset.role, b.querySelector('[data-field="unite"]').value);
+    if (!art) { if (b.dataset.prixCatalogue === "1") { pi.value = ""; de.value = 0; delete b.dataset.prixCatalogue; pi.style.borderColor = "#E07A5F"; } return; }
+    pi.value = art.prix_vente_ht; pi.style.borderColor = ""; b.dataset.prixCatalogue = "1";
+    if (art.prix_revient_ht != null) de.value = art.prix_revient_ht;
+    if (art.tva_pct != null) tva.value = art.tva_pct;
+    hint = document.createElement('div'); hint.className = 'cat-hint'; hint.textContent = "Prix du catalogue « " + art.designation + " » : " + formatMoney(art.prix_vente_ht) + " / " + art.unite + " : à valider.";
+    pi.insertAdjacentElement('afterend', hint);
+    pi.addEventListener('input', () => { delete b.dataset.prixCatalogue; const h = b.querySelector('.cat-hint'); if (h) h.remove(); }, { once: true });
+}
+/* Sépare un ouvrage en deux lignes : « Fourniture : … » et « Pose : … » (désignation, unité, quantité et prix propres à chacune) */
+async function separerFourniturePose(id) {
+    const b = document.getElementById('ligne-' + id); if (!b) return;
+    const g = f => b.querySelector('[data-field="' + f + '"]').value;
+    const des = g('designation').trim().replace(/^(?:fourniture et pose de |fourniture et pose |fourniture : |pose : )/i, "") || "ouvrage";
+    const lot = lotDuBloc(b), unite = g('unite') || "u", qte = g('quantite') || "1", tva = g('taux_tva'), cont = document.getElementById('lignes-container'), paire = "p" + Date.now();
+    await assurerArticles();
+    let apres = b;
+    [["Fourniture : ", "Prix fourniture", "fourniture"], ["Pose : ", "Prix pose / intervention", "pose"]].forEach(([pref, ph, role]) => {
+        addLigne(lot); const n = ligneCounter, nb = document.getElementById('ligne-' + n);
+        cont.insertBefore(nb, apres.nextSibling); apres = nb; Object.assign(nb.dataset, { split: "1", role, paire, qteInitiale: qte });
+        const set = (f, v) => { nb.querySelector('[data-field="' + f + '"]').value = v; };
+        set('designation', pref + des.charAt(0).toLowerCase() + des.slice(1)); set('unite', unite); set('quantite', qte); set('taux_tva', tva);
+        setMode(n, 'direct');
+        const pi = nb.querySelector('[data-field="prix_manuel"]'); pi.value = ""; pi.placeholder = ph; pi.style.borderColor = "#E07A5F"; pi.addEventListener('input', () => { pi.style.borderColor = ""; }, { once: true });
+        appliquerPrixCatalogue(n); recalc(n);
+    });
+    b.remove(); majRecapDevis();
+    toast("Ouvrage séparé : prix du catalogue proposés s'ils existent, sinon à saisir. Une partie peut rester sans prix.");
 }
 function setMode(id, mode) {
     const block = document.getElementById('ligne-' + id);
@@ -1803,15 +1868,26 @@ async function createDevis() {
     const titre = document.getElementById('devis-titre').value;
     const acompte_pct = parseFloat(document.getElementById('devis-acompte').value) || 30;
     const marge_cible_pct = parseFloat(document.getElementById('devis-marge').value) || 30;
-    const lignes = collectLignes();
+    let lignes = collectLignes();
     const statusDiv = document.getElementById('devis-status');
     const btnPdf = document.getElementById('btn-pdf');
     if (!id_projet || !titre) { statusDiv.textContent = "Projet et titre obligatoires."; return; }
     if (lignes.length === 0 || !lignes.some(l => l.designation && l.designation !== '(sans nom)')) { statusDiv.textContent = "Ajoute au moins une intervention avec une désignation."; return; }
     // lignes dictées dont le prix n'a pas été saisi : on ne crée pas un devis à 0 €
-    const sansPrix = Array.from(document.querySelectorAll('#lignes-container .ligne-block[data-voice-batch]')).filter(bk => bk.dataset.mode === 'direct' && !(parseFloat(bk.querySelector('[data-field="prix_manuel"]').value) > 0));
+    const vide = bk => bk.dataset.mode === 'direct' && !(parseFloat(bk.querySelector('[data-field="prix_manuel"]').value) > 0);
+    const parties = Array.from(document.querySelectorAll('#lignes-container .ligne-block[data-split]')), paires = {};
+    parties.forEach(bk => { (paires[bk.dataset.paire] = paires[bk.dataset.paire] || []).push(bk); });
+    const partielles = [];   // fourniture OU pose chiffrée seule : l'autre partie n'est pas forcée, elle est retirée du devis après confirmation
+    Object.values(paires).forEach(l => { const v = l.filter(vide); if (v.length === 1 && l.length === 2) partielles.push(v[0]); });
+    if (partielles.length) {
+        const noms = partielles.map(bk => "« " + bk.querySelector('[data-field="designation"]').value + " »").join(", ");
+        if (!confirm("Sans prix : " + noms + ". Cette partie ne sera pas incluse dans le devis (ni dans les totaux, ni dans la marge). Continuer ?")) return;
+        partielles.forEach(bk => bk.remove()); majRecapDevis();
+        lignes = collectLignes();
+    }
+    const sansPrix = Array.from(document.querySelectorAll('#lignes-container .ligne-block[data-voice-batch], #lignes-container .ligne-block[data-split]')).filter(vide);
     if (sansPrix.length) {
-        statusDiv.textContent = sansPrix.length + " ligne(s) dictée(s) sans prix : saisissez le prix (case corail) ou retirez la ligne.";
+        statusDiv.textContent = sansPrix.length + " ligne(s) sans prix (dictée ou fourniture/pose) : saisissez le prix (case corail) ou retirez la ligne.";
         sansPrix[0].scrollIntoView({ behavior: 'smooth', block: 'center' }); const pi = sansPrix[0].querySelector('[data-field="prix_manuel"]'); pi.style.borderColor = "#E07A5F"; pi.focus(); return;
     }
     statusDiv.textContent = editingDevisId ? "Mise à jour..." : "Création...";
