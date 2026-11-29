@@ -593,6 +593,71 @@ select option { background: #16202A; color: var(--ink); }
 .projet-thumb { background: rgba(255,255,255,.10); color: var(--ink); }
 .result-line { color: var(--ink); }
 .company-card img.pv { background: rgba(255,255,255,.92); border-radius: 12px; padding: 5px 10px; }
+
+/* ===== Correctifs ergonomie (téléphone) ===== */
+/* 1. Connexion : verre sombre, texte blanc net */
+#login-section, #register-section { background: rgba(20,30,40,.62) !important; border: 1px solid rgba(255,255,255,.22); }
+#login-section input, #register-section input {
+    background: rgba(255,255,255,0.08) !important; color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF;
+    border: 1px solid rgba(255,255,255,.34) !important; border-radius: 14px; font-size: 1rem; padding: 14px 14px;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.45), 0 0 0 1px rgba(61,224,245,.10); caret-color: #3DE0F5; }
+#login-section input::placeholder, #register-section input::placeholder { color: #A9BAC8; -webkit-text-fill-color: #A9BAC8; opacity: 1; }
+#login-section input:focus, #register-section input:focus { outline: none; border-color: #3DE0F5 !important; box-shadow: 0 0 0 3px rgba(61,224,245,.25), 0 0 18px rgba(61,224,245,.25); }
+input:-webkit-autofill, input:-webkit-autofill:focus { -webkit-text-fill-color: #FFFFFF !important; -webkit-box-shadow: 0 0 0 100px #1B2733 inset !important; caret-color: #fff; }
+.pw-wrap { position: relative; } .pw-wrap input { padding-right: 52px !important; }
+.pw-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border: none; background: transparent; color: #A9BAC8; font-size: 1.25rem; cursor: pointer; border-radius: 12px; }
+.pw-eye.on { color: #3DE0F5; text-shadow: 0 0 10px rgba(61,224,245,.8); }
+.pw-eye.on::after { content: ""; position: absolute; left: 9px; right: 9px; top: 50%; height: 2px; background: #3DE0F5; transform: rotate(-35deg); border-radius: 2px; }
+#status, #auth-status { color: #FFB4AE; text-align: center; font-size: .85rem; margin-top: 8px; }
+.login-brand img { background: rgba(255,255,255,.92); border-radius: 16px; padding: 8px 14px; box-shadow: 0 0 24px rgba(255,255,255,.10); }
+.login-brand div { color: #C5D2DC; }
+#to-register, #to-login { color: #A9BAC8 !important; }
+
+/* 2. Barre de navigation fixée tout en bas, jamais par-dessus le texte */
+.nav-bottom { position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; max-width: none !important; margin: 0 !important; z-index: 50 !important;
+    border-radius: 0 !important; border: none !important; border-top: 1px solid rgba(255,255,255,.18) !important;
+    background: rgba(9,14,19,.94) !important; -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom)) !important; box-shadow: 0 -10px 30px rgba(0,0,0,.5) !important; justify-content: space-around; }
+.nav-btn { color: #A9BAC8; min-width: 62px; }
+.nav-btn.active { color: #5CF0B4; }
+body { padding-bottom: calc(110px + env(safe-area-inset-bottom)) !important; }
+.modal-overlay { z-index: 100; }
+
+/* 3. Accueil compact : tout visible à l'ouverture */
+#app { padding-top: 0; }
+.status-pill { padding: 7px 14px; margin-bottom: 8px; font-size: .74rem; }
+.voice-panel { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin-bottom: 8px; border-radius: 22px; }
+.voice-panel .mic-btn { width: 40px; height: 40px; flex-shrink: 0; font-size: 1rem; }
+.voice-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; }
+.voice-mid .voice-sub { font-size: .72rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.voice-mid canvas { width: 100%; height: 28px; display: block; }
+.voice-panel .voice-use { flex-shrink: 0; padding: 7px 10px; font-size: .72rem; }
+.pills { gap: 7px; margin-bottom: 8px; }
+.pill { min-height: 62px; padding: 8px 2px 7px; gap: 3px; font-size: .64rem; border-radius: 18px; }
+.pill .p-ico { font-size: 1.3rem; }
+.fin-card { padding: 12px 14px 12px; margin-bottom: 8px; }
+.fin-num b { font-size: 1.02rem; }
+.fin-num small { font-size: .6rem; margin-top: 2px; }
+.fin-label { margin-bottom: 3px; font-size: .58rem; }
+.gauge { width: 80px; height: 80px; }
+.gauge .g-mid { font-size: .92rem; } .gauge .g-mid small { font-size: .4rem; max-width: 52px; }
+.alert-banner { margin: 10px 0 0; padding: 7px 12px; font-size: .74rem; }
+.actif { padding: 10px; margin-bottom: 8px; }
+.actif-top { gap: 10px; margin-bottom: 10px; }
+.actif-photo { width: 62px; height: 62px; border-radius: 16px; font-size: .56rem; }
+.actif-photo .cam { font-size: 1.15rem; }
+.actif-title { font-size: 1rem; } .actif-sub { font-size: .72rem; margin-top: 1px; }
+.abtn { min-height: 44px; font-size: .72rem; }
+#view-home .section-title { margin: 10px 0 6px; }
+
+/* Écrans secondaires : même contraste élevé */
+.view-title, .section-title { color: #FFFFFF; }
+.row-title, .projet-nom, .devis-ref, .card b { color: #FFFFFF; }
+.row-sub, .projet-adresse, .kpi-hint { color: #A9BAC8; }
+.row-amount { color: #FFD08A; }
+label { color: #C5D2DC; font-weight: 600; }
+.card { border-color: rgba(255,255,255,.20); }
+.tab-btn.active { color: #2B1700; background: linear-gradient(135deg, #FFC15E, #F08A00); }
 </style>
 </head>
 <body>
@@ -620,8 +685,8 @@ select option { background: #16202A; color: var(--ink); }
 
     <div class="login-brand" id="login-brand"><img src="logo-sts.png" alt="STS CONSTRUCTION"><div>By Assawin</div></div>
     <div class="card form-card" id="login-section" style="display:block; max-width:360px; margin:40px auto;">
-        <input type="email" id="login-email" placeholder="Email" />
-        <input type="password" id="login-password" placeholder="Mot de passe" />
+        <input type="email" id="login-email" placeholder="Email" autocomplete="username" />
+        <div class="pw-wrap"><input type="password" id="login-password" placeholder="Mot de passe" autocomplete="current-password" /><button type="button" class="pw-eye" onclick="togglePw('login-password',this)" aria-label="Afficher le mot de passe">&#128065;</button></div>
         <button class="btn btn-gold" onclick="login()">Se connecter</button>
         <div id="status"></div>
     </div>
@@ -632,7 +697,7 @@ select option { background: #16202A; color: var(--ink); }
     <div class="card form-card" id="register-section" style="max-width:360px; margin:40px auto;">
         <input type="text" id="reg-nom" placeholder="Nom complet" />
         <input type="email" id="reg-email" placeholder="Email" />
-        <input type="password" id="reg-password" placeholder="Mot de passe" />
+        <div class="pw-wrap"><input type="password" id="reg-password" placeholder="Mot de passe" autocomplete="new-password" /><button type="button" class="pw-eye" onclick="togglePw('reg-password',this)" aria-label="Afficher le mot de passe">&#128065;</button></div>
         <input type="text" id="reg-entreprise" placeholder="Entreprise (optionnel)" />
         <button class="btn btn-gold" onclick="register()">Créer mon compte</button>
         <div id="auth-status"></div>
@@ -650,12 +715,12 @@ select option { background: #16202A; color: var(--ink); }
         </div>
 
         <div class="glass voice-panel" id="voice-bar">
-            <canvas id="wave"></canvas>
-            <div class="voice-line">
-                <button class="mic-btn" id="mic-btn" onclick="toggleDictation()" aria-label="Dicter">&#127908;</button>
-                <div class="voice-text" style="flex:1;min-width:0"><div class="voice-sub" id="voice-sub">Dictez votre devis ou prenez une photo…</div></div>
-                <button class="voice-use" id="voice-use" onclick="useTranscript()">&rarr; Devis</button>
+            <button class="mic-btn" id="mic-btn" onclick="toggleDictation()" aria-label="Dicter">&#127908;</button>
+            <div class="voice-mid">
+                <div class="voice-sub" id="voice-sub">Dictez votre devis ou prenez une photo…</div>
+                <canvas id="wave"></canvas>
             </div>
+            <button class="voice-use" id="voice-use" onclick="useTranscript()">&rarr; Devis</button>
         </div>
 
         <div class="pills">
@@ -677,14 +742,9 @@ select option { background: #16202A; color: var(--ink); }
             <div class="alert-banner" id="retard-banner" onclick="openDetail('retards')">
                 <span class="dot">!</span><span id="retard-text"></span>
             </div>
-            <div class="fin-foot">
-                <button class="chip" onclick="openDetail('projets')" id="chip-chantiers">Chantiers</button>
-                <button class="chip" onclick="showView('devis')" id="chip-devis">Devis</button>
-                <button class="chip" onclick="showView('achats')">Achats</button>
-            </div>
+            
         </div>
 
-        <div class="section-title">Chantier actif</div>
         <div id="chantier-actif"><p style="color:var(--text-muted); font-size:0.85rem;">Chargement...</p></div>
 
         <div class="section-title">Mes devis <span class="link" onclick="showView('devis')">Tout voir</span></div>
@@ -964,6 +1024,11 @@ let lastDevis = null;
 let editingDevisId = null;
 let currentProjetId = null;
 
+function togglePw(id, btn) {
+    const i = document.getElementById(id), show = i.type === 'password';
+    i.type = show ? 'text' : 'password'; btn.classList.toggle('on', show);
+    btn.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+}
 function scrollToId(id) { document.getElementById(id).scrollIntoView({behavior:'smooth'}); }
 
 function showRegister() {
@@ -1566,8 +1631,6 @@ async function loadDashboard() {
             document.getElementById('marge').textContent = d.marge_connue ? eur(d.marge_brute_eur) : "—";
             document.getElementById('marge-hint').textContent = d.marge_connue ? "Sur coûts connus" : "Coûts à renseigner (Achats)";
             animateGauge(d.taux_marque_pct || 0, !!d.marge_connue);
-            document.getElementById('chip-chantiers').textContent = d.nombre_projets + (d.nombre_projets > 1 ? " chantiers en cours" : " chantier en cours");
-            document.getElementById('chip-devis').textContent = d.nombre_devis + (d.nombre_devis > 1 ? " devis" : " devis");
             const b = document.getElementById('retard-banner'), fr = d.factures_en_retard || {};
             if (fr.nombre > 0) {
                 document.getElementById('retard-text').textContent = fr.nombre + (fr.nombre > 1 ? " factures en retard" : " facture en retard") + " · " + eur(fr.montant_ttc) + (fr.libelle ? " (" + fr.libelle + ")" : "");
@@ -1821,14 +1884,13 @@ function renderChantierActif() {
     const aFacturer = ds.find(d => d.statut === 'SIGNE' && !d.numero_facture);
     const ph = actifPhoto[p.id_projet];
     el.innerHTML = '<div class="glass actif"><div class="actif-top">' +
-        '<div class="actif-photo" onclick="document.getElementById(\'actif-cam\').click()">' + (ph ? '<img src="' + esc(ph) + '" alt="">' : '<span class="cam">&#128247;</span>Ajouter une photo') + '</div>' +
+        '<div class="actif-photo" onclick="document.getElementById(\'actif-cam\').click()">' + (ph ? '<img src="' + esc(ph) + '" alt="">' : '<span class="cam">&#128247;</span>Photo') + '</div>' +
         '<div class="actif-info" onclick="openProjetModal(\'' + p.id_projet + '\',\'' + esc(p.nom_projet).replace(/'/g, "\\'") + '\')"><div class="actif-title">'+esc(p.client)+'<span class="chev">&rsaquo;</span></div>' +
         '<div class="actif-sub">' + esc(p.nom_projet) + (p.adresse ? " · " + esc(p.adresse) : "") + '</div></div></div>' +
         '<div class="actif-btns">' +
         '<button class="abtn wa" onclick="relancerChantier(\'wa\')"><span class="a-ico">&#128172;</span>WhatsApp</button>' +
         '<button class="abtn sign' + (aSigner ? '' : ' off') + '" onclick="signerChantier()"><span class="a-ico">&#9997;&#65039;</span>Signer sur écran</button>' +
         '<button class="abtn fac' + (aFacturer ? '' : ' off') + '" onclick="facturerChantier()"><span class="a-ico">&#129534;</span>Facturer</button>' +
-        '<button class="abtn abtn-photo" onclick="document.getElementById(\'actif-cam\').click()"><span class="a-ico">&#128247;</span>Prendre Photo</button>' +
         '</div><input type="file" id="actif-cam" accept="image/*" capture="environment" style="display:none" onchange="photoChantierActif(this)"></div>';
     if (ph === undefined) chargerPhotoActif(p.id_projet);
 }
