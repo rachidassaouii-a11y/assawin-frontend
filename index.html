@@ -738,7 +738,7 @@ input[type=range] { accent-color: #FFB547; background: transparent !important; b
 textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12px 14px; font: inherit; }
 
 .login-brand img.assawin-mark { height: 96px; width: auto; background: none; padding: 0; border-radius: 0; box-shadow: none; filter: drop-shadow(0 8px 18px rgba(0,0,0,.45)) drop-shadow(0 0 16px rgba(143,184,150,.3)); margin-bottom: 6px; }
-.byline { display: inline-flex; align-items: center; gap: 6px; } .login-brand .wordmark { font-size: 1.9rem; margin-top: 2px; }
+.byline { display: inline-flex; align-items: center; gap: 6px; } .login-brand .wordmark { font-size: 1.9rem; margin-top: 2px; text-transform: uppercase; letter-spacing: .22em; padding-left: .22em; background: linear-gradient(90deg, #C8D6C5, #8FA68C) !important; -webkit-background-clip: text !important; background-clip: text !important; }
 .byline-ico { width: 18px; height: 18px; border-radius: 5px; }
 
 /* Connexion épurée : un seul cadre fin, bouton vert sauge */
@@ -761,7 +761,7 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
 @keyframes aw-fade { from { opacity: 0; } to { opacity: 1; } }
 .login-brand img.assawin-mark { animation: aw-drop .15s .15s cubic-bezier(.6,0,.9,0) backwards, aw-shake .14s .3s ease-in-out forwards; }
 @keyframes aw-vanish { to { opacity: 0; visibility: hidden; } }
-.login-brand .wordmark { animation: aw-fade .12s .35s backwards, aw-beat 1.4s .4s 2, aw-vanish .001s 3.2s forwards; }
+.login-brand .wordmark { animation: aw-fade .12s .35s backwards, aw-beat .8s .4s 2, aw-vanish .001s 2s forwards; }
 #login-section, #to-register, #register-section, #to-login { animation: aw-fade .4s .5s ease-in backwards; }
 @media (prefers-reduced-motion: reduce) { .login-brand img.assawin-mark, .login-brand .wordmark, #login-section, #to-register, #register-section, #to-login { animation: none !important; } }
 </style>
