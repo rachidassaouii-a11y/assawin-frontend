@@ -994,7 +994,10 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
                 <div><label>Marge cible globale (%)</label><input type="number" id="devis-marge" value="30" /></div>
             </div>
             <div class="gamme-bar">
-                <div class="gb-t">Gamme des articles catalogue</div>
+                <div class="gb-t">Type de chantier</div>
+                <div class="gb-chips" id="type-chips"><button type="button" data-t="renovation" class="on" onclick="choisirTypeChantier('renovation')">Rénovation</button><button type="button" data-t="neuf" onclick="choisirTypeChantier('neuf')">Neuf / extension</button></div>
+                <div class="hint-line" id="type-hint" style="margin-bottom:6px"></div>
+                <div class="gb-t" style="margin-top:12px">Gamme des articles catalogue</div>
                 <div class="gb-chips" id="gamme-chips"><button type="button" data-g="eco" onclick="choisirGamme('eco')">Éco</button><button type="button" data-g="standard" class="on" onclick="choisirGamme('standard')">Standard</button><button type="button" data-g="premium" onclick="choisirGamme('premium')">Premium</button></div>
                 <div class="gb-t" style="margin-top:12px">Budget du client</div>
                 <div class="gb-row"><input type="number" inputmode="decimal" id="budget-cible" placeholder="Budget cible HT (€)" /><button type="button" class="mini-btn" onclick="ajusterDevisAuBudgetClient()">Ajuster au budget</button></div>
@@ -1804,11 +1807,14 @@ const CATALOGUE_REVETEMENTS_2026 = [
     { designation: "Terre cuite / tomettes", unite: "m²", taux_tva: 10, prix_gammes: { eco: 70, standard: 115, premium: 165 } },
     { designation: "Carreaux de ciment", unite: "m²", taux_tva: 10, prix_gammes: { eco: 70, standard: 110, premium: 150 } },
     { designation: "Béton ciré", unite: "m²", taux_tva: 10, prix_gammes: { eco: 105, standard: 145, premium: 195 } },
-    { designation: "Ragréage de sol", unite: "m²", taux_tva: 10, prix_gammes: { eco: 25, standard: 30, premium: 40 } }                  // grille 2026 : ~30 €/m²
+    { designation: "Ragréage de sol", unite: "m²", taux_tva: 10, lotNeuf: 2, prix_gammes: { eco: 25, standard: 30, premium: 40 } }                  // grille 2026 : ~30 €/m²
 ];
 const GAMME_LIB = { eco: "Éco", standard: "Standard", premium: "Premium" };
 let gammeDevis = "standard";
-const lotRevetements = () => LOTS[9];   // « LOT 10 Menuiseries intérieures, Sols & Peintures » : le lot « Revêtements & Finitions » n'existe pas dans l'application
+let typeChantier = "renovation";   // renovation | neuf
+/* Lot d'un article catalogue : revêtements = LOT 10 ; le ragréage suit le type de chantier (rénovation : préparation du support, LOT 10 ; neuf / extension : gros œuvre, LOT 03) */
+const lotCatalogue = (a, type) => (type || typeChantier) === "neuf" && a.lotNeuf !== undefined ? LOTS[a.lotNeuf] : LOTS[9];
+const lotRagreage = type => (type || typeChantier) === "neuf" ? LOTS[2] : LOTS[9];
 
 /* Import dans Articles : un article par revêtement (prix de vente = gamme Standard, TVA 10 %, « à valider »). Jamais de doublon, jamais de prix existant écrasé. */
 async function importerCatalogueRevetements() {
@@ -1833,7 +1839,7 @@ function choisirArticleCatalogue(id, idx) {
     if (idx === "") { delete b.dataset.catalogue; delete b.dataset.prixCat; return; }
     const a = CATALOGUE_REVETEMENTS_2026[+idx], set = (f, v) => { b.querySelector('[data-field="' + f + '"]').value = v; };
     if (!b.querySelector('[data-field="designation"]').value.trim()) set('designation', a.designation);   // les mots dictés sont conservés
-    set('unite', a.unite); set('taux_tva', a.taux_tva); fixerLot(b, lotRevetements());
+    set('unite', a.unite); set('taux_tva', a.taux_tva); fixerLot(b, lotCatalogue(a));
     b.dataset.catalogue = String(idx); appliquerGammeLigne(b, true); majRecapDevis();
 }
 function appliquerGammeLigne(b, avecMessage) {
@@ -1847,6 +1853,16 @@ function appliquerGammeLigne(b, avecMessage) {
     let h = b.querySelector('.cat-hint'); if (!h) { h = document.createElement('div'); h.className = 'cat-hint'; pi.insertAdjacentElement('afterend', h); }
     h.textContent = "Catalogue « " + a.designation + " » — " + GAMME_LIB[gammeDevis] + " " + formatMoney(a.prix_gammes[gammeDevis]) + " / " + a.unite + (protege ? " (prix conservé : " + (b.dataset.prixVerrouille === "1" ? "verrouillé" : "saisi à la main") + ")" : "") + " : à valider.";
     return !protege;
+}
+function choisirTypeChantier(t) {
+    const ancien = typeChantier; typeChantier = t;
+    document.querySelectorAll('#type-chips button').forEach(x => x.classList.toggle('on', x.dataset.t === t));
+    document.getElementById('type-hint').textContent = t === "neuf" ? "Neuf / extension : TVA 20 % en principe (10 % en rénovation d'un logement de plus de 2 ans) : à vérifier sur le devis." : "";
+    let n = 0;
+    document.querySelectorAll('#lignes-container .ligne-block').forEach(b => {   // seules les lignes de ragréage restées sur le lot par défaut changent ; un lot choisi à la main est conservé
+        if (/ragr[ée]age/i.test(b.querySelector('[data-field="designation"]').value) && lotDuBloc(b) === lotRagreage(ancien) && lotRagreage(ancien) !== lotRagreage(t)) { fixerLot(b, lotRagreage(t)); n++; }
+    });
+    majRecapDevis(); toast((t === "neuf" ? "Neuf / extension" : "Rénovation") + (n ? " : " + n + " ligne(s) de ragréage reclassée(s)" : ""));
 }
 function choisirGamme(g) {
     gammeDevis = g;
@@ -3295,17 +3311,18 @@ function detectClientFromTranscript(rawText) {
 }
 /* mots-clés → lot proposé (index dans LOTS) quand le lot n'est pas dicté */
 const VOICE_LOTS = [
-    [/démoli|demoli|dépose|depose|curage|piquage|évacuation|evacuation|benne/i, 1], [/maçonn|maconn|béton|beton|dalle|fondation|agglo|ferraill|terrassement|parpaing|coffrage|mini ?pelle|pelleteuse|minipelle/i, 2],
+    [/démoli|demoli|dépose|depose|curage|piquage|évacuation|evacuation|benne/i, 1], [/maçonn|maconn|béton|beton|dalle|fondation|agglo|ferraill|terrassement|parpaing|coffrage|mini ?pelle|pelleteuse|minipelle|chape/i, 2],
     [/charpente|couverture|toiture|zinguerie|gouttière|gouttiere|tuile/i, 3], [/enduit|façade|facade|ravalement/i, 4],
     [/fenêtre|fenetre|baie vitrée|baie vitree|volet|menuiserie ext|porte d'entrée|porte d'entree|porte-fenêtre/i, 5],
     [/isolation|placo|ba ?13|cloison|plâtre|platre|doublage|faux plafond|bande à joint|bandes à joints/i, 6],
     [/plomberie|sanitaire|\bwc\b|douche|lavabo|baignoire|chauffe-eau|robinet|évier|evier/i, 7],
     [/électric|electric|prise|interrupteur|vmc|chauffage|radiateur|clim|tableau élec|tableau elec|luminaire|point lumineux|consuel/i, 8],
-    [/carrelage|parquet|ragréage|ragreage|peinture|bloc-porte|porte intérieure|porte interieure|plinthe|faïence|faience|stratifié|stratifie/i, 9],
+    [/carrelage|parquet|peinture|bloc-porte|porte intérieure|porte interieure|plinthe|faïence|faience|stratifié|stratifie/i, 9],
     [/carport|vrd|nettoyage|remise des clés|remise des cles/i, 10]
 ];
 function lotFromPhrase(seg) {
     const m = /\blot\s*(\d{1,2})\b/i.exec(seg); if (m && LOTS[+m[1] - 1]) return LOTS[+m[1] - 1];
+    if (/ragr[ée]age/i.test(seg)) return lotRagreage();
     for (const [re, i] of VOICE_LOTS) if (re.test(seg)) return LOTS[i];
     return "";
 }
