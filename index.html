@@ -831,6 +831,14 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
 .gb-row { display:flex; gap:8px; align-items:center; } .gb-row input { flex:1; min-width:0; margin:0; }
 .cat-row { display:flex; gap:8px; align-items:center; margin-top:2px; } .cat-row select { flex:1; min-width:0; }
 .lock-btn { width:42px; height:42px; flex-shrink:0; border-radius:12px; border:1px solid rgba(92,158,154,.4); background:#0C1116; font-size:1.05rem; cursor:pointer; } .lock-btn.locked { background:rgba(16,163,143,.25); border-color:#10A38F; } .cat-hint { font-size:.72rem; color:#E8B93A; margin:4px 0 6px; }
+.hm-act-wide { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 12px; padding: 12px 6px; }
+#hud-lunettes-ar { position:fixed; inset:0; z-index:9999; background:#000; color:#10A38F; padding:18px 18px calc(18px + env(safe-area-inset-bottom)); flex-direction:column; justify-content:space-between; gap:14px; overflow:auto; font-family:system-ui,-apple-system,sans-serif; }
+.hud-top { display:flex; flex-direction:column; gap:10px; border-bottom:1px solid #17242A; padding-bottom:12px; } #hud-statut-ecoute { font-size:13px; letter-spacing:.06em; color:#5C9E9A; font-weight:700; }
+.hud-btns { display:flex; flex-wrap:wrap; gap:8px; } .hud-btns button { background:#0C1116; color:#E0E4E6; border:1px solid #286B72; border-radius:8px; padding:9px 12px; font-size:13px; font-weight:600; cursor:pointer; }
+.hud-bloc { border-left:4px solid #10A38F; padding-left:14px; } .hud-cote { border-left-color:#5C9E9A; }
+.hud-lib { font-size:12px; text-transform:uppercase; color:#5C9E9A; letter-spacing:.08em; } .hud-val { font-size:32px; line-height:1.15; font-weight:800; color:#10A38F; margin-top:4px; overflow-wrap:anywhere; }
+.hud-cote .hud-val { color:#5C9E9A; } .hud-prix { font-size:24px; } .hud-total { font-size:26px; color:#E0E4E6; }
+#hud-retour-vocal { font-size:14px; color:#5C9E9A; border-top:1px solid #17242A; padding-top:10px; min-height:22px; }
 .hm-titre-row { display:flex; justify-content:space-between; align-items:baseline; } .hm-titre-row a { font-size:.74rem; font-weight:700; color:#5C9E9A; cursor:pointer; }
 .hm-demo { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:9px 12px; border-radius:14px; border:1px dashed rgba(232,185,58,.55); background:rgba(232,185,58,.10); color:#F2C94C; font-size:.74rem; font-weight:700; margin:0 0 10px; }
 .hm-demo span { flex:1 1 150px; } .hm-demo button { background:none; border:1px solid rgba(232,185,58,.5); color:#F2C94C; border-radius:10px; padding:5px 10px; font-size:.72rem; font-weight:800; cursor:pointer; }
@@ -917,6 +925,7 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
             <button class="hm-act" id="tile-vocal" onclick="voiceDevis()"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Devis Vocal</button>
             <button class="hm-act" onclick="scanFacture()"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>Scan Facture</button>
             <button class="hm-act" onclick="ouvrirCreationRapide()"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>Nouveau Projet</button>
+            <button class="hm-act hm-act-wide" id="btn-quick-lunettes-ar" onclick="ouvrirModeLunettesAR()"><svg viewBox="0 0 24 24"><path d="M3 9h18M3 9l1.2 7a2 2 0 0 0 2 1.6h2.3a2 2 0 0 0 1.9-1.4L11 13a1.4 1.4 0 0 1 2 0l.6 3.2a2 2 0 0 0 1.9 1.4h2.3a2 2 0 0 0 2-1.6L21 9"/><path d="M3 9 2 7M21 9l1-2"/></svg>Lunettes AR</button>
         </div>
 
         <div class="hm-mic" id="mic-banner" style="display:none">
@@ -1295,6 +1304,23 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
     </div>
 </div>
 
+
+<section id="hud-lunettes-ar" aria-label="Mode lunettes AR" style="display:none">
+    <div class="hud-top">
+        <span id="hud-statut-ecoute">HUD MAINS LIBRES · ÉCOUTE ACTIVE</span>
+        <div class="hud-btns">
+            <button type="button" id="hud-btn-pause" onclick="hudBasculerPause()">Pause</button>
+            <button type="button" id="hud-btn-voix" onclick="hudBasculerVoix()">Voix : oui</button>
+            <button type="button" onclick="declencherImportPhotoHud()">Photo → Chantier</button>
+            <button type="button" onclick="fermerModeLunettesAR()">Quitter</button>
+        </div>
+    </div>
+    <div class="hud-bloc hud-cote"><div class="hud-lib">Cote / surface dictée</div><div id="hud-cote-surface" class="hud-val">En attente de dictée</div></div>
+    <div class="hud-bloc"><div class="hud-lib">Prix de la ligne</div><div id="hud-prix-ligne" class="hud-val hud-prix">— € HT</div></div>
+    <div class="hud-bloc"><div class="hud-lib">Total devis en cours</div><div id="hud-total-devis" class="hud-val hud-total">0,00 € HT · 0,00 € TTC</div></div>
+    <div id="hud-retour-vocal">Dictée continue prête (ex. : « 45 m2 de peinture murs à 38 euros »).</div>
+    <input type="file" id="hud-photo-input" accept="image/*" style="display:none" onchange="importerPhotoChantierActif(event)" />
+</section>
 <script>
 const API_URL = "https://assawin-backend.onrender.com";
 let token = null;
@@ -3374,6 +3400,20 @@ function previewDictee(parsed) {
     el.innerHTML = parsed.lignes.length ? parsed.lignes.map(l => "• " + esc(l.designation) + " — " + String(l.quantite).replace(".", ",") + " " + esc(l.unite) + " — " + (l.prixManuel === null ? '<b style="color:#E07A5F">prix à saisir</b>' : eur(l.prixManuel) + " HT")).join("<br>") +
         '<div style="margin-top:4px;color:#E8B93A">' + parsed.lignes.length + " ligne(s)" + (sans ? " · " + sans + " sans prix : à compléter" : "") + ". Lots proposés, à vérifier.</div>" : "Aucune ligne reconnue : précisez par exemple « carrelage 20 m² à 90 euros ».";
 }
+function creerLigneDictee(item) {
+    addLigne(item.lot || undefined);
+    const n = ligneCounter, b = document.getElementById("ligne-" + n); if (!b) return null;
+    b.dataset.voiceBatch = voiceBatch;
+    const set = (f, v) => { b.querySelector('[data-field="' + f + '"]').value = v; };
+    set('designation', item.designation); set('quantite', item.quantite); set('unite', item.unite);
+    if (item.lot) setLotOnLineBlock(b, item.lot);
+    setMode(n, "direct");
+    const prixInput = b.querySelector('[data-field="prix_manuel"]');
+    if (item.prixManuel !== null) prixInput.value = item.prixManuel;
+    else { prixInput.value = ""; prixInput.placeholder = "Prix à saisir"; prixInput.style.borderColor = "#E07A5F"; prixInput.addEventListener('input', () => { prixInput.style.borderColor = ""; }, { once: true }); }
+    recalc(n);
+    return n;
+}
 function applyParsedDictation(rawText, opts) {
     const cleanText = String(rawText || "").trim(); if (!cleanText) return 0;
     const clearExistingLines = !!(opts && opts.clearExistingLines);
@@ -3387,19 +3427,7 @@ function applyParsedDictation(rawText, opts) {
     if (titre && !titre.value.trim() && parsed.titreSuggere) titre.value = parsed.titreSuggere;
     if (clearExistingLines) document.querySelectorAll('#lignes-container .ligne-block[data-voice-batch="' + voiceBatch + '"]').forEach(b => b.remove());   // uniquement les lignes issues de cette dictée
     document.querySelectorAll('#lignes-container .ligne-block').forEach(b => { if (!b.dataset.voiceBatch && !b.querySelector('[data-field="designation"]').value.trim()) b.remove(); });   // ligne vide initiale
-    parsed.lignes.forEach(item => {
-        addLigne(item.lot || undefined);
-        const n = ligneCounter, b = document.getElementById("ligne-" + n); if (!b) return;
-        b.dataset.voiceBatch = voiceBatch;
-        const set = (f, v) => { b.querySelector('[data-field="' + f + '"]').value = v; };
-        set('designation', item.designation); set('quantite', item.quantite); set('unite', item.unite);
-        if (item.lot) setLotOnLineBlock(b, item.lot);
-        setMode(n, "direct");
-        const prixInput = b.querySelector('[data-field="prix_manuel"]');
-        if (item.prixManuel !== null) prixInput.value = item.prixManuel;
-        else { prixInput.value = ""; prixInput.placeholder = "Prix à saisir"; prixInput.style.borderColor = "#E07A5F"; prixInput.addEventListener('input', () => { prixInput.style.borderColor = ""; }, { once: true }); }
-        recalc(n);
-    });
+    parsed.lignes.forEach(item => creerLigneDictee(item));
     majRecapDevis();
     const sans = parsed.lignes.filter(l => l.prixManuel === null).length;
     toast(parsed.lignes.length ? (sans ? "Dictée ajoutée : " + sans + " ligne(s) sans prix dicté à compléter" : "Dictée ajoutée au devis") : "Aucune ligne reconnue");
@@ -3430,6 +3458,111 @@ function reparseVoiceTranscript() {
     const ta = document.getElementById("voice-transcript-text"), editedText = ((ta && ta.value) || "").trim(); if (!editedText) return;
     if (!voiceBatch) { lastVoiceTranscript = editedText; previewDictee(parseDictationIntoQuote(editedText)); return; }
     applyParsedDictation(editedText, { clearExistingLines: true });
+}
+
+/* ---------- Mode Lunettes AR : HUD mains libres (dictée continue → lignes du devis en cours) ---------- */
+let hudActif = false, hudRecog = null, hudPause = false, hudParle = false, hudVoix = true, hudWake = null, hudMicRefuse = false, hudDernier = { t: "", at: 0 }, hudLignes = 0;
+const hudFmt = n => String(Math.round(n * 100) / 100).replace(".", ",");
+const hudLibVoix = { "m²": "mètres carrés", "m³": "mètres cubes", "ml": "mètres linéaires", "u": "unités", "jour": "jours", "heure": "heures" };
+function hudMessage(t) { const e = document.getElementById('hud-retour-vocal'); if (e) e.textContent = t; }
+function hudStatut() { const e = document.getElementById('hud-statut-ecoute'); if (e) e.textContent = "HUD MAINS LIBRES · " + (hudMicRefuse ? "MICRO REFUSÉ" : hudPause ? "EN PAUSE" : "ÉCOUTE ACTIVE"); const b = document.getElementById('hud-btn-pause'); if (b) b.textContent = hudPause ? "Reprendre" : "Pause"; }
+function dire(texte) {
+    hudMessage("Voix : « " + texte + " »");
+    if (!hudVoix || !window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") return;
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texte); u.lang = "fr-FR"; hudParle = true; u.onend = u.onerror = () => setTimeout(() => { hudParle = false; }, 350); speechSynthesis.speak(u); } catch (e) { hudParle = false; }
+}
+/* Les trois blocs du HUD : cote dictée, prix de la ligne, total du devis en cours */
+function majHud(id) {
+    const blocs = Array.from(document.querySelectorAll('#lignes-container .ligne-block')).filter(b => b.querySelector('[data-field="designation"]').value.trim());
+    const b = id ? document.getElementById('ligne-' + id) : blocs[blocs.length - 1];
+    const cote = document.getElementById('hud-cote-surface'), prix = document.getElementById('hud-prix-ligne');
+    if (!b) { cote.textContent = "En attente de dictée"; prix.textContent = "— € HT"; }
+    else {
+        const q = parseFloat(b.querySelector('[data-field="quantite"]').value) || 1, u = b.querySelector('[data-field="unite"]').value, pu = prixUnitaireLigne(b);
+        cote.textContent = (u === "forfait" ? "Forfait" : hudFmt(q) + " " + u) + " — " + b.querySelector('[data-field="designation"]').value;
+        prix.textContent = pu > 0 ? "Prix unitaire : " + eur(round2(pu)) + " HT  |  Ligne : " + eur(round2(q * round2(pu))) + " HT" : "Prix à dicter (ex. « 38 euros »)";
+        prix.style.color = pu > 0 ? "" : "#E8B93A";
+    }
+    let ht = 0, tva = 0; const taux = new Set();
+    grouperParLot(collectLignes()).forEach(lot => lot.lignes.forEach(l => { const h = round2(l.quantite * l.prix_unitaire_ht); ht += h; tva += round2(h * l.taux_tva / 100); if (h > 0) taux.add(l.taux_tva); }));
+    document.getElementById('hud-total-devis').textContent = eur(round2(ht)) + " HT · " + eur(round2(round2(ht) + round2(tva))) + " TTC" + (taux.size === 1 ? " (TVA " + String([...taux][0]).replace(".", ",") + " %)" : taux.size > 1 ? " (TVA mixte)" : "");
+}
+async function ouvrirModeLunettesAR() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    hudActif = true; hudPause = false; hudMicRefuse = false; hudLignes = 0; voiceBatch = Date.now();
+    document.getElementById('hud-lunettes-ar').style.display = "flex";
+    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { hudWake = w; }).catch(() => {}); } catch (e) {}   // écran maintenu allumé
+    majHud(); hudStatut();
+    if (!SR) { hudMicRefuse = true; hudStatut(); hudMessage("Dictée indisponible sur ce navigateur : utilisez Chrome, ou quittez le HUD pour saisir à la main."); return; }
+    hudMessage("Dictée continue prête (ex. : « 45 m2 de peinture murs à 38 euros »)."); hudEcouter();
+}
+function hudEcouter() {
+    if (!hudActif || hudPause || hudMicRefuse) return;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition, r = hudRecog = new SR();
+    r.lang = "fr-FR"; r.continuous = true; r.interimResults = true;
+    r.onresult = e => {
+        if (hudParle) return;                                  // on n'écoute pas la voix de synthèse
+        let interim = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) { const res = e.results[i], t = res[0].transcript.trim(); if (res.isFinal) traiterPhraseHud(t); else interim += t + " "; }
+        if (interim.trim()) hudMessage("… " + interim.trim());
+    };
+    r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { hudMicRefuse = true; hudStatut(); hudMessage("Micro refusé : autorisez-le dans le navigateur, ou quittez le HUD pour saisir à la main."); } else if (e.error !== 'no-speech' && e.error !== 'aborted') signalerErreur('voix', 'HUD : ' + e.error, navigator.userAgent); };
+    r.onend = () => { if (hudRecog !== r) return; hudRecog = null; if (hudActif && !hudPause && !hudMicRefuse) setTimeout(hudEcouter, 250); };   // le navigateur coupe l'écoute : on la relance
+    try { r.start(); } catch (e) {}
+    hudStatut();
+}
+function traiterPhraseHud(texte) {
+    const t = String(texte || "").trim(); if (!t) return;
+    if (hudDernier.t === t && Date.now() - hudDernier.at < 2000) return; hudDernier = { t, at: Date.now() };   // doublons du navigateur
+    const n = normalizeForMatch(t), lignes = () => Array.from(document.querySelectorAll('#lignes-container .ligne-block')).filter(b => b.querySelector('[data-field="designation"]').value.trim());
+    if (/^(?:quitte|quitter|terminer|fin du hud|ferme le hud)/.test(n)) { fermerModeLunettesAR(true); return; }
+    if (/^(?:annule|annuler|supprime|supprimer|efface|effacer)\b/.test(n)) {
+        const l = lignes(); if (!l.length) { dire("Aucune ligne à annuler."); return; }
+        const b = l[l.length - 1], d = b.querySelector('[data-field="designation"]').value; b.remove(); hudLignes = Math.max(0, hudLignes - 1); majRecapDevis(); majHud(); dire("Ligne supprimée : " + d + "."); return;
+    }
+    const pm = /^(?:le |la )?(?:prix|tarif|à|a)?\s*(\d+(?:[.,]\d+)?)\s*(?:€|euros?)(?:\s*(?:ht|hors taxes?))?(?:\s+(?:le|du|par)\s*(?:m²|m2|m|ml|u|unité|unite|jour|heure|forfait))?\s*$/i.exec(t);
+    if (pm) {      // prix seul : s'applique à la dernière ligne, uniquement si elle n'a pas déjà de prix
+        const l = lignes(), b = l[l.length - 1]; if (!b) { dire("Aucune ligne à chiffrer."); return; }
+        if (prixUnitaireLigne(b) > 0) { dire("La dernière ligne a déjà un prix."); return; }
+        const id = +b.id.replace("ligne-", ""), pi = b.querySelector('[data-field="prix_manuel"]'); setMode(id, "direct"); pi.value = parseFrNumber(pm[1]); pi.style.borderColor = ""; b.dataset.prixSaisi = "1"; recalc(id);
+        majRecapDevis(); majHud(id); dire("Prix enregistré : " + hudFmt(parseFrNumber(pm[1])) + " euros hors taxes."); return;
+    }
+    const parsed = parseDictationIntoQuote(t);
+    if (!parsed.lignes.length) { hudMessage("Non compris : « " + t + " »"); dire("Je n'ai pas compris, répétez."); return; }
+    const titre = document.getElementById('devis-titre'); if (titre && !titre.value.trim() && parsed.titreSuggere) titre.value = parsed.titreSuggere;
+    document.querySelectorAll('#lignes-container .ligne-block').forEach(b => { if (!b.dataset.voiceBatch && !b.querySelector('[data-field="designation"]').value.trim()) b.remove(); });
+    const ids = parsed.lignes.map(it => creerLigneDictee(it)).filter(Boolean);
+    hudLignes += ids.length; majRecapDevis(); majHud(ids[ids.length - 1]);
+    const it = parsed.lignes[parsed.lignes.length - 1], libU = hudLibVoix[it.unite] || it.unite;
+    dire(ids.length > 1 ? ids.length + " lignes ajoutées." : "Ligne ajoutée : " + (it.unite === "forfait" ? "forfait " : hudFmt(it.quantite) + " " + libU + " de ") + it.designation.charAt(0).toLowerCase() + it.designation.slice(1) + (it.prixManuel === null ? ". Prix à dicter." : ", " + hudFmt(it.prixManuel) + " euros hors taxes."));
+}
+function hudBasculerPause() {
+    hudPause = !hudPause; hudStatut();
+    if (hudPause) { const r = hudRecog; hudRecog = null; try { r && r.stop(); } catch (e) {} } else hudEcouter();
+}
+function hudBasculerVoix() { hudVoix = !hudVoix; document.getElementById('hud-btn-voix').textContent = hudVoix ? "Voix : oui" : "Voix : non"; if (!hudVoix && window.speechSynthesis) speechSynthesis.cancel(); }
+function fermerModeLunettesAR(versDevis) {
+    hudActif = false; const r = hudRecog; hudRecog = null; try { r && r.stop(); } catch (e) {}
+    try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
+    try { hudWake && hudWake.release(); } catch (e) {} hudWake = null;
+    document.getElementById('hud-lunettes-ar').style.display = "none";
+    if (versDevis !== false && hudLignes > 0) { const n = hudLignes; showView('devis'); setTimeout(async () => { const f = document.getElementById('devis-form'); if (f && f.style.display !== "block") await toggleDevisForm(); majRecapDevis(); toast(n + " ligne(s) dans le devis : choisissez le projet, le titre et complétez les prix"); }, 200); }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && hudActif && !hudPause && !hudRecog) hudEcouter(); });
+/* Photo → chantier actif (réduite avant envoi) */
+function declencherImportPhotoHud() { document.getElementById('hud-photo-input').click(); }
+function reduirePhoto(file, max) {
+    return new Promise((res, rej) => { const fr = new FileReader(); fr.onerror = rej; fr.onload = () => { const im = new Image(); im.onerror = () => res(fr.result); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.8)); }; im.src = fr.result; }; fr.readAsDataURL(file); });
+}
+async function importerPhotoChantierActif(ev) {
+    const input = ev.target, f = input.files && input.files[0]; input.value = ""; if (!f) return;
+    const p = chantierActif(); if (!p) { dire("Aucun chantier actif : ouvrez un chantier depuis l'accueil."); return; }
+    try {
+        const img = await reduirePhoto(f, 1600);
+        const res = await fetch(API_URL + "/api/v1/photos/", { method: "POST", headers: authHeaders(), body: JSON.stringify({ projet_id: p.id_projet, image_base64: img }) });
+        if (!res.ok) { const d = await res.json().catch(() => ({})); dire("Photo refusée : " + (typeof d.detail === "string" ? d.detail : res.status)); return; }
+        actifPhoto[p.id_projet] = img; dire("Photo ajoutée au chantier " + (p.projet || p.nom_projet || "") + ".");
+    } catch (e) { dire("Erreur réseau, la photo n'a pas été envoyée."); }
 }
 
 async function chargerDevisPourModification(id_devis) {
