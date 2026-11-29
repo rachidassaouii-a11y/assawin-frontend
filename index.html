@@ -759,9 +759,10 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
 @keyframes aw-shake { 0% { transform: translateY(0); } 25% { transform: translateY(-8px); } 50% { transform: translateY(4px); } 75% { transform: translateY(-2px); } 100% { transform: translateY(0); } }
 @keyframes aw-beat { 0%, 60%, 100% { transform: scale(1); } 15% { transform: scale(1.08); text-shadow: 0 0 10px rgba(74,222,128,.55); } 30% { transform: scale(1); } 45% { transform: scale(1.05); text-shadow: 0 0 7px rgba(74,222,128,.4); } }
 @keyframes aw-fade { from { opacity: 0; } to { opacity: 1; } }
-.login-brand img.assawin-mark { animation: aw-drop .3s .3s cubic-bezier(.6,0,.9,0) backwards, aw-shake .2s .6s ease-in-out forwards; }
-.login-brand .wordmark { animation: aw-fade .3s .7s backwards, aw-beat 1.4s 1s infinite; }
-#login-section, #to-register, #register-section, #to-login { animation: aw-fade .5s .9s ease-in backwards; }
+.login-brand img.assawin-mark { animation: aw-drop .15s .15s cubic-bezier(.6,0,.9,0) backwards, aw-shake .14s .3s ease-in-out forwards; }
+@keyframes aw-vanish { to { opacity: 0; visibility: hidden; } }
+.login-brand .wordmark { animation: aw-fade .12s .35s backwards, aw-beat 1.4s .4s 2, aw-vanish .001s 3.2s forwards; }
+#login-section, #to-register, #register-section, #to-login { animation: aw-fade .4s .5s ease-in backwards; }
 @media (prefers-reduced-motion: reduce) { .login-brand img.assawin-mark, .login-brand .wordmark, #login-section, #to-register, #register-section, #to-login { animation: none !important; } }
 </style>
 </head>
@@ -2118,7 +2119,7 @@ function playLightSpeedImpactSound(travelDuration = 0.28) {
 (function () {
     try {
         if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        setTimeout(() => { try { const c = getAudioContext(); if (c && c.state === "running") playLightSpeedImpactSound(0.3); } catch (e) {} }, 300);
+        setTimeout(() => { try { const c = getAudioContext(); if (c && c.state === "running") playLightSpeedImpactSound(0.15); } catch (e) {} }, 150);
     } catch (e) {}
 })();
 
