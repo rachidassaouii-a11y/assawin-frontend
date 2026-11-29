@@ -751,6 +751,8 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
 .pw-eye.on { color: #A7F3D0; text-shadow: none; } .pw-eye.on::after { display: none; } .pw-eye.on .eye-open { display: none; } .pw-eye.on .eye-shut { display: block; }
 #login-section .btn-gold, #register-section .btn-gold { background: linear-gradient(135deg, #6EE7B7 0%, #2DD4BF 45%, #10B981 100%); color: #06241C; box-shadow: 0 8px 20px rgba(16,185,129,.25); height: 52px; border-radius: 14px; }
 #to-register a, #to-login a { color: #6EE7B7 !important; }
+.hdr-mark { height: 34px; width: 34px; border-radius: 9px; margin-right: 10px; vertical-align: middle; }
+#app-header .company-name, header .company-name { display: inline-block !important; background: linear-gradient(90deg,#A7F3D0,#2DD4BF); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 800; font-size: 1.25rem; vertical-align: middle; }
 </style>
 </head>
 <body>
@@ -758,11 +760,10 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
 
 <header>
     <div class="brand">
-        <img id="company-logo" src="" alt="" style="display:none">
+        <img class="hdr-mark" src="assawin-favicon.png" alt="">
         <span class="company-name" id="company-name">Assawin</span>
     </div>
     <div class="header-right">
-        <span class="byline"><img src="assawin-favicon.png" alt="" class="byline-ico">By Assawin</span>
         <button class="bell-btn" onclick="toggleNotifs()" aria-label="Notifications">
             &#128276;<span class="bell-dot" id="bell-dot"></span>
         </button>
@@ -1746,10 +1747,8 @@ async function loadCompany() {
 }
 function applyCompany() {
     const nom = (company && company.nom) || "Assawin", logo = company && company.logo_data;
-    const img = document.getElementById('company-logo'), label = document.getElementById('company-name');
-    if (logo) { img.src = logo; img.style.display = ""; label.style.display = "none"; }
-    else { img.style.display = "none"; label.textContent = nom; label.style.display = "block"; }
-    document.title = (company ? nom + " — " : "") + "Assawin";
+    /* L'en-tête reste aux couleurs d'Assawin : le logo de la société n'apparaît que sur les devis/factures (PDF) et dans l'onglet Entreprise. */
+    document.title = "Assawin";
     const c = company || {};
     const pv = document.getElementById('company-preview');
     if (pv) pv.innerHTML = (logo ? '<img class="pv" src="' + esc(logo) + '" alt="">' : '') + '<b>' + esc(((c.forme_juridique || "") + " " + (company ? c.nom : "")).trim() || "Aucune société") + '</b>' +
