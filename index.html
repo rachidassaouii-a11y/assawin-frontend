@@ -787,6 +787,25 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
 .av-val { text-align: center; font-size: 1.1rem; color: #A9BAC8; margin: 14px 0 4px; } .av-val b { font-size: 2.6rem; color: #fff; } #av-range { width: 100%; accent-color: #10A38F; height: 34px; } .av-rapide { justify-content: center; margin: 6px 0 10px; }
 .pl-l { flex: 1; min-width: 130px; font-size: .68rem; color: #A9BAC8; text-transform: uppercase; letter-spacing: .04em; } .pl-l input { margin-top: 4px; }
 .av-rapide { flex-wrap: nowrap !important; gap: 6px; } .av-rapide .mini-btn { flex: 1; padding: 10px 4px; }
+
+/* Devis & Facturation — forêt profonde / verre dépoli / sauge */
+#view-devfact { --df-surf: rgba(23,36,42,.78); --df-sauge: #286B72; --df-em: #10A38F; --df-soft: #5C9E9A; --df-txt: #E0E4E6; }
+.df-head { text-align: center; margin: 4px 0 14px; } .df-head img { width: 64px; height: 64px; border-radius: 16px; filter: drop-shadow(0 8px 18px rgba(0,0,0,.5)) drop-shadow(0 0 14px rgba(92,158,154,.35)); }
+.df-head h2 { margin: 10px 0 2px; font-size: 1.45rem; background: linear-gradient(90deg, #5C9E9A, #10A38F); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.df-sous { color: #E0E4E6; font-size: .95rem; } .df-ref { color: #5C9E9A; font-size: .78rem; margin-top: 3px; overflow-wrap: anywhere; }
+.df-card { background: var(--df-surf); border: 1px solid rgba(92,158,154,.35); border-radius: 22px; padding: 14px; margin-bottom: 14px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 10px 28px rgba(0,0,0,.35), inset 0 1px 1px rgba(255,255,255,.08); color: var(--df-txt); }
+.df-ct { font-weight: 700; color: #fff; margin-bottom: 8px; }
+.df-lot { padding: 8px 0; border-top: 1px solid rgba(224,228,230,.08); } .df-lot:first-of-type { border-top: 0; }
+.df-lot-l { display: flex; align-items: flex-start; gap: 9px; } .df-lot-t { font-size: .88rem; overflow-wrap: anywhere; } .df-lot-t b { color: #fff; white-space: nowrap; }
+.df-det { display: inline-block; margin: 2px 0 0 19px; font-size: .72rem; color: #5C9E9A; text-decoration: underline; cursor: pointer; }
+.df-lignes { margin: 6px 0 2px 19px; } .df-lg { display: flex; justify-content: space-between; gap: 8px; font-size: .74rem; color: #A9BAC8; padding: 3px 0; }
+.df-ind { text-align: center; color: #A9BAC8; font-size: .85rem; margin-top: 4px; }
+.df-anneau { position: relative; width: 210px; margin: 6px auto 0; } .df-anneau svg { width: 100%; display: block; }
+.df-centre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; } .df-centre b { font-size: 2rem; color: #fff; } .df-centre span { font-size: .8rem; color: #A9BAC8; }
+.df-leg { justify-content: center; margin: 2px 0 4px; }
+.df-bud { display: flex; justify-content: space-between; margin: 10px 4px 14px; } .df-bud small { display: block; color: #A9BAC8; font-size: .78rem; } .df-bud b { font-size: 1.15rem; color: #fff; }
+.df-btn { width: 100%; height: 54px; border: 0; border-radius: 16px; background: linear-gradient(135deg, #3DD6B5, #10A38F); color: #06241C; font-size: 1rem; font-weight: 800; box-shadow: 0 8px 22px rgba(16,163,143,.35); cursor: pointer; }
+.df-opt { margin-top: 14px; }
 </style>
 </head>
 <body>
@@ -970,6 +989,11 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
     <section class="view" id="view-suivi">
         <span class="back-link" onclick="showView('chantiers')">&lsaquo; Chantiers</span>
         <div id="suivi-body"><p style="color:var(--text-muted)">Chargement...</p></div>
+    </section>
+
+    <section class="view" id="view-devfact">
+        <span class="back-link" onclick="showView('devis')">&lsaquo; Devis</span>
+        <div id="devfact-body"><p style="color:var(--text-muted)">Chargement...</p></div>
     </section>
 
     <section class="view" id="view-articles">
@@ -2234,13 +2258,76 @@ async function enregistrerPlanning() {
     } catch (e) { toast(msgReseau(e)); }
 }
 
+
+/* ================= Devis & Facturation : détails du projet (anneau d'avancement coloré) ================= */
+let dfDet = null, dfSuivi = null;
+/* Anneau ouvert à 270° : segments d'avancement (terminé / en cours / restant) ; la marge brute est au centre. */
+function anneauFacturation(seg, taux) {
+    const r = 54, c = 2 * Math.PI * r, span = 0.75 * c;
+    const arcs = []; let off = 0;
+    if (seg) [["termine", seg.termine], ["en_cours", seg.en_cours], ["restant", seg.restant]].forEach(([k, v]) => {
+        const len = Math.max(0, v) / 100 * span; if (len < 0.1) return;
+        arcs.push('<circle cx="70" cy="70" r="' + r + '" fill="none" stroke="' + SV[k] + '" stroke-width="11" stroke-dasharray="' + len + ' ' + (c - len) + '" stroke-dashoffset="' + (-off) + '"/>'); off += len;
+    });
+    return '<div class="df-anneau"><svg viewBox="0 0 140 140"><g transform="rotate(135 70 70)"><circle cx="70" cy="70" r="' + r + '" fill="none" stroke="' + SV.piste + '" stroke-width="11" stroke-dasharray="' + span + ' ' + c + '"/>' + arcs.join("") + '</g></svg>' +
+        '<div class="df-centre"><b>' + (taux === null ? "—" : String(taux).replace(".", ",") + "%") + '</b><span>Marge Brute</span></div></div>';
+}
+async function ouvrirDevisFact(id) {
+    showView('devfact'); const body = document.getElementById('devfact-body'); body.innerHTML = '<p style="color:var(--text-muted)">Chargement...</p>';
+    try {
+        dfDet = await chargerDetailDevis(id); dfSuivi = null;
+        if (dfDet.id_projet) { try { const r = await fetch(API_URL + "/api/v1/suivi/" + dfDet.id_projet, { headers: authHeaders() }); if (r.ok) dfSuivi = await r.json(); } catch (e) {} }
+        rendreDevisFact();
+    } catch (e) { body.innerHTML = '<div class="alert-banner" style="display:flex"><span class="dot">!</span><span>' + esc(msgReseau(e)) + '</span></div>'; }
+}
+function rendreDevisFact() {
+    const d = dfDet, ca = d.total_ht;
+    let cout = 0; d.lots.forEach(l => l.lignes.forEach(x => { cout += Math.round((x.quantite || 0) * (x.debourse_sec_unitaire || 0) * 100) / 100; }));
+    cout = cout > 0 ? Math.round(cout * 100) / 100 : null;
+    const taux = cout !== null && ca > 0 ? Math.round((ca - cout) / ca * 1000) / 10 : null;
+    const pret = dfSuivi && dfSuivi.lots.length ? dfSuivi : null, seg = pret ? pret.segments : null;
+    const etatLot = nom => { const l = pret && pret.lots.find(x => x.nom_lot === nom); return l ? l.etat : null; };
+    const signe = d.statut === 'SIGNE' && !d.numero_facture, factured = !!d.numero_facture;
+    const lots = d.lots.map((lot, i) => {
+        const m = /^\s*LOT\s*(\d+)/i.exec(lot.nom_lot), num = String(m ? +m[1] : i + 1).padStart(2, "0"), nom = esc(lot.nom_lot.replace(/^\s*LOT\s*\d+\s*/i, "") || lot.nom_lot), e = etatLot(lot.nom_lot);
+        return '<div class="df-lot"><div class="df-lot-l"><span class="dot-l" style="background:' + (e ? SV[e] : "#5C9E9A") + '"></span><span class="df-lot-t">' + num + '. ' + nom + ' : <b>' + eur(lot.total_ht) + '</b></span></div>' +
+            '<a class="df-det" onclick="dfDetails(' + i + ')">(détails)</a><div class="df-lignes" id="df-l' + i + '" style="display:none">' +
+            lot.lignes.map(x => '<div class="df-lg"><span>' + esc(x.designation) + '</span><span>' + nbPdf(x.quantite) + ' ' + esc(x.unite) + ' × ' + eur(x.prix_unitaire_ht) + '</span></div>').join("") + '</div></div>';
+    }).join("") || '<p class="hint-line">Ce devis n\'a pas de lignes détaillées (devis historique).</p>';
+    document.getElementById('devfact-body').innerHTML =
+        '<div class="df-head"><img src="assawin-icon-192.png" alt="Assawin"><h2>Devis &amp; Facturation</h2><div class="df-sous">Détails du Projet</div>' +
+        '<div class="df-ref">' + esc([d.chantier && d.chantier.nom, d.numero_facture ? "Facture " + d.numero_facture : (d.numero_devis ? "Devis " + d.numero_devis : "")].filter(Boolean).join(" · ")) + '</div></div>' +
+        '<div class="df-card"><div class="df-ct">&#128161; Lots de Travaux</div>' + lots + '</div>' +
+        '<div class="df-ind">Indicateur de marge en direct</div>' + anneauFacturation(seg, taux) +
+        '<div class="sv-legende df-leg"><span><i style="background:' + SV.termine + '"></i>Terminé</span><span><i style="background:' + SV.en_cours + '"></i>En cours</span><span><i style="background:' + SV.retard + '"></i>Non entamé / retard</span></div>' +
+        (seg ? '<div class="hint-line" style="text-align:center">Avancement des travaux : ' + Math.round(pret.avancement_pct) + ' %</div>' : '<div class="hint-line" style="text-align:center">Avancement des travaux : disponible une fois le devis signé et les lots suivis.</div>') +
+        '<div class="df-bud"><div><small>CA Total</small><b>' + eur(ca) + '</b></div><div style="text-align:right"><small>Coûts</small><b>' + (cout === null ? "—" : eur(cout)) + '</b></div></div>' +
+        (cout === null ? '<div class="hint-line" style="text-align:center">Coûts à renseigner (déboursé sec des lignes du devis).</div>' : '') +
+        '<button class="btn df-btn" onclick="actionFacturation()">' + (signe || factured ? "Facturer / Générer PDF" : "Générer le PDF du devis") + '</button>' +
+        (factured ? '<div class="df-opt"><label>Catégorie de l\'opération</label><select id="fac-cat" onchange="majOptionsFacture(\'' + d.id_devis + '\')">' + [["SERVICES", "Prestation de services"], ["BIENS", "Livraison de biens"], ["MIXTE", "Biens et services"]].map(([v, l]) => '<option value="' + v + '"' + (d.categorie_operation === v ? ' selected' : '') + '>' + l + '</option>').join("") + '</select>' +
+            '<label style="display:flex;align-items:center;gap:10px;margin-top:8px"><input type="checkbox" id="fac-auto" style="width:auto;height:auto"' + (d.autoliquidation ? ' checked' : '') + ' onchange="majOptionsFacture(\'' + d.id_devis + '\')"> Sous-traitance : TVA autoliquidée par le client</label></div>' : '');
+}
+function dfDetails(i) { const e = document.getElementById('df-l' + i); e.style.display = e.style.display === "none" ? "block" : "none"; }
+async function actionFacturation() {
+    const d = dfDet;
+    if (d.numero_facture) { telechargerPdfDevis(d.id_devis, true); return; }
+    if (d.statut !== 'SIGNE') { telechargerPdfDevis(d.id_devis); return; }
+    if (!confirm("Transformer le devis " + (d.numero_devis || "") + " en facture ?")) return;
+    try {
+        const r = await fetch(API_URL + "/api/v1/devis/" + d.id_devis + "/facturer", { method: "PUT", headers: authHeaders() });
+        const j = await r.json().catch(() => ({})); if (!r.ok) { toast("Erreur : " + msgErreur(j, "facturation impossible", r.status)); return; }
+        toast("Facture " + j.numero_facture + " créée"); loadDashboard();
+        dfDet = await chargerDetailDevis(d.id_devis); rendreDevisFact(); telechargerPdfDevis(d.id_devis, true);
+    } catch (e) { toast(msgReseau(e)); }
+}
+
 function logout() { token = null; location.reload(); }
 
 /* ---------- Navigation entre vues ---------- */
 function showView(name) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById('view-' + name).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (name === 'suivi' ? 'chantiers' : name === 'articles' || name === 'admin' ? 'entreprise' : name)));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (name === 'devfact' ? 'devis' : name === 'suivi' ? 'chantiers' : name === 'articles' || name === 'admin' ? 'entreprise' : name)));
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (name === 'home') loadDashboard();
     if (name === 'chantiers') loadProjectsDetail();
@@ -2666,7 +2753,7 @@ function renderDevisList() {
         return '<div class="card devis-card"><div class="devis-header"><span class="devis-titre">' + esc((d.numero_devis ? "N° " + d.numero_devis + " · " : "") + (d.client || d.projet)) + '</span><span class="devis-montant">' + eur(d.total_ttc) + '</span></div>' +
             '<div style="color:var(--text-muted); font-size:0.78rem; margin-top:2px;">' + esc(d.reference) + (d.numero_facture ? " · Facture " + esc(d.numero_facture) : "") + (d.date ? " · " + new Date(d.date).toLocaleDateString("fr-FR") : "") + '</div>' +
             '<div style="margin:8px 0">' + badgeStatut(d.statut) + '</div>' +
-            '<div class="row-actions">' + '<button class="mini-btn" onclick="voirDevisDetail(\'' + d.id_devis + '\')">Détail</button><button class="mini-btn" onclick="telechargerPdfDevis(\'' + d.id_devis + '\')">PDF</button>' + (edit ? '<button class="mini-btn" onclick="chargerDevisPourModification(\'' + d.id_devis + '\')">Modifier</button>' : '') +
+            '<div class="row-actions">' + '<button class="mini-btn" onclick="ouvrirDevisFact(\'' + d.id_devis + '\')">Détail</button><button class="mini-btn" onclick="telechargerPdfDevis(\'' + d.id_devis + '\')">PDF</button>' + (edit ? '<button class="mini-btn" onclick="chargerDevisPourModification(\'' + d.id_devis + '\')">Modifier</button>' : '') +
             (d.statut === 'SIGNE' && !d.numero_facture ? '<button class="mini-btn" onclick="facturerDevis(\'' + d.id_devis + '\')">Facturer</button>' : '') + (d.numero_facture ? '<button class="mini-btn" onclick="telechargerPdfDevis(\'' + d.id_devis + '\', true)">Facture PDF</button>' : '') +
             (d.statut === 'ENVOYE' || d.statut === 'RETARD' ? '<button class="mini-btn" onclick="relancerDevis(\'' + d.id_devis + '\',\'wa\')">Relancer</button>' : '') +
             '<select class="mini-btn" onchange="setStatut(\'' + d.id_devis + '\', this.value)" aria-label="Statut">' + opts + '</select>' +
