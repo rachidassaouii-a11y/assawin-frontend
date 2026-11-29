@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Assawin</title>
+<link rel="icon" type="image/png" href="assawin-favicon.png">
+<link rel="apple-touch-icon" href="assawin-icon-192.png">
 <meta name="theme-color" content="#FBF9F5">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
@@ -734,6 +736,10 @@ input[type=range] { accent-color: #FFB547; background: transparent !important; b
 .switch input:checked + i { background: rgba(44,229,154,.55); border-color: #2CE59A; box-shadow: 0 0 14px rgba(44,229,154,.45); }
 .switch input:checked + i::before { transform: translateX(22px); }
 textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12px 14px; font: inherit; }
+
+.login-brand img.assawin-mark { height: 96px; width: auto; background: none; padding: 0; border-radius: 0; box-shadow: none; filter: drop-shadow(0 8px 18px rgba(0,0,0,.45)) drop-shadow(0 0 16px rgba(143,184,150,.3)); margin-bottom: 6px; }
+.byline { display: inline-flex; align-items: center; gap: 6px; } .login-brand .wordmark { font-size: 1.9rem; margin-top: 2px; }
+.byline-ico { width: 18px; height: 18px; border-radius: 5px; }
 </style>
 </head>
 <body>
@@ -745,7 +751,7 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
         <span class="company-name" id="company-name">Assawin</span>
     </div>
     <div class="header-right">
-        <span class="byline">By Assawin</span>
+        <span class="byline"><img src="assawin-favicon.png" alt="" class="byline-ico">By Assawin</span>
         <button class="bell-btn" onclick="toggleNotifs()" aria-label="Notifications">
             &#128276;<span class="bell-dot" id="bell-dot"></span>
         </button>
@@ -759,7 +765,7 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
         <div id="notif-list"><p style="color:var(--text-muted); font-size:0.85rem;">Chargement...</p></div>
     </div>
 
-    <div class="login-brand" id="login-brand"><div class="wordmark">Assawin</div><div>Devis, chantiers et marges du BTP</div></div>
+    <div class="login-brand" id="login-brand"><img class="assawin-mark" src="assawin-logo.png" alt="Assawin"><div class="wordmark">Assawin</div><div>Devis, chantiers et marges du BTP</div></div>
     <div class="card form-card" id="login-section" style="display:block; max-width:360px; margin:40px auto;">
         <input type="email" id="login-email" placeholder="Email" autocomplete="username" />
         <div class="pw-wrap"><input type="password" id="login-password" placeholder="Mot de passe" autocomplete="current-password" /><button type="button" class="pw-eye" onclick="togglePw('login-password',this)" aria-label="Afficher le mot de passe">&#128065;</button></div>
