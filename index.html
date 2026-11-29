@@ -264,6 +264,8 @@ body { padding-bottom: 110px; }
 /* ---- Copilote vocal ---- */
 .voice-bar { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
 .mic-btn { width: 46px; height: 46px; border-radius: 50%; border: none; background: linear-gradient(135deg, #F5A524, #E8890C); color: #2B1700; font-size: 1.2rem; cursor: pointer; flex-shrink: 0; box-shadow: 0 6px 16px rgba(232,137,12,0.35); transition: transform .15s; }
+.mic-btn.paused { background: linear-gradient(135deg, #10A38F, #286B72); color:#fff; }
+.voice-stop { border:1px solid rgba(255,107,94,.6); background: rgba(217,48,37,.18); color:#ff8a7f; border-radius:12px; padding:8px 12px; font-weight:700; font-size:.8rem; cursor:pointer; flex-shrink:0; }
 .mic-btn.on { background: linear-gradient(135deg, #FF6B5E, #D93025); color: #fff; animation: pulse 1.2s infinite; }
 @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(217,48,37,0.35); } 50% { box-shadow: 0 0 0 12px rgba(217,48,37,0); } }
 .voice-text { flex: 1; min-width: 0; }
@@ -917,6 +919,7 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
                 <div class="voice-sub" id="voice-sub">Dictez votre devis…</div>
                 <canvas id="wave"></canvas>
             </div>
+            <button class="voice-stop" id="voice-stop" onclick="stopDictation()" style="display:none" aria-label="Terminer la dictée">&#9632; Fin</button>
             <button class="voice-use" id="voice-use" onclick="useTranscript()">&rarr; Devis</button>
         </div>
 
@@ -2910,27 +2913,56 @@ async function importSts() {
 })();
 
 /* ---------- Dictée vocale (Web Speech API, Chrome/Android) ---------- */
+let dictEtat = "idle", dictBase = "", dictFin = null;   // idle | rec | pause
+function majBoutonsDictee() {
+    const btn = document.getElementById('mic-btn'), fin = document.getElementById('voice-stop');
+    if (!btn) return;
+    btn.classList.toggle('on', dictEtat === 'rec'); btn.classList.toggle('paused', dictEtat === 'pause');
+    btn.innerHTML = dictEtat === 'rec' ? "&#10074;&#10074;" : dictEtat === 'pause' ? "&#9654;" : "&#127908;";
+    btn.setAttribute('aria-label', dictEtat === 'rec' ? "Mettre en pause" : dictEtat === 'pause' ? "Reprendre" : "Dicter");
+    if (fin) fin.style.display = dictEtat === 'idle' ? "none" : "";
+}
+function segmentDictee() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition, sub = document.getElementById('voice-sub');
+    const r = recog = new SR(); r.lang = "fr-FR"; r.interimResults = true; r.continuous = true;
+    r.onstart = () => { sub.textContent = transcript || "Je vous écoute…"; };
+    r.onresult = e => {
+        let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + " ";
+        transcript = (dictBase + " " + t).trim(); sub.textContent = transcript || "Je vous écoute…";
+    };
+    r.onerror = e => {
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { dictEtat = "idle"; majBoutonsDictee(); document.getElementById('voice-bar').style.display = "none"; document.getElementById('mic-banner').style.display = "flex"; }
+        if (e.error !== 'no-speech' && e.error !== 'aborted') signalerErreur('voix', 'Reconnaissance vocale : ' + e.error, navigator.userAgent);
+        sub.textContent = e.error === "not-allowed" ? "Micro refusé : autorisez-le dans le navigateur." : (e.error === 'no-speech' || e.error === 'aborted') ? sub.textContent : "Dictée interrompue (" + e.error + ").";
+    };
+    r.onend = () => {
+        if (recog !== r) return;
+        recog = null;
+        if (dictEtat === 'rec') { try { segmentDictee(); return; } catch (_) { dictEtat = "idle"; } }   // coupure naturelle du navigateur : on enchaîne
+        if (dictEtat === 'pause') { dictBase = transcript; sub.textContent = (transcript ? transcript + " " : "") + "— en pause"; majBoutonsDictee(); return; }
+        terminerDictee();
+    };
+    r.start();
+}
+function terminerDictee() {
+    const sub = document.getElementById('voice-sub'), use = document.getElementById('voice-use');
+    dictEtat = "idle"; majBoutonsDictee();
+    if (transcript) { sub.textContent = transcript; use.style.display = "block"; if (typeof dictFin === "function") dictFin(); }
+    else { sub.textContent = "Rien entendu. Réessayez."; setTimeout(() => { if (dictEtat === 'idle') document.getElementById('voice-bar').style.display = "none"; }, 2500); }
+}
 function toggleDictation(onEnd) {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { toast("Dictée indisponible sur ce navigateur : utilisez Chrome."); signalerErreur("voix", "Reconnaissance vocale indisponible sur ce navigateur", navigator.userAgent); return; }
-    const btn = document.getElementById('mic-btn'), sub = document.getElementById('voice-sub'), use = document.getElementById('voice-use');
-    if (recog) { recog.stop(); return; }
+    if (dictEtat === 'rec') { dictEtat = "pause"; majBoutonsDictee(); if (recog) recog.stop(); else { dictBase = transcript; majBoutonsDictee(); } return; }   // pause
+    if (dictEtat === 'pause') { dictEtat = "rec"; majBoutonsDictee(); segmentDictee(); return; }                                                            // reprise
     document.getElementById('voice-bar').style.display = ""; document.getElementById('mic-banner').style.display = "none";
-    recog = new SR(); recog.lang = "fr-FR"; recog.interimResults = true; recog.continuous = true;
-    transcript = ""; use.style.display = "none";
-    recog.onstart = () => { btn.classList.add('on'); sub.textContent = "Je vous écoute…"; };
-    recog.onresult = e => {
-        let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + " ";
-        transcript = t.trim(); sub.textContent = transcript || "Je vous écoute…";
-    };
-    recog.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { document.getElementById('voice-bar').style.display = "none"; document.getElementById('mic-banner').style.display = "flex"; } if (e.error !== 'no-speech' && e.error !== 'aborted') signalerErreur('voix', 'Reconnaissance vocale : ' + e.error, navigator.userAgent); sub.textContent = e.error === "not-allowed" ? "Micro refusé : autorisez-le dans le navigateur." : "Dictée interrompue (" + e.error + ")."; };
-    recog.onend = () => {
-        btn.classList.remove('on'); recog = null;
-        if (!transcript) setTimeout(() => { if (!recog) document.getElementById('voice-bar').style.display = "none"; }, 2500);
-        if (transcript) { use.style.display = "block"; if (typeof onEnd === "function") onEnd(); }
-        else if (sub.textContent === "Je vous écoute…") sub.textContent = "Rien entendu. Réessayez.";
-    };
-    recog.start();
+    transcript = ""; dictBase = ""; dictFin = onEnd; document.getElementById('voice-use').style.display = "none";
+    dictEtat = "rec"; majBoutonsDictee(); segmentDictee();
+}
+function stopDictation() {   // bouton « Fin »
+    if (dictEtat === 'idle') return;
+    if (dictEtat === 'rec' && recog) { dictEtat = "idle"; const r = recog; recog = null; try { r.stop(); } catch (_) {} terminerDictee(); return; }
+    terminerDictee();
 }
 function voiceDevis() { showView('home'); toggleDictation(); }
 async function useTranscript() {
