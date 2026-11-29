@@ -146,7 +146,13 @@ input[type=range] { width: 100%; accent-color: var(--gold); }
 .notif-date { color: var(--text-muted); font-size: 0.68rem; margin-top: 2px; }
 
 #status, #auth-status, #proj-status, #devis-status { text-align: center; color: var(--text-muted); font-size: 0.85rem; min-height: 1.3rem; margin-top: 6px; }
-#app, #register-section, #project-form, #devis-form, #notif-panel { display: none; }
+#app, #register-section, #project-form, #devis-form, #notif-panel, #client-form { display: none; }
+#client-status { text-align: center; color: var(--text-muted); font-size: 0.85rem; min-height: 1.3rem; margin-top: 6px; }
+.client-sub { color: var(--text-muted); font-size: 0.75rem; margin-top: 2px; }
+.badge-type { background: rgba(212,175,55,0.12); color: var(--gold); border: 1px solid var(--border-color); }
+.btn-danger { background: rgba(239,68,68,0.12); color: var(--red); border: 1px solid rgba(239,68,68,0.4); }
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.client-link { color: var(--gold); text-decoration: none; }
 
 .nav-bottom {
     position: fixed; bottom: 0; left: 0; right: 0;
@@ -237,6 +243,8 @@ input[type=range] { width: 100%; accent-color: var(--gold); }
         <div class="card form-card" id="project-form">
             <label>Nom du projet</label>
             <input type="text" id="proj-nom" placeholder="Ex: Rénovation Saint-Ouen" />
+            <label>Client</label>
+            <select id="proj-client"><option value="">— Aucun client —</option></select>
             <label>Adresse</label>
             <input type="text" id="proj-adresse" placeholder="Ex: Paris 15e" />
             <div class="row2">
@@ -267,6 +275,31 @@ input[type=range] { width: 100%; accent-color: var(--gold); }
             <div id="devis-status"></div>
         </div>
 
+        <div class="section-title" id="clients-title">Mes clients <span class="link" onclick="toggleClientForm()">+ Ajouter</span></div>
+
+        <div class="card form-card" id="client-form">
+            <label>Nom / Raison sociale</label>
+            <input type="text" id="cli-nom" placeholder="Ex: Mme Delaine" />
+            <label>Type</label>
+            <select id="cli-type">
+                <option value="particulier">Particulier</option>
+                <option value="professionnel">Professionnel</option>
+                <option value="public">Collectivité / client public</option>
+            </select>
+            <div class="row2">
+                <div><label>Téléphone</label><input type="tel" id="cli-tel" placeholder="06 ..." /></div>
+                <div><label>Email</label><input type="email" id="cli-email" placeholder="nom@mail.fr" /></div>
+            </div>
+            <label>Adresse</label>
+            <input type="text" id="cli-adresse" placeholder="Adresse du client" />
+            <label>SIRET (optionnel)</label>
+            <input type="text" id="cli-siret" placeholder="Professionnels uniquement" />
+            <button class="btn btn-gold" id="btn-save-client" onclick="saveClient()">Enregistrer le client</button>
+            <button class="btn btn-secondary" onclick="toggleClientForm(false)" style="margin-top:6px">Annuler</button>
+            <div id="client-status"></div>
+        </div>
+        <div id="clients-list"><p style="color:var(--text-muted); font-size:0.85rem;">Chargement...</p></div>
+
         <div class="section-title">Mes chantiers <span class="link" onclick="loadProjectsDetail()">Actualiser</span></div>
         <div id="projets-list"><p style="color:var(--text-muted); font-size:0.85rem;">Chargement...</p></div>
 
@@ -278,11 +311,27 @@ input[type=range] { width: 100%; accent-color: var(--gold); }
 
 <nav class="nav-bottom" id="nav-bottom" style="display:none">
     <button class="nav-btn active" onclick="scrollToId('app')">Accueil</button>
+    <button class="nav-btn" onclick="scrollToId('clients-title')">Clients</button>
     <button class="nav-btn" onclick="scrollToId('projets-list')">Chantiers</button>
     <button class="nav-btn" onclick="toggleDevisForm()">Créer</button>
     <button class="nav-btn" onclick="scrollToId('devis-list')">Pilotage</button>
     <button class="nav-btn" onclick="toggleNotifs()">Compte</button>
 </nav>
+
+<div class="modal-overlay" id="client-modal">
+    <div class="modal-sheet">
+        <div class="modal-header">
+            <span style="font-weight:800; font-size:1.1rem; color:var(--text-main);" id="client-modal-titre">Client</span>
+            <button class="modal-close" onclick="closeClientModal()">&#10005;</button>
+        </div>
+        <div id="client-modal-content">Chargement...</div>
+        <div class="btn-row">
+            <button class="btn btn-secondary" onclick="editClient()">Modifier</button>
+            <button class="btn btn-danger" onclick="deleteClient()">Supprimer</button>
+        </div>
+        <div id="client-modal-status" style="text-align:center; color:var(--text-muted); font-size:0.8rem; margin-top:8px;"></div>
+    </div>
+</div>
 
 <div class="modal-overlay" id="projet-modal">
     <div class="modal-sheet">
@@ -343,7 +392,7 @@ function showLogin() {
 function toggleProjectForm() {
     const el = document.getElementById('project-form');
     el.style.display = el.style.display === "block" ? "none" : "block";
-    if (el.style.display === "block") el.scrollIntoView({behavior:'smooth'});
+    if (el.style.display === "block") { loadClients(); el.scrollIntoView({behavior:'smooth'}); }
 }
 async function toggleDevisForm() {
     const el = document.getElementById('devis-form');
@@ -417,6 +466,7 @@ async function login() {
         document.getElementById('nav-bottom').style.display = "flex";
         document.getElementById('greeting').textContent = "Bonjour " + email.split('@')[0];
         loadDashboard();
+        loadClients();
         loadProjectsDetail();
         loadDevisList();
         loadNotifications();
@@ -458,7 +508,7 @@ async function createProject() {
     try {
         const res = await fetch(API_URL + "/api/v1/projets/", {
             method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-            body: JSON.stringify({ nom_projet, budget_initial_ht, marge_cible_pct, statut: "EN_COURS", description: description || null, adresse: adresse || null })
+            body: JSON.stringify({ nom_projet, budget_initial_ht, marge_cible_pct, statut: "EN_COURS", description: description || null, adresse: adresse || null, client_id: document.getElementById('proj-client').value || null })
         });
         const data = await res.json();
         if (!res.ok) { statusDiv.textContent = "Erreur : " + (data.detail || res.status); return; }
@@ -470,6 +520,156 @@ async function createProject() {
         loadProjectsDetail();
         loadNotifications();
     } catch (err) { statusDiv.textContent = "Erreur réseau : " + err.message; }
+}
+
+/* ===== CLIENTS ===== */
+let cachedClients = [];
+let editingClientId = null;
+let currentClientId = null;
+const TYPES_CLIENT = { particulier: "Particulier", professionnel: "Professionnel", public: "Client public" };
+
+function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function authHeaders() { return { "Content-Type": "application/json", "Authorization": "Bearer " + token }; }
+
+async function loadClients() {
+    const container = document.getElementById('clients-list');
+    try {
+        const res = await fetch(API_URL + "/api/v1/clients/", { headers: authHeaders() });
+        const data = await res.json();
+        if (!res.ok) { container.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem;'>Erreur de chargement.</p>"; return; }
+        cachedClients = data;
+        renderClients();
+        refreshClientSelect();
+    } catch (err) {
+        container.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem;'>Erreur réseau.</p>";
+    }
+}
+function renderClients() {
+    const container = document.getElementById('clients-list');
+    if (!cachedClients.length) {
+        container.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem;'>Aucun client pour l'instant.</p>";
+        return;
+    }
+    container.innerHTML = cachedClients.map(c => {
+        const initiale = (c.nom || "?").charAt(0).toUpperCase();
+        return '<div class="card projet-card" onclick="openClientModal(\'' + esc(c.id) + '\')">' +
+            '<div class="projet-thumb">' + esc(initiale) + '</div>' +
+            '<div class="projet-info">' +
+            '<div class="projet-nom">' + esc(c.nom) + '</div>' +
+            '<div class="client-sub">' + esc(c.telephone || c.email || 'Coordonnées non renseignées') + '</div>' +
+            '<span class="badge badge-type">' + esc(TYPES_CLIENT[c.type_client] || c.type_client) + '</span>' +
+            (c.numero_client ? ' <span class="projet-budget">' + esc(c.numero_client) + '</span>' : '') +
+            '</div></div>';
+    }).join("");
+}
+function refreshClientSelect() {
+    const select = document.getElementById('proj-client');
+    if (!select) return;
+    const actuel = select.value;
+    select.innerHTML = '<option value="">— Aucun client —</option>' +
+        cachedClients.map(c => '<option value="' + esc(c.id) + '">' + esc(c.nom) + '</option>').join("");
+    select.value = actuel;
+}
+function resetClientForm() {
+    editingClientId = null;
+    ['cli-nom', 'cli-tel', 'cli-email', 'cli-adresse', 'cli-siret'].forEach(id => document.getElementById(id).value = "");
+    document.getElementById('cli-type').value = "particulier";
+    document.getElementById('btn-save-client').textContent = "Enregistrer le client";
+    document.getElementById('client-status').textContent = "";
+}
+function toggleClientForm(force) {
+    const el = document.getElementById('client-form');
+    const willShow = typeof force === "boolean" ? force : el.style.display !== "block";
+    el.style.display = willShow ? "block" : "none";
+    if (willShow) { if (!editingClientId) resetClientForm(); el.scrollIntoView({behavior:'smooth'}); }
+    else resetClientForm();
+}
+async function saveClient() {
+    const nom = document.getElementById('cli-nom').value.trim();
+    const statusDiv = document.getElementById('client-status');
+    if (!nom) { statusDiv.textContent = "Le nom du client est obligatoire."; return; }
+    const val = id => document.getElementById(id).value.trim() || null;
+    const body = {
+        nom, type_client: document.getElementById('cli-type').value,
+        telephone: val('cli-tel'), email: val('cli-email'), adresse: val('cli-adresse'), siret: val('cli-siret')
+    };
+    const modif = !!editingClientId;
+    statusDiv.textContent = "Enregistrement...";
+    try {
+        const res = await fetch(API_URL + "/api/v1/clients/" + (modif ? editingClientId : ""), {
+            method: modif ? "PUT" : "POST", headers: authHeaders(), body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            const d = Array.isArray(data.detail) ? "vérifie les champs (email invalide ?)" : (data.detail || res.status);
+            statusDiv.textContent = "Erreur : " + d; return;
+        }
+        statusDiv.textContent = modif ? "Client modifié !" : "Client créé !";
+        const id = modif ? editingClientId : null;
+        editingClientId = null;
+        await loadClients();
+        setTimeout(() => toggleClientForm(false), 600);
+        if (id && currentClientId === id) openClientModal(id);
+    } catch (err) { statusDiv.textContent = "Erreur réseau : " + err.message; }
+}
+async function openClientModal(id) {
+    currentClientId = id;
+    const c = cachedClients.find(x => x.id === id);
+    document.getElementById('client-modal-titre').textContent = c ? c.nom : "Client";
+    document.getElementById('client-modal-status').textContent = "";
+    const el = document.getElementById('client-modal-content');
+    el.innerHTML = "Chargement...";
+    document.getElementById('client-modal').classList.add('open');
+    try {
+        const res = await fetch(API_URL + "/api/v1/clients/" + id + "/detail", { headers: authHeaders() });
+        const d = await res.json();
+        if (!res.ok) { el.innerHTML = "Erreur de chargement."; return; }
+        const tel = d.telephone ? '<a class="client-link" href="tel:' + esc(d.telephone.replace(/\s/g, '')) + '">' + esc(d.telephone) + '</a>' : '—';
+        const mail = d.email ? '<a class="client-link" href="mailto:' + esc(d.email) + '">' + esc(d.email) + '</a>' : '—';
+        el.innerHTML =
+            '<div class="result-line"><span>N° client</span><span>' + esc(d.numero_client || '—') + '</span></div>' +
+            '<div class="result-line"><span>Type</span><span>' + esc(TYPES_CLIENT[d.type_client] || d.type_client) + '</span></div>' +
+            '<div class="result-line"><span>Téléphone</span><span>' + tel + '</span></div>' +
+            '<div class="result-line"><span>Email</span><span>' + mail + '</span></div>' +
+            '<div class="result-line"><span>Adresse</span><span>' + esc(d.adresse || '—') + '</span></div>' +
+            (d.siret ? '<div class="result-line"><span>SIRET</span><span>' + esc(d.siret) + '</span></div>' : '') +
+            '<div class="result-line"><span>Projets</span><span>' + d.nombre_projets + '</span></div>' +
+            '<div class="result-line"><span>Devis</span><span>' + d.nombre_devis + '</span></div>' +
+            '<div class="result-line total"><span>CA total HT</span><span>' + formatMoney(d.ca_total) + '</span></div>';
+    } catch (err) { el.innerHTML = "Erreur réseau."; }
+}
+function closeClientModal() {
+    document.getElementById('client-modal').classList.remove('open');
+    currentClientId = null;
+}
+function editClient() {
+    const c = cachedClients.find(x => x.id === currentClientId);
+    if (!c) return;
+    const id = c.id;
+    closeClientModal();
+    toggleClientForm(true);
+    editingClientId = id;
+    document.getElementById('cli-nom').value = c.nom || "";
+    document.getElementById('cli-type').value = c.type_client || "particulier";
+    document.getElementById('cli-tel').value = c.telephone || "";
+    document.getElementById('cli-email').value = c.email || "";
+    document.getElementById('cli-adresse').value = c.adresse || "";
+    document.getElementById('cli-siret').value = c.siret || "";
+    document.getElementById('btn-save-client').textContent = "Enregistrer les modifications";
+}
+async function deleteClient() {
+    const c = cachedClients.find(x => x.id === currentClientId);
+    if (!c) return;
+    if (!confirm("Supprimer le client « " + c.nom + " » ?")) return;
+    const st = document.getElementById('client-modal-status');
+    try {
+        const res = await fetch(API_URL + "/api/v1/clients/" + c.id, { method: "DELETE", headers: authHeaders() });
+        if (!res.ok) { const d = await res.json().catch(() => ({})); st.textContent = "Erreur : " + (d.detail || res.status); return; }
+        closeClientModal();
+        loadClients(); loadProjectsDetail();
+    } catch (err) { st.textContent = "Erreur réseau : " + err.message; }
 }
 
 async function loadProjectsDetail() {
