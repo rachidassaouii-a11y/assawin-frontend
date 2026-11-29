@@ -823,7 +823,14 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
 .hm-mic { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 9px 12px; margin-bottom: 12px; border-radius: 14px; background: rgba(23,36,42,.7); border: 1px solid rgba(232,185,58,.45); color: #E0E4E6; font-size: .78rem; }
 .hm-mic span { flex: 1 1 100%; } .hm-x { margin-left: auto; background: none; border: 0; color: #A9BAC8; font-size: 1.3rem; line-height: 1; }
 .unit-chips { display:flex; gap:6px; flex-wrap:wrap; margin:-2px 0 8px; } .unit-chips button { background:rgba(92,158,154,.16); color:#9FD0CC; border:1px solid rgba(92,158,154,.4); border-radius:999px; padding:3px 11px; font-size:.74rem; font-weight:700; cursor:pointer; }
-.sep-btn { margin:10px 0 4px; display:block; } .cat-hint { font-size:.72rem; color:#E8B93A; margin:4px 0 6px; }
+.sep-btn { margin:10px 0 4px; display:block; }
+.gamme-bar { background:rgba(23,36,42,.78); border:1px solid rgba(92,158,154,.32); border-radius:16px; padding:12px; margin:6px 0 12px; color:#E0E4E6; }
+.gb-t { font-size:.72rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:#5C9E9A; margin-bottom:6px; }
+.gb-chips { display:flex; gap:8px; } .gb-chips button { flex:1; padding:9px 6px; border-radius:12px; border:1px solid rgba(92,158,154,.4); background:#0C1116; color:#9FD0CC; font-weight:800; font-size:.82rem; cursor:pointer; }
+.gb-chips button.on { background:#10A38F; color:#06241C; border-color:#10A38F; }
+.gb-row { display:flex; gap:8px; align-items:center; } .gb-row input { flex:1; min-width:0; margin:0; }
+.cat-row { display:flex; gap:8px; align-items:center; margin-top:2px; } .cat-row select { flex:1; min-width:0; }
+.lock-btn { width:42px; height:42px; flex-shrink:0; border-radius:12px; border:1px solid rgba(92,158,154,.4); background:#0C1116; font-size:1.05rem; cursor:pointer; } .lock-btn.locked { background:rgba(16,163,143,.25); border-color:#10A38F; } .cat-hint { font-size:.72rem; color:#E8B93A; margin:4px 0 6px; }
 .hm-titre-row { display:flex; justify-content:space-between; align-items:baseline; } .hm-titre-row a { font-size:.74rem; font-weight:700; color:#5C9E9A; cursor:pointer; }
 .hm-demo { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:9px 12px; border-radius:14px; border:1px dashed rgba(232,185,58,.55); background:rgba(232,185,58,.10); color:#F2C94C; font-size:.74rem; font-weight:700; margin:0 0 10px; }
 .hm-demo span { flex:1 1 150px; } .hm-demo button { background:none; border:1px solid rgba(232,185,58,.5); color:#F2C94C; border-radius:10px; padding:5px 10px; font-size:.72rem; font-weight:800; cursor:pointer; }
@@ -986,6 +993,13 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
                 <div><label>Acompte (%)</label><input type="number" id="devis-acompte" value="30" /></div>
                 <div><label>Marge cible globale (%)</label><input type="number" id="devis-marge" value="30" /></div>
             </div>
+            <div class="gamme-bar">
+                <div class="gb-t">Gamme des articles catalogue</div>
+                <div class="gb-chips" id="gamme-chips"><button type="button" data-g="eco" onclick="choisirGamme('eco')">Éco</button><button type="button" data-g="standard" class="on" onclick="choisirGamme('standard')">Standard</button><button type="button" data-g="premium" onclick="choisirGamme('premium')">Premium</button></div>
+                <div class="gb-t" style="margin-top:12px">Budget du client</div>
+                <div class="gb-row"><input type="number" inputmode="decimal" id="budget-cible" placeholder="Budget cible HT (€)" /><button type="button" class="mini-btn" onclick="ajusterDevisAuBudgetClient()">Ajuster au budget</button></div>
+                <div class="hint-line">Les lignes verrouillées (cadenas) et les prix saisis à la main ne bougent pas avec la gamme ; le déboursé sec n'est jamais modifié.</div>
+            </div>
             <label style="margin-top:6px">Interventions</label>
             <div id="lignes-container"></div>
             <div class="recap glass" id="devis-recap"></div>
@@ -1069,6 +1083,7 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
             <button class="btn btn-danger" id="btn-del-article" onclick="deleteArticle()" style="margin-top:6px; display:none">Supprimer</button>
             <div id="article-status" style="text-align:center; color:var(--text-muted); font-size:.85rem; margin-top:6px;"></div>
         </div>
+        <div class="card" style="padding:12px"><div class="row-sub" style="margin-bottom:8px">Catalogue revêtements 2026 : 10 articles en 3 gammes (Éco / Standard / Premium), TVA 10 %, à valider.</div><button class="btn btn-secondary" onclick="importerCatalogueRevetements()">Ajouter les revêtements au catalogue</button><div id="catalogue-status" style="text-align:center; color:var(--text-muted); font-size:.8rem; margin-top:6px"></div></div>
         <div id="articles-list"><p style="color:var(--text-muted); font-size:.85rem;">Chargement...</p></div>
     </section>
 
@@ -1679,6 +1694,7 @@ function addLigne(lotInitial) {
         <label>Lot</label>
         <select data-field="lot_sel" onchange="lotChange(${id})">${LOTS.map(l => '<option>' + esc(l) + '</option>').join("")}<option value="__libre__">Autre lot (saisir un nom)…</option></select>
         <input type="text" data-field="lot_libre" placeholder="Nom du lot" style="display:none; margin-top:6px" oninput="majRecapDevis()" />
+        <div class="cat-row"><select data-field="article_cat" onchange="choisirArticleCatalogue(${id}, this.value)"><option value="">Article catalogue (facultatif)</option>${CATALOGUE_REVETEMENTS_2026.map((a, i) => '<option value="' + i + '">' + esc(a.designation) + '</option>').join("")}</select><button type="button" class="lock-btn" id="lock-${id}" title="Verrouiller le prix" onclick="basculerVerrou(${id})">🔓</button></div>
         <input type="text" placeholder="Désignation" data-field="designation" style="margin:8px 0 6px" oninput="majRecapDevis()" />
         <div class="row2">
             <input type="text" placeholder="Unité" value="u" data-field="unite" />
@@ -1699,7 +1715,7 @@ function addLigne(lotInitial) {
         </div>
         <div data-panel="direct" style="display:none">
             <label>Prix unitaire HT (€)</label>
-            <input type="number" value="0" data-field="prix_manuel" oninput="recalc(${id})" />
+            <input type="number" value="0" data-field="prix_manuel" oninput="prixSaisi(${id});recalc(${id})" />
             <label>Déboursé sec unitaire (€)</label>
             <input type="number" value="0" data-field="debourse_sec_unitaire_direct" oninput="recalc(${id})" />
         </div>
@@ -1734,7 +1750,7 @@ function trouverArticleLigne(designation, role, unite) {   // les dimensions (60
     if (!mots.length) return null;
     let best = null, bestScore = 0;
     for (const a of (typeof articlesCache !== "undefined" ? articlesCache : [])) {
-        if (a.prix_vente_ht == null || normalizeForMatch(a.unite).replace("m2", "m²").replace("m3", "m³") !== u) continue;
+        if (a.prix_vente_ht == null || (a.note || "").startsWith(NOTE_GAMMES) || normalizeForMatch(a.unite).replace("m2", "m²").replace("m3", "m³") !== u) continue;
         const lib = normalizeForMatch(a.designation), communs = mots.filter(m => lib.includes(m)).length; if (communs < Math.max(1, Math.ceil(mots.length * 0.6))) continue;
         const estPose = /pose|main d.?oeuvre|intervention/.test(lib), estFourn = /fourniture/.test(lib);
         const score = communs + (role === "pose" ? (estPose ? 2 : -2) : (estFourn ? 2 : estPose ? -2 : 0));
@@ -1775,6 +1791,105 @@ async function separerFourniturePose(id) {
     });
     b.remove(); majRecapDevis();
     toast("Ouvrage séparé : prix du catalogue proposés s'ils existent, sinon à saisir. Une partie peut rester sans prix.");
+}
+/* ---------- Catalogue revêtements 2026 (gammes Éco / Standard / Premium), budget client, verrou de prix ---------- */
+const NOTE_GAMMES = "À valider — gammes : ";
+const CATALOGUE_REVETEMENTS_2026 = [
+    { designation: "Carrelage grès cérame 60x60", unite: "m²", taux_tva: 10, prix_gammes: { eco: 75, standard: 95, premium: 120 } },      // grille 2026 : 80–120 €/m²
+    { designation: "Parquet contrecollé chêne", unite: "m²", taux_tva: 10, prix_gammes: { eco: 70, standard: 90, premium: 110 } },       // grille 2026 : 70–110 €/m²
+    { designation: "Parquet massif chêne", unite: "m²", taux_tva: 10, prix_gammes: { eco: 95, standard: 135, premium: 185 } },
+    { designation: "Sol vinyle / LVT (lames ou dalles)", unite: "m²", taux_tva: 10, prix_gammes: { eco: 35, standard: 50, premium: 70 } },
+    { designation: "Sol stratifié", unite: "m²", taux_tva: 10, prix_gammes: { eco: 30, standard: 45, premium: 60 } },
+    { designation: "Pierre naturelle (travertin / ardoise)", unite: "m²", taux_tva: 10, prix_gammes: { eco: 65, standard: 105, premium: 150 } },
+    { designation: "Terre cuite / tomettes", unite: "m²", taux_tva: 10, prix_gammes: { eco: 70, standard: 115, premium: 165 } },
+    { designation: "Carreaux de ciment", unite: "m²", taux_tva: 10, prix_gammes: { eco: 70, standard: 110, premium: 150 } },
+    { designation: "Béton ciré", unite: "m²", taux_tva: 10, prix_gammes: { eco: 105, standard: 145, premium: 195 } },
+    { designation: "Ragréage de sol", unite: "m²", taux_tva: 10, prix_gammes: { eco: 25, standard: 30, premium: 40 } }                  // grille 2026 : ~30 €/m²
+];
+const GAMME_LIB = { eco: "Éco", standard: "Standard", premium: "Premium" };
+let gammeDevis = "standard";
+const lotRevetements = () => LOTS[9];   // « LOT 10 Menuiseries intérieures, Sols & Peintures » : le lot « Revêtements & Finitions » n'existe pas dans l'application
+
+/* Import dans Articles : un article par revêtement (prix de vente = gamme Standard, TVA 10 %, « à valider »). Jamais de doublon, jamais de prix existant écrasé. */
+async function importerCatalogueRevetements() {
+    const st = document.getElementById('catalogue-status'); st.textContent = "Import en cours…";
+    await loadArticles();
+    let ajoutes = 0, presents = 0, erreurs = 0;
+    for (const a of CATALOGUE_REVETEMENTS_2026) {
+        if (articlesCache.some(x => normalizeForMatch(x.designation) === normalizeForMatch(a.designation))) { presents++; continue; }
+        const g = a.prix_gammes, note = NOTE_GAMMES + "Éco " + g.eco + " € · Standard " + g.standard + " € · Premium " + g.premium + " € / " + a.unite + " HT";
+        try {
+            const r = await fetch(API_URL + "/api/v1/articles/", { method: "POST", headers: authHeaders(), body: JSON.stringify({ designation: a.designation, unite: a.unite, prix_vente_ht: g.standard, prix_revient_ht: null, tva_pct: a.taux_tva, categorie: "Revêtements", note }) });
+            r.ok ? ajoutes++ : erreurs++;
+        } catch (e) { erreurs++; }
+    }
+    await loadArticles();
+    st.textContent = ajoutes + " article(s) ajouté(s), " + presents + " déjà présent(s) (prix conservés)" + (erreurs ? ", " + erreurs + " en erreur" : "") + ". Tous à valider.";
+}
+/* Ligne de devis liée à un article catalogue : prix selon la gamme du devis */
+function choisirArticleCatalogue(id, idx) {
+    const b = document.getElementById('ligne-' + id); if (!b) return;
+    const hint = b.querySelector('.cat-hint'); if (hint) hint.remove();
+    if (idx === "") { delete b.dataset.catalogue; delete b.dataset.prixCat; return; }
+    const a = CATALOGUE_REVETEMENTS_2026[+idx], set = (f, v) => { b.querySelector('[data-field="' + f + '"]').value = v; };
+    if (!b.querySelector('[data-field="designation"]').value.trim()) set('designation', a.designation);   // les mots dictés sont conservés
+    set('unite', a.unite); set('taux_tva', a.taux_tva); fixerLot(b, lotRevetements());
+    b.dataset.catalogue = String(idx); appliquerGammeLigne(b, true); majRecapDevis();
+}
+function appliquerGammeLigne(b, avecMessage) {
+    const a = CATALOGUE_REVETEMENTS_2026[+b.dataset.catalogue]; if (!a) return false;
+    const id = +b.id.replace("ligne-", ""), pi = b.querySelector('[data-field="prix_manuel"]');
+    const protege = b.dataset.prixVerrouille === "1" || b.dataset.prixSaisi === "1";   // verrou ou prix saisi à la main : jamais écrasé
+    if (!protege) {
+        if (b.dataset.mode === 'inverse') b.querySelector('[data-field="debourse_sec_unitaire_direct"]').value = b.querySelector('[data-field="debourse_sec_unitaire"]').value;   // déboursé conservé
+        pi.value = a.prix_gammes[gammeDevis]; b.dataset.prixCat = String(a.prix_gammes[gammeDevis]); pi.style.borderColor = ""; setMode(id, 'direct');
+    } else recalc(id);
+    let h = b.querySelector('.cat-hint'); if (!h) { h = document.createElement('div'); h.className = 'cat-hint'; pi.insertAdjacentElement('afterend', h); }
+    h.textContent = "Catalogue « " + a.designation + " » — " + GAMME_LIB[gammeDevis] + " " + formatMoney(a.prix_gammes[gammeDevis]) + " / " + a.unite + (protege ? " (prix conservé : " + (b.dataset.prixVerrouille === "1" ? "verrouillé" : "saisi à la main") + ")" : "") + " : à valider.";
+    return !protege;
+}
+function choisirGamme(g) {
+    gammeDevis = g;
+    document.querySelectorAll('#gamme-chips button').forEach(x => x.classList.toggle('on', x.dataset.g === g));
+    const lies = Array.from(document.querySelectorAll('#lignes-container .ligne-block[data-catalogue]'));
+    if (!lies.length) { toast("Gamme " + GAMME_LIB[g] + " retenue : choisissez un article catalogue sur une ligne."); return; }
+    let ok = 0; lies.forEach(b => { if (appliquerGammeLigne(b)) ok++; });
+    majRecapDevis(); toast("Gamme " + GAMME_LIB[g] + " : " + ok + " ligne(s) modifiée(s)" + (lies.length - ok ? ", " + (lies.length - ok) + " conservée(s) (verrou ou prix saisi)" : ""));
+}
+function prixSaisi(id) { const b = document.getElementById('ligne-' + id); if (b) b.dataset.prixSaisi = "1"; }
+function basculerVerrou(id) {
+    const b = document.getElementById('ligne-' + id), btn = document.getElementById('lock-' + id); if (!b || !btn) return;
+    const v = b.dataset.prixVerrouille === "1"; if (v) delete b.dataset.prixVerrouille; else b.dataset.prixVerrouille = "1";
+    btn.textContent = v ? "🔓" : "🔒"; btn.classList.toggle('locked', !v); btn.title = v ? "Verrouiller le prix" : "Prix verrouillé (cliquer pour déverrouiller)";
+}
+/* Budget client : recalcule proportionnellement les prix unitaires des lignes non verrouillées ; le déboursé sec n'est jamais modifié */
+function prixUnitaireLigne(b) {
+    const get = f => parseFloat(b.querySelector('[data-field="' + f + '"]').value) || 0;
+    if (b.dataset.mode === 'inverse') { const m = get('marge_slider'); return m < 100 ? get('debourse_sec_unitaire') / (1 - m / 100) : get('debourse_sec_unitaire'); }
+    return get('prix_manuel');
+}
+function ajusterDevisAuBudgetClient() {
+    const cible = parseFrNumber(document.getElementById('budget-cible').value);
+    if (!cible || cible <= 0) { toast("Saisissez un budget cible HT."); return; }
+    let totalFixe = 0, actuel = 0; const aj = [];
+    document.querySelectorAll('#lignes-container .ligne-block').forEach(b => {
+        const qte = parseFloat(b.querySelector('[data-field="quantite"]').value) || 1, pu = prixUnitaireLigne(b);
+        if (b.dataset.prixVerrouille === "1" || pu <= 0) totalFixe += round2(qte * pu); else { aj.push({ b, qte, pu }); actuel += qte * pu; }
+    });
+    if (!aj.length) { toast("Aucune ligne ajustable (verrouillées ou sans prix)."); return; }
+    const restant = cible - totalFixe;
+    if (restant <= 0) { toast("Budget cible trop bas : les lignes verrouillées le dépassent déjà (" + eur(round2(totalFixe)) + ")."); return; }
+    const ratio = restant / actuel; let sousDebourse = 0;
+    aj.forEach(({ b, pu }) => {
+        const id = +b.id.replace("ligne-", ""), nouveau = round2(pu * ratio), deb = b.dataset.mode === 'inverse' ? b.querySelector('[data-field="debourse_sec_unitaire"]').value : b.querySelector('[data-field="debourse_sec_unitaire_direct"]').value;
+        b.querySelector('[data-field="debourse_sec_unitaire_direct"]').value = deb;      // le déboursé est reporté tel quel
+        b.querySelector('[data-field="prix_manuel"]').value = nouveau; b.dataset.prixSaisi = "1";
+        setMode(id, 'direct'); recalc(id);
+        if (parseFloat(deb) > nouveau) sousDebourse++;
+    });
+    majRecapDevis();
+    const total = round2(grouperParLot(collectLignes()).reduce((t, l) => t + l.lignes.reduce((x, y) => x + round2(y.quantite * y.prix_unitaire_ht), 0), 0));
+    toast("Prix ajustés : total " + eur(total) + " HT pour un budget de " + eur(round2(cible)) + (sousDebourse ? " · attention : " + sousDebourse + " ligne(s) sous le déboursé" : ""));
 }
 function setMode(id, mode) {
     const block = document.getElementById('ligne-' + id);
