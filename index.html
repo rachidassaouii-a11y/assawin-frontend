@@ -3069,6 +3069,23 @@ function normalizeUnitBTP(raw) {
     return raw;
 }
 /* le formulaire de devis choisit un chantier (pas un client) : on repère son nom dans la dictée */
+/* Reformulation : nettoie l'oral et rétablit l'orthographe BTP, sans ajouter de matériau, de finition ni de norme non dictés */
+const BTP_ORTHOGRAPHE = [[/\bmini ?pelle\b/gi, "mini-pelle"], [/\bplacos?\b/gi, "plaques de plâtre"], [/\bfaience\b/gi, "faïence"], [/\bragreage\b/gi, "ragréage"], [/\belectricite\b/gi, "électricité"], [/\bmacon+erie\b/gi, "maçonnerie"],
+    [/\bdemolition\b/gi, "démolition"], [/\bechafaudage\b/gi, "échafaudage"], [/\bplatre\b/gi, "plâtre"], [/\bfenetres?\b/gi, m => /s$/i.test(m) ? "fenêtres" : "fenêtre"], [/\bbungalow\b/gi, "base de vie"], [/\bparpaings?\b/gi, m => /s$/i.test(m) ? "parpaings" : "parpaing"]];
+function reformulerDesignationBTP(raw) {
+    let t = String(raw || "").replace(/(^|\s)(?:euh|bah|ben|voilà|voila|du coup|genre|en fait|quoi|s'il vous plaît|s'il vous plait|s'il te plaît|s'il te plait)(?=\s|$)/gi, " ")
+        .replace(/^\s*(?:(?:je voudrais|il faut|on va faire|faut faire|mettre|poser|installer)\s+)+/i, "").replace(/\s+/g, " ").replace(/^[\s\-–:,;]+|[\s\-–:,;]+$/g, "").trim();
+    BTP_ORTHOGRAPHE.forEach(([re, r]) => { t = t.replace(re, r); });
+    t = t.replace(/^(?:de |d'|du |des )/i, "");
+    return t ? t.charAt(0).toUpperCase() + t.slice(1) : "Prestation de chantier";
+}
+function reformulerTitreDevisBTP(brut, clientLabel) {
+    let base = String(brut || "").replace(/^(?:devis\s+(?:pour\s+|de\s+)?|chantier\s+(?:de\s+|pour\s+)?)/i, "").replace(/\b(?:appart|appartement)\b/gi, "appartement").replace(/\b(?:reno|rénov|renovation)\b/gi, "rénovation").trim();
+    base = base ? base.charAt(0).toUpperCase() + base.slice(1) : "";
+    if (base && clientLabel) return base + " — " + clientLabel;
+    if (clientLabel) return "Devis — " + clientLabel;
+    return base;
+}
 function detectClientFromTranscript(rawText) {
     const normText = normalizeForMatch(rawText), sel = document.getElementById("devis-projet");
     if (!sel) return { clientId: "", clientLabel: "" };
@@ -3081,7 +3098,7 @@ function detectClientFromTranscript(rawText) {
 }
 /* mots-clés → lot proposé (index dans LOTS) quand le lot n'est pas dicté */
 const VOICE_LOTS = [
-    [/démoli|demoli|dépose|depose|curage|piquage|évacuation|evacuation|benne/i, 1], [/maçonn|maconn|béton|beton|dalle|fondation|agglo|ferraill|terrassement|parpaing|coffrage/i, 2],
+    [/démoli|demoli|dépose|depose|curage|piquage|évacuation|evacuation|benne/i, 1], [/maçonn|maconn|béton|beton|dalle|fondation|agglo|ferraill|terrassement|parpaing|coffrage|mini ?pelle|pelleteuse|minipelle/i, 2],
     [/charpente|couverture|toiture|zinguerie|gouttière|gouttiere|tuile/i, 3], [/enduit|façade|facade|ravalement/i, 4],
     [/fenêtre|fenetre|baie vitrée|baie vitree|volet|menuiserie ext|porte d'entrée|porte d'entree|porte-fenêtre/i, 5],
     [/isolation|placo|ba ?13|cloison|plâtre|platre|doublage|faux plafond|bande à joint|bandes à joints/i, 6],
@@ -3106,12 +3123,13 @@ function parseDictationIntoQuote(rawText) {
     const { clientId, clientLabel } = detectClientFromTranscript(text);
     const projectMatch = text.match(/(?<!fin de |nettoyage de )\b(?:[Cc]hantier|[Pp]rojet|[Dd]evis)\s+(?:de\s+|pour\s+)?([A-ZÉÈÀÙÂÊÎÔÛÇ][^,.;\n\d€]*?)(?=\s+\d|\s*[,.;]|$)/);
     const clientMatch = text.match(/\b(?:[Cc]lient|[Mm]onsieur|[Mm]adame|M\.|[Mm]me)\s+([A-ZÉÈÀÙÂÊÎÔÛÇ][a-zà-öø-ÿ-]+(?:\s+[A-ZÉÈÀÙÂÊÎÔÛÇ][a-zà-öø-ÿ-]+)?)/);
-    const titreSuggere = clientLabel ? "Devis — " + clientLabel : clientMatch ? "Devis " + clientMatch[1].trim() : projectMatch ? projectMatch[1].trim() : "";
+    const nomClient = clientLabel || (clientMatch ? clientMatch[1].trim() : ""), titreBrut = clientLabel || clientMatch ? "" : (projectMatch ? projectMatch[1].trim() : "");
+    
     // découpage en lignes ; la virgule décimale (40,5) n'est pas un séparateur
     let segments = (" " + text + " ").replace(/\s*(?:à la ligne|a la ligne|nouvelle ligne|ligne suivante|ensuite|puis|et aussi|point-virgule)\s*/gi, "|").replace(/[;\n]+/g, "|").replace(/\.(?=\s|$)/g, "|").replace(/,(?!\d)/g, "|").split("|").map(s => s.trim()).filter(Boolean);
     segments = segments.flatMap(p => { const m = p.split(/\s+et\s+/i); return m.length > 1 && m.every(x => /\d/.test(x)) ? m : [p]; });
     const numPattern = "(\\d+(?:[.,]\\d+)?)";
-    let currentLot = ""; const lignes = [];
+    let currentLot = "", titreIntro = ""; const lignes = [];
     for (let seg of segments) {
         const lot = lotFromPhrase(seg); if (lot) currentLot = lot;
         // prix uniquement s'il est dicté (« 25 € », « à 25 euros », « pour 1200 € » = total) ; sinon vide et signalé
@@ -3126,11 +3144,14 @@ function parseDictationIntoQuote(rawText) {
         if (prixManuel !== null && estTotal) prixManuel = Math.round(prixManuel / quantite * 100) / 100;
         let designation = seg.replace(/\blot\s*\d{0,2}\s*[:\-–]?/i, " ").replace(/\b(?:client|chantier|projet)\s+[A-ZÉÈÀÙÂÊÎÔÛÇ][a-zà-öø-ÿ-]+(?:\s+[A-ZÉÈÀÙÂÊÎÔÛÇ][a-zà-öø-ÿ-]+)?/g, " ")
             .replace(/^\s*(?:ajoute(?:r|z)?|prévois|prevois|prévoir|prevoir|il faut|je veux|rajoute(?:r)?)\s+/i, "").replace(/\s+/g, " ").replace(/^(?:de |d'|du |des |en |sur |à |a )/i, "").replace(/^[\s\-–:]+|[\s\-–:]+$/g, "").trim();
+        if (/^(?:devis|chantier|projet|client)\b/i.test(designation) && !pm && !qm) continue;      // en-tête : sert au titre, pas de ligne
+        if (designation && !pm && !qm && !lot && segments.length > 1 && seg === segments[0] && !lignes.length) { titreIntro = designation; continue; }   // phrase d'introduction (« rénovation salle de bain ») : sert d'intitulé
         if (!designation) { if (lot && !pm && !qm) continue; designation = "Prestation"; }        // phrase réduite à un lot : pas de ligne
         if (/^(?:devis|chantier|projet|client)\b/i.test(designation) && !pm && !qm) continue;      // en-tête : sert au titre, pas de ligne
-        designation = designation.charAt(0).toUpperCase() + designation.slice(1);
+        designation = reformulerDesignationBTP(designation);
         lignes.push({ lot: currentLot, designation, quantite, unite, prixManuel, lotDeviné: !!lot && !/\blot\s*\d/i.test(segments.join(" ")) });
     }
+    const titreSuggere = reformulerTitreDevisBTP(titreBrut || titreIntro, nomClient);
     return { clientId, titreSuggere, lignes };
 }
 function previewDictee(parsed) {
