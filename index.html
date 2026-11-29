@@ -740,6 +740,17 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
 .login-brand img.assawin-mark { height: 96px; width: auto; background: none; padding: 0; border-radius: 0; box-shadow: none; filter: drop-shadow(0 8px 18px rgba(0,0,0,.45)) drop-shadow(0 0 16px rgba(143,184,150,.3)); margin-bottom: 6px; }
 .byline { display: inline-flex; align-items: center; gap: 6px; } .login-brand .wordmark { font-size: 1.9rem; margin-top: 2px; }
 .byline-ico { width: 18px; height: 18px; border-radius: 5px; }
+
+/* Connexion épurée : un seul cadre fin, bouton vert sauge */
+.login-brand .wordmark { background: linear-gradient(90deg, #A7F3D0, #2DD4BF); -webkit-background-clip: text; background-clip: text; letter-spacing: -.01em; }
+#login-section, #register-section { background: rgba(15,28,28,.65) !important; border: 1px solid rgba(163,198,177,.16) !important; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 20px 40px rgba(0,0,0,.4) !important; }
+#login-section input, #register-section input { background: rgba(255,255,255,.04) !important; border: 1px solid rgba(163,198,177,.28) !important; box-shadow: none !important; height: 52px; padding: 0 16px; caret-color: #6EE7B7; }
+#login-section input:focus, #register-section input:focus { background: rgba(255,255,255,.07) !important; border-color: rgba(74,222,128,.55) !important; box-shadow: 0 0 0 3px rgba(45,212,191,.12) !important; }
+#login-section input:-webkit-autofill, #register-section input:-webkit-autofill { -webkit-box-shadow: 0 0 0 100px #14211f inset !important; border: 1px solid rgba(163,198,177,.28) !important; }
+.pw-eye { color: #94A3B8; font-size: 0; display: flex; align-items: center; justify-content: center; } .pw-eye svg { width: 20px; height: 20px; } .pw-eye .eye-shut { display: none; }
+.pw-eye.on { color: #A7F3D0; text-shadow: none; } .pw-eye.on::after { display: none; } .pw-eye.on .eye-open { display: none; } .pw-eye.on .eye-shut { display: block; }
+#login-section .btn-gold, #register-section .btn-gold { background: linear-gradient(135deg, #6EE7B7 0%, #2DD4BF 45%, #10B981 100%); color: #06241C; box-shadow: 0 8px 20px rgba(16,185,129,.25); height: 52px; border-radius: 14px; }
+#to-register a, #to-login a { color: #6EE7B7 !important; }
 </style>
 </head>
 <body>
@@ -765,10 +776,10 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
         <div id="notif-list"><p style="color:var(--text-muted); font-size:0.85rem;">Chargement...</p></div>
     </div>
 
-    <div class="login-brand" id="login-brand"><img class="assawin-mark" src="assawin-logo.png" alt="Assawin"><div class="wordmark">Assawin</div><div>Devis, chantiers et marges du BTP</div></div>
+    <div class="login-brand" id="login-brand"><img class="assawin-mark" src="assawin-logo.png" alt="Assawin"><div class="wordmark">Assawin</div></div>
     <div class="card form-card" id="login-section" style="display:block; max-width:360px; margin:40px auto;">
         <input type="email" id="login-email" placeholder="Email" autocomplete="username" />
-        <div class="pw-wrap"><input type="password" id="login-password" placeholder="Mot de passe" autocomplete="current-password" /><button type="button" class="pw-eye" onclick="togglePw('login-password',this)" aria-label="Afficher le mot de passe">&#128065;</button></div>
+        <div class="pw-wrap"><input type="password" id="login-password" placeholder="Mot de passe" autocomplete="current-password" /><button type="button" class="pw-eye" onclick="togglePw('login-password',this)" aria-label="Afficher le mot de passe"><svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-shut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 9.9a3 3 0 1 0 4.2 4.2"/><path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.3 3.2"/><path d="M6.6 6.6A16.6 16.6 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M2 2l20 20"/></svg></button></div>
         <button class="btn btn-gold" onclick="login()">Se connecter</button>
         <div id="status"></div>
     </div>
@@ -779,7 +790,7 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
     <div class="card form-card" id="register-section" style="max-width:360px; margin:40px auto;">
         <input type="text" id="reg-nom" placeholder="Nom complet" />
         <input type="email" id="reg-email" placeholder="Email" />
-        <div class="pw-wrap"><input type="password" id="reg-password" placeholder="Mot de passe" autocomplete="new-password" /><button type="button" class="pw-eye" onclick="togglePw('reg-password',this)" aria-label="Afficher le mot de passe">&#128065;</button></div>
+        <div class="pw-wrap"><input type="password" id="reg-password" placeholder="Mot de passe" autocomplete="new-password" /><button type="button" class="pw-eye" onclick="togglePw('reg-password',this)" aria-label="Afficher le mot de passe"><svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-shut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 9.9a3 3 0 1 0 4.2 4.2"/><path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.3 3.2"/><path d="M6.6 6.6A16.6 16.6 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M2 2l20 20"/></svg></button></div>
         <input type="text" id="reg-entreprise" placeholder="Entreprise (optionnel)" />
         <button class="btn btn-gold" onclick="register()">Créer mon compte</button>
         <div id="auth-status"></div>
@@ -1160,6 +1171,22 @@ let lastDevis = null;
 let editingDevisId = null;
 let currentProjetId = null;
 
+function msgErreur(data, defaut, statut) {
+    if (typeof defaut === "number") { statut = defaut; defaut = null; }
+    if ([502, 503, 504].includes(statut)) return "Le serveur démarre (hébergement en veille). Patientez 15 à 30 secondes puis réessayez.";
+    const d = data && data.detail;
+    if (typeof d === "string") return d;
+    if (Array.isArray(d) && d.length) {
+        const m = d[0] || {}, champ = (m.loc || []).slice(-1)[0];
+        if (m.type && /email/i.test(m.type + String(champ))) return "Adresse email invalide.";
+        if (/at least|too_short|min/i.test(String(m.type) + String(m.msg))) return "Un champ est trop court" + (champ ? " (" + champ + ")" : "") + ".";
+        if (/missing|required/i.test(String(m.type) + String(m.msg))) return "Un champ obligatoire est manquant.";
+        return "Vérifiez les champs saisis" + (champ ? " (" + champ + ")" : "") + ".";
+    }
+    if (data && typeof data.message === "string") return data.message;
+    return defaut || "Une erreur est survenue. Réessayez.";
+}
+function msgReseau(err) { return /fetch|network|load failed/i.test(String(err && err.message || err)) ? "Serveur en cours de démarrage ou connexion impossible. Réessayez dans quelques instants." : "Erreur inattendue : " + ((err && err.message) || err); }
 function togglePw(id, btn) {
     const i = document.getElementById(id), show = i.type === 'password';
     i.type = show ? 'text' : 'password'; btn.classList.toggle('on', show);
@@ -1226,14 +1253,14 @@ async function register() {
             method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ nom, email, password, entreprise: entreprise || null })
         });
-        const data = await res.json();
-        if (!res.ok) { statusDiv.textContent = "Erreur : " + (data.detail || "inscription refusée"); return; }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { statusDiv.textContent = "Erreur : " + msgErreur(data, "inscription refusée", res.status); return; }
         statusDiv.textContent = "Compte créé ! Connexion en cours...";
         document.getElementById('login-email').value = email;
         document.getElementById('login-password').value = password;
         showLogin();
         await login();
-    } catch (err) { statusDiv.textContent = "Erreur réseau : " + err.message; }
+    } catch (err) { statusDiv.textContent = msgReseau(err); }
 }
 
 async function login() {
@@ -1246,8 +1273,8 @@ async function login() {
             method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email, password })
         });
-        const data = await res.json();
-        if (!res.ok) { statusDiv.textContent = "Erreur : " + (data.detail || "connexion refusée"); return; }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { statusDiv.textContent = "Erreur : " + msgErreur(data, "Email ou mot de passe incorrect.", res.status); return; }
         token = data.access_token;
         document.getElementById('login-section').style.display = "none";
         document.getElementById('to-register').style.display = "none";
@@ -1264,7 +1291,7 @@ async function login() {
         loadProjectsDetail();
         loadDevisList();
         loadNotifications();
-    } catch (err) { statusDiv.textContent = "Erreur réseau : " + err.message; }
+    } catch (err) { statusDiv.textContent = msgReseau(err); }
 }
 
 async function refreshProjectSelect() {
@@ -1293,7 +1320,7 @@ async function createProject() {
             body: JSON.stringify({ nom_projet, budget_initial_ht, marge_cible_pct, statut: "EN_COURS", description: description || null, adresse: adresse || null, client_id: document.getElementById('proj-client').value || null })
         });
         const data = await res.json();
-        if (!res.ok) { statusDiv.textContent = "Erreur : " + (data.detail || res.status); return; }
+        if (!res.ok) { statusDiv.textContent = "Erreur : " + msgErreur(data, res.status, res.status); return; }
         statusDiv.textContent = "Projet créé !";
         document.getElementById('proj-nom').value = "";
         document.getElementById('proj-adresse').value = "";
@@ -1301,7 +1328,7 @@ async function createProject() {
         loadDashboard();
         loadProjectsDetail();
         loadNotifications();
-    } catch (err) { statusDiv.textContent = "Erreur réseau : " + err.message; }
+    } catch (err) { statusDiv.textContent = msgReseau(err); }
 }
 
 /* ===== CLIENTS ===== */
@@ -1385,7 +1412,7 @@ async function saveClient() {
         });
         const data = await res.json();
         if (!res.ok) {
-            const d = Array.isArray(data.detail) ? "vérifie les champs (email invalide ?)" : (data.detail || res.status);
+            const d = Array.isArray(data.detail) ? "vérifie les champs (email invalide ?)" : msgErreur(data, res.status, res.status);
             statusDiv.textContent = "Erreur : " + d; return;
         }
         statusDiv.textContent = modif ? "Client modifié !" : "Client créé !";
@@ -1667,7 +1694,7 @@ async function createDevis() {
         const method = editingDevisId ? "PUT" : "POST";
         const res = await fetch(url, { method, headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token }, body: JSON.stringify(payload) });
         const data = await res.json();
-        if (!res.ok) { statusDiv.textContent = "Erreur : " + (data.detail || res.status); return; }
+        if (!res.ok) { statusDiv.textContent = "Erreur : " + msgErreur(data, res.status, res.status); return; }
         statusDiv.textContent = (editingDevisId ? "Devis mis à jour ! " : "Devis créé ! ") + "Marge : " + formatMoney(data.marge_brute_eur) + " (" + data.taux_marque_pct + "%)";
         lastDevis = { ...data, titre, nomProjet, acompte_pct };
         btnPdf.style.display = "block";
@@ -1679,7 +1706,7 @@ async function createDevis() {
         loadProjectsDetail();
         loadDevisList();
         loadNotifications();
-    } catch (err) { statusDiv.textContent = "Erreur réseau : " + err.message; }
+    } catch (err) { statusDiv.textContent = msgReseau(err); }
 }
 
 
@@ -2609,7 +2636,7 @@ async function supprimerDevis(id_devis) {
     if (!confirm("Supprimer ce devis ?")) return;
     try {
         const res = await fetch(API_URL + "/api/v1/devis/" + id_devis, { method: "DELETE", headers: { "Authorization": "Bearer " + token } });
-        if (!res.ok) { const data = await res.json(); alert("Erreur : " + (data.detail || res.status)); return; }
+        if (!res.ok) { const data = await res.json(); alert("Erreur : " + msgErreur(data, res.status, res.status)); return; }
         loadDevisList(); loadDashboard(); loadProjectsDetail();
     } catch (err) { alert("Erreur réseau : " + err.message); }
 }
@@ -2687,7 +2714,7 @@ function uploadPhoto() {
                 body: JSON.stringify({ projet_id: currentProjetId, image_base64: reader.result })
             });
             const data = await res.json();
-            if (!res.ok) { statusDiv.textContent = "Erreur : " + (data.detail || res.status); return; }
+            if (!res.ok) { statusDiv.textContent = "Erreur : " + msgErreur(data, res.status, res.status); return; }
             statusDiv.textContent = "Photo ajoutée.";
             input.value = "";
             loadPhotos(currentProjetId);
@@ -2725,7 +2752,7 @@ async function createCompteRendu() {
             body: JSON.stringify({ projet_id: currentProjetId, titre, contenu: contenu || null })
         });
         const data = await res.json();
-        if (!res.ok) { statusDiv.textContent = "Erreur : " + (data.detail || res.status); return; }
+        if (!res.ok) { statusDiv.textContent = "Erreur : " + msgErreur(data, res.status, res.status); return; }
         statusDiv.textContent = "Compte-rendu ajouté.";
         document.getElementById('cr-titre').value = "";
         document.getElementById('cr-contenu').value = "";
