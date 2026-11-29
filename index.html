@@ -1018,6 +1018,7 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
             <button class="btn-small" type="button" onclick="addLigne()">+ Ajouter une intervention</button>
             <button class="btn btn-gold" id="btn-submit-devis" onclick="createDevis()" style="margin-top:10px">Créer le devis</button>
             <button class="btn btn-secondary" id="btn-cancel-edit" onclick="cancelEdit()" style="display:none; margin-top:6px">Annuler la modification</button>
+            <button class="btn btn-secondary" id="btn-new-devis-client" onclick="nouveauDevisDepuisFormulaire()" style="margin-top:6px">+ Nouveau devis pour ce client</button>
             <button class="btn btn-pdf" id="btn-pdf" onclick="generatePDF()">Télécharger le PDF</button>
             <div id="devis-status"></div>
         </div>
@@ -1605,7 +1606,10 @@ async function openClientModal(id) {
             (d.siret ? '<div class="result-line"><span>SIRET</span><span>' + esc(d.siret) + '</span></div>' : '') +
             '<div class="result-line"><span>Projets</span><span>' + d.nombre_projets + '</span></div>' +
             '<div class="result-line"><span>Devis</span><span>' + d.nombre_devis + '</span></div>' +
-            '<div class="result-line total"><span>CA total HT</span><span>' + formatMoney(d.ca_total) + '</span></div>';
+            '<div class="result-line total"><span>CA total HT</span><span>' + formatMoney(d.ca_total) + '</span></div>' +
+            '<div class="lot-titre" style="margin-top:14px">Devis du client (par n°)</div>' +
+            ((d.devis || []).length ? d.devis.map(x => '<div class="row-item" onclick="closeClientModal();showView(\'devis\');chargerDevisPourModification(\'' + x.id_devis + '\')"><div class="row-main"><div class="row-title">' + esc(x.numero_devis || 'Sans n°') + ' · ' + esc(x.reference || '') + '</div><div class="row-sub">' + esc(x.projet || '') + ' · ' + esc(x.statut || '') + '</div></div><div class="row-amount">' + eur(x.total_ttc) + '</div></div>').join('') : '<p>Aucun devis.</p>') +
+            ((d.nombre_projets || 0) > 0 ? '<button class="btn" style="margin-top:10px" onclick="nouveauDevisPourClient(\'' + id + '\')">+ Nouveau devis pour ce client</button>' : '<p style="opacity:.7">Crée d\'abord un projet pour ce client.</p>');
     } catch (err) { el.innerHTML = "Erreur réseau."; }
 }
 function closeClientModal() {
@@ -1985,6 +1989,30 @@ function collectLignes() {
     return lignes;
 }
 
+// Nouveau devis (variante / 2e devis) pour un client : formulaire vierge, même projet ;
+// le n° DEV-xxxx-NN suivant est attribué par l'API à l'enregistrement.
+async function nouveauDevisPourClient(clientId, idProjet) {
+    try { if (typeof closeClientModal === 'function') closeClientModal(); } catch (e) {}
+    showView('devis');
+    const form = document.getElementById('devis-form');
+    if (form.style.display !== 'block') await toggleDevisForm(); else await refreshProjectSelect();
+    resetDevisFormState();
+    document.getElementById('devis-titre').value = "";
+    document.getElementById('lignes-container').innerHTML = "";
+    addLigne();
+    document.getElementById('devis-status').textContent = "";
+    const projets = (cachedProjects || []).filter(p => p.client_id === clientId);
+    const cible = (idProjet && projets.find(p => p.id_projet === idProjet)) || projets[0];
+    if (cible) document.getElementById('devis-projet').value = cible.id_projet;
+    document.getElementById('devis-status').textContent = cible ? "Nouveau devis pour ce client — n° attribué à l'enregistrement." : "Aucun projet pour ce client : choisis ou crée un projet.";
+    if (typeof majRecapDevis === 'function') majRecapDevis();
+}
+function nouveauDevisDepuisFormulaire() {
+    const id = document.getElementById('devis-projet').value;
+    const p = (cachedProjects || []).find(x => x.id_projet === id);
+    if (!p || !p.client_id) { toast("Ce projet n'est rattaché à aucun client : rattache-le d'abord."); return; }
+    nouveauDevisPourClient(p.client_id, id);
+}
 function resetDevisFormState() {
     editingDevisId = null;
     document.getElementById('btn-submit-devis').textContent = "Créer le devis";
