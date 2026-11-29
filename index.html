@@ -471,6 +471,128 @@ body { padding-bottom: 130px; }
 .sum-row b { display: block; font-size: 1.05rem; font-variant-numeric: tabular-nums; } .sum-row span { font-size: .62rem; letter-spacing: .08em; color: var(--text-muted); font-weight: 800; text-transform: uppercase; }
 .thumb-prev { max-width: 100%; max-height: 220px; border-radius: 16px; display: block; margin: 8px auto; }
 .hint-line { color: var(--text-muted); font-size: .76rem; margin: -4px 0 10px; }
+/* =====================================================================
+   THÈME SOMBRE « Liquid Glass » — anthracite, verre fumé, émeraude / cyan / ambre
+   ===================================================================== */
+:root {
+    --ink: #EAF2F7; --text-main: #EAF2F7; --text-muted: #8FA3B3;
+    --gold: #FFB547; --gold-light: #FFC76B;
+    --cyan: #3DE0F5; --mint: #2CE59A; --blue: #4C9BFF;
+    --glass: rgba(24,34,44,0.55); --glass-hi: rgba(255,255,255,0.10);
+    --edge: rgba(255,255,255,0.16);
+    --shadow: 0 18px 50px rgba(0,0,0,0.55), 0 2px 8px rgba(0,0,0,0.35);
+    color-scheme: dark;
+}
+body { background: #0A0F14; color: var(--ink); }
+.aurora { background:
+    radial-gradient(90% 55% at 50% -8%, rgba(70,90,110,.55), transparent 62%),
+    linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 100%) 0 0 / 22vw 100%,
+    linear-gradient(180deg, #131B23 0%, #0C1218 55%, #080C10 100%); }
+.aurora i { opacity: .38; filter: blur(70px); }
+.aurora i:nth-child(1) { background: radial-gradient(circle, rgba(61,224,245,.55), transparent 68%); }
+.aurora i:nth-child(2) { background: radial-gradient(circle, rgba(44,229,154,.50), transparent 68%); }
+.aurora i:nth-child(3) { background: radial-gradient(circle, rgba(255,181,71,.38), transparent 68%); }
+.aurora i:nth-child(4) { background: radial-gradient(circle, rgba(76,155,255,.34), transparent 68%); }
+
+.glass, .card { background: var(--glass); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid var(--edge);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.22), inset 0 -1px 1px rgba(255,255,255,.04), var(--shadow); }
+.glass::after, .card::after { background: radial-gradient(120% 70% at 0% 0%, rgba(255,255,255,.12), rgba(255,255,255,0) 55%); }
+header { background: rgba(12,18,24,.62); border-bottom: 1px solid var(--edge); box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+/* le vrai logo STS (texte sombre) reste lisible sur une plaque de verre clair */
+.logo-plate, header #company-logo { background: rgba(255,255,255,.92); border-radius: 14px; padding: 5px 10px; box-shadow: inset 0 1px 1px #fff, 0 0 18px rgba(255,255,255,.12); }
+.company-name { color: var(--ink); }
+.byline { background: rgba(255,255,255,.10); border: 1px solid var(--edge); color: var(--ink); box-shadow: inset 0 1px 1px rgba(255,255,255,.18); }
+#notif-btn, .bell { filter: drop-shadow(0 0 6px rgba(255,181,71,.55)); }
+
+h1,h2,h3,.view-title,.section-title,.row-title,.projet-nom,.devis-ref,label { color: var(--ink); }
+.row-sub,.projet-adresse,small,.hint-line,.note { color: var(--text-muted); }
+.row-item { border-color: rgba(255,255,255,.08); }
+.link, .back-link { color: var(--gold-light); }
+.note { background: rgba(255,181,71,.10); border: 1px solid rgba(255,181,71,.35); color: #FFD9A0; }
+
+input, select, textarea, .form-card input, .form-card select, .form-card textarea {
+    background: rgba(255,255,255,.07); color: var(--ink); border: 1px solid rgba(255,255,255,.16); box-shadow: inset 0 1px 3px rgba(0,0,0,.4); }
+input::placeholder, textarea::placeholder { color: #6B7E8D; }
+select option { background: #16202A; color: var(--ink); }
+.btn-gold { background: linear-gradient(135deg, #FFC15E, #F08A00); color: #2B1700; box-shadow: 0 8px 24px rgba(240,138,0,.35), inset 0 1px 1px rgba(255,255,255,.5); }
+.btn-secondary { background: rgba(255,255,255,.08); color: var(--ink); border: 1px solid var(--edge); }
+.btn-danger { background: rgba(255,80,70,.14); color: #FF8F87; border: 1px solid rgba(255,80,70,.45); }
+.file-btn { background: rgba(255,255,255,.07); color: var(--ink); border: 1px dashed rgba(255,255,255,.3); }
+
+.chip, .mini-btn, .tab-btn, .act-btn { background: rgba(255,255,255,.08); color: var(--ink); border: 1px solid var(--edge); box-shadow: inset 0 1px 1px rgba(255,255,255,.12); }
+.chip.active { background: linear-gradient(135deg, #FFC15E, #F08A00); color: #2B1700; box-shadow: 0 6px 18px rgba(240,138,0,.4); }
+.modal-sheet { background: rgba(16,24,32,.88); -webkit-backdrop-filter: blur(34px) saturate(160%); backdrop-filter: blur(34px) saturate(160%); border-top: 1px solid var(--edge); color: var(--ink); }
+.modal-close { color: var(--ink); }
+.toast, #toast { background: rgba(30,42,54,.95); color: var(--ink); border: 1px solid var(--edge); }
+
+/* Statuts */
+.st { border: 1px solid transparent; }
+.st-BROUILLON { background: rgba(255,255,255,.10); color: #C5D2DC; }
+.st-ENVOYE { background: rgba(76,155,255,.18); color: #8FC0FF; }
+.st-SIGNE { background: rgba(44,229,154,.16); color: #5CF0B4; }
+.st-FACTURE { background: rgba(61,224,245,.16); color: #7BEBFA; }
+.st-PAYEE { background: rgba(44,229,154,.22); color: #5CF0B4; }
+.st-RETARD { background: rgba(255,80,70,.20); color: #FF9A92; }
+.st-EXPIRE, .st-REFUSE { background: rgba(255,255,255,.07); color: #8FA3B3; }
+
+/* Pastille chantier actif */
+.status-pill { color: #7DF2C4; background: rgba(44,229,154,.10); border: 1px solid rgba(44,229,154,.55);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.18), 0 0 0 3px rgba(44,229,154,.08), 0 0 26px rgba(44,229,154,.28); }
+.status-pill .status-time { color: #9CC9B8; }
+
+/* Barre vocale : onde cyan/émeraude */
+.voice-panel { background: linear-gradient(160deg, rgba(8,20,30,.88), rgba(10,34,44,.78)); border: 1px solid rgba(61,224,245,.65);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.3), 0 0 0 3px rgba(61,224,245,.08), 0 0 36px rgba(44,229,154,.30); }
+
+/* Tuiles rapides (4) */
+.pills { grid-template-columns: repeat(4, 1fr); gap: 9px; }
+.pill { flex-direction: column; border-radius: 20px; padding: 12px 4px 10px; min-height: 84px; gap: 6px; font-size: .68rem; line-height: 1.1;
+    background: rgba(255,255,255,.06); color: var(--ink); }
+.pill .p-ico { font-size: 1.55rem; line-height: 1; filter: drop-shadow(0 0 8px currentColor); }
+.pill small { display: block; font-weight: 600; font-size: .56rem; color: var(--text-muted); margin-top: -2px; }
+.pill.amber { border-color: rgba(255,181,71,.85); color: #FFD08A; box-shadow: inset 0 1px 1px rgba(255,255,255,.2), 0 0 22px rgba(255,181,71,.30); }
+.pill.blue  { border-color: rgba(76,155,255,.85); color: #9CC8FF; box-shadow: inset 0 1px 1px rgba(255,255,255,.2), 0 0 22px rgba(76,155,255,.34); }
+.pill.cyan  { border-color: rgba(61,224,245,.85); color: #8DF0FF; box-shadow: inset 0 1px 1px rgba(255,255,255,.2), 0 0 22px rgba(61,224,245,.32); }
+.pill.green { border-color: rgba(44,229,154,.85); color: #7DF2C4; box-shadow: inset 0 1px 1px rgba(255,255,255,.2), 0 0 22px rgba(44,229,154,.32); }
+.pill .soon-dot { top: -7px; right: 4px; background: rgba(20,30,40,.95); color: #C5D2DC; border: 1px solid var(--edge); box-shadow: none; }
+
+/* Carte financière + anneau lumineux */
+.fin-label { color: var(--text-muted); }
+.fin-num b { color: #fff; } .fin-num b.green { color: #4DF0AE; text-shadow: 0 0 14px rgba(44,229,154,.45); }
+.fin-sep { background: linear-gradient(180deg, transparent, rgba(255,255,255,.25), transparent); }
+.gauge { filter: drop-shadow(0 0 12px rgba(44,229,154,.65)); }
+.gauge .g-track { stroke: rgba(255,255,255,.10); }
+.gauge .g-mid { color: #fff; }
+.alert-banner { background: linear-gradient(90deg, rgba(255,70,60,.40), rgba(255,70,60,.22)); border: 1px solid rgba(255,90,80,.75); color: #FFD3CF;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.2), 0 0 24px rgba(255,70,60,.30); }
+.alert-banner .dot { background: #FF4A3F; color: #fff; }
+
+/* Chantier actif */
+.actif-photo { background: linear-gradient(145deg, rgba(255,255,255,.12), rgba(61,224,245,.10)); color: var(--text-muted); border: 1px solid var(--edge); box-shadow: inset 0 1px 1px rgba(255,255,255,.2), 0 8px 22px rgba(0,0,0,.5); }
+.actif-sub { color: var(--text-muted); }
+.actif-btns { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.abtn { flex-direction: row; gap: 6px; min-height: 46px; border-radius: 999px; padding: 10px 6px; font-size: .74rem; color: var(--ink); background: rgba(255,255,255,.07); border: 1px solid var(--edge); }
+.abtn small { display: none; }
+.abtn .a-ico { font-size: 1.05rem; }
+.abtn.wa { color: #7DF2C4; border-color: rgba(44,229,154,.8); background: rgba(44,229,154,.12); box-shadow: 0 0 18px rgba(44,229,154,.28), inset 0 1px 1px rgba(255,255,255,.18); }
+.abtn.sign { color: #9CC8FF; border-color: rgba(76,155,255,.8); background: rgba(76,155,255,.12); box-shadow: 0 0 18px rgba(76,155,255,.28), inset 0 1px 1px rgba(255,255,255,.18); }
+.abtn.fac { color: #FFD08A; border-color: rgba(255,181,71,.85); background: rgba(255,181,71,.13); box-shadow: 0 0 18px rgba(255,181,71,.30), inset 0 1px 1px rgba(255,255,255,.18); }
+.abtn.off { opacity: .5; }
+.abtn-photo { background: linear-gradient(135deg, #2CE59A, #19B8A0); color: #04251A; box-shadow: inset 0 1px 1px rgba(255,255,255,.5), 0 8px 26px rgba(44,229,154,.4); }
+.abtn-photo .a-ico { font-size: 1.1rem; }
+
+/* Navigation flottante sombre */
+.nav-bottom { background: rgba(14,20,27,.72); -webkit-backdrop-filter: blur(30px) saturate(170%); backdrop-filter: blur(30px) saturate(170%);
+    border: 1px solid var(--edge); box-shadow: inset 0 1px 1px rgba(255,255,255,.2), 0 16px 44px rgba(0,0,0,.7); }
+.nav-btn { color: #8FA3B3; }
+.nav-btn.active { color: #5CF0B4; background: rgba(44,229,154,.14); box-shadow: inset 0 1px 1px rgba(255,255,255,.2), 0 0 20px rgba(44,229,154,.35); }
+
+.identite div { border-color: rgba(255,255,255,.08); }
+.sum-row b { color: #fff; } .sum-row span { color: var(--text-muted); }
+.projet-thumb { background: rgba(255,255,255,.10); color: var(--ink); }
+.result-line { color: var(--ink); }
+.company-card img.pv { background: rgba(255,255,255,.92); border-radius: 12px; padding: 5px 10px; }
 </style>
 </head>
 <body>
@@ -537,9 +659,10 @@ body { padding-bottom: 130px; }
         </div>
 
         <div class="pills">
-            <button class="pill amber" onclick="voiceDevis()">&#127908; Devis vocal</button>
-            <button class="pill blue" onclick="scanFacture()">&#129534; Scan facture</button>
-            <button class="pill green" onclick="soon('Plan, métré et drone')"><span class="soon-dot">Bientôt</span>&#128208; Plan &amp; métré</button>
+            <button class="pill amber" onclick="voiceDevis()"><span class="p-ico">&#127908;</span>Devis Vocal</button>
+            <button class="pill cyan" onclick="scanFacture()"><span class="p-ico">&#129534;</span>Scan facture</button>
+            <button class="pill blue" onclick="soon('Plan, métré et scan drone / LiDAR')"><span class="soon-dot">Bientôt</span><span class="p-ico">&#128208;</span>Plan &amp; métré</button>
+            <button class="pill green" onclick="showView('chantiers')"><span class="p-ico">&#128101;</span>Équipe / Projets</button>
         </div>
 
         <div class="glass fin-card">
@@ -1702,9 +1825,9 @@ function renderChantierActif() {
         '<div class="actif-info" onclick="openProjetModal(\'' + p.id_projet + '\',\'' + esc(p.nom_projet).replace(/'/g, "\\'") + '\')"><div class="actif-title">'+esc(p.client)+'<span class="chev">&rsaquo;</span></div>' +
         '<div class="actif-sub">' + esc(p.nom_projet) + (p.adresse ? " · " + esc(p.adresse) : "") + '</div></div></div>' +
         '<div class="actif-btns">' +
-        '<button class="abtn" onclick="relancerChantier(\'wa\')"><span class="a-ico">&#128172;</span>Relancer<small>WhatsApp / SMS</small></button>' +
-        '<button class="abtn' + (aSigner ? '' : ' off') + '" onclick="signerChantier()"><span class="a-ico">&#9997;&#65039;</span>Signer sur écran' + (aSigner ? '<small>Devis ' + esc(aSigner.numero_devis || "") + '</small>' : '<small>Aucun devis</small>') + '</button>' +
-        '<button class="abtn' + (aFacturer ? '' : ' off') + '" onclick="facturerChantier()"><span class="a-ico">&#129534;</span>Transformer en Facture' + (aFacturer ? '<small>Devis ' + esc(aFacturer.numero_devis || "") + '</small>' : '<small>Aucun devis signé</small>') + '</button>' +
+        '<button class="abtn wa" onclick="relancerChantier(\'wa\')"><span class="a-ico">&#128172;</span>WhatsApp</button>' +
+        '<button class="abtn sign' + (aSigner ? '' : ' off') + '" onclick="signerChantier()"><span class="a-ico">&#9997;&#65039;</span>Signer sur écran</button>' +
+        '<button class="abtn fac' + (aFacturer ? '' : ' off') + '" onclick="facturerChantier()"><span class="a-ico">&#129534;</span>Facturer</button>' +
         '<button class="abtn abtn-photo" onclick="document.getElementById(\'actif-cam\').click()"><span class="a-ico">&#128247;</span>Prendre Photo</button>' +
         '</div><input type="file" id="actif-cam" accept="image/*" capture="environment" style="display:none" onchange="photoChantierActif(this)"></div>';
     if (ph === undefined) chargerPhotoActif(p.id_projet);
