@@ -3,22 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ASSAWIN</title>
+<title>STS CONSTRUCTION — By Assawin</title>
+<meta name="theme-color" content="#FBF9F5">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root {
-    --bg-top: #0A1A2F;
-    --bg-bottom: #00040A;
-    --surface: rgba(18,52,74,0.55);
-    --surface-solid: #0d1f33;
-    --border-color: rgba(212,175,55,0.18);
-    --gold: #D4AF37;
-    --gold-light: #e6c869;
-    --text-main: #F5F7FA;
-    --text-muted: #8FA0B3;
-    --green: #1DB954;
-    --amber: #FFB347;
-    --red: #ef4444;
+    --bg-top: #FBF9F5;
+    --bg-bottom: #EFEBE4;
+    --surface: rgba(255,255,255,0.72);
+    --surface-solid: #ffffff;
+    --border-color: rgba(60,50,30,0.10);
+    --gold: #B5701A;
+    --gold-light: #F5A524;
+    --text-main: #1D1D1F;
+    --text-muted: #6E6E73;
+    --green: #1E8E4E;
+    --amber: #C77700;
+    --red: #D93025;
+    --blue: #0A6CFF;
+    --emerald: #12A06A;
+    --shadow: 0 8px 30px rgba(60,40,10,0.08), 0 1px 3px rgba(60,40,10,0.06);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
@@ -181,18 +185,166 @@ input[type=range] { width: 100%; accent-color: var(--gold); }
 .cr-item:last-child { border-bottom:none; }
 .cr-titre { font-weight:700; font-size:0.88rem; color: var(--text-main); }
 .cr-contenu { font-size:0.82rem; color:var(--text-muted); }
+
+/* ================= THÈME CLAIR « VERRE » (iOS) ================= */
+html { -webkit-tap-highlight-color: transparent; }
+body { background: linear-gradient(180deg, #FBF9F5 0%, #F1EDE6 60%, #EAE5DC 100%) fixed; color: var(--text-main); }
+body::before { display: none; }
+header { background: rgba(255,255,255,0.72); backdrop-filter: saturate(180%) blur(22px); -webkit-backdrop-filter: saturate(180%) blur(22px); border-bottom: 1px solid var(--border-color); padding: 10px 16px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand img { height: 34px; width: auto; max-width: 170px; object-fit: contain; display: block; }
+.company-name { font-weight: 800; font-size: 1rem; letter-spacing: 0.02em; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.header-right { display: flex; align-items: center; gap: 6px; }
+.byline { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; letter-spacing: 0.03em; }
+.bell-btn { color: var(--gold); }
+
+.card { background: rgba(255,255,255,0.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.9); border-radius: 22px; box-shadow: var(--shadow); transition: transform .18s ease, box-shadow .18s ease; }
+.tap { cursor: pointer; }
+.tap:active { transform: scale(0.97); }
+.kpi-value { color: var(--text-main); font-size: 1.5rem; }
+.kpi-hint { font-size: 0.66rem; color: var(--text-muted); margin-top: 4px; }
+.kpi-card .ring-wrap { margin: 0 auto; }
+.greeting { color: var(--text-main); font-size: 1.6rem; letter-spacing: -0.02em; margin-top: 6px; }
+.greeting-sub, .section-title { color: var(--text-main); }
+.section-title span.link { color: var(--gold); }
+
+.quick-btn { background: rgba(255,255,255,0.78); border: 1px solid rgba(255,255,255,0.9); box-shadow: var(--shadow); color: var(--gold); border-radius: 18px; }
+.projet-thumb { background: linear-gradient(160deg, #FFE9C7, #FFD8A0); color: var(--gold); border: none; border-radius: 16px; }
+.projet-nom { color: var(--text-main); }
+.badge-actif { background: rgba(30,142,78,0.12); border-color: rgba(30,142,78,0.35); }
+.badge-attente { background: rgba(199,119,0,0.12); border-color: rgba(199,119,0,0.35); }
+.badge-type { background: rgba(181,112,26,0.10); color: var(--gold); border: 1px solid rgba(181,112,26,0.25); }
+.ring-wrap svg circle:first-child { stroke: rgba(0,0,0,0.07); }
+.ring-val { color: var(--text-main); }
+
+.form-card input, .form-card select, .form-card textarea { background: rgba(255,255,255,0.95); border: 1px solid rgba(60,50,30,0.14); color: var(--text-main); border-radius: 12px; transition: border-color .15s, box-shadow .15s; }
+.form-card input:focus, .form-card select:focus, .form-card textarea:focus { outline: none; border-color: var(--gold-light); box-shadow: 0 0 0 4px rgba(245,165,36,0.18); }
+.btn { border-radius: 14px; transition: transform .15s ease, filter .15s ease; }
+.btn:active { transform: scale(0.98); filter: brightness(0.96); }
+.btn-gold { background: linear-gradient(135deg, #F5A524, #E8890C); color: #2B1700; box-shadow: 0 8px 20px rgba(232,137,12,0.28); }
+.btn-secondary { background: rgba(255,255,255,0.9); color: var(--gold); border: 1px solid rgba(181,112,26,0.28); }
+.btn-pdf { background: var(--green); color: #fff; }
+.btn-small { background: rgba(245,165,36,0.10); color: var(--gold); border: 1px dashed var(--gold-light); }
+.btn-danger { background: rgba(217,48,37,0.08); color: var(--red); border: 1px solid rgba(217,48,37,0.3); }
+.mode-btn { background: rgba(255,255,255,0.7); color: var(--text-muted); }
+.mode-btn.active { background: var(--gold-light); color: #2B1700; border-color: var(--gold-light); }
+.ligne-block { background: rgba(255,255,255,0.65); border-radius: 16px; }
+.result-line.total, .devis-montant, .slider-row .marge-val, .client-link { color: var(--gold); }
+.devis-actions button { background: rgba(255,255,255,0.9); color: var(--text-main); border-radius: 10px; }
+.badge-vert { background: rgba(30,142,78,0.12); }
+.badge-orange { background: rgba(199,119,0,0.12); }
+
+.nav-bottom { background: rgba(255,255,255,0.78); backdrop-filter: saturate(180%) blur(22px); -webkit-backdrop-filter: saturate(180%) blur(22px); border-top: 1px solid var(--border-color); padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); }
+.nav-btn { flex: 1; transition: color .15s, transform .15s; }
+.nav-btn svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nav-btn.active { color: var(--gold); }
+.nav-btn:active { transform: scale(0.92); }
+
+.modal-overlay { background: rgba(30,25,15,0.38); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.modal-sheet { background: rgba(251,249,245,0.97); border-top: 1px solid rgba(255,255,255,0.9); border-radius: 26px 26px 0 0; box-shadow: 0 -12px 40px rgba(40,30,10,0.18); }
+.modal-overlay.open .modal-sheet { animation: sheetUp .28s cubic-bezier(.2,.8,.2,1); }
+.tab-btn { background: rgba(255,255,255,0.85); color: var(--text-muted); }
+.tab-btn.active { background: var(--gold-light); color: #2B1700; border-color: var(--gold-light); }
+.notif-item { color: var(--text-main); }
+@keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.devis-montant, .row-amount { white-space: nowrap; }
+.devis-header { gap: 12px; }
+.greeting-sub { color: var(--text-muted); }
+body { padding-bottom: 110px; }
+/* ---- Vues ---- */
+.view { display: none; }
+.view.active { display: block; animation: viewIn .28s ease; }
+.view-title { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; margin: 6px 0 12px; display: flex; justify-content: space-between; align-items: center; }
+.view-title .link { font-size: 0.82rem; font-weight: 700; color: var(--gold); cursor: pointer; }
+
+/* ---- Copilote vocal ---- */
+.voice-bar { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.mic-btn { width: 46px; height: 46px; border-radius: 50%; border: none; background: linear-gradient(135deg, #F5A524, #E8890C); color: #2B1700; font-size: 1.2rem; cursor: pointer; flex-shrink: 0; box-shadow: 0 6px 16px rgba(232,137,12,0.35); transition: transform .15s; }
+.mic-btn.on { background: linear-gradient(135deg, #FF6B5E, #D93025); color: #fff; animation: pulse 1.2s infinite; }
+@keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(217,48,37,0.35); } 50% { box-shadow: 0 0 0 12px rgba(217,48,37,0); } }
+.voice-text { flex: 1; min-width: 0; }
+.voice-title { font-weight: 800; font-size: 0.9rem; }
+.voice-sub { color: var(--text-muted); font-size: 0.74rem; margin-top: 2px; overflow-wrap: anywhere; }
+.voice-use { background: none; border: 1px solid rgba(181,112,26,0.3); color: var(--gold); border-radius: 10px; padding: 7px 10px; font-size: 0.72rem; font-weight: 800; cursor: pointer; display: none; }
+
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.tile { border: none; border-radius: 20px; padding: 14px 6px 12px; color: #fff; font-weight: 800; font-size: 0.72rem; line-height: 1.2; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; box-shadow: var(--shadow); position: relative; transition: transform .15s; }
+.tile:active { transform: scale(0.96); }
+.tile .ico { font-size: 1.5rem; }
+.tile.amber { background: linear-gradient(160deg, #F5A524, #E07B00); color: #2B1700; }
+.tile.blue { background: linear-gradient(160deg, #3D8BFF, #0A57D6); }
+.tile.green { background: linear-gradient(160deg, #2BC48A, #0E8F5F); }
+.tile .soon { position: absolute; top: 6px; right: 6px; background: rgba(255,255,255,0.9); color: #444; font-size: 0.55rem; padding: 2px 6px; border-radius: 999px; font-weight: 800; }
+
+/* ---- Alerte ---- */
+.alert-banner { display: none; align-items: center; gap: 10px; background: rgba(217,48,37,0.10); border: 1px solid rgba(217,48,37,0.28); color: #A3231A; border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+.alert-banner .dot { width: 22px; height: 22px; border-radius: 50%; background: var(--red); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; flex-shrink: 0; }
+
+/* ---- Chantier actif ---- */
+.actif-head { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.actif-actions { display: grid; gap: 8px; }
+.act-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 13px 14px; border-radius: 14px; border: 1px solid rgba(60,50,30,0.10); background: rgba(255,255,255,0.95); color: var(--text-main); font-weight: 700; font-size: 0.85rem; cursor: pointer; text-align: left; transition: transform .15s; }
+.act-btn:active { transform: scale(0.98); }
+.act-btn .a-ico { font-size: 1.15rem; width: 26px; text-align: center; }
+.act-btn small { color: var(--text-muted); font-weight: 600; margin-left: auto; font-size: 0.68rem; }
+
+/* ---- Listes détaillées ---- */
+.row-item { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border-color); }
+.row-item:last-child { border-bottom: none; }
+.row-main { min-width: 0; }
+.row-title { font-weight: 700; font-size: 0.88rem; overflow-wrap: anywhere; }
+.row-sub { color: var(--text-muted); font-size: 0.72rem; margin-top: 2px; overflow-wrap: anywhere; }
+.row-amount { font-weight: 800; font-size: 0.9rem; white-space: nowrap; text-align: right; }
+.row-actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.mini-btn { border: 1px solid rgba(60,50,30,0.14); background: #fff; color: var(--text-main); border-radius: 9px; padding: 6px 10px; font-size: 0.7rem; font-weight: 700; cursor: pointer; }
+.note { background: rgba(245,165,36,0.12); border: 1px solid rgba(245,165,36,0.35); color: #7A4A00; border-radius: 14px; padding: 10px 12px; font-size: 0.78rem; margin-bottom: 10px; }
+.st { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.66rem; font-weight: 800; }
+.st-BROUILLON { background: #ECECEF; color: #555; }
+.st-ENVOYE { background: rgba(10,108,255,0.12); color: #0A57D6; }
+.st-SIGNE { background: rgba(30,142,78,0.14); color: #167A40; }
+.st-FACTURE { background: rgba(181,112,26,0.15); color: #8A5410; }
+.st-PAYEE { background: rgba(18,160,106,0.16); color: #0B7A50; }
+.st-RETARD { background: rgba(217,48,37,0.14); color: #B3261E; }
+.st-EXPIRE, .st-REFUSE { background: #ECECEF; color: #8A8A8F; }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { border: 1px solid rgba(60,50,30,0.12); background: rgba(255,255,255,0.85); color: var(--text-muted); border-radius: 999px; padding: 7px 13px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.chip.active { background: var(--gold-light); border-color: var(--gold-light); color: #2B1700; }
+
+/* ---- Entreprise ---- */
+.company-card .preview { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; min-height: 48px; }
+.company-card img.pv { height: 48px; max-width: 200px; object-fit: contain; }
+.file-btn { display: block; text-align: center; padding: 12px; border-radius: 12px; border: 1px dashed var(--gold-light); color: var(--gold); font-weight: 700; font-size: 0.8rem; cursor: pointer; margin-bottom: 8px; }
+.file-btn input { display: none; }
+.soon-card { text-align: center; color: var(--text-muted); padding: 28px 16px; }
+.soon-card .big { font-size: 2rem; margin-bottom: 6px; }
+.menu-list .row-item { cursor: pointer; align-items: center; }
+
+/* ---- Signature ---- */
+.sig-canvas { width: 100%; height: 220px; background: #fff; border: 1px solid rgba(60,50,30,0.18); border-radius: 16px; touch-action: none; display: block; }
+.toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(20px); background: rgba(30,25,15,0.92); color: #fff; padding: 11px 18px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; opacity: 0; pointer-events: none; transition: all .25s ease; z-index: 400; max-width: 88vw; text-align: center; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#login-section, #register-section { background: rgba(255,255,255,0.85); }
+.login-brand { text-align: center; margin: 36px 0 -20px; }
+.login-brand img { height: 56px; }
+.login-brand div { color: var(--text-muted); font-size: 0.72rem; font-weight: 600; margin-top: 4px; }
 </style>
 </head>
 <body>
 
 <header>
-    <div class="logo-group">
-        <svg class="logo-svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="85" fill="none" stroke="#D4AF37" stroke-width="12"/><polygon points="100,35 148,155 124,155 100,80 76,155 52,155" fill="#D4AF37"/></svg>
-        <span class="logo-text">ASSAWIN</span>
+    <div class="brand">
+        <img id="company-logo" src="logo-sts.png" alt="" onerror="this.style.display='none';document.getElementById('company-name').style.display='block'">
+        <span class="company-name" id="company-name" style="display:none">STS CONSTRUCTION</span>
     </div>
-    <button class="bell-btn" onclick="toggleNotifs()">
-        &#128276;<span class="bell-dot" id="bell-dot"></span>
-    </button>
+    <div class="header-right">
+        <span class="byline">By Assawin</span>
+        <button class="bell-btn" onclick="toggleNotifs()" aria-label="Notifications">
+            &#128276;<span class="bell-dot" id="bell-dot"></span>
+        </button>
+    </div>
 </header>
 
 <div class="container">
@@ -202,6 +354,7 @@ input[type=range] { width: 100%; accent-color: var(--gold); }
         <div id="notif-list"><p style="color:var(--text-muted); font-size:0.85rem;">Chargement...</p></div>
     </div>
 
+    <div class="login-brand" id="login-brand"><img src="logo-sts.png" alt="STS CONSTRUCTION"><div>By Assawin</div></div>
     <div class="card form-card" id="login-section" style="display:block; max-width:360px; margin:40px auto;">
         <input type="email" id="login-email" placeholder="Email" />
         <input type="password" id="login-password" placeholder="Mot de passe" />
@@ -225,22 +378,49 @@ input[type=range] { width: 100%; accent-color: var(--gold); }
     </div>
 
     <div id="app">
+
+    <!-- ============ ACCUEIL ============ -->
+    <section class="view active" id="view-home">
+        <div class="greeting" id="greeting">Tableau de bord</div>
+        <div class="greeting-sub" id="greeting-sub">Votre activité en un coup d'œil</div>
+
+        <div class="card voice-bar" id="voice-bar">
+            <button class="mic-btn" id="mic-btn" onclick="toggleDictation()" aria-label="Dicter">&#127908;</button>
+            <div class="voice-text">
+                <div class="voice-title">Copilote vocal</div>
+                <div class="voice-sub" id="voice-sub">Appuyez sur le micro et dictez votre devis</div>
+            </div>
+            <button class="voice-use" id="voice-use" onclick="useTranscript()">&rarr; Devis</button>
+        </div>
+
+        <div class="tiles">
+            <button class="tile amber" onclick="voiceDevis()"><span class="ico">&#127908;</span>Devis vocal</button>
+            <button class="tile blue" onclick="soon('Scan de factures et tickets')"><span class="soon">Bientôt</span><span class="ico">&#129534;</span>Scan facture &amp; ticket</button>
+            <button class="tile green" onclick="soon('Plan, métré photo et drone')"><span class="soon">Bientôt</span><span class="ico">&#128208;</span>Plan, métré &amp; drone</button>
+        </div>
+
+        <div class="alert-banner" id="retard-banner" onclick="openDetail('retards')">
+            <span class="dot">!</span><span id="retard-text"></span>
+        </div>
+
         <div class="kpi-grid">
-            <div class="card kpi-card"><div class="kpi-label">CA total</div><div class="kpi-value" id="ca">—</div></div>
-            <div class="card kpi-card"><div class="kpi-label">Marge brute</div><div class="kpi-value" id="marge">—</div></div>
-            <div class="card kpi-card"><div class="kpi-label">Taux de marque</div><div class="kpi-value" id="taux">—</div></div>
-            <div class="card kpi-card"><div class="kpi-label">Projets</div><div class="kpi-value" id="projets">—</div></div>
+            <div class="card kpi-card tap" onclick="openDetail('ca')"><div class="kpi-label">CA total</div><div class="kpi-value" id="ca">—</div><div class="kpi-hint">Signés &amp; facturés</div></div>
+            <div class="card kpi-card tap" onclick="openDetail('marge')"><div class="kpi-label">Marge brute</div><div class="kpi-value" id="marge">—</div><div class="kpi-hint" id="marge-hint">Voir le détail</div></div>
+            <div class="card kpi-card tap" onclick="openDetail('taux')"><div class="kpi-label">Taux de marque</div><div id="taux-ring"><div class="kpi-value" id="taux">—</div></div></div>
+            <div class="card kpi-card tap" onclick="openDetail('projets')"><div class="kpi-label">Chantiers</div><div class="kpi-value" id="projets">—</div><div class="kpi-hint">En cours</div></div>
         </div>
 
-        <div class="greeting" id="greeting">Bonjour</div>
-        <div class="greeting-sub">Que souhaitez-vous faire ?</div>
+        <div class="section-title">Chantier actif</div>
+        <div id="chantier-actif"><p style="color:var(--text-muted); font-size:0.85rem;">Chargement...</p></div>
 
-        <div class="quick-actions">
-            <div class="quick-btn" onclick="toggleProjectForm()">+ Nouveau projet</div>
-            <div class="quick-btn" onclick="toggleDevisForm()">+ Nouveau devis</div>
-        </div>
+        <div class="section-title">Mes devis <span class="link" onclick="showView('devis')">Tout voir</span></div>
+        <div id="home-devis"></div>
+    </section>
 
-        <div class="card form-card" id="project-form">
+    <!-- ============ CHANTIERS ============ -->
+    <section class="view" id="view-chantiers">
+        <div class="view-title">Chantiers <span class="link" onclick="toggleProjectForm()">+ Nouveau</span></div>
+<div class="card form-card" id="project-form">
             <label>Nom du projet</label>
             <input type="text" id="proj-nom" placeholder="Ex: Rénovation Saint-Ouen" />
             <label>Client</label>
@@ -257,7 +437,15 @@ input[type=range] { width: 100%; accent-color: var(--gold); }
             <div id="proj-status"></div>
         </div>
 
-        <div class="card form-card" id="devis-form">
+        
+        <div id="projets-list"><p style="color:var(--text-muted); font-size:0.85rem;">Chargement...</p></div>
+        <div style="text-align:center; margin-top:6px;"><span class="link" id="archive-toggle" style="color:var(--gold); font-size:0.8rem; font-weight:700; cursor:pointer;" onclick="toggleArchives()">Voir les dossiers archivés</span></div>
+    </section>
+
+    <!-- ============ DEVIS & FACTURES ============ -->
+    <section class="view" id="view-devis">
+        <div class="view-title">Devis &amp; Factures <span class="link" onclick="toggleDevisForm()">+ Nouveau</span></div>
+<div class="card form-card" id="devis-form">
             <label>Projet (client)</label>
             <select id="devis-projet"></select>
             <label>Titre du devis</label>
@@ -275,7 +463,37 @@ input[type=range] { width: 100%; accent-color: var(--gold); }
             <div id="devis-status"></div>
         </div>
 
-        <div class="section-title" id="clients-title">Mes clients <span class="link" onclick="toggleClientForm()">+ Ajouter</span></div>
+        
+        <div class="chips" id="devis-chips"></div>
+        <div id="devis-list-status"></div>
+        <div id="devis-list"></div>
+    </section>
+
+    <!-- ============ ACHATS ============ -->
+    <section class="view" id="view-achats">
+        <div class="view-title">Achats</div>
+        <div class="card soon-card">
+            <div class="big">&#129534;</div>
+            <div style="font-weight:800; color:var(--text-main); margin-bottom:6px;">Factures fournisseurs &amp; sous-traitance</div>
+            Saisie ou photo des factures entrantes, rattachées à un chantier et déduites de la marge réelle. Module en préparation.
+        </div>
+    </section>
+
+    <!-- ============ ENTREPRISE ============ -->
+    <section class="view" id="view-entreprise">
+        <div class="view-title">Entreprise</div>
+
+        <div class="card form-card company-card">
+            <div class="preview" id="company-preview"></div>
+            <label>Nom de la société</label>
+            <input type="text" id="co-nom" placeholder="STS CONSTRUCTION" />
+            <label class="file-btn">Téléverser / remplacer le logo<input type="file" accept="image/*" onchange="uploadCompanyImage(this,'logo')"></label>
+            <label class="file-btn">Téléverser / remplacer la signature<input type="file" accept="image/*" onchange="uploadCompanyImage(this,'signature')"></label>
+            <button class="btn btn-gold" onclick="saveCompany()">Enregistrer</button>
+            <div id="co-status" style="text-align:center; color:var(--text-muted); font-size:0.78rem; margin-top:8px;">Logo et signature sont enregistrés sur cet appareil.</div>
+        </div>
+
+<div class="section-title" id="clients-title">Clients <span class="link" onclick="toggleClientForm()">+ Ajouter</span></div>
 
         <div class="card form-card" id="client-form">
             <label>Nom / Raison sociale</label>
@@ -300,23 +518,56 @@ input[type=range] { width: 100%; accent-color: var(--gold); }
         </div>
         <div id="clients-list"><p style="color:var(--text-muted); font-size:0.85rem;">Chargement...</p></div>
 
-        <div class="section-title">Mes chantiers <span class="link" onclick="loadProjectsDetail()">Actualiser</span></div>
-        <div id="projets-list"><p style="color:var(--text-muted); font-size:0.85rem;">Chargement...</p></div>
+        
 
-        <div class="section-title">Mes devis <span class="link" onclick="loadDevisList()">Actualiser</span></div>
-        <div id="devis-list-status"></div>
-        <div id="devis-list"></div>
-    </div>
+        <div class="section-title">Outils</div>
+        <div class="card menu-list">
+            <div class="row-item" onclick="soon('Bibliothèque d\'articles et unités de vente')"><div class="row-main"><div class="row-title">Articles &amp; unités de vente</div><div class="row-sub">m², ml, m³, forfait, jour, heure…</div></div><span class="st st-BROUILLON">Bientôt</span></div>
+            <div class="row-item" onclick="soon('Rapports (ventes, TVA, bénéfice)')"><div class="row-main"><div class="row-title">Rapports</div><div class="row-sub">Ventes, paiements, TVA, bénéfice par article</div></div><span class="st st-BROUILLON">Bientôt</span></div>
+            <div class="row-item" onclick="importSts()"><div class="row-main"><div class="row-title">Importer mes données STS</div><div class="row-sub">Clients, chantiers et devis historiques (sans doublon)</div></div><span class="st st-SIGNE">Importer</span></div>
+            <div class="row-item" onclick="logout()"><div class="row-main"><div class="row-title">Se déconnecter</div></div></div>
+        </div>
+        <div id="import-status" style="text-align:center; color:var(--text-muted); font-size:0.8rem; margin-top:8px;"></div>
+    </section>
+
+</div>
 </div>
 
 <nav class="nav-bottom" id="nav-bottom" style="display:none">
-    <button class="nav-btn active" onclick="scrollToId('app')">Accueil</button>
-    <button class="nav-btn" onclick="scrollToId('clients-title')">Clients</button>
-    <button class="nav-btn" onclick="scrollToId('projets-list')">Chantiers</button>
-    <button class="nav-btn" onclick="toggleDevisForm()">Créer</button>
-    <button class="nav-btn" onclick="scrollToId('devis-list')">Pilotage</button>
-    <button class="nav-btn" onclick="toggleNotifs()">Compte</button>
+    <button class="nav-btn active" data-view="home" onclick="showView('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Accueil</button>
+    <button class="nav-btn" data-view="chantiers" onclick="showView('chantiers')"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M6 21V10l6-6 6 6v11"/><path d="M10 21v-5h4v5"/><path d="M12 4V2"/></svg>Chantiers</button>
+    <button class="nav-btn" data-view="devis" onclick="showView('devis')"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h7"/></svg>Devis</button>
+    <button class="nav-btn" data-view="achats" onclick="showView('achats')"><svg viewBox="0 0 24 24"><path d="M6 6h14l-2 9H8z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg>Achats</button>
+    <button class="nav-btn" data-view="entreprise" onclick="showView('entreprise')"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>Entreprise</button>
 </nav>
+
+<div class="modal-overlay" id="detail-modal" onclick="if(event.target===this)closeDetail()">
+    <div class="modal-sheet">
+        <div class="modal-header">
+            <span style="font-weight:800; font-size:1.1rem;" id="detail-titre">Détail</span>
+            <button class="modal-close" onclick="closeDetail()">&#10005;</button>
+        </div>
+        <div id="detail-content"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="sign-modal">
+    <div class="modal-sheet">
+        <div class="modal-header">
+            <span style="font-weight:800; font-size:1.1rem;">Signature du client</span>
+            <button class="modal-close" onclick="closeSign()">&#10005;</button>
+        </div>
+        <div id="sign-info" style="color:var(--text-muted); font-size:0.82rem; margin-bottom:10px;"></div>
+        <canvas class="sig-canvas" id="sig-canvas"></canvas>
+        <div class="btn-row">
+            <button class="btn btn-secondary" onclick="clearSign()">Effacer</button>
+            <button class="btn btn-gold" onclick="validateSign()">Valider</button>
+        </div>
+        <div id="sign-status" style="text-align:center; color:var(--text-muted); font-size:0.8rem; margin-top:8px;"></div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <div class="modal-overlay" id="client-modal">
     <div class="modal-sheet">
@@ -419,7 +670,7 @@ function formatMoney(val) {
 function ringSVG(pct, color) {
     const r = 27, c = 2 * Math.PI * r;
     const offset = c - (Math.min(Math.max(pct,0),100) / 100) * c;
-    return '<div class="ring-wrap"><svg width="64" height="64"><circle cx="32" cy="32" r="' + r + '" stroke="rgba(255,255,255,0.08)" stroke-width="6" fill="none"/><circle cx="32" cy="32" r="' + r + '" stroke="' + color + '" stroke-width="6" fill="none" stroke-dasharray="' + c + '" stroke-dashoffset="' + offset + '" stroke-linecap="round"/></svg><div class="ring-val">' + Math.round(pct) + '%</div></div>';
+    return '<div class="ring-wrap"><svg width="64" height="64"><circle cx="32" cy="32" r="' + r + '" stroke="rgba(0,0,0,0.07)" stroke-width="6" fill="none"/><circle cx="32" cy="32" r="' + r + '" stroke="' + color + '" stroke-width="6" fill="none" stroke-dasharray="' + c + '" stroke-dashoffset="' + offset + '" stroke-linecap="round"/></svg><div class="ring-val">' + Math.round(pct) + '%</div></div>';
 }
 
 async function register() {
@@ -464,25 +715,14 @@ async function login() {
         document.getElementById('to-login').style.display = "none";
         document.getElementById('app').style.display = "block";
         document.getElementById('nav-bottom').style.display = "flex";
-        document.getElementById('greeting').textContent = "Bonjour " + email.split('@')[0];
+        document.getElementById('login-brand').style.display = "none";
+        applyCompany();
         loadDashboard();
         loadClients();
         loadProjectsDetail();
         loadDevisList();
         loadNotifications();
     } catch (err) { statusDiv.textContent = "Erreur réseau : " + err.message; }
-}
-
-async function loadDashboard() {
-    try {
-        const res = await fetch(API_URL + "/api/v1/dashboard/summary", { headers: { "Authorization": "Bearer " + token } });
-        const data = await res.json();
-        if (!res.ok) return;
-        document.getElementById('ca').textContent = formatMoney(data.chiffre_affaires_total);
-        document.getElementById('marge').textContent = formatMoney(data.marge_brute_eur);
-        document.getElementById('taux').textContent = data.taux_marque_pct + "%";
-        document.getElementById('projets').textContent = data.nombre_projets;
-    } catch (err) {}
 }
 
 async function refreshProjectSelect() {
@@ -677,7 +917,8 @@ async function loadProjectsDetail() {
     container.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem;'>Chargement...</p>";
     try {
         const res = await fetch(API_URL + "/api/v1/projets/", { headers: { "Authorization": "Bearer " + token } });
-        const projets = await res.json();
+        const projetsAll = await res.json();
+        const projets = res.ok ? (showArchived ? projetsAll : projetsAll.filter(p => (p.statut || "EN_COURS") !== "ARCHIVE")) : projetsAll;
         if (!res.ok || projets.length === 0) {
             container.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem;'>Aucun chantier pour l'instant.</p>";
             return;
@@ -698,7 +939,7 @@ async function loadProjectsDetail() {
                 '<div class="projet-info">' +
                 '<div class="projet-nom">' + d.nom_projet + '</div>' +
                 '<div class="projet-adresse">' + (d.adresse || 'Adresse non renseignée') + '</div>' +
-                '<span class="badge badge-actif">Actif</span>' +
+                '<span class="badge ' + (d.statut === 'ARCHIVE' ? 'badge-attente">Archivé' : 'badge-actif">Actif') + '</span>' +
                 '<span class="projet-budget">Budget : ' + formatMoney(d.budget_initial_ht) + '</span>' +
                 '<div class="projet-metrics"><div>CA<b>' + formatMoney(d.chiffre_affaires) + '</b></div><div>Marge<b>' + formatMoney(d.marge_brute_eur) + '</b></div><div>Devis<b>' + d.nombre_devis + '</b></div></div>' +
                 '</div>' +
@@ -850,33 +1091,366 @@ async function createDevis() {
     } catch (err) { statusDiv.textContent = "Erreur réseau : " + err.message; }
 }
 
+
+/* ===================================================================
+   NOUVELLE ARCHITECTURE : vues, tableau de bord cliquable, société,
+   actions de clôture, dictée vocale
+   =================================================================== */
+const STATUT_LABEL = { BROUILLON: "Brouillon", ENVOYE: "Envoyé", SIGNE: "Signé", FACTURE: "Facturé", PAYEE: "Payée", RETARD: "En retard", EXPIRE: "Expiré", REFUSE: "Refusé" };
+let dashDetails = null;
+let showArchived = false;
+let devisFilter = "TOUS";
+
+function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(window._toastT); window._toastT = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function soon(nom) { toast(nom + " : bientôt disponible"); }
+function eur(v) { return formatMoney(v); }
+function badgeStatut(st) { return '<span class="st st-' + esc(st) + '">' + esc(STATUT_LABEL[st] || st) + '</span>'; }
+
+/* ---------- Société (marque blanche, enregistrée sur l'appareil) ---------- */
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+function applyCompany() {
+    const nom = lsGet('assawin_company_name') || "STS CONSTRUCTION";
+    const logoCustom = lsGet('assawin_company_logo');
+    const img = document.getElementById('company-logo');
+    const label = document.getElementById('company-name');
+    img.style.display = ""; img.src = logoCustom || "logo-sts.png";
+    label.textContent = nom;
+    label.style.display = logoCustom ? "block" : "none";   // le logo STS contient déjà le nom
+    document.title = nom + " — By Assawin";
+    const pv = document.getElementById('company-preview');
+    if (pv) pv.innerHTML = '<img class="pv" src="' + esc(logoCustom || "logo-sts.png") + '" alt="">' + (logoCustom ? '<b>' + esc(nom) + '</b>' : '');
+    const inp = document.getElementById('co-nom'); if (inp) inp.value = nom;
+}
+function uploadCompanyImage(input, kind) {
+    const f = input.files && input.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+            const max = kind === 'logo' ? 600 : 500;
+            const k = Math.min(1, max / img.width);
+            const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            const data = c.toDataURL('image/png');
+            const ok = lsSet(kind === 'logo' ? 'assawin_company_logo' : 'assawin_signature', data);
+            document.getElementById('co-status').textContent = ok ? (kind === 'logo' ? "Logo mis à jour." : "Signature enregistrée.") : "Image trop lourde pour cet appareil.";
+            applyCompany();
+        };
+        img.src = r.result;
+    };
+    r.readAsDataURL(f);
+}
+function saveCompany() {
+    const v = document.getElementById('co-nom').value.trim() || "STS CONSTRUCTION";
+    lsSet('assawin_company_name', v); applyCompany();
+    document.getElementById('co-status').textContent = "Société enregistrée.";
+}
+function logout() { token = null; location.reload(); }
+
+/* ---------- Navigation entre vues ---------- */
+function showView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (name === 'home') loadDashboard();
+    if (name === 'chantiers') loadProjectsDetail();
+    if (name === 'devis') loadDevisList();
+    if (name === 'entreprise') { applyCompany(); loadClients(); }
+}
+function toggleArchives() {
+    showArchived = !showArchived;
+    document.getElementById('archive-toggle').textContent = showArchived ? "Masquer les dossiers archivés" : "Voir les dossiers archivés";
+    loadProjectsDetail();
+}
+
+/* ---------- Tableau de bord ---------- */
+async function loadDashboard() {
+    try {
+        const [r1, r2] = await Promise.all([
+            fetch(API_URL + "/api/v1/dashboard/summary", { headers: authHeaders() }),
+            fetch(API_URL + "/api/v1/dashboard/details", { headers: authHeaders() })
+        ]);
+        const d = await r1.json();
+        if (r1.ok) {
+            document.getElementById('ca').textContent = eur(d.chiffre_affaires_total);
+            document.getElementById('marge').textContent = d.marge_connue ? eur(d.marge_brute_eur) : "—";
+            document.getElementById('marge-hint').textContent = d.marge_connue ? "Sur coûts connus" : "Coûts à renseigner";
+            document.getElementById('taux-ring').innerHTML = d.marge_connue ? ringSVG(d.taux_marque_pct, "var(--gold-light)") : '<div class="kpi-value" id="taux">—</div>';
+            document.getElementById('projets').textContent = d.nombre_projets;
+            const b = document.getElementById('retard-banner'), fr = d.factures_en_retard || {};
+            if (fr.nombre > 0) {
+                document.getElementById('retard-text').textContent = fr.nombre + (fr.nombre > 1 ? " factures en retard" : " facture en retard") + " · " + eur(fr.montant_ttc) + (fr.libelle ? " (" + fr.libelle + ")" : "");
+                b.style.display = "flex";
+            } else b.style.display = "none";
+        }
+        if (r2.ok) { dashDetails = await r2.json(); renderChantierActif(); renderHomeDevis(); }
+    } catch (err) {}
+}
+function renderHomeDevis() {
+    const el = document.getElementById('home-devis');
+    const l = (dashDetails && dashDetails.devis || []).slice(0, 3);
+    el.innerHTML = l.length ? '<div class="card" style="padding:6px 16px;">' + l.map(rowDevis).join("") + '</div>' : "<p style='color:var(--text-muted); font-size:0.85rem;'>Aucun devis pour l'instant.</p>";
+}
+function rowDevis(x) {
+    return '<div class="row-item"><div class="row-main"><div class="row-title">' + esc((x.numero_devis ? "N° " + x.numero_devis + " · " : "") + (x.client || x.projet)) + '</div><div class="row-sub">' + esc(x.reference) + (x.numero_facture ? " · Facture " + esc(x.numero_facture) : "") + '</div></div><div><div class="row-amount">' + eur(x.total_ttc) + '</div><div style="text-align:right; margin-top:4px;">' + badgeStatut(x.statut) + '</div></div></div>';
+}
+
+function closeDetail() { document.getElementById('detail-modal').classList.remove('open'); }
+async function openDetail(kind) {
+    const m = document.getElementById('detail-modal'), c = document.getElementById('detail-content'), t = document.getElementById('detail-titre');
+    c.innerHTML = "Chargement..."; m.classList.add('open');
+    if (!dashDetails) { try { const r = await fetch(API_URL + "/api/v1/dashboard/details", { headers: authHeaders() }); if (r.ok) dashDetails = await r.json(); } catch (e) {} }
+    if (!dashDetails) { c.innerHTML = "Données indisponibles."; return; }
+    const D = dashDetails;
+    if (kind === 'ca') {
+        t.textContent = "Chiffre d'affaires";
+        c.innerHTML = '<div class="note">Devis signés, facturés, payés ou en retard de paiement (HT). Les brouillons, devis envoyés et expirés n\'y figurent pas.</div>' +
+            (D.ca.length ? D.ca.map(x => '<div class="row-item"><div class="row-main"><div class="row-title">' + esc((x.numero_devis ? "N° " + x.numero_devis + " · " : "") + (x.client || x.projet)) + '</div><div class="row-sub">' + esc(x.reference) + '</div></div><div><div class="row-amount">' + eur(x.total_ht) + '</div><div style="text-align:right;margin-top:4px;">' + badgeStatut(x.statut) + '</div></div></div>').join("") +
+            '<div class="result-line total"><span>Total HT</span><span>' + eur(D.ca.reduce((a, x) => a + x.total_ht, 0)) + '</span></div>' : "<p>Aucun devis signé ou facturé pour l'instant.</p>");
+    } else if (kind === 'marge' || kind === 'taux') {
+        t.textContent = kind === 'marge' ? "Marge brute" : "Taux de marque";
+        const inconnus = D.ca.filter(x => x.marge_brute_eur === null).length;
+        c.innerHTML = (inconnus ? '<div class="note">' + inconnus + ' devis sans coût renseigné : la marge n\'est pas calculée pour eux (aucune valeur inventée). Saisissez le déboursé dans le devis pour l\'obtenir.</div>' : "") +
+            (D.ca.length ? D.ca.map(x => '<div class="row-item"><div class="row-main"><div class="row-title">' + esc((x.numero_devis ? "N° " + x.numero_devis + " · " : "") + (x.client || x.projet)) + '</div><div class="row-sub">CA ' + eur(x.total_ht) + (x.marge_brute_eur !== null ? " · coût " + eur(x.cout_total) : "") + '</div></div><div class="row-amount">' + (x.marge_brute_eur === null ? "—" : (kind === 'marge' ? eur(x.marge_brute_eur) : x.taux_marque_pct + " %")) + '</div></div>').join("") : "<p>Aucun devis signé ou facturé.</p>");
+    } else if (kind === 'projets') {
+        t.textContent = "Chantiers en cours";
+        const l = D.projets.filter(p => p.statut === 'EN_COURS');
+        c.innerHTML = l.length ? l.map(p => '<div class="row-item"><div class="row-main"><div class="row-title">' + esc(p.nom_projet) + '</div><div class="row-sub">' + esc(p.client || "Sans client") + (p.adresse ? " · " + esc(p.adresse) : "") + '</div></div><div class="row-amount">' + eur(p.ca_ht) + '</div></div>').join("") : "<p>Aucun chantier en cours.</p>";
+    } else if (kind === 'retards') {
+        t.textContent = "Factures en retard";
+        c.innerHTML = D.retards.length ? D.retards.map(x => '<div class="row-item"><div class="row-main"><div class="row-title">' + esc(x.client || x.projet) + '</div><div class="row-sub">Facture ' + esc(x.numero_facture || x.numero_devis || "") + ' · ' + esc(x.reference) + '</div><div class="row-actions"><button class="mini-btn" onclick="relancerDevis(\'' + x.id_devis + '\',\'wa\')">WhatsApp</button><button class="mini-btn" onclick="relancerDevis(\'' + x.id_devis + '\',\'sms\')">SMS</button><button class="mini-btn" onclick="setStatut(\'' + x.id_devis + '\',\'PAYEE\')">Marquer payée</button></div></div><div class="row-amount">' + eur(x.total_ttc) + '</div></div>').join("") : "<p>Aucune facture en retard.</p>";
+    }
+}
+
+/* ---------- Relance WhatsApp / SMS ---------- */
+function telFR(t) {
+    let d = String(t || "").replace(/[^\d+]/g, "");
+    if (d.startsWith("+")) return d.slice(1);
+    if (d.startsWith("00")) return d.slice(2);
+    if (d.startsWith("0")) return "33" + d.slice(1);
+    return d;
+}
+function clientParNom(nom) { return cachedClients.find(c => c.nom === nom); }
+function envoyerMessage(canal, tel, msg) {
+    const num = telFR(tel);
+    if (canal === 'wa') window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(msg), "_blank");
+    else window.location.href = "sms:" + (num ? "+" + num : "") + "?&body=" + encodeURIComponent(msg);
+}
+function societe() { return lsGet('assawin_company_name') || "STS CONSTRUCTION"; }
+function relancerDevis(id, canal) {
+    const x = (dashDetails && dashDetails.devis || []).find(d => d.id_devis === id); if (!x) return;
+    const c = clientParNom(x.client);
+    const retard = x.statut === 'RETARD';
+    const msg = "Bonjour " + (x.client || "") + ", " + (retard
+        ? "sauf erreur de ma part, la facture n°" + (x.numero_facture || x.numero_devis) + " de " + eur(x.total_ttc) + " TTC reste à régler. Pouvez-vous me confirmer la date de paiement ?"
+        : "je reviens vers vous au sujet de notre devis n°" + x.numero_devis + " (" + x.reference + ") d'un montant de " + eur(x.total_ttc) + " TTC. Avez-vous eu le temps de l'examiner ?") + " Cordialement, " + societe();
+    envoyerMessage(canal, c && c.telephone, msg);
+}
+
+/* ---------- Statuts / facture ---------- */
+async function setStatut(id, statut) {
+    try {
+        const r = await fetch(API_URL + "/api/v1/devis/" + id + "/statut", { method: "PUT", headers: authHeaders(), body: JSON.stringify({ statut }) });
+        const d = await r.json();
+        if (!r.ok) { toast("Erreur : " + (d.detail || r.status)); return false; }
+        toast("Statut : " + (STATUT_LABEL[statut] || statut));
+        await loadDashboard(); if (document.getElementById('view-devis').classList.contains('active')) loadDevisList();
+        if (document.getElementById('detail-modal').classList.contains('open')) closeDetail();
+        return true;
+    } catch (e) { toast("Erreur réseau"); return false; }
+}
+async function facturerDevis(id) {
+    try {
+        const r = await fetch(API_URL + "/api/v1/devis/" + id + "/facturer", { method: "PUT", headers: authHeaders() });
+        const d = await r.json();
+        if (!r.ok) { toast("Erreur : " + (d.detail || r.status)); return; }
+        toast("Facture " + d.numero_facture + " créée");
+        loadDashboard(); if (document.getElementById('view-devis').classList.contains('active')) loadDevisList();
+    } catch (e) { toast("Erreur réseau"); }
+}
+
+/* ---------- Chantier actif ---------- */
+function chantierActif() {
+    if (!dashDetails) return null;
+    const l = dashDetails.projets.filter(p => p.statut === 'EN_COURS' && p.client);
+    return l.find(p => /delaine/i.test(p.client)) || l[0] || null;
+}
+function renderChantierActif() {
+    const el = document.getElementById('chantier-actif'), p = chantierActif();
+    if (!p) { el.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem;'>Aucun chantier en cours.</p>"; return; }
+    const ds = dashDetails.devis.filter(d => d.id_projet === p.id_projet);
+    const aSigner = ds.find(d => d.statut === 'BROUILLON' || d.statut === 'ENVOYE');
+    const aFacturer = ds.find(d => d.statut === 'SIGNE' && !d.numero_facture);
+    const initiale = (p.client || "?").replace(/^(Madame|Monsieur|Mme|Mr|M\.)\s+/i, "").charAt(0).toUpperCase();
+    el.innerHTML = '<div class="card"><div class="actif-head"><div class="projet-thumb" style="width:52px;height:52px;">' + esc(initiale) + '</div><div class="projet-info"><div class="projet-nom">' + esc(p.client) + '</div><div class="projet-adresse" style="margin-bottom:0">' + esc(p.nom_projet) + (p.adresse ? " · " + esc(p.adresse) : "") + '</div></div></div>' +
+        '<div class="actif-actions">' +
+        '<button class="act-btn" onclick="relancerChantier(\'wa\')"><span class="a-ico">&#128172;</span>Relancer le client<small>WhatsApp</small></button>' +
+        '<button class="act-btn" onclick="relancerChantier(\'sms\')"><span class="a-ico">&#9993;&#65039;</span>Relancer le client<small>SMS</small></button>' +
+        '<button class="act-btn" onclick="signerChantier()"><span class="a-ico">&#9997;&#65039;</span>Signer sur écran' + (aSigner ? '<small>Devis ' + esc(aSigner.numero_devis || "") + '</small>' : '<small>Aucun devis à signer</small>') + '</button>' +
+        '<button class="act-btn" onclick="facturerChantier()"><span class="a-ico">&#129534;</span>Transformer en facture' + (aFacturer ? '<small>Devis ' + esc(aFacturer.numero_devis || "") + '</small>' : '<small>Aucun devis signé</small>') + '</button>' +
+        '</div></div>';
+}
+function relancerChantier(canal) {
+    const p = chantierActif(); if (!p) return;
+    const ds = dashDetails.devis.filter(d => d.id_projet === p.id_projet && d.statut !== 'EXPIRE' && d.statut !== 'PAYEE');
+    if (ds.length) { relancerDevis(ds[0].id_devis, canal); return; }
+    const c = clientParNom(p.client);
+    envoyerMessage(canal, c && c.telephone, "Bonjour " + p.client + ", je vous contacte au sujet de votre projet" + (p.adresse ? " (" + p.adresse + ")" : "") + ". Cordialement, " + societe());
+}
+function signerChantier() {
+    const p = chantierActif(); if (!p) return;
+    const d = dashDetails.devis.find(x => x.id_projet === p.id_projet && (x.statut === 'BROUILLON' || x.statut === 'ENVOYE'));
+    if (!d) { toast("Aucun devis à signer pour ce chantier : créez d'abord le devis."); return; }
+    openSign(d.id_devis);
+}
+function facturerChantier() {
+    const p = chantierActif(); if (!p) return;
+    const d = dashDetails.devis.find(x => x.id_projet === p.id_projet && x.statut === 'SIGNE' && !x.numero_facture);
+    if (!d) { toast("Aucun devis signé à facturer pour ce chantier."); return; }
+    if (confirm("Transformer le devis " + (d.numero_devis || "") + " en facture ?")) facturerDevis(d.id_devis);
+}
+
+/* ---------- Signature tactile + PDF d'accord ---------- */
+let signDevisId = null, sigDrawing = false, sigDirty = false;
+function openSign(id) {
+    signDevisId = id;
+    const x = dashDetails.devis.find(d => d.id_devis === id);
+    document.getElementById('sign-info').textContent = (x.client || "") + " — devis " + (x.numero_devis || "") + " — " + eur(x.total_ttc) + " TTC. Faites signer au doigt.";
+    document.getElementById('sign-status').textContent = "";
+    document.getElementById('sign-modal').classList.add('open');
+    setTimeout(initSignCanvas, 60);
+}
+function closeSign() { document.getElementById('sign-modal').classList.remove('open'); }
+function initSignCanvas() {
+    const c = document.getElementById('sig-canvas'), r = c.getBoundingClientRect(), k = window.devicePixelRatio || 1;
+    c.width = r.width * k; c.height = r.height * k;
+    const g = c.getContext('2d'); g.scale(k, k); g.lineWidth = 2.4; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "#1D1D1F";
+    sigDirty = false;
+    const pos = e => { const b = c.getBoundingClientRect(), t = e.touches ? e.touches[0] : e; return [t.clientX - b.left, t.clientY - b.top]; };
+    const down = e => { e.preventDefault(); sigDrawing = true; const [x, y] = pos(e); g.beginPath(); g.moveTo(x, y); };
+    const move = e => { if (!sigDrawing) return; e.preventDefault(); const [x, y] = pos(e); g.lineTo(x, y); g.stroke(); sigDirty = true; };
+    const up = () => { sigDrawing = false; };
+    c.onmousedown = down; c.onmousemove = move; window.onmouseup = up;
+    c.ontouchstart = down; c.ontouchmove = move; c.ontouchend = up;
+}
+function clearSign() { initSignCanvas(); }
+async function validateSign() {
+    if (!sigDirty) { document.getElementById('sign-status').textContent = "Veuillez signer dans le cadre."; return; }
+    const x = dashDetails.devis.find(d => d.id_devis === signDevisId);
+    const img = document.getElementById('sig-canvas').toDataURL('image/png');
+    try {
+        const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: "a4" });
+        const sigSoc = lsGet('assawin_signature');
+        doc.setFontSize(18); doc.text(societe(), 20, 24);
+        doc.setFontSize(14); doc.text("Accord signé - Devis n° " + (x.numero_devis || ""), 20, 40);
+        doc.setFontSize(11);
+        doc.text("Client : " + (x.client || ""), 20, 54);
+        doc.text("Objet : " + (x.reference || ""), 20, 62);
+        doc.text("Montant : " + eur(x.total_ht) + " HT / " + eur(x.total_ttc) + " TTC", 20, 70);
+        doc.text("Date : " + new Date().toLocaleString("fr-FR"), 20, 78);
+        doc.text("Bon pour accord", 20, 98);
+        doc.addImage(img, "PNG", 20, 104, 80, 36);
+        if (sigSoc) { doc.text("Pour l'entreprise", 115, 98); doc.addImage(sigSoc, "PNG", 115, 104, 60, 30); }
+        doc.setFontSize(8); doc.text("Ce document atteste l'accord du client sur le devis référencé ci-dessus.", 20, 280);
+        doc.save("Accord_signe_" + (x.numero_devis || "devis") + ".pdf");
+    } catch (e) { document.getElementById('sign-status').textContent = "PDF indisponible : " + e.message; return; }
+    closeSign();
+    await setStatut(signDevisId, 'SIGNE');
+}
+
+/* ---------- Devis & Factures (liste) ---------- */
 async function loadDevisList() {
     const statusDiv = document.getElementById('devis-list-status');
     statusDiv.textContent = "Chargement...";
     try {
-        const res = await fetch(API_URL + "/api/v1/devis/", { headers: { "Authorization": "Bearer " + token } });
-        const data = await res.json();
-        if (!res.ok) { statusDiv.textContent = "Erreur : " + (data.detail || res.status); return; }
+        const [r1, r2] = await Promise.all([
+            fetch(API_URL + "/api/v1/devis/", { headers: authHeaders() }),
+            fetch(API_URL + "/api/v1/dashboard/details", { headers: authHeaders() })
+        ]);
+        if (r1.ok) window._devisCache = await r1.json();
+        if (r2.ok) dashDetails = await r2.json();
         statusDiv.textContent = "";
-        afficherGestionDevis(data);
+        renderDevisList();
     } catch (err) { statusDiv.textContent = "Erreur réseau : " + err.message; }
 }
-function afficherGestionDevis(devisList) {
-    const container = document.getElementById('devis-list');
-    container.innerHTML = '';
-    if (devisList.length === 0) { container.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem;'>Aucun devis pour l'instant.</p>"; return; }
-    devisList.forEach(devis => {
-        const card = document.createElement('div');
-        card.className = 'card devis-card';
-        const statutHtml = devis.can_send ? '<span class="badge-vert">Vérifié - Prêt à imprimer</span>' : '<span class="badge-orange">À vérifier</span>';
-        card.innerHTML = '<div class="devis-header"><span class="devis-titre">' + (devis.reference || 'Sans titre') + '</span><span class="devis-montant">' + formatMoney(devis.total_ttc) + ' TTC</span></div>' +
-            '<div style="color:var(--text-muted); font-size:0.78rem; margin-top:2px;">Marge : ' + formatMoney(devis.marge_brute_eur) + ' — ' + devis.taux_marque_pct + '%</div>' +
-            '<div style="margin:8px 0">' + statutHtml + '</div>' +
-            '<div class="devis-actions"><button onclick="chargerDevisPourModification(\'' + devis.id_devis + '\')">Modifier</button><button onclick="telechargerPdfResume(\'' + devis.id_devis + '\')">PDF</button><button onclick="supprimerDevis(\'' + devis.id_devis + '\')">Supprimer</button></div>';
-        container.appendChild(card);
-    });
-    window._devisCache = devisList;
+function renderDevisList() {
+    const all = (dashDetails && dashDetails.devis) || [];
+    const chips = [["TOUS", "Tous"], ["BROUILLON", "Brouillon"], ["ENVOYE", "Envoyé"], ["SIGNE", "Signé"], ["FACTURE", "Facturé"], ["RETARD", "En retard"], ["PAYEE", "Payée"], ["EXPIRE", "Expiré"]];
+    document.getElementById('devis-chips').innerHTML = chips.map(([k, l]) => '<button class="chip' + (devisFilter === k ? ' active' : '') + '" onclick="setDevisFilter(\'' + k + '\')">' + l + '</button>').join("");
+    const list = devisFilter === "TOUS" ? all : all.filter(d => d.statut === devisFilter);
+    const c = document.getElementById('devis-list');
+    if (!list.length) { c.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem;'>Aucun devis dans cette catégorie.</p>"; return; }
+    c.innerHTML = list.map(d => {
+        const edit = (window._devisCache || []).some(x => x.id_devis === d.id_devis);
+        const opts = Object.keys(STATUT_LABEL).map(k => '<option value="' + k + '"' + (k === d.statut ? ' selected' : '') + '>' + STATUT_LABEL[k] + '</option>').join("");
+        return '<div class="card devis-card"><div class="devis-header"><span class="devis-titre">' + esc((d.numero_devis ? "N° " + d.numero_devis + " · " : "") + (d.client || d.projet)) + '</span><span class="devis-montant">' + eur(d.total_ttc) + '</span></div>' +
+            '<div style="color:var(--text-muted); font-size:0.78rem; margin-top:2px;">' + esc(d.reference) + (d.numero_facture ? " · Facture " + esc(d.numero_facture) : "") + (d.date ? " · " + new Date(d.date).toLocaleDateString("fr-FR") : "") + '</div>' +
+            '<div style="margin:8px 0">' + badgeStatut(d.statut) + '</div>' +
+            '<div class="row-actions">' + (edit ? '<button class="mini-btn" onclick="chargerDevisPourModification(\'' + d.id_devis + '\')">Modifier</button><button class="mini-btn" onclick="telechargerPdfResume(\'' + d.id_devis + '\')">PDF</button>' : '') +
+            (d.statut === 'SIGNE' && !d.numero_facture ? '<button class="mini-btn" onclick="facturerDevis(\'' + d.id_devis + '\')">Facturer</button>' : '') +
+            (d.statut === 'ENVOYE' || d.statut === 'RETARD' ? '<button class="mini-btn" onclick="relancerDevis(\'' + d.id_devis + '\',\'wa\')">Relancer</button>' : '') +
+            '<select class="mini-btn" onchange="setStatut(\'' + d.id_devis + '\', this.value)" aria-label="Statut">' + opts + '</select>' +
+            '<button class="mini-btn" style="color:var(--red)" onclick="supprimerDevis(\'' + d.id_devis + '\')">Supprimer</button></div></div>';
+    }).join("");
 }
+function setDevisFilter(k) { devisFilter = k; renderDevisList(); }
+
+/* ---------- Import des données STS ---------- */
+async function importSts() {
+    const st = document.getElementById('import-status');
+    if (!confirm("Importer les clients, chantiers et devis historiques STS ? (aucun doublon créé si déjà importé)")) return;
+    st.textContent = "Import en cours...";
+    try {
+        const r = await fetch(API_URL + "/api/v1/import/sts", { method: "POST", headers: authHeaders() });
+        const d = await r.json();
+        if (!r.ok) { st.textContent = "Erreur : " + (d.detail || r.status); return; }
+        const i = d.importe;
+        st.textContent = d.deja_present ? "Données déjà importées : rien à ajouter." : "Importé : " + i.clients + " clients, " + i.projets + " chantiers, " + i.devis + " devis.";
+        loadClients(); loadDashboard();
+    } catch (e) { st.textContent = "Erreur réseau : " + e.message; }
+}
+
+/* ---------- Dictée vocale (Web Speech API, Chrome/Android) ---------- */
+let recog = null, transcript = "";
+function toggleDictation(onEnd) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast("Dictée indisponible sur ce navigateur : utilisez Chrome."); return; }
+    const btn = document.getElementById('mic-btn'), sub = document.getElementById('voice-sub'), use = document.getElementById('voice-use');
+    if (recog) { recog.stop(); return; }
+    recog = new SR(); recog.lang = "fr-FR"; recog.interimResults = true; recog.continuous = true;
+    transcript = ""; use.style.display = "none";
+    recog.onstart = () => { btn.classList.add('on'); sub.textContent = "Je vous écoute…"; };
+    recog.onresult = e => {
+        let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + " ";
+        transcript = t.trim(); sub.textContent = transcript || "Je vous écoute…";
+    };
+    recog.onerror = e => { sub.textContent = e.error === "not-allowed" ? "Micro refusé : autorisez-le dans le navigateur." : "Dictée interrompue (" + e.error + ")."; };
+    recog.onend = () => {
+        btn.classList.remove('on'); recog = null;
+        if (transcript) { use.style.display = "block"; if (typeof onEnd === "function") onEnd(); }
+        else if (sub.textContent === "Je vous écoute…") sub.textContent = "Rien entendu. Réessayez.";
+    };
+    recog.start();
+}
+function voiceDevis() { showView('home'); toggleDictation(); }
+async function useTranscript() {
+    if (!transcript) return;
+    showView('devis');
+    const f = document.getElementById('devis-form');
+    if (f.style.display !== "block") await toggleDevisForm();
+    const titre = document.getElementById('devis-titre');
+    if (!titre.value.trim()) titre.value = transcript.charAt(0).toUpperCase() + transcript.slice(1);
+    else { addLigne(); const b = document.getElementById('ligne-' + ligneCounter); if (b) b.querySelector('[data-field="designation"]').value = transcript; }
+    document.getElementById('voice-use').style.display = "none";
+    toast("Dictée ajoutée au devis");
+}
+
 function chargerDevisPourModification(id_devis) {
     const devis = (window._devisCache || []).find(d => d.id_devis === id_devis);
     if (!devis) return;
