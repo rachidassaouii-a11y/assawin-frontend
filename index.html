@@ -330,9 +330,151 @@ body { padding-bottom: 110px; }
 .login-brand { text-align: center; margin: 36px 0 -20px; }
 .login-brand img { height: 56px; }
 .login-brand div { color: var(--text-muted); font-size: 0.72rem; font-weight: 600; margin-top: 4px; }
+
+/* =====================================================================
+   LIQUID GLASS v2 — fond aurore animé, verre dépoli profond, reflets
+   ===================================================================== */
+:root {
+    --ink: #0B1B33; --text-main: #0B1B33; --text-muted: #52627E;
+    --gold: #B45F06; --gold-light: #FFA726;
+    --cyan: #19C2E8; --mint: #20D199; --blue: #2F7BFF;
+    --glass: rgba(255,255,255,0.40); --glass-hi: rgba(255,255,255,0.62);
+    --edge: rgba(255,255,255,0.78);
+    --shadow: 0 14px 44px rgba(34,82,150,0.16), 0 2px 6px rgba(34,82,150,0.08);
+}
+body { background: #E9F1FB; color: var(--ink); }
+.aurora { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+    background: linear-gradient(180deg, #F3F8FF 0%, #E6F0FB 55%, #E9EEF9 100%); }
+.aurora i { position: absolute; border-radius: 50%; filter: blur(46px); opacity: .85; will-change: transform; }
+.aurora i:nth-child(1) { width: 62vmax; height: 62vmax; left: -22vmax; top: -18vmax; background: radial-gradient(circle, rgba(76,196,255,.80), transparent 68%); animation: dr1 22s ease-in-out infinite alternate; }
+.aurora i:nth-child(2) { width: 54vmax; height: 54vmax; right: -24vmax; top: 6vmax; background: radial-gradient(circle, rgba(52,224,170,.62), transparent 68%); animation: dr2 27s ease-in-out infinite alternate; }
+.aurora i:nth-child(3) { width: 58vmax; height: 58vmax; left: -10vmax; bottom: -26vmax; background: radial-gradient(circle, rgba(255,184,102,.60), transparent 68%); animation: dr3 31s ease-in-out infinite alternate; }
+.aurora i:nth-child(4) { width: 46vmax; height: 46vmax; right: -14vmax; bottom: -12vmax; background: radial-gradient(circle, rgba(160,130,255,.52), transparent 68%); animation: dr1 35s ease-in-out infinite alternate-reverse; }
+@keyframes dr1 { to { transform: translate(9vmax, 7vmax) scale(1.12); } }
+@keyframes dr2 { to { transform: translate(-8vmax, 10vmax) scale(1.08); } }
+@keyframes dr3 { to { transform: translate(11vmax, -8vmax) scale(1.14); } }
+@media (prefers-reduced-motion: reduce) { .aurora i, .mic-btn.on, .pin { animation: none !important; } }
+
+/* Verre */
+.glass, .card {
+    position: relative; isolation: isolate;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(26px) saturate(190%); backdrop-filter: blur(26px) saturate(190%);
+    border: 1px solid var(--edge); border-radius: 26px;
+    box-shadow: inset 0 1.5px 1px rgba(255,255,255,.95), inset 0 -1px 1px rgba(255,255,255,.35), var(--shadow);
+}
+.glass::after, .card::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+    background: radial-gradient(130% 90% at 0% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 52%),
+                linear-gradient(315deg, rgba(255,255,255,.22), rgba(255,255,255,0) 40%);
+}
+header { background: rgba(255,255,255,.46); -webkit-backdrop-filter: blur(28px) saturate(190%); backdrop-filter: blur(28px) saturate(190%);
+    border-bottom: 1px solid var(--edge); box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 8px 30px rgba(34,82,150,.08); }
+.byline { background: rgba(255,255,255,.55); border: 1px solid var(--edge); border-radius: 999px; padding: 6px 13px;
+    box-shadow: inset 0 1px 1px #fff; color: var(--ink); font-weight: 700; }
+.form-card input, .form-card select, .form-card textarea { background: rgba(255,255,255,.7); border: 1px solid rgba(255,255,255,.9); box-shadow: inset 0 1px 3px rgba(34,82,150,.12); }
+.modal-sheet { background: rgba(244,249,255,.80); -webkit-backdrop-filter: blur(34px) saturate(190%); backdrop-filter: blur(34px) saturate(190%); border-top: 1px solid var(--edge); }
+.chip, .mini-btn, .tab-btn, .act-btn { background: rgba(255,255,255,.62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid var(--edge); box-shadow: inset 0 1px 1px #fff; }
+.chip.active { background: linear-gradient(135deg, #FFB347, #F08A00); color: #2B1700; border-color: transparent; box-shadow: 0 6px 16px rgba(240,138,0,.35); }
+
+/* Pastille chantier actif */
+.status-pill { display: flex; align-items: center; gap: 10px; padding: 10px 16px; margin-bottom: 12px; border-radius: 999px; font-weight: 700; font-size: .78rem; letter-spacing: .01em;
+    color: #0A5C3F; background: rgba(210,255,236,.55); -webkit-backdrop-filter: blur(24px) saturate(190%); backdrop-filter: blur(24px) saturate(190%);
+    border: 1px solid rgba(32,209,153,.65); box-shadow: inset 0 1px 1px #fff, 0 0 0 4px rgba(32,209,153,.10), 0 8px 26px rgba(32,209,153,.22); }
+.status-pill .pin { width: 11px; height: 11px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 0 rgba(32,209,153,.6); animation: ping 1.8s infinite; flex-shrink: 0; }
+.status-pill .status-time { margin-left: auto; text-transform: none; font-weight: 600; color: #2D5B4B; font-size: .74rem; white-space: nowrap; }
+.status-pill #status-actif-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes ping { 70% { box-shadow: 0 0 0 10px rgba(32,209,153,0); } 100% { box-shadow: 0 0 0 0 rgba(32,209,153,0); } }
+
+/* Barre vocale + onde lumineuse */
+.voice-panel { padding: 0; margin-bottom: 14px; overflow: hidden; border-radius: 28px;
+    background: linear-gradient(160deg, rgba(10,26,56,.86), rgba(12,40,78,.78));
+    border: 1px solid rgba(120,200,255,.75);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.55), 0 0 0 4px rgba(47,123,255,.10), 0 0 34px rgba(47,160,255,.40), 0 14px 40px rgba(10,30,70,.30); }
+.voice-panel::after { background: radial-gradient(120% 80% at 0% 0%, rgba(255,255,255,.20), rgba(255,255,255,0) 55%); }
+.voice-panel canvas { display: block; width: 100%; height: 74px; }
+.voice-line { display: flex; align-items: center; gap: 12px; padding: 4px 14px 14px; }
+.voice-sub { color: #DDF2FF; font-size: .86rem; font-weight: 500; overflow-wrap: anywhere; }
+.mic-btn { width: 44px; height: 44px; font-size: 1.1rem; }
+.voice-use { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.5); }
+
+/* Pastilles d'action lumineuses */
+.pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+.pill { position: relative; border-radius: 999px; padding: 13px 8px; font-weight: 800; font-size: .76rem; line-height: 1.15; cursor: pointer; text-align: center; color: var(--ink);
+    background: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(20px) saturate(190%); backdrop-filter: blur(20px) saturate(190%);
+    border: 1.5px solid; transition: transform .15s ease; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; }
+.pill:active { transform: scale(.96); }
+.pill.amber { border-color: #FFB02E; box-shadow: inset 0 1px 1px #fff, 0 0 0 3px rgba(255,176,46,.14), 0 6px 22px rgba(255,150,0,.34); color: #7A3F00; }
+.pill.blue  { border-color: #3D8BFF; box-shadow: inset 0 1px 1px #fff, 0 0 0 3px rgba(61,139,255,.14), 0 6px 22px rgba(47,123,255,.34); color: #0B3F9E; }
+.pill.green { border-color: #20D199; box-shadow: inset 0 1px 1px #fff, 0 0 0 3px rgba(32,209,153,.14), 0 6px 22px rgba(32,209,153,.34); color: #065F43; }
+.pill .soon-dot { position: absolute; top: -6px; right: 8px; background: #fff; color: #555; font-size: .55rem; padding: 2px 7px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+
+/* Bloc financier */
+.fin-card { padding: 18px 18px 14px; margin-bottom: 8px; }
+.fin-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.fin-nums { display: flex; align-items: stretch; gap: 10px; min-width: 0; flex: 1; }
+.fin-num { min-width: 0; flex: 1; }
+.fin-sep { width: 1px; background: linear-gradient(180deg, transparent, rgba(11,27,51,.22), transparent); }
+.fin-label { display: block; font-size: .64rem; font-weight: 800; letter-spacing: .1em; color: var(--text-muted); margin-bottom: 6px; }
+.fin-num b { display: block; font-size: 1.12rem; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fin-num b.green { color: #0E9F6E; }
+.fin-num small { display: block; font-size: .66rem; color: var(--text-muted); margin-top: 4px; }
+.gauge { position: relative; width: 98px; height: 98px; flex-shrink: 0; cursor: pointer; filter: drop-shadow(0 0 14px rgba(32,209,153,.45)); }
+.gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.gauge .g-track { stroke: rgba(11,27,51,.10); }
+.gauge .g-arc { transition: stroke-dashoffset 1.5s cubic-bezier(.2,.8,.2,1); }
+.gauge .g-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 1.05rem; letter-spacing: -.02em; }
+.gauge .g-mid small { font-size: .46rem; letter-spacing: .04em; color: var(--text-muted); font-weight: 700; margin-top: 2px; text-transform: uppercase; text-align: center; max-width: 64px; line-height: 1.1; }
+.alert-banner { margin: 14px 0 10px; background: linear-gradient(90deg, rgba(255,90,80,.20), rgba(255,90,80,.10)); border: 1px solid rgba(255,90,80,.55); color: #A3170F;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.7), 0 6px 20px rgba(255,70,60,.20); border-radius: 999px; padding: 10px 14px; }
+.fin-foot { display: flex; gap: 8px; flex-wrap: wrap; }
+.fin-foot .chip { font-size: .72rem; }
+
+/* Carte chantier actif */
+.actif { padding: 14px; }
+.actif-top { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+.actif-photo { width: 92px; height: 92px; border-radius: 20px; flex-shrink: 0; position: relative; overflow: hidden; cursor: pointer;
+    background: linear-gradient(145deg, rgba(255,255,255,.85), rgba(190,220,255,.6)); border: 1px solid var(--edge);
+    box-shadow: inset 0 1px 1px #fff, 0 8px 22px rgba(34,82,150,.22); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 4px; color: var(--text-muted); font-size: .64rem; font-weight: 700; text-align: center; }
+.actif-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.actif-photo .cam { font-size: 1.5rem; }
+.actif-info { min-width: 0; flex: 1; cursor: pointer; }
+.actif-title { font-size: 1.12rem; font-weight: 800; letter-spacing: -.01em; display: flex; align-items: center; gap: 6px; }
+.actif-title .chev { margin-left: auto; color: var(--text-muted); font-size: 1.3rem; font-weight: 400; }
+.actif-sub { color: var(--text-muted); font-size: .78rem; margin-top: 3px; overflow-wrap: anywhere; }
+.actif-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.abtn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 12px 4px; border-radius: 18px; cursor: pointer;
+    font-size: .72rem; font-weight: 800; color: var(--ink); text-align: center; line-height: 1.15; min-height: 66px;
+    background: rgba(255,255,255,.62); border: 1px solid var(--edge); box-shadow: inset 0 1px 1px #fff, 0 4px 14px rgba(34,82,150,.12);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transition: transform .15s; }
+.abtn:active { transform: scale(.95); }
+.abtn .a-ico { font-size: 1.3rem; }
+.abtn small { font-size: .58rem; font-weight: 600; color: var(--text-muted); }
+.abtn.off { opacity: .55; }
+.abtn-photo { grid-column: 1 / -1; flex-direction: row; min-height: 48px; gap: 10px; border-radius: 999px; color: #fff; border: none;
+    background: linear-gradient(135deg, #4C9BFF, #1F63E0); box-shadow: inset 0 1px 1px rgba(255,255,255,.55), 0 8px 24px rgba(31,99,224,.45); margin-top: 2px; }
+
+/* Barre de navigation flottante */
+.nav-bottom { left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); max-width: 616px; margin: 0 auto; border-radius: 30px; padding: 8px 6px;
+    background: rgba(255,255,255,.50); -webkit-backdrop-filter: blur(30px) saturate(200%); backdrop-filter: blur(30px) saturate(200%);
+    border: 1px solid var(--edge); box-shadow: inset 0 1.5px 1px rgba(255,255,255,.95), 0 14px 40px rgba(34,82,150,.24); }
+.nav-btn { border-radius: 22px; padding: 6px 2px; }
+.nav-btn.active { color: #0B63E5; background: rgba(255,255,255,.7); box-shadow: inset 0 1px 1px #fff, 0 0 18px rgba(47,123,255,.35); }
+body { padding-bottom: 130px; }
+
+/* Entreprise / Articles / Achats */
+.identite { display: grid; gap: 6px; font-size: .84rem; margin: 6px 0 12px; }
+.identite div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid rgba(11,27,51,.07); padding: 5px 0; }
+.identite span { color: var(--text-muted); } .identite b { text-align: right; font-weight: 700; overflow-wrap: anywhere; }
+.back-link { color: var(--gold); font-weight: 700; font-size: .85rem; cursor: pointer; display: inline-block; margin-bottom: 4px; }
+.sum-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; padding: 14px 8px; margin-bottom: 12px; }
+.sum-row b { display: block; font-size: 1.05rem; font-variant-numeric: tabular-nums; } .sum-row span { font-size: .62rem; letter-spacing: .08em; color: var(--text-muted); font-weight: 800; text-transform: uppercase; }
+.thumb-prev { max-width: 100%; max-height: 220px; border-radius: 16px; display: block; margin: 8px auto; }
+.hint-line { color: var(--text-muted); font-size: .76rem; margin: -4px 0 10px; }
 </style>
 </head>
 <body>
+<div class="aurora"><i></i><i></i><i></i><i></i></div>
 
 <header>
     <div class="brand">
@@ -381,33 +523,42 @@ body { padding-bottom: 110px; }
 
     <!-- ============ ACCUEIL ============ -->
     <section class="view active" id="view-home">
-        <div class="greeting" id="greeting">Tableau de bord</div>
-        <div class="greeting-sub" id="greeting-sub">Votre activité en un coup d'œil</div>
+        <div class="status-pill" id="status-actif" style="display:none">
+            <span class="pin"></span><span id="status-actif-txt"></span><span class="status-time" id="status-time"></span>
+        </div>
 
-        <div class="card voice-bar" id="voice-bar">
-            <button class="mic-btn" id="mic-btn" onclick="toggleDictation()" aria-label="Dicter">&#127908;</button>
-            <div class="voice-text">
-                <div class="voice-title">Copilote vocal</div>
-                <div class="voice-sub" id="voice-sub">Appuyez sur le micro et dictez votre devis</div>
+        <div class="glass voice-panel" id="voice-bar">
+            <canvas id="wave"></canvas>
+            <div class="voice-line">
+                <button class="mic-btn" id="mic-btn" onclick="toggleDictation()" aria-label="Dicter">&#127908;</button>
+                <div class="voice-text" style="flex:1;min-width:0"><div class="voice-sub" id="voice-sub">Dictez votre devis ou prenez une photo…</div></div>
+                <button class="voice-use" id="voice-use" onclick="useTranscript()">&rarr; Devis</button>
             </div>
-            <button class="voice-use" id="voice-use" onclick="useTranscript()">&rarr; Devis</button>
         </div>
 
-        <div class="tiles">
-            <button class="tile amber" onclick="voiceDevis()"><span class="ico">&#127908;</span>Devis vocal</button>
-            <button class="tile blue" onclick="soon('Scan de factures et tickets')"><span class="soon">Bientôt</span><span class="ico">&#129534;</span>Scan facture &amp; ticket</button>
-            <button class="tile green" onclick="soon('Plan, métré photo et drone')"><span class="soon">Bientôt</span><span class="ico">&#128208;</span>Plan, métré &amp; drone</button>
+        <div class="pills">
+            <button class="pill amber" onclick="voiceDevis()">&#127908; Devis vocal</button>
+            <button class="pill blue" onclick="scanFacture()">&#129534; Scan facture</button>
+            <button class="pill green" onclick="soon('Plan, métré et drone')"><span class="soon-dot">Bientôt</span>&#128208; Plan &amp; métré</button>
         </div>
 
-        <div class="alert-banner" id="retard-banner" onclick="openDetail('retards')">
-            <span class="dot">!</span><span id="retard-text"></span>
-        </div>
-
-        <div class="kpi-grid">
-            <div class="card kpi-card tap" onclick="openDetail('ca')"><div class="kpi-label">CA total</div><div class="kpi-value" id="ca">—</div><div class="kpi-hint">Signés &amp; facturés</div></div>
-            <div class="card kpi-card tap" onclick="openDetail('marge')"><div class="kpi-label">Marge brute</div><div class="kpi-value" id="marge">—</div><div class="kpi-hint" id="marge-hint">Voir le détail</div></div>
-            <div class="card kpi-card tap" onclick="openDetail('taux')"><div class="kpi-label">Taux de marque</div><div id="taux-ring"><div class="kpi-value" id="taux">—</div></div></div>
-            <div class="card kpi-card tap" onclick="openDetail('projets')"><div class="kpi-label">Chantiers</div><div class="kpi-value" id="projets">—</div><div class="kpi-hint">En cours</div></div>
+        <div class="glass fin-card">
+            <div class="fin-top">
+                <div class="fin-nums">
+                    <div class="fin-num tap" onclick="openDetail('ca')"><span class="fin-label">CA TOTAL</span><b id="ca">—</b><small>Signés &amp; facturés</small></div>
+                    <div class="fin-sep"></div>
+                    <div class="fin-num tap" onclick="openDetail('marge')"><span class="fin-label">MARGE BRUTE</span><b id="marge" class="green">—</b><small id="marge-hint">Voir le détail</small></div>
+                </div>
+                <div class="gauge" id="gauge" onclick="openDetail('taux')"></div>
+            </div>
+            <div class="alert-banner" id="retard-banner" onclick="openDetail('retards')">
+                <span class="dot">!</span><span id="retard-text"></span>
+            </div>
+            <div class="fin-foot">
+                <button class="chip" onclick="openDetail('projets')" id="chip-chantiers">Chantiers</button>
+                <button class="chip" onclick="showView('devis')" id="chip-devis">Devis</button>
+                <button class="chip" onclick="showView('achats')">Achats</button>
+            </div>
         </div>
 
         <div class="section-title">Chantier actif</div>
@@ -471,26 +622,89 @@ body { padding-bottom: 110px; }
 
     <!-- ============ ACHATS ============ -->
     <section class="view" id="view-achats">
-        <div class="view-title">Achats</div>
-        <div class="card soon-card">
-            <div class="big">&#129534;</div>
-            <div style="font-weight:800; color:var(--text-main); margin-bottom:6px;">Factures fournisseurs &amp; sous-traitance</div>
-            Saisie ou photo des factures entrantes, rattachées à un chantier et déduites de la marge réelle. Module en préparation.
+        <div class="view-title">Achats <span class="link" onclick="toggleAchatForm()">+ Nouveau</span></div>
+        <div class="glass sum-row" id="achats-sum"></div>
+
+        <div class="card form-card" id="achat-form" style="display:none">
+            <label>Fournisseur</label>
+            <input type="text" id="ach-four" placeholder="Ex: Point P, sous-traitant…" />
+            <div class="row2">
+                <div><label>N° facture</label><input type="text" id="ach-num" /></div>
+                <div><label>Date</label><input type="date" id="ach-date" /></div>
+            </div>
+            <div class="row2">
+                <div><label>Montant HT (€)</label><input type="number" inputmode="decimal" step="0.01" id="ach-ht" oninput="majTtcAchat()" /></div>
+                <div><label>TVA</label><select id="ach-tva" onchange="majTtcAchat()"><option value="20">20 %</option><option value="10">10 %</option><option value="5.5">5,5 %</option><option value="0">0 %</option></select></div>
+            </div>
+            <div class="hint-line" id="ach-ttc">TTC : —</div>
+            <label>Chantier (pour la marge)</label>
+            <select id="ach-projet"><option value="">— Non rattaché —</option></select>
+            <label>Description</label>
+            <input type="text" id="ach-desc" placeholder="Ex: Enduit, location échafaudage…" />
+            <label>Statut</label>
+            <select id="ach-statut"><option value="A_PAYER">À payer</option><option value="PAYEE">Payée</option></select>
+            <label class="file-btn">&#128247; Photo de la facture / du ticket<input type="file" accept="image/*" capture="environment" id="ach-photo" onchange="choisirPhotoAchat(this)"></label>
+            <img id="ach-prev" class="thumb-prev" style="display:none" alt="">
+            <button class="btn btn-gold" id="btn-save-achat" onclick="saveAchat()">Enregistrer l'achat</button>
+            <button class="btn btn-secondary" onclick="toggleAchatForm(false)" style="margin-top:6px">Annuler</button>
+            <button class="btn btn-danger" id="btn-del-achat" onclick="deleteAchat()" style="margin-top:6px; display:none">Supprimer cet achat</button>
+            <div id="achat-status" style="text-align:center; color:var(--text-muted); font-size:0.85rem; margin-top:6px;"></div>
         </div>
+        <div id="achats-list"><p style="color:var(--text-muted); font-size:.85rem;">Chargement...</p></div>
+    </section>
+
+    <!-- ============ ARTICLES ============ -->
+    <section class="view" id="view-articles">
+        <span class="back-link" onclick="showView('entreprise')">&lsaquo; Entreprise</span>
+        <div class="view-title">Articles &amp; unités <span class="link" onclick="toggleArticleForm()">+ Nouveau</span></div>
+        <div class="card form-card" id="article-form" style="display:none">
+            <label>Désignation</label>
+            <input type="text" id="art-des" placeholder="Fourniture et pose de…" />
+            <div class="row2">
+                <div><label>Unité de vente</label><select id="art-unite"></select></div>
+                <div><label>TVA</label><select id="art-tva"><option value="10">10 %</option><option value="20">20 %</option><option value="5.5">5,5 %</option><option value="0">0 %</option></select></div>
+            </div>
+            <div class="row2">
+                <div><label>Prix de vente HT</label><input type="number" inputmode="decimal" step="0.01" id="art-pv" /></div>
+                <div><label>Prix de revient HT</label><input type="number" inputmode="decimal" step="0.01" id="art-pr" /></div>
+            </div>
+            <label>Catégorie</label>
+            <input type="text" id="art-cat" placeholder="Peinture, plomberie…" />
+            <label>Note</label>
+            <input type="text" id="art-note" />
+            <button class="btn btn-gold" onclick="saveArticle()" id="btn-save-article">Enregistrer l'article</button>
+            <button class="btn btn-secondary" onclick="toggleArticleForm(false)" style="margin-top:6px">Annuler</button>
+            <button class="btn btn-danger" id="btn-del-article" onclick="deleteArticle()" style="margin-top:6px; display:none">Supprimer</button>
+            <div id="article-status" style="text-align:center; color:var(--text-muted); font-size:.85rem; margin-top:6px;"></div>
+        </div>
+        <div id="articles-list"><p style="color:var(--text-muted); font-size:.85rem;">Chargement...</p></div>
     </section>
 
     <!-- ============ ENTREPRISE ============ -->
     <section class="view" id="view-entreprise">
-        <div class="view-title">Entreprise</div>
+        <div class="view-title">Entreprise <span class="link" onclick="toggleCompanyForm()">Modifier</span></div>
 
-        <div class="card form-card company-card">
+        <div class="card company-card">
             <div class="preview" id="company-preview"></div>
-            <label>Nom de la société</label>
-            <input type="text" id="co-nom" placeholder="STS CONSTRUCTION" />
-            <label class="file-btn">Téléverser / remplacer le logo<input type="file" accept="image/*" onchange="uploadCompanyImage(this,'logo')"></label>
-            <label class="file-btn">Téléverser / remplacer la signature<input type="file" accept="image/*" onchange="uploadCompanyImage(this,'signature')"></label>
-            <button class="btn btn-gold" onclick="saveCompany()">Enregistrer</button>
-            <div id="co-status" style="text-align:center; color:var(--text-muted); font-size:0.78rem; margin-top:8px;">Logo et signature sont enregistrés sur cet appareil.</div>
+            <div class="identite" id="company-identite"></div>
+            <div id="company-form" style="display:none" class="form-card">
+                <label>Nom de la société</label><input type="text" id="co-nom" />
+                <label>Adresse</label><input type="text" id="co-adresse" />
+                <div class="row2">
+                    <div><label>Téléphone</label><input type="tel" id="co-tel" /></div>
+                    <div><label>Mobile</label><input type="tel" id="co-mobile" /></div>
+                </div>
+                <label>Email</label><input type="email" id="co-email" />
+                <div class="row2">
+                    <div><label>SIRET</label><input type="text" id="co-siret" /></div>
+                    <div><label>N° TVA</label><input type="text" id="co-tva" /></div>
+                </div>
+                <label>Mention sur les documents</label><input type="text" id="co-mentions" />
+                <label class="file-btn">Téléverser / remplacer le logo<input type="file" accept="image/*" onchange="uploadCompanyImage(this,'logo')"></label>
+                <label class="file-btn">Téléverser / remplacer la signature<input type="file" accept="image/*" onchange="uploadCompanyImage(this,'signature')"></label>
+                <button class="btn btn-gold" onclick="saveCompany()">Enregistrer</button>
+            </div>
+            <div id="co-status" style="text-align:center; color:var(--text-muted); font-size:0.78rem; margin-top:8px;"></div>
         </div>
 
 <div class="section-title" id="clients-title">Clients <span class="link" onclick="toggleClientForm()">+ Ajouter</span></div>
@@ -520,11 +734,12 @@ body { padding-bottom: 110px; }
 
         
 
+        
         <div class="section-title">Outils</div>
         <div class="card menu-list">
-            <div class="row-item" onclick="soon('Bibliothèque d\'articles et unités de vente')"><div class="row-main"><div class="row-title">Articles &amp; unités de vente</div><div class="row-sub">m², ml, m³, forfait, jour, heure…</div></div><span class="st st-BROUILLON">Bientôt</span></div>
+            <div class="row-item" onclick="showView('articles')"><div class="row-main"><div class="row-title">Articles &amp; unités de vente</div><div class="row-sub">Prix de vente, prix de revient, TVA</div></div><span class="st st-SIGNE">Ouvrir</span></div>
             <div class="row-item" onclick="soon('Rapports (ventes, TVA, bénéfice)')"><div class="row-main"><div class="row-title">Rapports</div><div class="row-sub">Ventes, paiements, TVA, bénéfice par article</div></div><span class="st st-BROUILLON">Bientôt</span></div>
-            <div class="row-item" onclick="importSts()"><div class="row-main"><div class="row-title">Importer mes données STS</div><div class="row-sub">Clients, chantiers et devis historiques (sans doublon)</div></div><span class="st st-SIGNE">Importer</span></div>
+            <div class="row-item" onclick="importSts()"><div class="row-main"><div class="row-title">Importer mes données STS</div><div class="row-sub">Identité, clients, chantiers, devis, articles (sans doublon)</div></div><span class="st st-SIGNE">Importer</span></div>
             <div class="row-item" onclick="logout()"><div class="row-main"><div class="row-title">Se déconnecter</div></div></div>
         </div>
         <div id="import-status" style="text-align:center; color:var(--text-muted); font-size:0.8rem; margin-top:8px;"></div>
@@ -716,7 +931,7 @@ async function login() {
         document.getElementById('app').style.display = "block";
         document.getElementById('nav-bottom').style.display = "flex";
         document.getElementById('login-brand').style.display = "none";
-        applyCompany();
+        loadCompany();
         loadDashboard();
         loadClients();
         loadProjectsDetail();
@@ -1097,6 +1312,7 @@ async function createDevis() {
    actions de clôture, dictée vocale
    =================================================================== */
 const STATUT_LABEL = { BROUILLON: "Brouillon", ENVOYE: "Envoyé", SIGNE: "Signé", FACTURE: "Facturé", PAYEE: "Payée", RETARD: "En retard", EXPIRE: "Expiré", REFUSE: "Refusé" };
+let recog = null, transcript = "";
 let dashDetails = null;
 let showArchived = false;
 let devisFilter = "TOUS";
@@ -1113,42 +1329,66 @@ function badgeStatut(st) { return '<span class="st st-' + esc(st) + '">' + esc(S
 /* ---------- Société (marque blanche, enregistrée sur l'appareil) ---------- */
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+let company = null;
+async function loadCompany() {
+    try {
+        const r = await fetch(API_URL + "/api/v1/entreprise/", { headers: authHeaders() });
+        if (r.ok) { const d = await r.json(); company = d.entreprise; }
+    } catch (e) {}
+    applyCompany();
+}
 function applyCompany() {
-    const nom = lsGet('assawin_company_name') || "STS CONSTRUCTION";
-    const logoCustom = lsGet('assawin_company_logo');
+    const nom = (company && company.nom) || "STS CONSTRUCTION";
+    const logo = company && company.logo_data;
     const img = document.getElementById('company-logo');
     const label = document.getElementById('company-name');
-    img.style.display = ""; img.src = logoCustom || "logo-sts.png";
+    img.style.display = ""; img.src = logo || "logo-sts.png";
     label.textContent = nom;
-    label.style.display = logoCustom ? "block" : "none";   // le logo STS contient déjà le nom
+    label.style.display = logo ? "block" : "none";   // le logo STS contient déjà le nom
     document.title = nom + " — By Assawin";
     const pv = document.getElementById('company-preview');
-    if (pv) pv.innerHTML = '<img class="pv" src="' + esc(logoCustom || "logo-sts.png") + '" alt="">' + (logoCustom ? '<b>' + esc(nom) + '</b>' : '');
-    const inp = document.getElementById('co-nom'); if (inp) inp.value = nom;
+    if (pv) pv.innerHTML = '<img class="pv" src="' + esc(logo || "logo-sts.png") + '" alt="">' + (logo ? '<b>' + esc(nom) + '</b>' : '') +
+        (company && company.signature_data ? '<img class="pv" style="height:40px;margin-left:auto" src="' + esc(company.signature_data) + '" alt="Signature">' : '');
+    const c = company || {};
+    const idt = document.getElementById('company-identite');
+    if (idt) idt.innerHTML = company ? [["Adresse", c.adresse], ["Téléphone", c.telephone], ["Mobile", c.mobile], ["Email", c.email], ["SIRET", c.siret], ["TVA intracom.", c.tva_intra], ["Mention", c.mentions]]
+        .filter(x => x[1]).map(x => '<div><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>').join("")
+        : '<div><span>Identité non renseignée</span><b>Importez vos données STS ou cliquez sur Modifier</b></div>';
+    [["co-nom", c.nom || nom], ["co-adresse", c.adresse], ["co-tel", c.telephone], ["co-mobile", c.mobile], ["co-email", c.email], ["co-siret", c.siret], ["co-tva", c.tva_intra], ["co-mentions", c.mentions]]
+        .forEach(([id, v]) => { const e = document.getElementById(id); if (e) e.value = v || ""; });
 }
+function toggleCompanyForm() { const f = document.getElementById('company-form'); f.style.display = f.style.display === "block" ? "none" : "block"; }
+async function putCompany(extra, okMsg) {
+    const st = document.getElementById('co-status');
+    const g = id => (document.getElementById(id).value || "").trim();
+    const body = Object.assign({
+        nom: g('co-nom') || (company && company.nom) || "STS CONSTRUCTION", code: company && company.code, adresse: g('co-adresse'), telephone: g('co-tel'),
+        mobile: g('co-mobile'), email: g('co-email'), siret: g('co-siret'), tva_intra: g('co-tva'), mentions: g('co-mentions'),
+        logo_data: company && company.logo_data, signature_data: company && company.signature_data
+    }, extra || {});
+    try {
+        const r = await fetch(API_URL + "/api/v1/entreprise/", { method: "PUT", headers: authHeaders(), body: JSON.stringify(body) });
+        const d = await r.json();
+        if (!r.ok) { st.textContent = "Erreur : " + (d.detail || r.status); return; }
+        company = d.entreprise || body; await loadCompany(); st.textContent = okMsg;
+    } catch (e) { st.textContent = "Erreur réseau : " + e.message; }
+}
+function saveCompany() { putCompany({}, "Société enregistrée."); }
 function uploadCompanyImage(input, kind) {
     const f = input.files && input.files[0]; if (!f) return;
     const r = new FileReader();
     r.onload = () => {
         const img = new Image();
         img.onload = () => {
-            const max = kind === 'logo' ? 600 : 500;
-            const k = Math.min(1, max / img.width);
+            const k = Math.min(1, (kind === 'logo' ? 600 : 500) / img.width);
             const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
             c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
             const data = c.toDataURL('image/png');
-            const ok = lsSet(kind === 'logo' ? 'assawin_company_logo' : 'assawin_signature', data);
-            document.getElementById('co-status').textContent = ok ? (kind === 'logo' ? "Logo mis à jour." : "Signature enregistrée.") : "Image trop lourde pour cet appareil.";
-            applyCompany();
+            putCompany(kind === 'logo' ? { logo_data: data } : { signature_data: data }, kind === 'logo' ? "Logo mis à jour." : "Signature enregistrée.");
         };
         img.src = r.result;
     };
     r.readAsDataURL(f);
-}
-function saveCompany() {
-    const v = document.getElementById('co-nom').value.trim() || "STS CONSTRUCTION";
-    lsSet('assawin_company_name', v); applyCompany();
-    document.getElementById('co-status').textContent = "Société enregistrée.";
 }
 function logout() { token = null; location.reload(); }
 
@@ -1156,12 +1396,14 @@ function logout() { token = null; location.reload(); }
 function showView(name) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById('view-' + name).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (name === 'articles' ? 'entreprise' : name)));
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (name === 'home') loadDashboard();
     if (name === 'chantiers') loadProjectsDetail();
     if (name === 'devis') loadDevisList();
-    if (name === 'entreprise') { applyCompany(); loadClients(); }
+    if (name === 'entreprise') { loadCompany(); loadClients(); }
+    if (name === 'achats') loadAchats();
+    if (name === 'articles') loadArticles();
 }
 function toggleArchives() {
     showArchived = !showArchived;
@@ -1170,6 +1412,25 @@ function toggleArchives() {
 }
 
 /* ---------- Tableau de bord ---------- */
+function gaugeSVG(pct, known) {
+    const r = 46, c = 2 * Math.PI * r, v = known ? Math.min(Math.max(pct, 0), 100) : 0;
+    return '<svg viewBox="0 0 112 112"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19C2E8"/><stop offset="1" stop-color="#20D199"/></linearGradient></defs>' +
+        '<circle class="g-track" cx="56" cy="56" r="' + r + '" fill="none" stroke-width="10"/>' +
+        '<circle class="g-arc" id="g-arc" cx="56" cy="56" r="' + r + '" fill="none" stroke="url(#gg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + c + '" data-c="' + c + '" data-v="' + v + '"/></svg>' +
+        '<div class="g-mid"><span id="g-val">' + (known ? "0,0 %" : "—") + '</span><small>Taux de marque</small></div>';
+}
+function animateGauge(pct, known) {
+    document.getElementById('gauge').innerHTML = gaugeSVG(pct, known);
+    const arc = document.getElementById('g-arc'), val = document.getElementById('g-val');
+    if (!known) return;
+    const c = +arc.dataset.c, v = +arc.dataset.v, t0 = performance.now();
+    requestAnimationFrame(() => { arc.style.strokeDashoffset = c - (v / 100) * c; });
+    (function tick(t) {
+        const k = Math.min(1, (t - t0) / 1500), e = 1 - Math.pow(1 - k, 3);
+        val.textContent = (pct * e).toFixed(1).replace(".", ",") + " %";
+        if (k < 1) requestAnimationFrame(tick);
+    })(t0);
+}
 async function loadDashboard() {
     try {
         const [r1, r2] = await Promise.all([
@@ -1180,9 +1441,10 @@ async function loadDashboard() {
         if (r1.ok) {
             document.getElementById('ca').textContent = eur(d.chiffre_affaires_total);
             document.getElementById('marge').textContent = d.marge_connue ? eur(d.marge_brute_eur) : "—";
-            document.getElementById('marge-hint').textContent = d.marge_connue ? "Sur coûts connus" : "Coûts à renseigner";
-            document.getElementById('taux-ring').innerHTML = d.marge_connue ? ringSVG(d.taux_marque_pct, "var(--gold-light)") : '<div class="kpi-value" id="taux">—</div>';
-            document.getElementById('projets').textContent = d.nombre_projets;
+            document.getElementById('marge-hint').textContent = d.marge_connue ? "Sur coûts connus" : "Coûts à renseigner (Achats)";
+            animateGauge(d.taux_marque_pct || 0, !!d.marge_connue);
+            document.getElementById('chip-chantiers').textContent = d.nombre_projets + (d.nombre_projets > 1 ? " chantiers en cours" : " chantier en cours");
+            document.getElementById('chip-devis').textContent = d.nombre_devis + (d.nombre_devis > 1 ? " devis" : " devis");
             const b = document.getElementById('retard-banner'), fr = d.factures_en_retard || {};
             if (fr.nombre > 0) {
                 document.getElementById('retard-text').textContent = fr.nombre + (fr.nombre > 1 ? " factures en retard" : " facture en retard") + " · " + eur(fr.montant_ttc) + (fr.libelle ? " (" + fr.libelle + ")" : "");
@@ -1192,6 +1454,16 @@ async function loadDashboard() {
         if (r2.ok) { dashDetails = await r2.json(); renderChantierActif(); renderHomeDevis(); }
     } catch (err) {}
 }
+/* Pastille "chantier actif" + horloge */
+function majStatusPill() {
+    const p = chantierActif(), el = document.getElementById('status-actif');
+    if (!p) { el.style.display = "none"; return; }
+    el.style.display = "flex";
+    document.getElementById('status-actif-txt').textContent = "Chantier actif : " + (/^madame/i.test(p.client) ? "Mme " : /^monsieur/i.test(p.client) ? "M. " : "") + p.client.trim().split(/\s+/).slice(-1)[0];
+    const n = new Date();
+    document.getElementById('status-time').textContent = "Aujourd'hui, " + String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0");
+}
+setInterval(majStatusPill, 30000);
 function renderHomeDevis() {
     const el = document.getElementById('home-devis');
     const l = (dashDetails && dashDetails.devis || []).slice(0, 3);
@@ -1228,6 +1500,141 @@ async function openDetail(kind) {
     }
 }
 
+/* ---------- Achats (factures fournisseurs) ---------- */
+let achatsCache = [], editingAchatId = null, achatPhoto = null;
+function scanFacture() { showView('achats'); toggleAchatForm(true); setTimeout(() => document.getElementById('ach-photo').click(), 250); }
+async function loadAchats() {
+    try {
+        const r = await fetch(API_URL + "/api/v1/achats/", { headers: authHeaders() });
+        const d = await r.json(); if (!r.ok) return;
+        achatsCache = d.achats;
+        document.getElementById('achats-sum').innerHTML = '<div><b>' + eur(d.total_ht) + '</b><span>Total HT</span></div><div><b>' + eur(d.total_ttc) + '</b><span>Total TTC</span></div><div><b style="color:#B3261E">' + eur(d.a_payer_ttc) + '</b><span>À payer</span></div>';
+        document.getElementById('achats-list').innerHTML = d.achats.length ? '<div class="card menu-list">' + d.achats.map(a =>
+            '<div class="row-item" onclick="editAchat(\'' + a.id + '\')"><div class="row-main"><div class="row-title">' + esc(a.fournisseur) + (a.a_justificatif ? " &#128247;" : "") + '</div><div class="row-sub">' + esc([a.numero, a.projet || "Non rattaché", a.date_facture].filter(Boolean).join(" · ")) + '</div></div><div><div class="row-amount">' + eur(a.montant_ttc) + '</div><div style="text-align:right;margin-top:4px;"><span class="st ' + (a.statut === 'PAYEE' ? 'st-PAYEE' : 'st-RETARD') + '">' + (a.statut === 'PAYEE' ? 'Payée' : 'À payer') + '</span></div></div></div>').join("") + '</div>'
+            : "<p style='color:var(--text-muted);font-size:.85rem'>Aucun achat. Touchez « + Nouveau » ou « Scan facture » : un achat rattaché à un chantier alimente la marge.</p>";
+        const sel = document.getElementById('ach-projet'), cur = sel.value;
+        if (!dashDetails) { const r2 = await fetch(API_URL + "/api/v1/dashboard/details", { headers: authHeaders() }); if (r2.ok) dashDetails = await r2.json(); }
+        sel.innerHTML = '<option value="">— Non rattaché —</option>' + ((dashDetails && dashDetails.projets) || []).map(p => '<option value="' + p.id_projet + '">' + esc(p.nom_projet + (p.client ? " — " + p.client : "")) + '</option>').join("");
+        sel.value = cur;
+    } catch (e) {}
+}
+function majTtcAchat() {
+    const ht = parseFloat(document.getElementById('ach-ht').value) || 0, t = parseFloat(document.getElementById('ach-tva').value) || 0;
+    document.getElementById('ach-ttc').textContent = "TTC : " + eur(Math.round(ht * (1 + t / 100) * 100) / 100);
+}
+function toggleAchatForm(force) {
+    const f = document.getElementById('achat-form'), open = force === undefined ? f.style.display !== "block" : force;
+    f.style.display = open ? "block" : "none";
+    if (open && force !== false && editingAchatId === null) resetAchatForm();
+    if (!open) editingAchatId = null;
+}
+function resetAchatForm() {
+    editingAchatId = null; achatPhoto = null;
+    ["ach-four", "ach-num", "ach-ht", "ach-desc"].forEach(i => document.getElementById(i).value = "");
+    document.getElementById('ach-date').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('ach-tva').value = "20"; document.getElementById('ach-statut').value = "A_PAYER"; document.getElementById('ach-projet').value = "";
+    document.getElementById('ach-prev').style.display = "none"; document.getElementById('btn-del-achat').style.display = "none";
+    document.getElementById('achat-status').textContent = ""; majTtcAchat();
+}
+function choisirPhotoAchat(input) {
+    const f = input.files && input.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+            const k = Math.min(1, 1100 / Math.max(img.width, img.height));
+            const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            achatPhoto = c.toDataURL('image/jpeg', 0.72);
+            const pv = document.getElementById('ach-prev'); pv.src = achatPhoto; pv.style.display = "block";
+        };
+        img.src = r.result;
+    };
+    r.readAsDataURL(f);
+}
+async function editAchat(id) {
+    try {
+        const r = await fetch(API_URL + "/api/v1/achats/" + id, { headers: authHeaders() });
+        const a = await r.json(); if (!r.ok) return;
+        toggleAchatForm(true); editingAchatId = id; achatPhoto = a.justificatif || null;
+        document.getElementById('ach-four').value = a.fournisseur || ""; document.getElementById('ach-num').value = a.numero || "";
+        document.getElementById('ach-date').value = a.date_facture || ""; document.getElementById('ach-ht').value = a.montant_ht;
+        document.getElementById('ach-tva').value = String(a.tva_pct).replace(/\.0$/, ""); document.getElementById('ach-projet').value = a.projet_id || "";
+        document.getElementById('ach-desc').value = a.description || ""; document.getElementById('ach-statut').value = a.statut;
+        const pv = document.getElementById('ach-prev'); if (achatPhoto) { pv.src = achatPhoto; pv.style.display = "block"; } else pv.style.display = "none";
+        document.getElementById('btn-del-achat').style.display = "block"; majTtcAchat();
+        document.getElementById('achat-form').scrollIntoView({ behavior: 'smooth' });
+    } catch (e) {}
+}
+async function saveAchat() {
+    const st = document.getElementById('achat-status'), g = i => document.getElementById(i).value;
+    const ht = parseFloat(g('ach-ht'));
+    if (!g('ach-four').trim()) { st.textContent = "Indiquez le fournisseur."; return; }
+    if (isNaN(ht)) { st.textContent = "Indiquez le montant HT."; return; }
+    const body = { fournisseur: g('ach-four').trim(), montant_ht: ht, tva_pct: parseFloat(g('ach-tva')), projet_id: g('ach-projet') || null, numero: g('ach-num') || null,
+        description: g('ach-desc') || null, date_facture: g('ach-date') || null, statut: g('ach-statut'), justificatif: achatPhoto };
+    try {
+        const r = await fetch(API_URL + "/api/v1/achats/" + (editingAchatId || ""), { method: editingAchatId ? "PUT" : "POST", headers: authHeaders(), body: JSON.stringify(body) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { st.textContent = "Erreur : " + (typeof d.detail === "string" ? d.detail : r.status); return; }
+        toggleAchatForm(false); toast("Achat enregistré"); loadAchats(); loadDashboard();
+    } catch (e) { st.textContent = "Erreur réseau : " + e.message; }
+}
+async function deleteAchat() {
+    if (!editingAchatId || !confirm("Supprimer cet achat ?")) return;
+    try { await fetch(API_URL + "/api/v1/achats/" + editingAchatId, { method: "DELETE", headers: authHeaders() }); toggleAchatForm(false); toast("Achat supprimé"); loadAchats(); loadDashboard(); } catch (e) {}
+}
+
+/* ---------- Articles & unités de vente ---------- */
+let articlesCache = [], editingArticleId = null;
+async function loadArticles() {
+    try {
+        const r = await fetch(API_URL + "/api/v1/articles/", { headers: authHeaders() });
+        const d = await r.json(); if (!r.ok) return;
+        articlesCache = d.articles;
+        const u = document.getElementById('art-unite'); if (!u.options.length) u.innerHTML = d.unites.map(x => '<option>' + esc(x) + '</option>').join("");
+        document.getElementById('articles-list').innerHTML = d.articles.length ? '<div class="card menu-list">' + d.articles.map(a =>
+            '<div class="row-item" onclick="editArticle(\'' + a.id + '\')"><div class="row-main"><div class="row-title">' + esc(a.designation) + '</div><div class="row-sub">' + esc([a.categorie, "TVA " + a.tva_pct + " %", a.marge_pct !== null ? "marge " + a.marge_pct + " %" : null, a.note].filter(Boolean).join(" · ")) + '</div></div><div class="row-amount">' + (a.prix_vente_ht === null ? "Prix à saisir" : eur(a.prix_vente_ht) + " / " + esc(a.unite)) + '</div></div>').join("") + '</div>'
+            : "<p style='color:var(--text-muted);font-size:.85rem'>Aucun article.</p>";
+    } catch (e) {}
+}
+function toggleArticleForm(force) {
+    const f = document.getElementById('article-form'), open = force === undefined ? f.style.display !== "block" : force;
+    f.style.display = open ? "block" : "none";
+    if (open && force !== false && editingArticleId === null) resetArticleForm();
+    if (!open) editingArticleId = null;
+}
+function resetArticleForm() {
+    editingArticleId = null;
+    ["art-des", "art-pv", "art-pr", "art-cat", "art-note"].forEach(i => document.getElementById(i).value = "");
+    document.getElementById('art-tva').value = "10"; document.getElementById('btn-del-article').style.display = "none"; document.getElementById('article-status').textContent = "";
+}
+function editArticle(id) {
+    const a = articlesCache.find(x => x.id === id); if (!a) return;
+    toggleArticleForm(true); editingArticleId = id;
+    document.getElementById('art-des').value = a.designation; document.getElementById('art-unite').value = a.unite;
+    document.getElementById('art-tva').value = String(a.tva_pct).replace(/\.0$/, "");
+    document.getElementById('art-pv').value = a.prix_vente_ht ?? ""; document.getElementById('art-pr').value = a.prix_revient_ht ?? "";
+    document.getElementById('art-cat').value = a.categorie || ""; document.getElementById('art-note').value = a.note || "";
+    document.getElementById('btn-del-article').style.display = "block";
+    document.getElementById('article-form').scrollIntoView({ behavior: 'smooth' });
+}
+async function saveArticle() {
+    const g = i => document.getElementById(i).value, st = document.getElementById('article-status'), num = i => g(i) === "" ? null : parseFloat(g(i));
+    if (!g('art-des').trim()) { st.textContent = "Indiquez la désignation."; return; }
+    const body = { designation: g('art-des').trim(), unite: g('art-unite'), prix_vente_ht: num('art-pv'), prix_revient_ht: num('art-pr'), tva_pct: parseFloat(g('art-tva')), categorie: g('art-cat') || null, note: g('art-note') || null };
+    try {
+        const r = await fetch(API_URL + "/api/v1/articles/" + (editingArticleId || ""), { method: editingArticleId ? "PUT" : "POST", headers: authHeaders(), body: JSON.stringify(body) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { st.textContent = "Erreur : " + (typeof d.detail === "string" ? d.detail : r.status); return; }
+        toggleArticleForm(false); toast("Article enregistré"); loadArticles();
+    } catch (e) { st.textContent = "Erreur réseau : " + e.message; }
+}
+async function deleteArticle() {
+    if (!editingArticleId || !confirm("Supprimer cet article ?")) return;
+    try { await fetch(API_URL + "/api/v1/articles/" + editingArticleId, { method: "DELETE", headers: authHeaders() }); toggleArticleForm(false); toast("Article supprimé"); loadArticles(); } catch (e) {}
+}
+
 /* ---------- Relance WhatsApp / SMS ---------- */
 function telFR(t) {
     let d = String(t || "").replace(/[^\d+]/g, "");
@@ -1242,7 +1649,7 @@ function envoyerMessage(canal, tel, msg) {
     if (canal === 'wa') window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(msg), "_blank");
     else window.location.href = "sms:" + (num ? "+" + num : "") + "?&body=" + encodeURIComponent(msg);
 }
-function societe() { return lsGet('assawin_company_name') || "STS CONSTRUCTION"; }
+function societe() { return (company && company.nom) || "STS CONSTRUCTION"; }
 function relancerDevis(id, canal) {
     const x = (dashDetails && dashDetails.devis || []).find(d => d.id_devis === id); if (!x) return;
     const c = clientParNom(x.client);
@@ -1281,20 +1688,45 @@ function chantierActif() {
     const l = dashDetails.projets.filter(p => p.statut === 'EN_COURS' && p.client);
     return l.find(p => /delaine/i.test(p.client)) || l[0] || null;
 }
+let actifPhoto = {};   // id_projet -> dernière photo
 function renderChantierActif() {
+    majStatusPill();
     const el = document.getElementById('chantier-actif'), p = chantierActif();
     if (!p) { el.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem;'>Aucun chantier en cours.</p>"; return; }
     const ds = dashDetails.devis.filter(d => d.id_projet === p.id_projet);
     const aSigner = ds.find(d => d.statut === 'BROUILLON' || d.statut === 'ENVOYE');
     const aFacturer = ds.find(d => d.statut === 'SIGNE' && !d.numero_facture);
-    const initiale = (p.client || "?").replace(/^(Madame|Monsieur|Mme|Mr|M\.)\s+/i, "").charAt(0).toUpperCase();
-    el.innerHTML = '<div class="card"><div class="actif-head"><div class="projet-thumb" style="width:52px;height:52px;">' + esc(initiale) + '</div><div class="projet-info"><div class="projet-nom">' + esc(p.client) + '</div><div class="projet-adresse" style="margin-bottom:0">' + esc(p.nom_projet) + (p.adresse ? " · " + esc(p.adresse) : "") + '</div></div></div>' +
-        '<div class="actif-actions">' +
-        '<button class="act-btn" onclick="relancerChantier(\'wa\')"><span class="a-ico">&#128172;</span>Relancer le client<small>WhatsApp</small></button>' +
-        '<button class="act-btn" onclick="relancerChantier(\'sms\')"><span class="a-ico">&#9993;&#65039;</span>Relancer le client<small>SMS</small></button>' +
-        '<button class="act-btn" onclick="signerChantier()"><span class="a-ico">&#9997;&#65039;</span>Signer sur écran' + (aSigner ? '<small>Devis ' + esc(aSigner.numero_devis || "") + '</small>' : '<small>Aucun devis à signer</small>') + '</button>' +
-        '<button class="act-btn" onclick="facturerChantier()"><span class="a-ico">&#129534;</span>Transformer en facture' + (aFacturer ? '<small>Devis ' + esc(aFacturer.numero_devis || "") + '</small>' : '<small>Aucun devis signé</small>') + '</button>' +
-        '</div></div>';
+    const ph = actifPhoto[p.id_projet];
+    el.innerHTML = '<div class="glass actif"><div class="actif-top">' +
+        '<div class="actif-photo" onclick="document.getElementById(\'actif-cam\').click()">' + (ph ? '<img src="' + esc(ph) + '" alt="">' : '<span class="cam">&#128247;</span>Ajouter une photo') + '</div>' +
+        '<div class="actif-info" onclick="openProjetModal(\'' + p.id_projet + '\',\'' + esc(p.nom_projet).replace(/'/g, "\\'") + '\')"><div class="actif-title">'+esc(p.client)+'<span class="chev">&rsaquo;</span></div>' +
+        '<div class="actif-sub">' + esc(p.nom_projet) + (p.adresse ? " · " + esc(p.adresse) : "") + '</div></div></div>' +
+        '<div class="actif-btns">' +
+        '<button class="abtn" onclick="relancerChantier(\'wa\')"><span class="a-ico">&#128172;</span>Relancer<small>WhatsApp / SMS</small></button>' +
+        '<button class="abtn' + (aSigner ? '' : ' off') + '" onclick="signerChantier()"><span class="a-ico">&#9997;&#65039;</span>Signer sur écran' + (aSigner ? '<small>Devis ' + esc(aSigner.numero_devis || "") + '</small>' : '<small>Aucun devis</small>') + '</button>' +
+        '<button class="abtn' + (aFacturer ? '' : ' off') + '" onclick="facturerChantier()"><span class="a-ico">&#129534;</span>Transformer en Facture' + (aFacturer ? '<small>Devis ' + esc(aFacturer.numero_devis || "") + '</small>' : '<small>Aucun devis signé</small>') + '</button>' +
+        '<button class="abtn abtn-photo" onclick="document.getElementById(\'actif-cam\').click()"><span class="a-ico">&#128247;</span>Prendre Photo</button>' +
+        '</div><input type="file" id="actif-cam" accept="image/*" capture="environment" style="display:none" onchange="photoChantierActif(this)"></div>';
+    if (ph === undefined) chargerPhotoActif(p.id_projet);
+}
+async function chargerPhotoActif(id) {
+    actifPhoto[id] = null;
+    try {
+        const r = await fetch(API_URL + "/api/v1/photos/projet/" + id, { headers: authHeaders() });
+        if (r.ok) { const l = await r.json(); if (l.length) { actifPhoto[id] = l[0].image_base64; renderChantierActif(); } }
+    } catch (e) {}
+}
+function photoChantierActif(input) {
+    const f = input.files && input.files[0], p = chantierActif(); if (!f || !p) return;
+    const r = new FileReader();
+    r.onload = async () => {
+        try {
+            const res = await fetch(API_URL + "/api/v1/photos/", { method: "POST", headers: authHeaders(), body: JSON.stringify({ projet_id: p.id_projet, image_base64: r.result }) });
+            if (!res.ok) { const d = await res.json().catch(() => ({})); toast("Erreur photo : " + (d.detail || res.status)); return; }
+            actifPhoto[p.id_projet] = r.result; renderChantierActif(); toast("Photo ajoutée au chantier");
+        } catch (e) { toast("Erreur réseau"); }
+    };
+    r.readAsDataURL(f);
 }
 function relancerChantier(canal) {
     const p = chantierActif(); if (!p) return;
@@ -1346,7 +1778,7 @@ async function validateSign() {
     const img = document.getElementById('sig-canvas').toDataURL('image/png');
     try {
         const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: "a4" });
-        const sigSoc = lsGet('assawin_signature');
+        const sigSoc = company && company.signature_data;
         doc.setFontSize(18); doc.text(societe(), 20, 24);
         doc.setFontSize(14); doc.text("Accord signé - Devis n° " + (x.numero_devis || ""), 20, 40);
         doc.setFontSize(11);
@@ -1411,13 +1843,39 @@ async function importSts() {
         const d = await r.json();
         if (!r.ok) { st.textContent = "Erreur : " + (d.detail || r.status); return; }
         const i = d.importe;
-        st.textContent = d.deja_present ? "Données déjà importées : rien à ajouter." : "Importé : " + i.clients + " clients, " + i.projets + " chantiers, " + i.devis + " devis.";
-        loadClients(); loadDashboard();
+        st.textContent = d.deja_present ? "Données déjà importées : rien à ajouter." : "Importé : " + i.clients + " clients, " + i.projets + " chantiers, " + i.devis + " devis, " + (i.articles || 0) + " articles.";
+        loadClients(); loadDashboard(); loadCompany();
     } catch (e) { st.textContent = "Erreur réseau : " + e.message; }
 }
 
+/* ---------- Onde lumineuse (animation ; réagit au micro quand la dictée est active) ---------- */
+(function () {
+    const cv = document.getElementById('wave'); if (!cv) return;
+    const g = cv.getContext('2d'); let W = 0, H = 0, ph = 0;
+    function size() { const d = window.devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); }
+    size(); window.addEventListener('resize', size);
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function draw() {
+        if (!W) size();
+        g.clearRect(0, 0, W, H);
+        const on = !!recog, amp = on ? 0.9 : 0.34, mid = H / 2;
+        const layers = [["rgba(47,123,255,.55)", 1.0, 0.9, 6], ["rgba(25,194,232,.75)", 1.6, 1.15, 3.5], ["rgba(120,255,225,.95)", 2.3, 1.5, 2]];
+        layers.forEach(([col, f, sp, w], i) => {
+            g.beginPath();
+            for (let x = 0; x <= W; x += 3) {
+                const n = x / W, env = Math.pow(Math.sin(Math.PI * n), 2);
+                const y = mid + Math.sin(n * 9 * f + ph * sp + i) * (H * 0.36) * env * amp * (0.7 + 0.3 * Math.sin(ph * 0.7 + n * 5 + i));
+                x ? g.lineTo(x, y) : g.moveTo(x, y);
+            }
+            g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round"; g.shadowColor = col; g.shadowBlur = 14; g.stroke();
+        });
+        g.shadowBlur = 0; ph += on ? 0.11 : 0.045;
+        if (!reduce) requestAnimationFrame(draw);
+    }
+    draw(); if (reduce) setInterval(draw, 500);
+})();
+
 /* ---------- Dictée vocale (Web Speech API, Chrome/Android) ---------- */
-let recog = null, transcript = "";
 function toggleDictation(onEnd) {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { toast("Dictée indisponible sur ce navigateur : utilisez Chrome."); return; }
