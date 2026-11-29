@@ -1808,6 +1808,12 @@ async function createDevis() {
     const btnPdf = document.getElementById('btn-pdf');
     if (!id_projet || !titre) { statusDiv.textContent = "Projet et titre obligatoires."; return; }
     if (lignes.length === 0 || !lignes.some(l => l.designation && l.designation !== '(sans nom)')) { statusDiv.textContent = "Ajoute au moins une intervention avec une désignation."; return; }
+    // lignes dictées dont le prix n'a pas été saisi : on ne crée pas un devis à 0 €
+    const sansPrix = Array.from(document.querySelectorAll('#lignes-container .ligne-block[data-voice-batch]')).filter(bk => bk.dataset.mode === 'direct' && !(parseFloat(bk.querySelector('[data-field="prix_manuel"]').value) > 0));
+    if (sansPrix.length) {
+        statusDiv.textContent = sansPrix.length + " ligne(s) dictée(s) sans prix : saisissez le prix (case corail) ou retirez la ligne.";
+        sansPrix[0].scrollIntoView({ behavior: 'smooth', block: 'center' }); const pi = sansPrix[0].querySelector('[data-field="prix_manuel"]'); pi.style.borderColor = "#E07A5F"; pi.focus(); return;
+    }
     statusDiv.textContent = editingDevisId ? "Mise à jour..." : "Création...";
     btnPdf.style.display = "none";
     const payload = { titre, acompte_pct, id_projet, marge_cible_pct, fournisseur_non_verifie: false, lots: grouperParLot(lignes) };
