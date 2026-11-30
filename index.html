@@ -941,6 +941,14 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
 #hud-lunettes-ar .ai-badge.speaking{opacity:1}
 #hud-lunettes-ar .ai-wave{width:8px;height:8px;background:#1ae09a;border-radius:50%;animation:hudwave .8s infinite alternate}
 @keyframes hudwave{from{transform:scale(.8);opacity:.6}to{transform:scale(1.4);opacity:1}}
+
+#devis-barre{position:sticky;bottom:96px;z-index:30;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 14px;border-radius:18px;background:rgba(14,28,34,.92);border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#devis-barre div{display:flex;flex-direction:column;line-height:1.15}
+#devis-barre small{font-size:.68rem;opacity:.7}
+#devis-barre b{font-size:1rem;white-space:nowrap}
+#devis-barre button{white-space:nowrap}
+#devis-barre .db-ttc b{color:#3DD6B5}
+#devis-barre button{border:0;border-radius:14px;padding:10px 14px;font-weight:700;background:#3DD6B5;color:#04241c}
 </style>
 <script>try{if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}catch(e){}</script>
 </head>
@@ -1105,6 +1113,7 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
             <button class="btn btn-secondary" id="btn-new-devis-client" onclick="nouveauDevisDepuisFormulaire()" style="margin-top:6px">+ Nouveau devis pour ce client</button>
             <button class="btn btn-pdf" id="btn-pdf" onclick="generatePDF()">Télécharger le PDF</button>
             <div id="devis-status"></div>
+            <div id="devis-barre" style="display:none"><div><small id="db-nb"></small><b id="db-ht"></b></div><div class="db-ttc"><small>TTC</small><b id="db-ttc"></b></div><button type="button" onclick="document.getElementById('btn-submit-devis').scrollIntoView({behavior:'smooth',block:'center'})">Créer le devis ›</button></div>
         </div>
 
         
@@ -2183,6 +2192,9 @@ function majRecapDevis() {
     html += '<div class="recap-row tot"><span>Total HT</span><b>' + eur(round2(tHT)) + '</b></div>' +
             '<div class="recap-row tot"><span>Total TTC</span><b>' + eur(round2(round2(tHT) + round2(tTVA))) + '</b></div>';
     el.innerHTML = html;
+    const bar = document.getElementById('devis-barre');
+    if (bar) { const nb = lots.reduce((n, l) => n + l.lignes.filter(x => x.designation && x.designation !== '(sans nom)').length, 0); bar.style.display = nb ? 'flex' : 'none';
+        document.getElementById('db-nb').textContent = nb + (nb > 1 ? ' lignes · HT' : ' ligne · HT'); document.getElementById('db-ht').textContent = eur(round2(tHT)); document.getElementById('db-ttc').textContent = eur(round2(round2(tHT) + round2(tTVA))); }
 }
 async function createDevis() {
     const projetSelect = document.getElementById('devis-projet');
