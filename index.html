@@ -954,6 +954,12 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
 .alerte-prix button{display:block;margin-top:8px;border:0;border-radius:10px;padding:8px 12px;font-weight:700;background:#E8B93A;color:#2b2100}
 #devis-barre{flex-wrap:wrap}
 #devis-barre button{flex:1 1 100%}
+
+.equipe-raccourci{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;margin-top:10px}
+.equipe-raccourci div{display:flex;flex-direction:column;gap:2px}
+.equipe-raccourci b{font-size:1rem}
+.equipe-raccourci small{opacity:.7;font-size:.8rem}
+.equipe-raccourci span{font-size:1.6rem;color:#3DD6B5}
 </style>
 <script>try{if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}catch(e){}</script>
 </head>
@@ -1259,6 +1265,8 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
             <div class="preview" id="company-preview"></div>
             <span class="soc-more">Fiche société / Modifier &rsaquo;</span>
         </div>
+
+        <div class="card equipe-raccourci" onclick="showView('equipe')"><div><b>Équipe</b><small>Ouvriers, messages directs, planning</small></div><span>&rsaquo;</span></div>
 
         <div class="modal-overlay" id="societe-modal" style="z-index:400" onclick="if(event.target===this)fermerFicheSociete()">
         <div class="modal-sheet">
