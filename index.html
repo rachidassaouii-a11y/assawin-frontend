@@ -1147,6 +1147,7 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
             <select id="ach-statut"><option value="A_PAYER">À payer</option><option value="PAYEE">Payée</option></select>
             <label class="file-btn">&#128247; Photo de la facture / du ticket<input type="file" accept="image/*" capture="environment" id="ach-photo" onchange="choisirPhotoAchat(this)"></label>
             <img id="ach-prev" class="thumb-prev" style="display:none" alt="">
+            <div id="ach-scan-st" class="hint-line"></div>
             <button class="btn btn-gold" id="btn-save-achat" onclick="saveAchat()">Enregistrer l'achat</button>
             <button class="btn btn-secondary" onclick="toggleAchatForm(false)" style="margin-top:6px">Annuler</button>
             <button class="btn btn-danger" id="btn-del-achat" onclick="deleteAchat()" style="margin-top:6px; display:none">Supprimer cet achat</button>
@@ -3144,11 +3145,28 @@ function toggleAchatForm(force) {
 }
 function resetAchatForm() {
     editingAchatId = null; achatPhoto = null;
+    { const st = document.getElementById('ach-scan-st'); if (st) st.textContent = ""; ['ach-four','ach-num','ach-date','ach-ht'].forEach(i => { const e = document.getElementById(i); if (e) e.style.borderColor = ""; }); }
     ["ach-four", "ach-num", "ach-ht", "ach-desc"].forEach(i => document.getElementById(i).value = "");
     document.getElementById('ach-date').value = new Date().toISOString().slice(0, 10);
     document.getElementById('ach-tva').value = "20"; document.getElementById('ach-statut').value = "A_PAYER"; document.getElementById('ach-projet').value = "";
     document.getElementById('ach-prev').style.display = "none"; document.getElementById('btn-del-achat').style.display = "none";
     document.getElementById('achat-status').textContent = ""; majTtcAchat();
+}
+/* Lecture automatique de la facture par l'IA : pré-remplit les champs VIDES, à vérifier avant enregistrement */
+async function lireFactureIA(photo) {
+    const st = document.getElementById('ach-scan-st'); if (!st) return;
+    st.className = 'hint-line'; st.textContent = "Lecture de la facture…";
+    try {
+        const r = await fetch(API_URL + "/api/v1/achats/scan", { method: "POST", headers: authHeaders(), body: JSON.stringify({ image: photo }) });
+        if (!r.ok) { st.textContent = r.status === 503 ? "Lecture automatique non activée : saisissez les champs à la main." : "Lecture automatique indisponible : saisissez les champs à la main."; return; }
+        const d = await r.json();
+        if (!d.lisible) { st.textContent = "Facture peu lisible : saisissez les champs à la main (ou reprenez la photo)."; return; }
+        const set = (id, v) => { const el = document.getElementById(id); if (el && v != null && v !== "" && !String(el.value).trim()) { el.value = v; el.style.borderColor = "#3DD6B5"; return 1; } return 0; };
+        let n = 0; n += set('ach-four', d.fournisseur); n += set('ach-num', d.numero); if (d.date_facture) { const de = document.getElementById('ach-date'); de.value = d.date_facture; de.style.borderColor = "#3DD6B5"; n++; } n += set('ach-ht', d.montant_ht);
+        if (d.tva_pct != null) { const t = document.getElementById('ach-tva'); if (t && Array.from(t.options).some(o => parseFloat(o.value) === d.tva_pct)) t.value = String(d.tva_pct); }
+        majTtcAchat();
+        st.textContent = "Pré-rempli par l'IA (" + n + " champ(s), contour vert) : vérifiez les montants avant d'enregistrer." + (d.montant_ttc != null ? " TTC lu : " + eur(d.montant_ttc) + "." : "");
+    } catch (e) { st.textContent = "Lecture automatique indisponible : saisissez les champs à la main."; }
 }
 function choisirPhotoAchat(input) {
     const f = input.files && input.files[0]; if (!f) return;
@@ -3156,11 +3174,12 @@ function choisirPhotoAchat(input) {
     r.onload = () => {
         const img = new Image();
         img.onload = () => {
-            const k = Math.min(1, 1100 / Math.max(img.width, img.height));
+            const k = Math.min(1, 1400 / Math.max(img.width, img.height));
             const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
             c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-            achatPhoto = c.toDataURL('image/jpeg', 0.72);
+            achatPhoto = c.toDataURL('image/jpeg', 0.78);
             const pv = document.getElementById('ach-prev'); pv.src = achatPhoto; pv.style.display = "block";
+            lireFactureIA(achatPhoto);
         };
         img.src = r.result;
     };
