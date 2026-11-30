@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160">
+  <defs>
+    <linearGradient id="metalLight" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="#e2e8e6"/><stop offset="70%" stop-color="#a8b8b3"/><stop offset="100%" stop-color="#dce5e2"/></linearGradient>
+    <linearGradient id="metalDark" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#6e827b"/><stop offset="50%" stop-color="#3a4a45"/><stop offset="100%" stop-color="#1f2926"/></linearGradient>
+    <linearGradient id="emeraldMetal" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6ee7b7"/><stop offset="45%" stop-color="#10b981"/><stop offset="85%" stop-color="#047857"/><stop offset="100%" stop-color="#34d399"/></linearGradient>
+    <filter id="dropShadow" x="-15%" y="-15%" width="130%" height="135%"><feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#02120d" flood-opacity="0.55"/></filter>
+  </defs>
+  <g filter="url(#dropShadow)">
+    <polygon points="34,24 68,24 102,118 82,118" fill="url(#metalDark)"/>
+    <polygon points="106,52 134,52 168,136 146,136" fill="url(#metalDark)"/>
+    <polygon points="184,20 212,20 172,136 150,136" fill="url(#metalDark)"/>
+    <polygon points="28,20 62,20 96,116 68,136" fill="url(#metalLight)" stroke="#ffffff" stroke-width="0.8" stroke-opacity="0.6"/>
+    <polygon points="68,136 106,48 130,62 96,116" fill="url(#emeraldMetal)" stroke="#a7f3d0" stroke-width="0.8" stroke-opacity="0.7"/>
+    <polygon points="106,48 134,48 168,136 140,120" fill="url(#emeraldMetal)"/>
+    <polygon points="140,120 178,20 212,20 168,136" fill="url(#metalLight)" stroke="#ffffff" stroke-width="0.8" stroke-opacity="0.8"/>
+    <polygon points="28,20 62,20 65,28 31,28" fill="#ffffff" fill-opacity="0.65"/>
+    <polygon points="178,20 212,20 209,28 175,28" fill="#ffffff" fill-opacity="0.75"/>
+  </g>
+</svg>
