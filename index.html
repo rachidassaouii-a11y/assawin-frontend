@@ -1878,7 +1878,7 @@ function addLigne(lotInitial) {
         <input type="text" placeholder="Désignation" data-field="designation" style="margin:8px 0 6px" oninput="majRecapDevis()" />
         <div class="row2">
             <input type="text" placeholder="Unité" value="u" data-field="unite" />
-            <input type="number" placeholder="Qté" value="1" data-field="quantite" oninput="recalc(${id})" />
+            <input type="number" inputmode="decimal" placeholder="Qté" value="1" data-field="quantite" oninput="recalc(${id})" />
         </div>
         <div class="unit-chips">${["m²", "m³", "ml", "forfait", "u"].map(u => '<button type="button" onclick="choisirUnite(' + id + ',\'' + u + '\')">' + u + '</button>').join("")}</div>
         <div class="mode-toggle">
@@ -1895,7 +1895,7 @@ function addLigne(lotInitial) {
         </div>
         <div data-panel="direct" style="display:none">
             <label>Prix unitaire HT (€)</label>
-            <input type="number" value="0" data-field="prix_manuel" oninput="prixSaisi(${id});recalc(${id})" />
+            <input type="number" value="0" data-field="prix_manuel" inputmode="decimal" oninput="prixSaisi(${id});recalc(${id})" />
             <label>Déboursé sec unitaire (€)</label>
             <input type="number" value="0" data-field="debourse_sec_unitaire_direct" oninput="recalc(${id})" />
         </div>
@@ -2991,6 +2991,14 @@ function equipeInit() {
     }
     equipeRender();
 }
+
+/* Appui sur une ligne sans prix : ouvre directement le champ prix (pavé numérique) */
+document.addEventListener('click', e => {
+    const c = document.getElementById('lignes-container'); if (!c || !c.contains(e.target)) return;
+    if (e.target.closest('input,select,textarea,button,a,label')) return;
+    const b = e.target.closest('.ligne-block'); if (!b || b.dataset.mode !== 'direct') return;
+    const pi = b.querySelector('[data-field="prix_manuel"]'); if (pi && !(parseFloat(pi.value) > 0)) { pi.focus(); pi.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+});
 function logout() { token = null; location.reload(); }
 function confirmerDeconnexion() { if (window.confirm("Voulez-vous vraiment vous déconnecter d'Assawin ?")) logout(); }
 
