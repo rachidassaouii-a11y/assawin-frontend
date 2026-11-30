@@ -936,6 +936,11 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
 .ar-glasses-btn.etat-repos{background-image:url("lunettes-ar-repos.png")}
 .ar-glasses-btn.etat-veille{background-image:url("lunettes-ar-veille.png")}
 .ar-glasses-btn:active{transform:scale(.98)}
+
+#hud-lunettes-ar .ai-badge{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;background:rgba(26,224,154,.12);border:1px solid rgba(26,224,154,.4);color:#1ae09a;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;opacity:0;transition:opacity .25s ease}
+#hud-lunettes-ar .ai-badge.speaking{opacity:1}
+#hud-lunettes-ar .ai-wave{width:8px;height:8px;background:#1ae09a;border-radius:50%;animation:hudwave .8s infinite alternate}
+@keyframes hudwave{from{transform:scale(.8);opacity:.6}to{transform:scale(1.4);opacity:1}}
 </style>
 <script>try{if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}catch(e){}</script>
 </head>
@@ -1452,6 +1457,7 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
     <div class="hud-bloc hud-cote"><div class="hud-lib">Cote / surface dictée</div><div id="hud-cote-surface" class="hud-val">En attente de dictée</div></div>
     <div class="hud-bloc"><div class="hud-lib">Prix de la ligne</div><div id="hud-prix-ligne" class="hud-val hud-prix">— € HT</div></div>
     <div class="hud-bloc"><div class="hud-lib">Total devis en cours</div><div id="hud-total-devis" class="hud-val hud-total">0,00 € HT · 0,00 € TTC</div></div>
+    <span class="ai-badge" id="hud-ai-badge"><i class="ai-wave"></i>IA</span>
     <div id="hud-retour-vocal">Dictée continue prête (ex. : « 45 m2 de peinture murs à 38 euros »).</div>
     <input type="file" id="hud-photo-input" accept="image/*" style="display:none" onchange="importerPhotoChantierActif(event)" />
 </section>
@@ -3717,9 +3723,16 @@ const hudLibVoix = { "m²": "mètres carrés", "m³": "mètres cubes", "ml": "m�
 function hudMessage(t) { const e = document.getElementById('hud-retour-vocal'); if (e) e.textContent = t; }
 function hudStatut() { const e = document.getElementById('hud-statut-ecoute'); if (e) e.textContent = "HUD MAINS LIBRES · " + (hudMicRefuse ? "MICRO REFUSÉ" : hudPause ? "EN PAUSE" : "ÉCOUTE ACTIVE"); const b = document.getElementById('hud-btn-pause'); if (b) b.textContent = hudPause ? "Reprendre" : "Pause"; }
 function dire(texte) {
-    hudMessage("Voix : « " + texte + " »");
+    hudMessage("IA : « " + texte + " »");
     if (!hudVoix || !window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") return;
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texte); u.lang = "fr-FR"; hudParle = true; u.onend = u.onerror = () => setTimeout(() => { hudParle = false; }, 350); speechSynthesis.speak(u); } catch (e) { hudParle = false; }
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texte); u.lang = "fr-FR"; hudParle = true; hudBadge(true); u.onend = u.onerror = () => { hudBadge(false); setTimeout(() => { hudParle = false; }, 350); }; speechSynthesis.speak(u); } catch (e) { hudParle = false; }
+}
+function hudBadge(on) { const b = document.getElementById('hud-ai-badge'); if (b) b.classList.toggle('speaking', !!on); }
+function hudTotauxVoix() {
+    let ht = 0, tva = 0;
+    grouperParLot(collectLignes()).forEach(lot => lot.lignes.forEach(l => { const h = round2(l.quantite * l.prix_unitaire_ht); ht += h; tva += round2(h * l.taux_tva / 100); }));
+    ht = round2(ht); const ttc = round2(ht + round2(tva));
+    return ht > 0 ? " Le devis passe à " + hudFmt(ht) + " euros hors taxes, soit " + hudFmt(ttc) + " euros toutes taxes comprises. Ligne suivante ?" : "";
 }
 /* Les trois blocs du HUD : cote dictée, prix de la ligne, total du devis en cours */
 function majHud(id) {
@@ -3764,7 +3777,7 @@ function hudEcouter() {
 }
 function traiterPhraseHud(texte) {
     const t = String(texte || "").trim(); if (!t) return;
-    if (hudDernier.t === t && Date.now() - hudDernier.at < 2000) return; hudDernier = { t, at: Date.now() };   // doublons du navigateur
+    if (hudDernier.t === t && Date.now() - hudDernier.at < 2000) return; hudDernier = { t, at: Date.now() }; hudMessage("Vous : « " + t + " »");   // doublons du navigateur
     const n = normalizeForMatch(t), lignes = () => Array.from(document.querySelectorAll('#lignes-container .ligne-block')).filter(b => b.querySelector('[data-field="designation"]').value.trim());
     if (/^(?:quitte|quitter|terminer|fin du hud|ferme le hud)/.test(n)) { fermerModeLunettesAR(true); return; }
     if (/^(?:annule|annuler|supprime|supprimer|efface|effacer)\b/.test(n)) {
@@ -3776,7 +3789,7 @@ function traiterPhraseHud(texte) {
         const l = lignes(), b = l[l.length - 1]; if (!b) { dire("Aucune ligne à chiffrer."); return; }
         if (prixUnitaireLigne(b) > 0) { dire("La dernière ligne a déjà un prix."); return; }
         const id = +b.id.replace("ligne-", ""), pi = b.querySelector('[data-field="prix_manuel"]'); setMode(id, "direct"); pi.value = parseFrNumber(pm[1]); pi.style.borderColor = ""; b.dataset.prixSaisi = "1"; recalc(id);
-        majRecapDevis(); majHud(id); dire("Prix enregistré : " + hudFmt(parseFrNumber(pm[1])) + " euros hors taxes."); return;
+        majRecapDevis(); majHud(id); dire("Prix enregistré : " + hudFmt(parseFrNumber(pm[1])) + " euros hors taxes." + hudTotauxVoix()); return;
     }
     const parsed = parseDictationIntoQuote(t);
     if (!parsed.lignes.length) { hudMessage("Non compris : « " + t + " »"); dire("Je n'ai pas compris, répétez."); return; }
@@ -3785,7 +3798,7 @@ function traiterPhraseHud(texte) {
     const ids = parsed.lignes.map(it => creerLigneDictee(it)).filter(Boolean);
     hudLignes += ids.length; majRecapDevis(); majHud(ids[ids.length - 1]);
     const it = parsed.lignes[parsed.lignes.length - 1], libU = hudLibVoix[it.unite] || it.unite;
-    dire(ids.length > 1 ? ids.length + " lignes ajoutées." : "Ligne ajoutée : " + (it.unite === "forfait" ? "forfait " : hudFmt(it.quantite) + " " + libU + " de ") + it.designation.charAt(0).toLowerCase() + it.designation.slice(1) + (it.prixManuel === null ? ". Prix à dicter." : ", " + hudFmt(it.prixManuel) + " euros hors taxes."));
+    dire(ids.length > 1 ? ids.length + " lignes ajoutées." : "Ligne ajoutée : " + (it.unite === "forfait" ? "forfait " : hudFmt(it.quantite) + " " + libU + " de ") + it.designation.charAt(0).toLowerCase() + it.designation.slice(1) + (it.prixManuel === null ? ". Prix à dicter." : ", " + hudFmt(it.prixManuel) + " euros hors taxes." + hudTotauxVoix()));
 }
 function hudBasculerPause() {
     hudPause = !hudPause; hudStatut();
