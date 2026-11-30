@@ -990,6 +990,28 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  #view-chantiers .projet-nom{font-size:.98rem}
 }
 </style>
+<style id="connexion">
+body:not(.logged){background:radial-gradient(circle at 20% 15%,#134e3e 0%,#09241e 45%,#04110e 100%) !important}
+body:not(.logged) .aurora{display:none !important}
+#login-hello{text-align:center;margin:10px 0 18px;animation:aw-fade .4s .5s ease-in backwards}
+#login-hello h1{font-size:26px;font-weight:700;letter-spacing:.4px;margin:0 0 4px;color:#fff !important}
+#login-hello p{font-size:13.5px;color:#a7c4bc;margin:0}
+.login-brand .wordmark{display:none !important}
+#login-section,#register-section{background:linear-gradient(160deg,rgba(255,255,255,.08) 0%,rgba(12,36,30,.65) 100%) !important;border:1.5px solid rgba(74,222,168,.55) !important;border-radius:24px !important;padding:24px 20px !important;box-shadow:0 20px 40px rgba(0,0,0,.45),inset 0 0 20px rgba(74,222,168,.08) !important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+#login-section .input-group,#register-section .input-group{display:flex;align-items:center;background:rgba(8,22,19,.55);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px;margin-bottom:14px;transition:border-color .25s,box-shadow .25s}
+#login-section .input-group:focus-within,#register-section .input-group:focus-within{border-color:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.15)}
+#login-section .input-icon,#register-section .input-icon{color:#9ca3af;margin-right:12px;display:flex;align-items:center}
+#login-section .input-content,#register-section .input-content{flex:1;min-width:0;display:flex;flex-direction:column}
+#login-section .input-content label,#register-section .input-content label{font-size:10.5px;color:#8faea6 !important;margin:0 0 2px;text-transform:none;letter-spacing:0}
+#login-section .input-group input,#register-section .input-group input{background:transparent !important;border:none !important;box-shadow:none !important;outline:none;height:auto !important;padding:0 !important;margin:0;color:#fff;font-size:14px;width:100%}
+#login-section .input-group input:focus,#register-section .input-group input:focus{background:transparent !important;border:none !important;box-shadow:none !important}
+#login-section .input-group input::placeholder,#register-section .input-group input::placeholder{color:rgba(255,255,255,.35);-webkit-text-fill-color:rgba(255,255,255,.35)}
+#login-section .input-group input:-webkit-autofill,#register-section .input-group input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px #0c1f1b inset !important;-webkit-text-fill-color:#fff;border:none !important}
+#login-section .pw-eye,#register-section .pw-eye{position:static;transform:none;width:32px;height:32px;margin-left:6px;color:#9ca3af;flex-shrink:0}
+#login-section .btn-gold,#register-section .btn-gold{height:50px !important;border-radius:25px !important;background:linear-gradient(90deg,#6ee7b7 0%,#34d399 50%,#10b981 100%) !important;color:#042f2e !important;font-size:14px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;box-shadow:0 6px 24px rgba(52,211,153,.45) !important;margin-top:8px}
+#to-register,#to-login{color:#cbd5e1 !important;font-size:13px !important;margin-top:22px}
+#to-register a,#to-login a{color:#fff !important;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+</style>
 </head>
 <body>
 <div class="aurora"><i></i><i></i><i></i><i></i></div>
@@ -1024,9 +1046,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     </div>
 
     <div class="login-brand" id="login-brand"><img class="assawin-mark" src="assawin-logo.png" alt="Assawin"><div class="wordmark">Assawin</div></div>
-    <div class="card form-card" id="login-section" style="display:block; max-width:360px; margin:40px auto;">
-        <input type="email" id="login-email" placeholder="Email" autocomplete="username" />
-        <div class="pw-wrap"><input type="password" id="login-password" placeholder="Mot de passe" autocomplete="current-password" /><button type="button" class="pw-eye" onclick="togglePw('login-password',this)" aria-label="Afficher le mot de passe"><svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-shut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 9.9a3 3 0 1 0 4.2 4.2"/><path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.3 3.2"/><path d="M6.6 6.6A16.6 16.6 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M2 2l20 20"/></svg></button></div>
+    <div id="login-hello"><h1>Bienvenue</h1><p>Connectez-vous à votre espace</p></div>
+    <div class="card form-card" id="login-section" style="display:block; max-width:390px; margin:14px auto 0;">
+<div class="input-group"><span class="input-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><div class="input-content"><label for="login-email">E-mail</label><input type="email" id="login-email" placeholder="nom.prenom@email.com" autocomplete="username" /></div></div>
+<div class="input-group"><span class="input-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><div class="input-content"><label for="login-password">Mot de passe</label><input type="password" id="login-password" placeholder="••••••••••" autocomplete="current-password" /></div><button type="button" class="pw-eye" onclick="togglePw('login-password',this)" aria-label="Afficher le mot de passe"><svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-shut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 9.9a3 3 0 1 0 4.2 4.2"/><path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.3 3.2"/><path d="M6.6 6.6A16.6 16.6 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M2 2l20 20"/></svg></button></div>
         <button class="btn btn-gold" onclick="login()">Se connecter</button>
         <div id="status"></div>
     </div>
@@ -1034,11 +1057,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         Pas encore de compte ? <a onclick="showRegister()" style="color:var(--gold); cursor:pointer;">Créer un compte</a>
     </div>
 
-    <div class="card form-card" id="register-section" style="max-width:360px; margin:40px auto;">
-        <input type="text" id="reg-nom" placeholder="Nom complet" />
-        <input type="email" id="reg-email" placeholder="Email" />
-        <div class="pw-wrap"><input type="password" id="reg-password" placeholder="Mot de passe" autocomplete="new-password" /><button type="button" class="pw-eye" onclick="togglePw('reg-password',this)" aria-label="Afficher le mot de passe"><svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-shut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 9.9a3 3 0 1 0 4.2 4.2"/><path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.3 3.2"/><path d="M6.6 6.6A16.6 16.6 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M2 2l20 20"/></svg></button></div>
-        <input type="text" id="reg-entreprise" placeholder="Entreprise (optionnel)" />
+    <div class="card form-card" id="register-section" style="max-width:390px; margin:14px auto 0;">
+<div class="input-group"><span class="input-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><div class="input-content"><label for="reg-nom">Nom complet</label><input type="text" id="reg-nom" placeholder="Nom complet" /></div></div>
+<div class="input-group"><span class="input-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><div class="input-content"><label for="reg-email">E-mail</label><input type="email" id="reg-email" placeholder="nom.prenom@email.com" /></div></div>
+<div class="input-group"><span class="input-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><div class="input-content"><label for="reg-password">Mot de passe</label><input type="password" id="reg-password" placeholder="••••••••••" autocomplete="new-password" /></div><button type="button" class="pw-eye" onclick="togglePw('reg-password',this)" aria-label="Afficher le mot de passe"><svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-shut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 9.9a3 3 0 1 0 4.2 4.2"/><path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.3 3.2"/><path d="M6.6 6.6A16.6 16.6 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M2 2l20 20"/></svg></button></div>
+<div class="input-group"><span class="input-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></svg></span><div class="input-content"><label for="reg-entreprise">Entreprise (optionnel)</label><input type="text" id="reg-entreprise" placeholder="Entreprise (optionnel)" /></div></div>
         <button class="btn btn-gold" onclick="register()">Créer mon compte</button>
         <div id="auth-status"></div>
     </div>
@@ -1565,13 +1588,16 @@ function togglePw(id, btn) {
 }
 function scrollToId(id) { document.getElementById(id).scrollIntoView({behavior:'smooth'}); }
 
+function majHello(t, st) { const h = document.getElementById('login-hello'); if (h) { h.querySelector('h1').textContent = t; h.querySelector('p').textContent = st; } }
 function showRegister() {
+    majHello("Créer un compte", "Rejoignez Assawin en quelques secondes");
     document.getElementById('login-section').style.display = "none";
     document.getElementById('to-register').style.display = "none";
     document.getElementById('register-section').style.display = "block";
     document.getElementById('to-login').style.display = "block";
 }
 function showLogin() {
+    majHello("Bienvenue", "Connectez-vous à votre espace");
     document.getElementById('register-section').style.display = "none";
     document.getElementById('to-login').style.display = "none";
     document.getElementById('login-section').style.display = "block";
@@ -1654,6 +1680,7 @@ async function login() {
         document.body.classList.add('logged');
         document.getElementById('nav-bottom').style.display = "flex";
         document.getElementById('login-brand').style.display = "none";
+        document.getElementById('login-hello').style.display = "none";
         loadCompany();
         loadConfig();
         loadDashboard();
