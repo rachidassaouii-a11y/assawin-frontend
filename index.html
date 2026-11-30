@@ -3628,7 +3628,7 @@ function parseDictationIntoQuote(rawText) {
         if (!quantite || quantite <= 0) quantite = 1;
         if (prixManuel !== null && estTotal) prixManuel = Math.round(prixManuel / quantite * 100) / 100;
         let designation = seg.replace(/\blot\s*\d{0,2}\s*[:\-–]?/i, " ").replace(/\b(?:client|chantier|projet)\s+[A-ZÉÈÀÙÂÊÎÔÛÇ][a-zà-öø-ÿ-]+(?:\s+[A-ZÉÈÀÙÂÊÎÔÛÇ][a-zà-öø-ÿ-]+)?/g, " ")
-            .replace(/^\s*(?:ajoute(?:r|z)?|prévois|prevois|prévoir|prevoir|il faut|je veux|rajoute(?:r)?)\s+/i, "").replace(/\s+/g, " ").replace(/^(?:de |d'|du |des |en |sur |à |a )/i, "").replace(/^[\s\-–:]+|[\s\-–:]+$/g, "").trim();
+            .replace(/^\s*(?:ajoute(?:r|z)?|mets|mettre|mettez|prévois|prevois|prévoir|prevoir|il faut|je veux|rajoute(?:r)?)\s+/i, "").replace(/\s+/g, " ").replace(/^(?:de |d'|du |des |en |sur |à |a )/i, "").replace(/^[\s\-–:]+|[\s\-–:]+$/g, "").trim();
         if (/^(?:devis|chantier|projet|client)\b/i.test(designation) && !pm && !qm) continue;      // en-tête : sert au titre, pas de ligne
         if (designation && !pm && !qm && !lot && segments.length > 1 && seg === segments[0] && !lignes.length) { titreIntro = designation; continue; }   // phrase d'introduction (« rénovation salle de bain ») : sert d'intitulé
         if (!designation) { if (!pm && !qm) continue; designation = "Prestation"; }        // phrase réduite à un lot : pas de ligne
@@ -3786,6 +3786,18 @@ function traiterPhraseHud(texte) {
         const l = lignes(); if (!l.length) { dire("Aucune ligne à annuler."); return; }
         const b = l[l.length - 1], d = b.querySelector('[data-field="designation"]').value; b.remove(); hudLignes = Math.max(0, hudLignes - 1); majRecapDevis(); majHud(); dire("Ligne supprimée : " + d + "."); return;
     }
+    // Correction vocale de la dernière ligne : « passe le prix à 42 euros », « finalement 50 mètres carrés »
+    if (/^(?:passe|passer|mets?|mettre|modifie|modifier|corrige|corriger|change|changer|finalement)\b/.test(n)) {
+        const reste = n.replace(/\b\d+(?:[.,]\d+)?\b/g, " ").replace(/\b(?:passe|passer|mets?|mettre|modifie|modifier|corrige|corriger|change|changer|finalement|le|la|les|prix|tarif|quantite|surface|longueur|a|au|de|d|en|euros?|eur|ht|hors|taxes?|m2|ml|m3|m|metres?|carres?|lineaires?|cubes?|heures?|jours?|unites?|pieces?|u|h)\b/g, " ").replace(/[^a-z]+/g, " ").trim();
+        const mp = /(\d+(?:[.,]\d+)?)\s*(?:€|euros?)/i.exec(t), mq = /(\d+(?:[.,]\d+)?)\s*(m2|m²|m³|m3|mètres?\s*carrés?|metres?\s*carres?|ml|mètres?\s*linéaires?|metres?\s*lineaires?|mètres?\s*cubes?|metres?\s*cubes?|heures?|jours?|unités?|unites?|pièces?|pieces?)(?![a-zà-ÿ])/i.exec(t);
+        if (!reste && (mp || mq)) {
+            const l = lignes(), b = l[l.length - 1]; if (!b) { dire("Aucune ligne à corriger."); return; }
+            const id = +b.id.replace("ligne-", ""), ph = [];
+            if (mq) { const q = parseFrNumber(mq[1]), u = normalizeUnitBTP(mq[2].replace(/^m(?:è|e)tres?\s*/i, m => m).replace(/\s+/g, " ")); b.querySelector('[data-field="quantite"]').value = q; b.querySelector('[data-field="unite"]').value = u; ph.push("Quantité corrigée : " + hudFmt(q) + " " + (hudLibVoix[u] || u) + "."); }
+            if (mp) { const pi = b.querySelector('[data-field="prix_manuel"]'); setMode(id, "direct"); pi.value = parseFrNumber(mp[1]); pi.style.borderColor = ""; b.dataset.prixSaisi = "1"; delete b.dataset.prixCatalogue; ph.push("Prix corrigé : " + hudFmt(parseFrNumber(mp[1])) + " euros hors taxes."); }
+            majRecapDevis(); majHud(id); dire(ph.join(" ") + hudTotauxVoix()); return;
+        }
+    }
     const pm = /^(?:le |la )?(?:prix|tarif|à|a)?\s*(\d+(?:[.,]\d+)?)\s*(?:€|euros?)(?:\s*(?:ht|hors taxes?))?(?:\s+(?:le|du|par)\s*(?:m²|m2|m|ml|u|unité|unite|jour|heure|forfait))?\s*$/i.exec(t);
     if (pm) {      // prix seul : s'applique à la dernière ligne, uniquement si elle n'a pas déjà de prix
         const l = lignes(), b = l[l.length - 1]; if (!b) { dire("Aucune ligne à chiffrer."); return; }
@@ -3815,6 +3827,7 @@ async function hudInterpreterIA(t) {
     } catch (e) { echec(); }
 }
 function hudAjouterLignes(parsed) {
+    if (mesureAREnAttente && parsed.lignes.length === 1 && parsed.lignes[0].quantite === 1 && parsed.lignes[0].unite === "forfait") { parsed.lignes[0].quantite = mesureAREnAttente.valeur; parsed.lignes[0].unite = mesureAREnAttente.unite; mesureAREnAttente = null; }
     const titre = document.getElementById('devis-titre'); if (titre && !titre.value.trim() && parsed.titreSuggere) titre.value = parsed.titreSuggere;
     document.querySelectorAll('#lignes-container .ligne-block').forEach(b => { if (!b.dataset.voiceBatch && !b.querySelector('[data-field="designation"]').value.trim()) b.remove(); });
     const ids = parsed.lignes.map(it => creerLigneDictee(it)).filter(Boolean);
@@ -3822,6 +3835,17 @@ function hudAjouterLignes(parsed) {
     const it = parsed.lignes[parsed.lignes.length - 1], libU = hudLibVoix[it.unite] || it.unite;
     dire(ids.length > 1 ? ids.length + " lignes ajoutées." : (it.prixManuel === null ? "Ligne ajoutée : " : "Confirmé : ") + (it.unite === "forfait" ? "forfait " : hudFmt(it.quantite) + " " + libU + " de ") + it.designation.charAt(0).toLowerCase() + it.designation.slice(1) + (it.prixManuel === null ? ". Prix à dicter." : " à " + hudFmt(it.prixManuel) + " euros, soit " + hudFmt(round2(it.quantite * it.prixManuel)) + " euros hors taxes." + hudTotauxVoix()));
 }
+/* Pont Lunettes AR → HUD : une cote mesurée est mémorisée puis appliquée à la prochaine ligne dictée sans quantité */
+let mesureAREnAttente = null;
+function recevoirMesureLunettesAR(mesure) {
+    if (!mesure || !(+mesure.valeur > 0)) return;
+    const u = ["m²", "ml", "m³", "u", "jour", "heure", "forfait"].includes(mesure.unite) ? mesure.unite : "m²";
+    mesureAREnAttente = { valeur: +mesure.valeur, unite: u, zone: mesure.zoneDetectee || "" };
+    const txt = hudFmt(mesureAREnAttente.valeur) + " " + (hudLibVoix[u] || u);
+    document.getElementById('hud-cote-surface').textContent = "Cote lunettes : " + txt + (mesureAREnAttente.zone ? " — " + mesureAREnAttente.zone : "");
+    dire("Cote lunettes reçue : " + txt + ". Quelle prestation et quel prix ?");
+}
+window.recevoirMesureLunettesAR = recevoirMesureLunettesAR;
 function hudBasculerPause() {
     hudPause = !hudPause; hudStatut();
     if (hudPause) { const r = hudRecog; hudRecog = null; try { r && r.stop(); } catch (e) {} } else hudEcouter();
