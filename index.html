@@ -861,7 +861,10 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
 .soc-compact{display:flex;align-items:center;gap:10px;cursor:pointer;padding:12px 14px}
 .soc-compact .preview{flex:1;min-width:0;margin:0}
 .soc-compact .preview img.pv{max-height:44px}
-.soc-more{color:#F5A623;font-weight:700;font-size:.85rem;white-space:nowrap}
+.soc-more{flex:0 0 auto;max-width:92px;text-align:right;color:#F5A623;font-weight:700;font-size:.8rem;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+.soc-compact .preview{overflow:hidden}
+.soc-compact .preview img.pv{max-width:110px;flex-shrink:0}
+.soc-compact .preview>*:not(img){min-width:0;overflow-wrap:anywhere}
 .anneau .ring-txt { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,sans-serif; font-weight:600; letter-spacing:-.02em; font-size:1.05rem; }
 .anneau .ring-txt small { font-weight:500; font-size:.62rem; opacity:.6; margin-left:1px; }
 .jauge-val b { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif; font-weight:600; letter-spacing:-.02em; }
