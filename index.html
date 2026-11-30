@@ -907,6 +907,25 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
 .cr-coller{margin-bottom:14px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
 .cr-coller summary{cursor:pointer;font-weight:600}
 .cr-coller textarea{width:100%;margin:10px 0 8px;box-sizing:border-box}
+
+.team-module{display:flex;flex-direction:column;gap:16px;padding:4px 0;color:#f8fafc}
+.team-module .team-header h2{margin:0 0 4px;font-size:1.25rem}
+.team-module .team-header p{margin:0;font-size:.9rem;opacity:.8}
+.team-module .team-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.team-module .team-card h3{margin:0;font-size:1rem}
+.team-module .invite-form,.team-module .dm-form,.team-module .proposal-form{display:flex;flex-wrap:wrap;gap:8px}
+.team-module input,.team-module select{flex:1 1 150px;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(15,23,42,.75);color:#fff;font-size:.9rem}
+.team-module .btn-primary,.team-module .btn-secondary,.team-module .chip-btn{padding:8px 12px;border-radius:10px;border:none;font-size:.85rem;font-weight:600;cursor:pointer}
+.team-module .btn-primary{background:#22c55e;color:#052e16}
+.team-module .btn-secondary{background:#38bdf8;color:#082f49}
+.team-module .chip-btn{background:rgba(255,255,255,.12);color:#f8fafc}
+.team-module .member-list,.team-module .dm-thread,.team-module .schedule-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.team-module .member-item,.team-module .dm-item,.team-module .schedule-item{padding:10px 12px;border-radius:12px;background:rgba(15,23,42,.55);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:6px}
+.team-module .item-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.team-module .status-badge{font-size:.75rem;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.12)}
+.team-module .status-badge.done{background:rgba(34,197,94,.25);color:#86efac}
+.team-module .actions-row{display:flex;gap:8px;flex-wrap:wrap}
+.team-module .vide{opacity:.6;font-size:.85rem}
 </style>
 <script>try{if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}catch(e){}</script>
 </head>
@@ -1123,6 +1142,48 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
         <div id="devfact-body"><p style="color:var(--text-muted)">Chargement...</p></div>
     </section>
 
+    <section class="view" id="view-equipe">
+        <span class="back-link" onclick="showView('entreprise')">&lsaquo; Entreprise</span>
+        <section class="team-module" aria-label="Équipe">
+            <header class="team-header"><h2>Équipe</h2><p>Invitations, messages directs et planning</p></header>
+            <div class="hint-line">Version 1 : les données restent sur cet appareil. La synchronisation avec les téléphones des employés arrive à l'étape suivante.</div>
+            <div class="team-card">
+                <h3>Inviter un membre</h3>
+                <form id="invite-form" class="invite-form">
+                    <input type="text" id="member-name" placeholder="Nom complet" required />
+                    <input type="text" id="member-role" placeholder="Rôle (ex. Chef de chantier)" required />
+                    <input type="email" id="member-email" placeholder="Adresse e-mail" required />
+                    <button type="submit" class="btn-primary">Ajouter</button>
+                </form>
+                <ul id="member-list" class="member-list"></ul>
+            </div>
+            <div class="team-card">
+                <h3>Messages directs</h3>
+                <div id="dm-thread" class="dm-thread"></div>
+                <form id="dm-form" class="dm-form">
+                    <select id="dm-recipient" aria-label="Destinataire"></select>
+                    <input type="text" id="dm-input" placeholder="Écrire un message ou une consigne..." required />
+                    <button type="submit" class="btn-primary">Envoyer</button>
+                </form>
+            </div>
+            <div class="team-card">
+                <h3>Planning &amp; propositions</h3>
+                <div id="schedule-list" class="schedule-list"></div>
+                <form id="slot-form" class="proposal-form">
+                    <input type="text" id="slot-label" placeholder="Créneau (ex. Lun 08:00 — chantier Delaine)" required />
+                    <input type="text" id="slot-note" placeholder="Note (facultatif)" />
+                    <select id="slot-member" aria-label="Employé"></select>
+                    <button type="submit" class="btn-primary">Ajouter au planning</button>
+                </form>
+                <form id="proposal-form" class="proposal-form">
+                    <select id="proposal-slot" aria-label="Créneau concerné"></select>
+                    <input type="text" id="proposal-change" placeholder="Proposer un nouvel horaire ou ajustement..." required />
+                    <button type="submit" class="btn-secondary">Proposer un changement</button>
+                </form>
+            </div>
+        </section>
+    </section>
+
     <section class="view" id="view-articles">
         <span class="back-link" onclick="showView('entreprise')">&lsaquo; Entreprise</span>
         <div class="view-title">Articles &amp; unités <span class="link" onclick="toggleArticleForm()">+ Nouveau</span></div>
@@ -1239,6 +1300,7 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
         <div class="section-title">Outils</div>
         <div class="card menu-list">
             <div class="row-item" onclick="showView('articles')"><div class="row-main"><div class="row-title">Articles &amp; unités de vente</div><div class="row-sub">Prix de vente, prix de revient, TVA</div></div><span class="st st-SIGNE">Ouvrir</span></div>
+            <div class="row-item" onclick="showView('equipe')"><div class="row-main"><div class="row-title">Équipe</div><div class="row-sub">Employés, messages directs, planning</div></div><span class="st st-SIGNE">Ouvrir</span></div>
             <div class="row-item" onclick="soon('Rapports (ventes, TVA, bénéfice)')"><div class="row-main"><div class="row-title">Rapports</div><div class="row-sub">Ventes, paiements, TVA, bénéfice par article</div></div><span class="st st-BROUILLON">Bientôt</span></div>
             <div class="row-item" id="row-admin" style="display:none" onclick="showView('admin')"><div class="row-main"><div class="row-title">Cockpit By Assawin</div><div class="row-sub">Santé, erreurs, comptes, options et annonces</div></div><span class="st st-FACTURE">Admin</span></div>
             <div class="row-item" id="row-drone" style="display:none" onclick="soon('Scan Drone / LiDAR (bêta)')"><div class="row-main"><div class="row-title">Scan Drone / LiDAR</div><div class="row-sub">Relevé de mesures — en préparation</div></div><span class="st st-ENVOYE">Bêta</span></div>
@@ -2868,13 +2930,46 @@ async function enregistrerCreationRapide() {
     } catch (e) { st.textContent = msgReseau(e); btn.disabled = false; }
 }
 
+
+/* ---------- Équipe (v1 : stockage local, sans données d'exemple) ---------- */
+let teamState = { members: [], messages: [], schedule: [] };
+function teamSave() { try { localStorage.setItem("assawin_equipe", JSON.stringify(teamState)); } catch (e) {} }
+function teamLoad() { try { const t = JSON.parse(localStorage.getItem("assawin_equipe") || "null"); if (t && t.members) teamState = { members: t.members || [], messages: t.messages || [], schedule: t.schedule || [] }; } catch (e) {} }
+const tEsc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function equipeRender() {
+    const $ = id => document.getElementById(id);
+    $("member-list").innerHTML = teamState.members.length ? teamState.members.map(m => '<li class="member-item"><div class="item-top"><strong>' + tEsc(m.name) + '</strong><span class="status-badge">' + tEsc(m.status) + '</span></div><small>' + tEsc(m.role) + ' · ' + tEsc(m.email) + '</small></li>').join("") : '<li class="vide">Aucun employé pour l\'instant.</li>';
+    const opts = teamState.members.map(m => '<option value="' + tEsc(m.name) + '">' + tEsc(m.name) + '</option>').join("");
+    $("dm-recipient").innerHTML = '<option value="Toute l\'équipe">Toute l\'équipe</option>' + opts;
+    $("slot-member").innerHTML = '<option value="Toute l\'équipe">Toute l\'équipe</option>' + opts;
+    $("dm-thread").innerHTML = teamState.messages.length ? teamState.messages.map(m => '<div class="dm-item"><div class="item-top"><strong>À : ' + tEsc(m.to) + '</strong><span class="status-badge ' + (m.done ? "done" : "") + '">' + (m.done ? "Fait" : m.read ? "Lu" : "Non lu") + '</span></div><div>' + tEsc(m.text) + '</div><div class="actions-row"><button type="button" class="chip-btn" onclick="equipeLu(' + m.id + ')">' + (m.read ? "Marquer non lu" : "Marquer lu") + '</button><button type="button" class="chip-btn" onclick="equipeFait(' + m.id + ')">' + (m.done ? "Annuler « Fait »" : "Marquer « Fait »") + '</button></div></div>').join("") : '<div class="vide">Aucun message.</div>';
+    $("schedule-list").innerHTML = teamState.schedule.length ? teamState.schedule.map(sl => '<div class="schedule-item"><div class="item-top"><strong>' + tEsc(sl.label) + '</strong><span class="status-badge ' + (sl.proposal ? "" : "done") + '">' + (sl.proposal ? "Changement proposé" : "Validé") + '</span></div><small>' + tEsc(sl.who) + '</small>' + (sl.note ? '<div>' + tEsc(sl.note) + '</div>' : "") + (sl.proposal ? '<div class="dm-item"><div><strong>Proposition :</strong> ' + tEsc(sl.proposal) + '</div><div class="actions-row"><button type="button" class="btn-primary" onclick="equipeAccepter(' + sl.id + ')">Accepter</button><button type="button" class="chip-btn" onclick="equipeRefuser(' + sl.id + ')">Refuser</button></div></div>' : "") + '</div>').join("") : '<div class="vide">Planning vide.</div>';
+    $("proposal-slot").innerHTML = teamState.schedule.map(sl => '<option value="' + sl.id + '">' + tEsc(sl.label) + '</option>').join("");
+}
+function equipeLu(id) { const m = teamState.messages.find(x => x.id === id); if (m) { m.read = !m.read; if (!m.read) m.done = false; teamSave(); equipeRender(); } }
+function equipeFait(id) { const m = teamState.messages.find(x => x.id === id); if (m) { m.done = !m.done; if (m.done) m.read = true; teamSave(); equipeRender(); } }
+function equipeAccepter(id) { const sl = teamState.schedule.find(x => x.id === id); if (sl && sl.proposal) { sl.note = sl.proposal; sl.proposal = null; teamSave(); equipeRender(); } }
+function equipeRefuser(id) { const sl = teamState.schedule.find(x => x.id === id); if (sl) { sl.proposal = null; teamSave(); equipeRender(); } }
+let equipeBranche = false;
+function equipeInit() {
+    teamLoad();
+    if (!equipeBranche) {
+        equipeBranche = true;
+        const g = id => document.getElementById(id);
+        g("invite-form").addEventListener("submit", e => { e.preventDefault(); const name = g("member-name").value.trim(), role = g("member-role").value.trim(), email = g("member-email").value.trim(); if (!name || !role || !email) return; teamState.members.push({ id: Date.now(), name, role, email, status: "Invité" }); e.target.reset(); teamSave(); equipeRender(); });
+        g("dm-form").addEventListener("submit", e => { e.preventDefault(); const text = g("dm-input").value.trim(); if (!text) return; teamState.messages.push({ id: Date.now(), to: g("dm-recipient").value, text, read: false, done: false }); e.target.reset(); teamSave(); equipeRender(); });
+        g("slot-form").addEventListener("submit", e => { e.preventDefault(); const label = g("slot-label").value.trim(); if (!label) return; teamState.schedule.push({ id: Date.now(), label, note: g("slot-note").value.trim(), who: g("slot-member").value, proposal: null }); e.target.reset(); teamSave(); equipeRender(); });
+        g("proposal-form").addEventListener("submit", e => { e.preventDefault(); const sl = teamState.schedule.find(x => x.id === Number(g("proposal-slot").value)), t = g("proposal-change").value.trim(); if (!sl || !t) return; sl.proposal = t; e.target.reset(); teamSave(); equipeRender(); });
+    }
+    equipeRender();
+}
 function logout() { token = null; location.reload(); }
 
 /* ---------- Navigation entre vues ---------- */
 function showView(name) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById('view-' + name).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (name === 'devfact' ? 'devis' : name === 'suivi' ? 'chantiers' : name === 'articles' || name === 'admin' ? 'entreprise' : name)));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (name === 'devfact' ? 'devis' : name === 'suivi' ? 'chantiers' : name === 'articles' || name === 'admin' || name === 'equipe' ? 'entreprise' : name)));
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (name === 'home') { window._cibleId = null; loadDashboard(); }
     if (name === 'chantiers') loadProjectsDetail();
@@ -2883,6 +2978,7 @@ function showView(name) {
     if (name === 'admin') ouvrirAdmin();
     if (name === 'achats') loadAchats();
     if (name === 'articles') loadArticles();
+    if (name === 'equipe') equipeInit();
 }
 function toggleArchives() {
     showArchived = !showArchived;
