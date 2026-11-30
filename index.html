@@ -949,6 +949,11 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
 #devis-barre button{white-space:nowrap}
 #devis-barre .db-ttc b{color:#3DD6B5}
 #devis-barre button{border:0;border-radius:14px;padding:10px 14px;font-weight:700;background:#3DD6B5;color:#04241c}
+
+.alerte-prix{margin:8px 0;padding:10px 12px;border-radius:12px;background:rgba(232,185,58,.14);border:1px solid rgba(232,185,58,.5);color:#F3D27A;font-size:.85rem;line-height:1.35}
+.alerte-prix button{display:block;margin-top:8px;border:0;border-radius:10px;padding:8px 12px;font-weight:700;background:#E8B93A;color:#2b2100}
+#devis-barre{flex-wrap:wrap}
+#devis-barre button{flex:1 1 100%}
 </style>
 <script>try{if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}catch(e){}</script>
 </head>
@@ -2113,7 +2118,22 @@ function recalc(id) {
     block.querySelector('[data-out="prix-unitaire"]').textContent = formatMoney(prixUnitaire);
     block.querySelector('[data-out="marge-unitaire"]').textContent = formatMoney(prixUnitaire - debourseUnitaire);
     block.querySelector('[data-out="total-ligne"]').textContent = formatMoney(prixUnitaire * quantite);
+    alertePrixAbsurde(block, id, mode, quantite, prixUnitaire, debourseUnitaire);
     majRecapDevis();
+}
+/* Garde-fou : prix unitaire très élevé (souvent le TOTAL de la ligne saisi à la place du prix par unité) */
+function alertePrixAbsurde(block, id, mode, q, pu, deb) {
+    let al = block.querySelector('[data-out="alerte-prix"]');
+    const suspect = mode === 'direct' && q > 1 && pu >= 1000 && ((deb > 0 && pu > 20 * deb) || pu * q >= 1000000);
+    if (!suspect) { if (al) al.remove(); return; }
+    if (!al) { al = document.createElement('div'); al.dataset.out = 'alerte-prix'; al.className = 'alerte-prix'; const tot = block.querySelector('[data-out="total-ligne"]'); (tot.closest('.result-line') || tot).insertAdjacentElement('afterend', al); }
+    const u = block.querySelector('[data-field="unite"]').value, pUnit = Math.round(pu / q * 100) / 100;
+    al.innerHTML = '&#9888; Prix unitaire de ' + formatMoney(pu) + ' &times; ' + String(q).replace('.', ',') + ' ' + esc(u) + ' = ' + formatMoney(pu * q) + '. Est-ce le <b>total</b> de la ligne ? <button type="button" onclick="corrigerPrixTotal(' + id + ')">Utiliser ' + formatMoney(pUnit) + ' par ' + esc(u) + '</button>';
+}
+function corrigerPrixTotal(id) {
+    const b = document.getElementById('ligne-' + id); if (!b) return;
+    const q = parseFloat(b.querySelector('[data-field="quantite"]').value) || 1, pi = b.querySelector('[data-field="prix_manuel"]');
+    pi.value = Math.round((parseFloat(pi.value) || 0) / q * 100) / 100; recalc(id);
 }
 function removeLigne(id) { const el = document.getElementById('ligne-' + id); if (el) el.remove(); majRecapDevis(); }
 function collectLignes() {
