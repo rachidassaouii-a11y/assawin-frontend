@@ -181,6 +181,18 @@ input[type=range] { width: 100%; accent-color: var(--gold); }
 .tab-btn { background:rgba(18,52,74,0.4); border:1px solid var(--border-color); color:var(--text-muted); padding:7px 14px; border-radius:20px; font-size:0.75rem; white-space:nowrap; cursor:pointer; }
 .tab-btn.active { background:var(--gold); color:#14100a; font-weight:800; border-color:var(--gold); }
 .tab-panel { display:none; }
+.doc-badge { display:inline-block; min-width:18px; padding:0 5px; margin-left:4px; border-radius:9px; background:#1ae09a; color:#050807; font-size:.68rem; font-weight:800; text-align:center; line-height:18px; }
+.docs-header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
+.docs-subtitle { font-size:12px; color:#9ca3af; }
+.btn-add-doc { background:#1ae09a; color:#050807; font-size:12px; font-weight:700; padding:8px 14px; border-radius:8px; border:0; cursor:pointer; }
+.docs-list { display:flex; flex-direction:column; gap:10px; max-height:55vh; overflow-y:auto; }
+.doc-item { background:#16191d; border:1px solid #262b33; border-radius:12px; padding:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.doc-info { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.doc-title { font-size:14px; font-weight:600; color:#fff; overflow-wrap:anywhere; }
+.doc-meta { font-size:12px; color:#9ca3af; }
+.doc-actions { display:flex; gap:6px; flex-shrink:0; }
+.doc-action-btn { background:#232830; color:#f59e0b; border:1px solid #374151; border-radius:8px; padding:7px 10px; font-size:12px; font-weight:600; cursor:pointer; }
+.doc-action-btn.sup { color:#f87171; }
 .tab-panel.active { display:block; }
 .photo-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px; }
 .photo-grid img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:9px; border: 1px solid var(--border-color); }
@@ -1450,6 +1462,7 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
         <div class="tabs-row">
             <button class="tab-btn active" data-tab="synthese" onclick="switchModalTab('synthese')">Synthèse</button>
             <button class="tab-btn" data-tab="photos" onclick="switchModalTab('photos')">Photos</button>
+            <button class="tab-btn" data-tab="docs" onclick="switchModalTab('docs')">Documents <span class="doc-badge" id="docBadgeCount">0</span></button>
             <button class="tab-btn" data-tab="cr" onclick="switchModalTab('cr')">Comptes-rendus</button>
         </div>
 
@@ -1462,6 +1475,13 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
             <button class="btn btn-secondary" onclick="document.getElementById('photo-input').click()">+ Ajouter une photo</button>
             <div id="photo-status" style="text-align:center; color:var(--text-muted); font-size:0.8rem; margin-top:6px;"></div>
             <div class="photo-grid" id="photo-grid"></div>
+        </div>
+
+        <div class="tab-panel" id="tab-docs">
+            <div class="docs-header"><span class="docs-subtitle" id="docs-sub">Devis, plans, permis, photos du chantier</span><button type="button" class="btn-add-doc" onclick="docAjouterOuvrir()">+ Ajouter</button></div>
+            <input type="file" id="doc-input" multiple accept="application/pdf,image/*,.doc,.docx,.xls,.xlsx,.dwg" style="display:none" onchange="docAjouterFichiers(this)" />
+            <div id="doc-status" class="docs-subtitle" style="text-align:center;margin:4px 0"></div>
+            <div class="docs-list" id="chantierDocsList"></div>
         </div>
 
         <div class="tab-panel" id="tab-cr">
@@ -4117,6 +4137,7 @@ function openProjetModal(projetId, nomProjet) {
     loadModalSynthese(projetId);
     loadPhotos(projetId);
     loadComptesRendus(projetId);
+    loadDocuments(projetId);
 }
 function closeProjetModal() {
     document.getElementById('projet-modal').classList.remove('open');
@@ -4142,6 +4163,71 @@ async function loadModalSynthese(projetId) {
             '<div class="result-line"><span>Nombre de devis</span><span>' + d.nombre_devis + '</span></div>' +
             (d.description ? "<p style='color:var(--text-muted); font-size:0.82rem; margin-top:10px;'>" + d.description + "</p>" : "");
     } catch (err) { el.innerHTML = "Erreur réseau."; }
+}
+const docEsc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let docsCache = [];
+async function loadDocuments(projetId) {
+    const box = document.getElementById('chantierDocsList');
+    box.innerHTML = "<p class='doc-meta'>Chargement...</p>";
+    try {
+        const res = await fetch(API_URL + "/api/v1/documents/projet/" + projetId, { headers: { "Authorization": "Bearer " + token } });
+        const d = await res.json();
+        if (!res.ok) { box.innerHTML = "<p class='doc-meta'>Erreur de chargement.</p>"; return; }
+        docsCache = d.items;
+        document.getElementById('docBadgeCount').textContent = d.total;
+        if (!d.items.length) { box.innerHTML = "<p class='doc-meta'>Aucun document rattaché à ce chantier. Touchez « + Ajouter ».</p>"; return; }
+        box.innerHTML = d.items.map(doc => {
+            const meta = [doc.type_doc, doc.date_doc ? new Date(doc.date_doc).toLocaleDateString('fr-FR') : null, doc.montant_ht != null ? Number(doc.montant_ht).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " € HT" : null, doc.source === 'devis' ? (doc.pdf_joint ? "PDF joint" : "dans l'app") : null].filter(Boolean).join(" • ");
+            const ouvrir = doc.ouvrable ? '<button type="button" class="doc-action-btn" data-id="' + docEsc(doc.id) + '" onclick="docOuvrir(this.dataset.id)">Ouvrir</button><button type="button" class="doc-action-btn sup" data-id="' + docEsc(doc.id) + '" onclick="docSupprimer(this.dataset.id)">Suppr.</button>' : '';
+            return '<div class="doc-item"><div class="doc-info"><span class="doc-title">' + docEsc(doc.titre) + '</span><span class="doc-meta">' + docEsc(meta) + '</span></div><div class="doc-actions">' + ouvrir + '</div></div>';
+        }).join("");
+    } catch (err) { box.innerHTML = "<p class='doc-meta'>Erreur réseau.</p>"; }
+}
+function docAjouterOuvrir() { document.getElementById('doc-input').click(); }
+function docDevinerType(nom) {
+    const n = nom.toLowerCase();
+    if (/^devis|devis_/.test(n)) return "Devis";
+    if (/^plans?[_\- ]|plan_/.test(n)) return "Plan";
+    if (/permis|dp_|declaration/.test(n)) return "Permis";
+    if (/^cr[_\- ]|compte/.test(n)) return "Compte-rendu";
+    if (/facture/.test(n)) return "Facture";
+    if (/\.(jpe?g|png|heic|webp)$/.test(n)) return "Photo";
+    return "Autre";
+}
+async function docAjouterFichiers(input) {
+    const files = Array.from(input.files || []);
+    const st = document.getElementById('doc-status');
+    if (!files.length || !currentProjetId) return;
+    let ok = 0;
+    for (const f of files) {
+        if (f.size > 8 * 1024 * 1024) { st.textContent = f.name + " : trop lourd (8 Mo max)."; continue; }
+        st.textContent = "Envoi de " + f.name + "...";
+        try {
+            const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+            const ref = (f.name.match(/D-\d{4}-\d{3}/i) || [null])[0];
+            const r = await fetch(API_URL + "/api/v1/documents/", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+                body: JSON.stringify({ projet_id: currentProjetId, titre: f.name.replace(/\.[^.]+$/, "").replace(/_/g, " "), type_doc: docDevinerType(f.name), reference: ref ? ref.toUpperCase() : null, date_doc: new Date().toISOString().slice(0, 10), nom_fichier: f.name, contenu_base64: data }) });
+            if (r.ok) ok++; else { const e = await r.json().catch(() => ({})); st.textContent = f.name + " : " + (typeof e.detail === "string" ? e.detail : "erreur " + r.status); }
+        } catch (err) { st.textContent = f.name + " : erreur réseau."; }
+    }
+    input.value = "";
+    if (ok) st.textContent = ok + " document" + (ok > 1 ? "s" : "") + " ajouté" + (ok > 1 ? "s" : "") + ".";
+    loadDocuments(currentProjetId);
+}
+async function docOuvrir(id) {
+    const st = document.getElementById('doc-status');
+    const w = window.open("", "_blank");
+    try {
+        const r = await fetch(API_URL + "/api/v1/documents/" + id + "/fichier", { headers: { "Authorization": "Bearer " + token } });
+        if (!r.ok) { if (w) w.close(); st.textContent = "Impossible d'ouvrir le document."; return; }
+        const url = URL.createObjectURL(await r.blob());
+        if (w) w.location.href = url; else location.href = url;
+    } catch (e) { if (w) w.close(); st.textContent = "Erreur réseau."; }
+}
+async function docSupprimer(id) {
+    if (!confirm("Supprimer ce document ?")) return;
+    try { await fetch(API_URL + "/api/v1/documents/" + id, { method: "DELETE", headers: { "Authorization": "Bearer " + token } }); } catch (e) {}
+    loadDocuments(currentProjetId);
 }
 async function loadPhotos(projetId) {
     const grid = document.getElementById('photo-grid');
