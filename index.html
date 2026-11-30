@@ -1058,6 +1058,12 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 .bio-offre-bt .btn-gold{background:linear-gradient(90deg,#6ee7b7 0%,#34d399 50%,#10b981 100%) !important;color:#042f2e !important;box-shadow:0 4px 16px rgba(52,211,153,.4) !important}
 .bio-later{background:none;border:none;color:#9fb8b0;font-size:.74rem;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 </style>
+<style id="polish">
+.team-module .team-header{display:flex !important;flex-direction:column;align-items:flex-start;gap:2px}
+.company-card .preview{flex-wrap:wrap;row-gap:8px}
+.company-card .preview b{flex:1 1 160px;min-width:0;overflow-wrap:normal;word-break:normal;hyphens:none;font-size:1.02rem;line-height:1.25}
+.company-card img.pv{max-width:150px}
+</style>
 </head>
 <body>
 <div class="aurora"><i></i><i></i><i></i><i></i></div>
@@ -1306,9 +1312,9 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
                 <h3>Inviter un membre <span class="link" id="equipe-refresh" onclick="equipeCharger(true)" style="float:right;font-size:.8rem">Actualiser</span></h3>
                 <form id="invite-form" class="invite-form">
                     <input type="text" id="member-name" placeholder="Nom complet" required />
-                    <input type="text" id="member-role" placeholder="Rôle (ex. Chef de chantier)" required />
-                    <input type="tel" id="member-tel" inputmode="tel" placeholder="Téléphone (ex. 06 12 34 56 78)" required />
-                    <input type="email" id="member-email" placeholder="Adresse e-mail (facultatif)" />
+                    <input type="text" id="member-role" placeholder="Rôle (chef…)" required />
+                    <input type="tel" id="member-tel" inputmode="tel" placeholder="Téléphone" required />
+                    <input type="email" id="member-email" placeholder="E-mail (facultatif)" />
                     <select id="member-corps" aria-label="Corps d'état"></select>
                     <select id="member-equipe" aria-label="Équipe"></select>
                     <button type="submit" class="btn-primary">Ajouter et créer le lien</button>
@@ -1321,7 +1327,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
                 <div id="dm-thread" class="dm-thread"></div>
                 <form id="dm-form" class="dm-form">
                     <select id="dm-recipient" aria-label="Destinataire"></select>
-                    <input type="text" id="dm-input" placeholder="Écrire ou dicter une consigne..." required />
+                    <input type="text" id="dm-input" placeholder="Votre consigne…" required />
                     <button type="button" id="dm-mic" class="chip-btn dm-mic" onclick="equipeDicter()" aria-label="Dicter le message">&#127908; Dicter</button>
                     <button type="submit" class="btn-primary">Envoyer</button>
                 </form>
@@ -3232,7 +3238,7 @@ function equipeRender() {
     $("member-count").textContent = ms.length + " membre" + (ms.length > 1 ? "s" : "") + " · " + ms.filter(m => m.statut === "Actif").length + " ont ouvert leur lien";
     $("member-list").innerHTML = ms.length ? ms.map(m => '<li class="member-item"><div class="item-top"><strong>' + tEsc(m.nom) + '</strong><span class="status-badge ' + (m.statut === "Actif" ? "done" : "") + '">' + tEsc(m.statut) + '</span></div><small>' + tEsc(m.role || "") + (m.tel ? ' · <a href="tel:' + tEsc(eqTelIntl(m.tel)) + '" style="color:#3DD6B5">' + tEsc(m.tel) + '</a>' : '') + (m.corps ? ' · ' + tEsc(teamLibCorps(m.corps)) : '') + (m.equipe ? ' · Équipe ' + tEsc(m.equipe) : '') + '</small>' +
         '<div class="actions-row"><a class="chip-btn" href="sms:' + tEsc(eqTelIntl(m.tel)) + '?body=' + encodeURIComponent(eqTexteInvit(m)) + '">SMS</a><a class="chip-btn" target="_blank" rel="noopener" href="https://wa.me/' + tEsc(eqTelIntl(m.tel).replace("+", "")) + '?text=' + encodeURIComponent(eqTexteInvit(m)) + '">WhatsApp</a><button type="button" class="chip-btn" onclick="eqCopier(\'' + m.id + '\')">Copier le lien</button><button type="button" class="chip-btn" onclick="eqRegenerer(\'' + m.id + '\')">Nouveau lien</button><button type="button" class="chip-btn" onclick="eqRetirer(\'' + m.id + '\')">Retirer</button></div></li>').join("") : '<li class="vide">Aucun employé pour l\'instant.</li>';
-    $("member-corps").innerHTML = '<option value="">Corps d\'état / service</option>' + teamOptGroupes();
+    $("member-corps").innerHTML = '<option value="">Corps d\'état</option>' + teamOptGroupes();
     $("member-equipe").innerHTML = '<option value="">Équipe (1 à ' + TEAM_NB + ')</option>' + Array.from({ length: TEAM_NB }, (_, i) => '<option value="' + (i + 1) + '">Équipe ' + (i + 1) + '</option>').join("");
     const optsDest = teamOptionsDest(), vr = $("dm-recipient").value, vs = $("slot-member").value;
     $("dm-recipient").innerHTML = optsDest; $("slot-member").innerHTML = optsDest;
