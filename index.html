@@ -3780,6 +3780,8 @@ function traiterPhraseHud(texte) {
     if (hudDernier.t === t && Date.now() - hudDernier.at < 2000) return; hudDernier = { t, at: Date.now() }; hudMessage("Vous : « " + t + " »");   // doublons du navigateur
     const n = normalizeForMatch(t), lignes = () => Array.from(document.querySelectorAll('#lignes-container .ligne-block')).filter(b => b.querySelector('[data-field="designation"]').value.trim());
     if (/^(?:quitte|quitter|terminer|fin du hud|ferme le hud)/.test(n)) { fermerModeLunettesAR(true); return; }
+    if (/^(?:pause|mets? en pause|mettre en pause)\b/.test(n)) { dire("HUD en pause. Appuyez sur Pause pour reprendre."); setTimeout(() => { if (!hudPause) hudBasculerPause(); }, 3500); return; }
+    if (/^(?:prends? (?:une )?photo|photo)\b/.test(n)) { dire("Appuyez sur Photo chantier : le navigateur impose un geste à l'écran pour ouvrir l'appareil photo."); return; }
     if (/^(?:annule|annuler|supprime|supprimer|efface|effacer)\b/.test(n)) {
         const l = lignes(); if (!l.length) { dire("Aucune ligne à annuler."); return; }
         const b = l[l.length - 1], d = b.querySelector('[data-field="designation"]').value; b.remove(); hudLignes = Math.max(0, hudLignes - 1); majRecapDevis(); majHud(); dire("Ligne supprimée : " + d + "."); return;
