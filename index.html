@@ -1009,7 +1009,7 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
             <button class="hm-act" id="tile-vocal" onclick="voiceDevis()"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Devis Vocal</button>
             <button class="hm-act" onclick="scanFacture()"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>Scan Facture</button>
             <button class="hm-act" onclick="ouvrirCreationRapide()"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>Nouveau Projet</button>
-            <button type="button" class="ar-glasses-btn etat-repos" id="btn-quick-lunettes-ar" aria-label="Lunettes AR" onclick="ouvrirModeLunettesAR()"></button>
+            <button type="button" class="ar-glasses-btn etat-repos" style="touch-action:manipulation;-webkit-touch-callout:none;user-select:none" id="btn-quick-lunettes-ar" aria-label="Lunettes AR" onclick="ouvrirModeLunettesAR()"></button>
         </div>
 
         <div class="hm-mic" id="mic-banner" style="display:none">
@@ -3851,6 +3851,16 @@ function hudBasculerPause() {
     if (hudPause) { const r = hudRecog; hudRecog = null; try { r && r.stop(); } catch (e) {} } else hudEcouter();
 }
 function hudBasculerVoix() { hudVoix = !hudVoix; document.getElementById('hud-btn-voix').textContent = hudVoix ? "Voix : oui" : "Voix : non"; if (!hudVoix && window.speechSynthesis) speechSynthesis.cancel(); }
+/* Démonstration : appui long (0,7 s) sur le bouton Lunettes AR = ouvre le HUD et simule une cote de 18,5 m² */
+(function () {
+    const b = document.getElementById('btn-quick-lunettes-ar'); if (!b) return;
+    let tmr = null, long = false;
+    const fin = () => { clearTimeout(tmr); tmr = null; };
+    b.addEventListener('pointerdown', () => { long = false; fin(); tmr = setTimeout(async () => { long = true; try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {} await ouvrirModeLunettesAR(); setTimeout(() => recevoirMesureLunettesAR({ valeur: 18.5, unite: 'm²', zoneDetectee: 'Mur principal (démo)' }), 600); }, 700); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, fin));
+    b.addEventListener('contextmenu', e => e.preventDefault());
+    b.addEventListener('click', e => { if (long) { e.stopImmediatePropagation(); e.preventDefault(); long = false; } }, true);
+})();
 function arBtnEtat(e) { const b = document.getElementById('btn-quick-lunettes-ar'); if (b) b.className = 'ar-glasses-btn etat-' + e; }
 function fermerModeLunettesAR(versDevis) {
     arBtnEtat('repos');
