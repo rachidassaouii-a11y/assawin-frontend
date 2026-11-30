@@ -1189,7 +1189,8 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
                 <form id="invite-form" class="invite-form">
                     <input type="text" id="member-name" placeholder="Nom complet" required />
                     <input type="text" id="member-role" placeholder="Rôle (ex. Chef de chantier)" required />
-                    <input type="email" id="member-email" placeholder="Adresse e-mail" required />
+                    <input type="tel" id="member-tel" inputmode="tel" placeholder="Téléphone (ex. 06 12 34 56 78)" required />
+                    <input type="email" id="member-email" placeholder="Adresse e-mail (facultatif)" />
                     <button type="submit" class="btn-primary">Ajouter</button>
                 </form>
                 <ul id="member-list" class="member-list"></ul>
@@ -2997,7 +2998,7 @@ function teamLoad() { try { const t = JSON.parse(localStorage.getItem("assawin_e
 const tEsc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function equipeRender() {
     const $ = id => document.getElementById(id);
-    $("member-list").innerHTML = teamState.members.length ? teamState.members.map(m => '<li class="member-item"><div class="item-top"><strong>' + tEsc(m.name) + '</strong><span class="status-badge">' + tEsc(m.status) + '</span></div><small>' + tEsc(m.role) + ' · ' + tEsc(m.email) + '</small></li>').join("") : '<li class="vide">Aucun employé pour l\'instant.</li>';
+    $("member-list").innerHTML = teamState.members.length ? teamState.members.map(m => '<li class="member-item"><div class="item-top"><strong>' + tEsc(m.name) + '</strong><span class="status-badge">' + tEsc(m.status) + '</span></div><small>' + tEsc(m.role) + (m.tel ? ' · <a href="tel:' + tEsc(String(m.tel).replace(/[^+\d]/g, "")) + '" style="color:#3DD6B5">' + tEsc(m.tel) + '</a>' : '') + (m.email ? ' · ' + tEsc(m.email) : '') + '</small></li>').join("") : '<li class="vide">Aucun employé pour l\'instant.</li>';
     const opts = teamState.members.map(m => '<option value="' + tEsc(m.name) + '">' + tEsc(m.name) + '</option>').join("");
     $("dm-recipient").innerHTML = '<option value="Toute l\'équipe">Toute l\'équipe</option>' + opts;
     $("slot-member").innerHTML = '<option value="Toute l\'équipe">Toute l\'équipe</option>' + opts;
@@ -3015,7 +3016,7 @@ function equipeInit() {
     if (!equipeBranche) {
         equipeBranche = true;
         const g = id => document.getElementById(id);
-        g("invite-form").addEventListener("submit", e => { e.preventDefault(); const name = g("member-name").value.trim(), role = g("member-role").value.trim(), email = g("member-email").value.trim(); if (!name || !role || !email) return; teamState.members.push({ id: Date.now(), name, role, email, status: "Invité" }); e.target.reset(); teamSave(); equipeRender(); });
+        g("invite-form").addEventListener("submit", e => { e.preventDefault(); const name = g("member-name").value.trim(), role = g("member-role").value.trim(), email = g("member-email").value.trim(), tel = g("member-tel").value.trim(); if (!name || !role || !tel) return; teamState.members.push({ id: Date.now(), name, role, tel, email, status: "Ajouté" }); e.target.reset(); teamSave(); equipeRender(); });
         g("dm-form").addEventListener("submit", e => { e.preventDefault(); const text = g("dm-input").value.trim(); if (!text) return; teamState.messages.push({ id: Date.now(), to: g("dm-recipient").value, text, read: false, done: false }); e.target.reset(); teamSave(); equipeRender(); });
         g("slot-form").addEventListener("submit", e => { e.preventDefault(); const label = g("slot-label").value.trim(); if (!label) return; teamState.schedule.push({ id: Date.now(), label, note: g("slot-note").value.trim(), who: g("slot-member").value, proposal: null }); e.target.reset(); teamSave(); equipeRender(); });
         g("proposal-form").addEventListener("submit", e => { e.preventDefault(); const sl = teamState.schedule.find(x => x.id === Number(g("proposal-slot").value)), t = g("proposal-change").value.trim(); if (!sl || !t) return; sl.proposal = t; e.target.reset(); teamSave(); equipeRender(); });
