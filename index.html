@@ -960,6 +960,9 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
 .equipe-raccourci b{font-size:1rem}
 .equipe-raccourci small{opacity:.7;font-size:.8rem}
 .equipe-raccourci span{font-size:1.6rem;color:#3DD6B5}
+
+.team-module .dm-mic.ecoute{background:#E07A5F;color:#fff;animation:micpulse 1s infinite alternate}
+@keyframes micpulse{from{opacity:1}to{opacity:.6}}
 </style>
 <script>try{if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}catch(e){}</script>
 </head>
@@ -1200,7 +1203,8 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
                 <div id="dm-thread" class="dm-thread"></div>
                 <form id="dm-form" class="dm-form">
                     <select id="dm-recipient" aria-label="Destinataire"></select>
-                    <input type="text" id="dm-input" placeholder="Écrire un message ou une consigne..." required />
+                    <input type="text" id="dm-input" placeholder="Écrire ou dicter une consigne..." required />
+                    <button type="button" id="dm-mic" class="chip-btn dm-mic" onclick="equipeDicter()" aria-label="Dicter le message">&#127908; Dicter</button>
                     <button type="submit" class="btn-primary">Envoyer</button>
                 </form>
             </div>
@@ -3011,6 +3015,22 @@ function equipeFait(id) { const m = teamState.messages.find(x => x.id === id); i
 function equipeAccepter(id) { const sl = teamState.schedule.find(x => x.id === id); if (sl && sl.proposal) { sl.note = sl.proposal; sl.proposal = null; teamSave(); equipeRender(); } }
 function equipeRefuser(id) { const sl = teamState.schedule.find(x => x.id === id); if (sl) { sl.proposal = null; teamSave(); equipeRender(); } }
 let equipeBranche = false;
+
+/* Message vocal : dictée dans le champ du message (Chrome / Android) ; relire puis Envoyer */
+let equipeRecog = null;
+function equipeDicter() {
+    const btn = document.getElementById('dm-mic'), inp = document.getElementById('dm-input');
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (equipeRecog) { try { equipeRecog.stop(); } catch (e) {} return; }
+    if (!SR) { toast("Dictée indisponible sur ce navigateur : utilisez Chrome."); return; }
+    const r = equipeRecog = new SR(); r.lang = "fr-FR"; r.continuous = false; r.interimResults = true;
+    const base = inp.value.trim();
+    btn.classList.add('ecoute'); btn.innerHTML = "&#9632; Stop";
+    r.onresult = e => { let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; inp.value = (base ? base + " " : "") + t.trim(); };
+    r.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") toast("Micro refusé : autorisez-le dans le navigateur."); };
+    r.onend = () => { equipeRecog = null; btn.classList.remove('ecoute'); btn.innerHTML = "&#127908; Dicter"; inp.focus(); };
+    try { r.start(); } catch (e) { equipeRecog = null; btn.classList.remove('ecoute'); btn.innerHTML = "&#127908; Dicter"; }
+}
 function equipeInit() {
     teamLoad();
     if (!equipeBranche) {
