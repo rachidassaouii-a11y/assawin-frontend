@@ -3021,6 +3021,30 @@ document.addEventListener('click', e => {
     const b = e.target.closest('.ligne-block'); if (!b || b.dataset.mode !== 'direct') return;
     const pi = b.querySelector('[data-field="prix_manuel"]'); if (pi && !(parseFloat(pi.value) > 0)) { pi.focus(); pi.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 });
+
+/* ---------- Bouton « Retour » du téléphone : revient à l'écran précédent au lieu de quitter l'application ---------- */
+let navSilent = false, navIgnorerPop = 0;
+const _showViewBrut = showView;
+showView = function (name) { _showViewBrut(name); if (!navSilent && !(history.state && history.state.v === name && !history.state.m)) { try { history.pushState({ v: name }, ""); } catch (e) {} } };
+try { history.replaceState({ v: 'home' }, ""); } catch (e) {}
+function navPoserCouche() { try { history.pushState({ v: (history.state && history.state.v) || 'home', m: 1 }, ""); } catch (e) {} }
+function navRetirerCouche() { if (history.state && history.state.m) { navIgnorerPop++; history.back(); } }
+(function () {
+    const vus = new WeakMap();
+    new MutationObserver(muts => muts.forEach(m => {
+        const el = m.target; if (!(el.classList && (el.classList.contains('modal-overlay') || el.id === 'detail-modal'))) return;
+        const ouvert = el.classList.contains('open'), avant = vus.get(el) || false;
+        if (ouvert && !avant) navPoserCouche(); else if (!ouvert && avant) navRetirerCouche();
+        vus.set(el, ouvert);
+    })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('popstate', e => {
+        if (navIgnorerPop > 0) { navIgnorerPop--; return; }
+        const ouverts = Array.from(document.querySelectorAll('.modal-overlay.open, #detail-modal.open'));
+        if (ouverts.length) { ouverts.forEach(o => { o.classList.remove('open'); }); return; }
+        if (typeof hudActif !== 'undefined' && hudActif) { fermerModeLunettesAR(false); return; }
+        const v = e.state && e.state.v; if (v) { navSilent = true; try { _showViewBrut(v); } finally { navSilent = false; } }
+    });
+})();
 function logout() { token = null; location.reload(); }
 function confirmerDeconnexion() { if (window.confirm("Voulez-vous vraiment vous déconnecter d'Assawin ?")) logout(); }
 
@@ -3631,11 +3655,12 @@ function detectClientFromTranscript(rawText) {
         const label = opt.textContent.trim(), n = normalizeForMatch(label.replace(/\s*[–—-].*$/, ""));
         if (n.length >= 3 && normText.includes(n)) return { clientId: opt.value, clientLabel: label.replace(/\s*[–—-].*$/, "") };
     }
-    /* à défaut du nom complet : un mot distinctif du chantier (≥ 4 lettres, hors mots courants) cité dans la dictée */
+    if (/nouveau client|nouvelle cliente/.test(normText)) return { clientId: "", clientLabel: "" };
+    /* à défaut du nom complet : un mot distinctif du NOM du client (avant le tiret ; jamais la ville ni l'intitulé du chantier) */
     const COURANTS = /^(renovation|extension|maison|appartement|chantier|projet|travaux|salle|bain|cuisine|devis|rue|avenue)$/;
     for (const opt of Array.from(sel.options)) {
         if (!opt.value) continue;
-        const mots = normalizeForMatch(opt.textContent).split(/[^a-z0-9]+/).filter(m => m.length >= 4 && !COURANTS.test(m));
+        const mots = normalizeForMatch(opt.textContent.replace(/\s*[–—-].*$/, "")).split(/[^a-z0-9]+/).filter(m => m.length >= 4 && !COURANTS.test(m));
         if (mots.some(m => new RegExp("\\b" + m + "\\b").test(normText))) return { clientId: opt.value, clientLabel: opt.textContent.trim().replace(/\s*[–—-].*$/, "") };
     }
     return { clientId: "", clientLabel: "" };
@@ -3664,11 +3689,13 @@ function setLotOnLineBlock(block, lotValue) {
 }
 const VOICE_UNITS = "m²|m2|m³|m3|mètres?\\s+carrés?|metres?\\s+carres?|mètres?\\s+linéaires?|metres?\\s+lineaires?|mètres?\\s+cubes?|metres?\\s+cubes?|ml|forfaits?|unités?|unites?|pièces?|pieces?|jours?|journées?|journees?|heures?|h|u";
 function parseDictationIntoQuote(rawText) {
-    const text = String(rawText || "").replace(/\s+/g, " ").trim();
+    let text = String(rawText || "").replace(/\s+/g, " ").trim(), nouveauClient = "";
+    const nc = /^(?:devis vocal\s*)?nouveau client\s+(?:(?:madame|monsieur|mme|m\.)\s+)?([a-zà-ÿ'-]+)\b.*?\s(?:pour|:)\s+(?:une?\s+)?(.+)$/i.exec(text);
+    if (nc) { nouveauClient = nc[1].charAt(0).toUpperCase() + nc[1].slice(1); text = nc[2]; }
     const { clientId, clientLabel } = detectClientFromTranscript(text);
     const projectMatch = text.match(/(?<!fin de |nettoyage de )\b(?:[Cc]hantier|[Pp]rojet|[Dd]evis)\s+(?:de\s+|pour\s+)?([A-ZÉÈÀÙÂÊÎÔÛÇ][^,.;\n\d€]*?)(?=\s+\d|\s*[,.;]|$)/);
     const clientMatch = text.match(/\b(?:[Cc]lient|[Mm]onsieur|[Mm]adame|M\.|[Mm]me)\s+([A-ZÉÈÀÙÂÊÎÔÛÇ][a-zà-öø-ÿ-]+(?:\s+[A-ZÉÈÀÙÂÊÎÔÛÇ][a-zà-öø-ÿ-]+)?)/);
-    const nomClient = clientLabel || (clientMatch ? clientMatch[1].trim() : ""), titreBrut = clientLabel || clientMatch ? "" : (projectMatch ? projectMatch[1].trim() : "");
+    const nomClient = clientLabel || nouveauClient || (clientMatch ? clientMatch[1].trim() : ""), titreBrut = clientLabel || clientMatch ? "" : (projectMatch ? projectMatch[1].trim() : "");
     
     // découpage en lignes ; la virgule décimale (40,5) n'est pas un séparateur
     let segments = (" " + text + " ").replace(/\s*(?:à la ligne|a la ligne|nouvelle ligne|ligne suivante|ensuite|puis|et aussi|point-virgule)\s*/gi, "|").replace(/[;\n]+/g, "|").replace(/\.(?=\s|$)/g, "|").replace(/,(?!\d)/g, "|").split("|").map(s => s.trim()).filter(Boolean);
@@ -3691,6 +3718,7 @@ function parseDictationIntoQuote(rawText) {
             .replace(/^\s*(?:ajoute(?:r|z)?|mets|mettre|mettez|prévois|prevois|prévoir|prevoir|il faut|je veux|rajoute(?:r)?)\s+/i, "").replace(/\s+/g, " ").replace(/^(?:de |d'|du |des |en |sur |à |a )/i, "").replace(/^[\s\-–:]+|[\s\-–:]+$/g, "").trim();
         if (/^(?:devis|chantier|projet|client)\b/i.test(designation) && !pm && !qm) continue;      // en-tête : sert au titre, pas de ligne
         if (designation && !pm && !qm && !lot && segments.length > 1 && seg === segments[0] && !lignes.length) { titreIntro = designation; continue; }   // phrase d'introduction (« rénovation salle de bain ») : sert d'intitulé
+        designation = designation.replace(/\s+(?:de|du|des|d'|en|sur)\s*$/i, "").trim();
         if (!designation) { if (!pm && !qm) continue; designation = "Prestation"; }        // phrase réduite à un lot : pas de ligne
         if (/^(?:devis|chantier|projet|client)\b/i.test(designation) && !pm && !qm) continue;      // en-tête : sert au titre, pas de ligne
         designation = reformulerDesignationBTP(designation.replace(/\s+(?:forfait|au forfait)\s*$/i, ""));
@@ -3813,7 +3841,7 @@ function majHud(id) {
 async function ouvrirModeLunettesAR() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     hudActif = true; hudPause = false; hudMicRefuse = false; hudLignes = 0; voiceBatch = Date.now();
-    arBtnEtat('actif');
+    arBtnEtat('actif'); navPoserCouche();
     document.getElementById('hud-lunettes-ar').style.display = "flex";
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { hudWake = w; }).catch(() => {}); } catch (e) {}   // écran maintenu allumé
     majHud(); hudStatut();
@@ -3923,7 +3951,7 @@ function hudBasculerVoix() { hudVoix = !hudVoix; document.getElementById('hud-bt
 })();
 function arBtnEtat(e) { const b = document.getElementById('btn-quick-lunettes-ar'); if (b) b.className = 'ar-glasses-btn etat-' + e; }
 function fermerModeLunettesAR(versDevis) {
-    arBtnEtat('repos');
+    arBtnEtat('repos'); if (hudActif) navRetirerCouche();
     hudActif = false; const r = hudRecog; hudRecog = null; try { r && r.stop(); } catch (e) {}
     try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
     try { hudWake && hudWake.release(); } catch (e) {} hudWake = null;
