@@ -2811,6 +2811,7 @@ function ouvrirCreationRapide() {
         '<div id="cr-siren-w" style="display:none"><label>SIRET ou SIREN</label><input type="text" id="cr-siret" inputmode="numeric" placeholder="9 ou 14 chiffres"></div>' +
         '<div class="row2"><div><label>Téléphone</label><input type="tel" id="cr-tel"></div><div><label>Email</label><input type="email" id="cr-email"></div></div>' +
         '<label>Adresse du chantier *</label><input type="text" id="cr-adresse" placeholder="Rue, code postal, ville">' +
+        '<label>Adresse du client (facultatif)</label><input type="text" id="cr-adresse-cl" placeholder="Si différente du chantier">' +
         '<div class="row2"><div><label>Date de réalisation</label><input type="date" id="cr-date"></div><div><label>Budget estimé HT (€)</label><input type="number" id="cr-budget" inputmode="decimal" placeholder="0"></div></div>' +
         '<label class="file-btn">&#128206; Plans (photo, facultatif)<input type="file" accept="image/*" id="cr-plan"></label>' +
         '<div class="btn-row"><button class="btn df-btn" id="cr-ok" onclick="enregistrerCreationRapide()">Créer le client et le projet</button></div><div id="cr-status" class="hint-line" style="text-align:center"></div></div>';
@@ -2827,6 +2828,7 @@ function analyserFicheTexte(t) {
     const cp = /\b\d{5}\b/;
     const lc = lignes.find(l => /chantier|travaux/i.test(l) && /adresse|chantier/i.test(l.split(":")[0]) && cp.test(l));
     const la = lc || lignes.find(l => cp.test(l) && !/@/.test(l));
+    if (lc) { const autre = lignes.find(l => l !== lc && cp.test(l) && !/@/.test(l)); if (autre) out.adresseClient = (/:/.test(autre) && /adresse/i.test(autre.split(":")[0])) ? val(autre) : autre; }
     if (la) out.adresse = (/:/.test(la) && /adresse|chantier|travaux/i.test(la.split(":")[0])) ? val(la) : la;
     const ln = lignes.find(l => /^(nom|client|cliente)\s*:/i.test(l));
     const pn = lignes.find(l => /^pr[ée]nom\s*:/i.test(l));
@@ -2839,8 +2841,8 @@ function analyserFicheTexte(t) {
 function remplirDepuisTexte() {
     const t = (document.getElementById('cr-colle').value || ""), st = document.getElementById('cr-colle-st');
     const o = analyserFicheTexte(t), set = (id, v) => { if (v !== undefined && v !== "") document.getElementById(id).value = v; };
-    set('cr-nom', o.nom); set('cr-tel', o.tel); set('cr-email', o.email); set('cr-adresse', o.adresse); set('cr-budget', o.budget);
-    const n = ["nom", "tel", "email", "adresse", "budget"].filter(k => o[k]).length;
+    set('cr-nom', o.nom); set('cr-tel', o.tel); set('cr-email', o.email); set('cr-adresse', o.adresse); set('cr-adresse-cl', o.adresseClient); set('cr-budget', o.budget);
+    const n = ["nom", "tel", "email", "adresse", "adresseClient", "budget"].filter(k => o[k]).length;
     st.textContent = n ? n + " champ(s) rempli(s) — vérifiez avant de créer." : "Rien reconnu : vérifiez le texte collé.";
 }
 async function enregistrerCreationRapide() {
@@ -2851,7 +2853,7 @@ async function enregistrerCreationRapide() {
     if (type !== "particulier" && siret && siret.length !== 9 && siret.length !== 14) { st.textContent = "Le SIREN compte 9 chiffres, le SIRET 14."; return; }
     btn.disabled = true; st.textContent = "Création en cours...";
     try {
-        const rc = await fetch(API_URL + "/api/v1/clients/", { method: "POST", headers: authHeaders(), body: JSON.stringify({ nom, type_client: type, telephone: g('cr-tel') || null, email: g('cr-email') || null, adresse, siret: type === "particulier" ? null : (siret || null) }) });
+        const rc = await fetch(API_URL + "/api/v1/clients/", { method: "POST", headers: authHeaders(), body: JSON.stringify({ nom, type_client: type, telephone: g('cr-tel') || null, email: g('cr-email') || null, adresse: g('cr-adresse-cl') || adresse, siret: type === "particulier" ? null : (siret || null) }) });
         const cl = await rc.json().catch(() => ({})); if (!rc.ok) { st.textContent = "Erreur : " + msgErreur(cl, "client refusé", rc.status); btn.disabled = false; return; }
         const rp = await fetch(API_URL + "/api/v1/projets/", { method: "POST", headers: authHeaders(), body: JSON.stringify({ nom_projet: nom, budget_initial_ht: parseFloat(g('cr-budget')) || 0, marge_cible_pct: 30, statut: "EN_COURS", adresse, client_id: cl.id }) });
         const pj = await rp.json().catch(() => ({})); if (!rp.ok) { st.textContent = "Client créé, mais le projet a échoué : " + msgErreur(pj, "refusé", rp.status); btn.disabled = false; return; }
