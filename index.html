@@ -900,6 +900,10 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
 .nav-plus .plus-rond { background:linear-gradient(145deg,#52E6CA,#12B8A0); border:4px solid #0B1218; box-shadow:0 10px 24px rgba(18,184,160,.32); }
 .nav-plus.active .plus-rond { box-shadow:0 10px 24px rgba(18,184,160,.32); }
 .anneau .ring-txt { color:#fff; }
+
+.cr-coller{margin-bottom:14px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.cr-coller summary{cursor:pointer;font-weight:600}
+.cr-coller textarea{width:100%;margin:10px 0 8px;box-sizing:border-box}
 </style>
 <script>try{if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}catch(e){}</script>
 </head>
@@ -2802,7 +2806,7 @@ function ouvrirMenuPlus() {
 function ouvrirCreationRapide() {
     const m = document.getElementById('detail-modal'), c = document.getElementById('detail-content');
     document.getElementById('detail-titre').textContent = "Nouveau client & projet";
-    c.innerHTML = '<div class="form-card cr-form"><label>Type de client</label><select id="cr-type" onchange="document.getElementById(\'cr-siren-w\').style.display=this.value===\'particulier\'?\'none\':\'block\'"><option value="particulier">Particulier</option><option value="professionnel">Professionnel</option></select>' +
+    c.innerHTML = '<div class="form-card cr-form"><details class="cr-coller"><summary>&#128203; Coller une fiche client</summary><textarea id="cr-colle" rows="5" placeholder="Collez ici : nom, téléphone, e-mail, adresse du chantier, budget…"></textarea><button type="button" class="btn" onclick="remplirDepuisTexte()">Remplir le formulaire</button><div id="cr-colle-st" class="hint-line"></div></details><label>Type de client</label><select id="cr-type" onchange="document.getElementById(\'cr-siren-w\').style.display=this.value===\'particulier\'?\'none\':\'block\'"><option value="particulier">Particulier</option><option value="professionnel">Professionnel</option></select>' +
         '<label>Nom / raison sociale *</label><input type="text" id="cr-nom" placeholder="Ex : Mme Dupont">' +
         '<div id="cr-siren-w" style="display:none"><label>SIRET ou SIREN</label><input type="text" id="cr-siret" inputmode="numeric" placeholder="9 ou 14 chiffres"></div>' +
         '<div class="row2"><div><label>Téléphone</label><input type="tel" id="cr-tel"></div><div><label>Email</label><input type="email" id="cr-email"></div></div>' +
@@ -2811,6 +2815,33 @@ function ouvrirCreationRapide() {
         '<label class="file-btn">&#128206; Plans (photo, facultatif)<input type="file" accept="image/*" id="cr-plan"></label>' +
         '<div class="btn-row"><button class="btn df-btn" id="cr-ok" onclick="enregistrerCreationRapide()">Créer le client et le projet</button></div><div id="cr-status" class="hint-line" style="text-align:center"></div></div>';
     document.getElementById('detail-modal').classList.add('open');
+}
+
+/* Remplissage du formulaire client depuis un texte collé */
+function analyserFicheTexte(t) {
+    const out = {}, lignes = t.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const val = l => l.replace(/^[^:]*:\s*/, "").trim();
+    const mail = t.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/); if (mail) out.email = mail[0];
+    const tels = t.match(/(?:\+33|0033|0)\s?[1-9](?:[\s.\-]?\d{2}){4}/g);
+    if (tels) { const lab = lignes.find(l => /portable|mobile|tel|tél/i.test(l) && /(?:\+33|0033|0)\s?[1-9](?:[\s.\-]?\d{2}){4}/.test(l)); const m = (lab || tels[0]).match(/(?:\+33|0033|0)\s?[1-9](?:[\s.\-]?\d{2}){4}/); out.tel = m[0].replace(/\s+/g, ""); out.tel = out.tel.replace(/^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/, "$1.$2.$3.$4.$5"); }
+    const cp = /\b\d{5}\b/;
+    const lc = lignes.find(l => /chantier|travaux/i.test(l) && /adresse|chantier/i.test(l.split(":")[0]) && cp.test(l));
+    const la = lc || lignes.find(l => cp.test(l) && !/@/.test(l));
+    if (la) out.adresse = (/:/.test(la) && /adresse|chantier|travaux/i.test(la.split(":")[0])) ? val(la) : la;
+    const ln = lignes.find(l => /^(nom|client|cliente)\s*:/i.test(l));
+    const pn = lignes.find(l => /^pr[ée]nom\s*:/i.test(l));
+    if (ln) out.nom = (pn ? val(ln) + " " + val(pn) : val(ln)).trim();
+    else { const l0 = lignes.find(l => !/@|\d{5}|:|^\+?[\d\s.\-]+$/.test(l)); if (l0) out.nom = l0; else if (mail) out.nom = ""; }
+    const bm = t.match(/(\d[\d\s.]*(?:,\d+)?)\s*(?:€|euros?)\s*(?:HT)?/i);
+    if (bm && /budget|HT|montant/i.test(t)) { const n = parseFloat(bm[1].replace(/\s/g, "").replace(",", ".")); if (n > 0) out.budget = n; }
+    return out;
+}
+function remplirDepuisTexte() {
+    const t = (document.getElementById('cr-colle').value || ""), st = document.getElementById('cr-colle-st');
+    const o = analyserFicheTexte(t), set = (id, v) => { if (v !== undefined && v !== "") document.getElementById(id).value = v; };
+    set('cr-nom', o.nom); set('cr-tel', o.tel); set('cr-email', o.email); set('cr-adresse', o.adresse); set('cr-budget', o.budget);
+    const n = ["nom", "tel", "email", "adresse", "budget"].filter(k => o[k]).length;
+    st.textContent = n ? n + " champ(s) rempli(s) — vérifiez avant de créer." : "Rien reconnu : vérifiez le texte collé.";
 }
 async function enregistrerCreationRapide() {
     const g = id => (document.getElementById(id).value || "").trim(), st = document.getElementById('cr-status'), btn = document.getElementById('cr-ok');
