@@ -1359,6 +1359,7 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
         <div class="card menu-list">
             <div class="row-item" onclick="showView('articles')"><div class="row-main"><div class="row-title">Articles &amp; unités de vente</div><div class="row-sub">Prix de vente, prix de revient, TVA</div></div><span class="st st-SIGNE">Ouvrir</span></div>
             <div class="row-item" onclick="showView('equipe')"><div class="row-main"><div class="row-title">Équipe</div><div class="row-sub">Employés, messages directs, planning</div></div><span class="st st-SIGNE">Ouvrir</span></div>
+            <a class="row-item" href="Fiche_Contact_STS.pdf" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="row-main"><div class="row-title">Fiche contact (à imprimer)</div><div class="row-sub">Modèle vierge STS Construction, A4</div></div><span class="st st-SIGNE">Ouvrir</span></a>
             <div class="row-item" onclick="soon('Rapports (ventes, TVA, bénéfice)')"><div class="row-main"><div class="row-title">Rapports</div><div class="row-sub">Ventes, paiements, TVA, bénéfice par article</div></div><span class="st st-BROUILLON">Bientôt</span></div>
             <div class="row-item" id="row-admin" style="display:none" onclick="showView('admin')"><div class="row-main"><div class="row-title">Cockpit By Assawin</div><div class="row-sub">Santé, erreurs, comptes, options et annonces</div></div><span class="st st-FACTURE">Admin</span></div>
             <div class="row-item" id="row-drone" style="display:none" onclick="soon('Scan Drone / LiDAR (bêta)')"><div class="row-main"><div class="row-title">Scan Drone / LiDAR</div><div class="row-sub">Relevé de mesures — en préparation</div></div><span class="st st-ENVOYE">Bêta</span></div>
@@ -4202,6 +4203,8 @@ function docDevinerType(nom) {
     const n = nom.toLowerCase();
     if (/^devis|devis_/.test(n)) return "Devis";
     if (/^plans?[_\- ]|plan_/.test(n)) return "Plan";
+    if (/^fiche[_ ]contact/.test(n)) return "Fiche contact";
+    if (/^fiche[_ ]client/.test(n)) return "Fiche client";
     if (/permis|dp_|declaration/.test(n)) return "Permis";
     if (/^cr[_\- ]|compte/.test(n)) return "Compte-rendu";
     if (/facture/.test(n)) return "Facture";
