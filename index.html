@@ -3000,7 +3000,7 @@ async function enregistrerCreationRapide() {
 /* ---------- Équipe (v1 : stockage local, sans données d'exemple) ---------- */
 let teamState = { members: [], messages: [], schedule: [] };
 const TEAM_CORPS = [["maconnerie", "Maçonnerie / Gros œuvre"], ["plomberie", "Plomberie / Chauffage"], ["electricite", "Électricité"], ["platrerie", "Plâtrerie / Isolation"], ["peinture", "Peinture / Finitions"], ["menuiserie", "Menuiserie / Charpente"], ["carrelage", "Carrelage / Revêtements"], ["facade", "Façadier / Ravalement"], ["terrassement", "Terrassement / VRD"]];
-const TEAM_SERVICES = [["direction", "Direction"], ["bureaux", "Bureaux et secrétariat"], ["commercial", "Service commercial"], ["planning", "Service planning"]];
+const TEAM_SERVICES = [["direction", "Direction"], ["bureaux", "Bureaux et secrétariat"], ["commercial", "Service commercial"], ["achats", "Service achats"], ["planning", "Service planning"]];
 const teamOptGroupes = () => '<optgroup label="Corps d\'état">' + TEAM_CORPS.map(c => '<option value="' + c[0] + '">' + tEsc(c[1]) + '</option>').join("") + '</optgroup><optgroup label="Services">' + TEAM_SERVICES.map(c => '<option value="' + c[0] + '">' + tEsc(c[1]) + '</option>').join("") + '</optgroup>';
 const TEAM_NB = 6;
 const teamLibCorps = c => (TEAM_CORPS.concat(TEAM_SERVICES).find(x => x[0] === c) || [])[1] || "";
