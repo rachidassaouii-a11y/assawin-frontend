@@ -3794,7 +3794,27 @@ function traiterPhraseHud(texte) {
         majRecapDevis(); majHud(id); dire("Prix enregistré : " + hudFmt(parseFrNumber(pm[1])) + " euros hors taxes." + hudTotauxVoix()); return;
     }
     const parsed = parseDictationIntoQuote(t);
-    if (!parsed.lignes.length) { hudMessage("Non compris : « " + t + " »"); dire("Je n'ai pas compris, répétez."); return; }
+    if (!parsed.lignes.length) { hudInterpreterIA(t); return; }
+    hudAjouterLignes(parsed);
+}
+async function hudInterpreterIA(t) {
+    const echec = () => { hudMessage("Non compris : « " + t + " »"); dire("Je n'ai pas compris, répétez."); };
+    try {
+        const r = await fetch(API_URL + "/api/v1/voice/interpreter", { method: "POST", headers: authHeaders(), body: JSON.stringify({ transcript: t }) });
+        if (!r.ok) { echec(); return; }
+        const d = await r.json();
+        if (d.action === "UNDO_LAST") { traiterPhraseHud("annule"); return; }
+        if (d.action === "PAUSE") { traiterPhraseHud("pause"); return; }
+        if (d.action === "TAKE_PHOTO") { traiterPhraseHud("photo"); return; }
+        if (d.action === "QUIT") { fermerModeLunettesAR(true); return; }
+        if (d.action === "ADD_LINES" && d.lignes && d.lignes.length) {
+            hudAjouterLignes({ titreSuggere: "", lignes: d.lignes.map(l => ({ lot: "", designation: l.designation, quantite: l.quantite, unite: l.unite, prixManuel: l.prix_unitaire_ht == null ? null : l.prix_unitaire_ht })) });
+            return;
+        }
+        echec();
+    } catch (e) { echec(); }
+}
+function hudAjouterLignes(parsed) {
     const titre = document.getElementById('devis-titre'); if (titre && !titre.value.trim() && parsed.titreSuggere) titre.value = parsed.titreSuggere;
     document.querySelectorAll('#lignes-container .ligne-block').forEach(b => { if (!b.dataset.voiceBatch && !b.querySelector('[data-field="designation"]').value.trim()) b.remove(); });
     const ids = parsed.lignes.map(it => creerLigneDictee(it)).filter(Boolean);
