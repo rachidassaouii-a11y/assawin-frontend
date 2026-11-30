@@ -865,6 +865,41 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
 .anneau .ring-txt { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,sans-serif; font-weight:600; letter-spacing:-.02em; font-size:1.05rem; }
 .anneau .ring-txt small { font-weight:500; font-size:.62rem; opacity:.6; margin-left:1px; }
 .jauge-val b { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif; font-weight:600; letter-spacing:-.02em; }
+/* ===== Couche « Apple » : verre dépoli, typographie système, une seule couleur d'accent ===== */
+:root { --ap-acc:#3DD6B5; --ap-sec:#8E9BA7; --ap-line:rgba(255,255,255,.09); }
+body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; letter-spacing:-.005em; }
+#view-home, #view-chantiers { --hm-surf: rgba(255,255,255,.055); --hm-bord: var(--ap-line); }
+.hm-card, .hm-act, #view-chantiers .projet-card { border-radius:26px; border:1px solid var(--ap-line); background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035)); -webkit-backdrop-filter:blur(30px) saturate(180%); backdrop-filter:blur(30px) saturate(180%); box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 14px 34px rgba(0,0,0,.30); }
+.hm-titre, #view-chantiers .view-title { font-size:1.4rem; font-weight:700; letter-spacing:-.025em; margin:20px 4px 12px; }
+.hm-titre-row a { color:var(--ap-acc); font-weight:500; font-size:.9rem; }
+.hm-num span { font-size:.82rem; font-weight:500; color:var(--ap-sec); }
+.hm-num b { font-size:1.75rem; font-weight:700; letter-spacing:-.03em; }
+.hm-hint, .hm-gauge .jauge-val span { color:var(--ap-sec); }
+.hm-acts { gap:12px; }
+.hm-act { padding:18px 6px 14px; font-weight:600; font-size:.8rem; gap:10px; color:#EAF0F4; }
+.hm-act svg { width:28px; height:28px; stroke:var(--ap-acc); stroke-width:1.6; }
+.hm-ch { padding:14px; gap:14px; }
+.hm-thumb, #view-chantiers .projet-thumb { width:64px; height:64px; border-radius:19px; background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.04)); border:1px solid var(--ap-line); color:#EAF0F4; font-weight:600; font-size:1.4rem; }
+.hm-ch-nom, #view-chantiers .projet-nom { font-weight:600; font-size:1.06rem; letter-spacing:-.018em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#fff; }
+.hm-ch-lieu, #view-chantiers .projet-adresse { font-size:.82rem; color:var(--ap-sec); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:2px 0 9px; }
+.hm-pastille, #view-chantiers .badge { font-weight:600; font-size:.72rem; padding:4px 11px; border-radius:999px; border:0; letter-spacing:0; }
+.hm-pastille.ok, #view-chantiers .badge-actif { background:rgba(48,209,88,.16); color:#4ADE80; }
+.hm-pastille.mid, #view-chantiers .badge-attente { background:rgba(255,159,10,.16); color:#FFB340; }
+.hm-pastille.ko { background:rgba(255,69,58,.16); color:#FF7A70; }
+.hm-pastille.neutre { background:rgba(142,155,167,.16); color:#B6C0CA; }
+#view-chantiers .projet-card { padding:16px; gap:14px; }
+#view-chantiers .projet-budget { color:var(--ap-sec); font-size:.78rem; }
+#view-chantiers .projet-metrics { gap:18px; margin-top:10px; padding-top:10px; border-top:1px solid var(--ap-line); }
+#view-chantiers .projet-metrics div { color:var(--ap-sec); font-size:.7rem; text-transform:uppercase; letter-spacing:.04em; }
+#view-chantiers .projet-metrics b { color:#fff; font-size:.9rem; font-weight:600; text-transform:none; letter-spacing:-.01em; margin-top:2px; }
+.alert-banner { background:rgba(255,69,58,.13); border:1px solid rgba(255,69,58,.28); box-shadow:none; color:#FFB4AE; border-radius:20px; font-weight:600; }
+.alert-banner .dot { background:#FF453A; }
+.nav-bottom { background:rgba(14,22,29,.72); -webkit-backdrop-filter:blur(28px) saturate(180%); backdrop-filter:blur(28px) saturate(180%); border-top:1px solid var(--ap-line); }
+.nav-btn { font-weight:500; color:var(--ap-sec); }
+.nav-btn.active { color:var(--ap-acc); background:rgba(61,214,181,.12); box-shadow:none; }
+.nav-plus .plus-rond { background:linear-gradient(145deg,#52E6CA,#12B8A0); border:4px solid #0B1218; box-shadow:0 10px 24px rgba(18,184,160,.32); }
+.nav-plus.active .plus-rond { box-shadow:0 10px 24px rgba(18,184,160,.32); }
+.anneau .ring-txt { color:#fff; }
 </style>
 <script>try{if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}catch(e){}</script>
 </head>
@@ -2695,7 +2730,7 @@ function renderChantierActif() {
         const [lib, cl] = etatChantier(x); if (actifPhoto[x.id_projet] === undefined) chargerPhotoActif(x.id_projet);
         const ph = actifPhoto[x.id_projet];
         return '<div class="hm-card hm-ch" onclick="ouvrirSuivi(\'' + x.id_projet + '\')"><div class="hm-thumb">' + (ph ? '<img src="' + esc(ph) + '" alt="">' : '<span>' + esc((x.nom || "?").charAt(0).toUpperCase()) + '</span>') + '</div>' +
-            '<div class="hm-ch-mid"><div class="hm-ch-nom">' + esc(x.nom) + '</div><div class="hm-ch-lieu">&#128205; ' + esc(x.adresse || "Adresse non renseignée") + '</div><span class="hm-pastille ' + cl + '">' + lib + '</span></div>' +
+            '<div class="hm-ch-mid"><div class="hm-ch-nom">' + esc(x.nom) + '</div><div class="hm-ch-lieu">' + esc(x.adresse || "Adresse non renseignée") + '</div><span class="hm-pastille ' + cl + '">' + lib + '</span></div>' +
             anneauAvancement(x, 62) + '</div>';
     }).join("");
 }
