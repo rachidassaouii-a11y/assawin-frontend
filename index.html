@@ -1045,7 +1045,8 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
         <div id="voice-transcript-banner" style="display:none; background:rgba(23,36,42,0.9); border:1px solid rgba(92,158,154,0.4); border-radius:12px; padding:10px 12px; margin-bottom:12px; color:#E0E4E6;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:12px; color:#5C9E9A; font-weight:600;">
                 <span>Dictée vocale (relecture)</span>
-                <button type="button" onclick="reparseVoiceTranscript()" style="background:rgba(16,163,143,0.18); color:#10A38F; border:1px solid rgba(16,163,143,0.45); border-radius:6px; padding:3px 8px; font-size:11px; cursor:pointer;">Relire &amp; remplir</button>
+                <span style="display:flex; gap:6px;"><button type="button" onclick="effacerDictee()" style="background:rgba(224,122,95,0.16); color:#E07A5F; border:1px solid rgba(224,122,95,0.5); border-radius:6px; padding:3px 8px; font-size:11px; cursor:pointer;">Tout effacer</button>
+                <button type="button" onclick="reparseVoiceTranscript()" style="background:rgba(16,163,143,0.18); color:#10A38F; border:1px solid rgba(16,163,143,0.45); border-radius:6px; padding:3px 8px; font-size:11px; cursor:pointer;">Relire &amp; remplir</button></span>
             </div>
             <textarea id="voice-transcript-text" rows="2" oninput="lastVoiceTranscript = this.value; previewDictee(parseDictationIntoQuote(this.value))" style="width:100%; background:#0C1116; color:#E0E4E6; border:1px solid rgba(40,107,114,0.5); border-radius:8px; padding:6px 8px; font-size:13px; resize:vertical;"></textarea>
             <div id="voice-parse-preview" style="margin-top:8px; font-size:12px; line-height:1.5; color:#A9BAC8;"></div>
@@ -3763,11 +3764,11 @@ function applyParsedDictation(rawText, opts) {
     lastVoiceTranscript = cleanText;
     const ta = document.getElementById("voice-transcript-text"); if (ta && ta.value !== cleanText) ta.value = cleanText;
     const parsed = parseDictationIntoQuote(cleanText); previewDictee(parsed);
-    const projEl = document.getElementById("devis-projet"); if (parsed.clientId && projEl) projEl.value = parsed.clientId;
+    const projEl = document.getElementById("devis-projet"); if (parsed.clientId && projEl) { projEl.value = parsed.clientId; projEl.dataset.voix = "1"; }
     const titre = document.getElementById("devis-titre");
     // phrase sans quantité ni prix et devis sans titre : elle sert d'intitulé (comportement historique)
     if (titre && !titre.value.trim() && !parsed.titreSuggere && parsed.lignes.length && parsed.lignes.every(l => l.prixManuel === null && l.quantite === 1 && l.unite === "forfait" && !l.lot)) { titre.value = cleanText.charAt(0).toUpperCase() + cleanText.slice(1); return 0; }
-    if (titre && !titre.value.trim() && parsed.titreSuggere) titre.value = parsed.titreSuggere;
+    if (titre && !titre.value.trim() && parsed.titreSuggere) { titre.value = parsed.titreSuggere; titre.dataset.voix = "1"; }
     if (clearExistingLines) document.querySelectorAll('#lignes-container .ligne-block[data-voice-batch="' + voiceBatch + '"]').forEach(b => b.remove());   // uniquement les lignes issues de cette dictée
     document.querySelectorAll('#lignes-container .ligne-block').forEach(b => { if (!b.dataset.voiceBatch && !b.querySelector('[data-field="designation"]').value.trim()) b.remove(); });   // ligne vide initiale
     parsed.lignes.forEach(item => creerLigneDictee(item));
@@ -3797,6 +3798,22 @@ async function useTranscript() {
     voiceBatch = Date.now();
     applyParsedDictation(sourceText, { clearExistingLines: false });
     const useBtn = document.getElementById("voice-use"); if (useBtn) useBtn.style.display = "none";
+}
+/* Efface tout ce qui vient de la dictée vocale (lignes, texte, titre et chantier posés par la voix) */
+function effacerDictee(silencieux) {
+    const lignes = document.querySelectorAll('#lignes-container .ligne-block[data-voice-batch]'), n = lignes.length;
+    lignes.forEach(b => b.remove());
+    const ta = document.getElementById('voice-transcript-text'); if (ta) ta.value = "";
+    const pv = document.getElementById('voice-parse-preview'); if (pv) pv.innerHTML = "";
+    lastVoiceTranscript = ""; if (typeof transcript === "string") transcript = "";
+    const titre = document.getElementById('devis-titre'); if (titre && titre.dataset.voix) { titre.value = ""; delete titre.dataset.voix; }
+    const proj = document.getElementById('devis-projet'); if (proj && proj.dataset.voix) { proj.selectedIndex = 0; delete proj.dataset.voix; }
+    const box = document.getElementById('voice-transcript-banner'); if (box) box.style.display = "none";
+    const useBtn = document.getElementById('voice-use'); if (useBtn) useBtn.style.display = "none";
+    if (!document.querySelector('#lignes-container .ligne-block')) addLigne();
+    hudLignes = 0; majRecapDevis(); if (typeof majHud === "function" && hudActif) majHud();
+    if (!silencieux) toast(n ? "Dictée effacée (" + n + " ligne" + (n > 1 ? "s" : "") + ")" : "Rien à effacer");
+    return n;
 }
 function reparseVoiceTranscript() {
     const ta = document.getElementById("voice-transcript-text"), editedText = ((ta && ta.value) || "").trim(); if (!editedText) return;
@@ -3870,6 +3887,7 @@ function traiterPhraseHud(texte) {
     if (/^(?:quitte|quitter|terminer|fin du hud|ferme le hud)/.test(n)) { fermerModeLunettesAR(true); return; }
     if (/^(?:pause|mets? en pause|mettre en pause)\b/.test(n)) { dire("HUD en pause. Appuyez sur Pause pour reprendre."); setTimeout(() => { if (!hudPause) hudBasculerPause(); }, 3500); return; }
     if (/^(?:prends? (?:une )?photo|photo)\b/.test(n)) { dire("Appuyez sur Photo chantier : le navigateur impose un geste à l'écran pour ouvrir l'appareil photo."); return; }
+    if (/^(?:annule|annuler|supprime|supprimer|efface|effacer)\s+(?:tout|toute la dictee|la dictee|le devis|tout le devis)\b/.test(n)) { const k = effacerDictee(true); dire(k ? "Dictée effacée : " + k + (k > 1 ? " lignes supprimées." : " ligne supprimée.") : "Rien à effacer."); return; }
     if (/^(?:annule|annuler|supprime|supprimer|efface|effacer)\b/.test(n)) {
         const l = lignes(); if (!l.length) { dire("Aucune ligne à annuler."); return; }
         const b = l[l.length - 1], d = b.querySelector('[data-field="designation"]').value; b.remove(); hudLignes = Math.max(0, hudLignes - 1); majRecapDevis(); majHud(); dire("Ligne supprimée : " + d + "."); return;
