@@ -3732,7 +3732,7 @@ function hudTotauxVoix() {
     let ht = 0, tva = 0;
     grouperParLot(collectLignes()).forEach(lot => lot.lignes.forEach(l => { const h = round2(l.quantite * l.prix_unitaire_ht); ht += h; tva += round2(h * l.taux_tva / 100); }));
     ht = round2(ht); const ttc = round2(ht + round2(tva));
-    return ht > 0 ? " Le devis passe à " + hudFmt(ht) + " euros hors taxes, soit " + hudFmt(ttc) + " euros toutes taxes comprises. Ligne suivante ?" : "";
+    return ht > 0 ? " Total du devis : " + hudFmt(ht) + " euros hors taxes, " + hudFmt(ttc) + " euros toutes taxes comprises. Ligne suivante ?" : "";
 }
 /* Les trois blocs du HUD : cote dictée, prix de la ligne, total du devis en cours */
 function majHud(id) {
@@ -3820,7 +3820,7 @@ function hudAjouterLignes(parsed) {
     const ids = parsed.lignes.map(it => creerLigneDictee(it)).filter(Boolean);
     hudLignes += ids.length; majRecapDevis(); majHud(ids[ids.length - 1]);
     const it = parsed.lignes[parsed.lignes.length - 1], libU = hudLibVoix[it.unite] || it.unite;
-    dire(ids.length > 1 ? ids.length + " lignes ajoutées." : "Ligne ajoutée : " + (it.unite === "forfait" ? "forfait " : hudFmt(it.quantite) + " " + libU + " de ") + it.designation.charAt(0).toLowerCase() + it.designation.slice(1) + (it.prixManuel === null ? ". Prix à dicter." : ", " + hudFmt(it.prixManuel) + " euros hors taxes." + hudTotauxVoix()));
+    dire(ids.length > 1 ? ids.length + " lignes ajoutées." : (it.prixManuel === null ? "Ligne ajoutée : " : "Confirmé : ") + (it.unite === "forfait" ? "forfait " : hudFmt(it.quantite) + " " + libU + " de ") + it.designation.charAt(0).toLowerCase() + it.designation.slice(1) + (it.prixManuel === null ? ". Prix à dicter." : " à " + hudFmt(it.prixManuel) + " euros, soit " + hudFmt(round2(it.quantite * it.prixManuel)) + " euros hors taxes." + hudTotauxVoix()));
 }
 function hudBasculerPause() {
     hudPause = !hudPause; hudStatut();
