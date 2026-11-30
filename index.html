@@ -1364,6 +1364,7 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
             <div class="row-item" id="row-drone" style="display:none" onclick="soon('Scan Drone / LiDAR (bêta)')"><div class="row-main"><div class="row-title">Scan Drone / LiDAR</div><div class="row-sub">Relevé de mesures — en préparation</div></div><span class="st st-ENVOYE">Bêta</span></div>
             <div class="row-item" id="row-ar" style="display:none" onclick="soon('Mode Lunettes AR (bêta)')"><div class="row-main"><div class="row-title">Mode Lunettes AR</div><div class="row-sub">Métrés en réalité augmentée — en préparation</div></div><span class="st st-ENVOYE">Bêta</span></div>
             <div class="row-item" id="row-import" style="display:none" onclick="importSts()"><div class="row-main"><div class="row-title">Importer mes données historiques</div><div class="row-sub">Clients, chantiers, devis, articles (sans doublon)</div></div><span class="st st-SIGNE">Importer</span></div>
+            <div class="row-item" id="row-import-pdf" style="display:none" onclick="importDepotPdf()"><div class="row-main"><div class="row-title">Importer les PDF devis et plans</div><div class="row-sub">Depuis le dépôt privé sts-chantiers, rangés dans l'onglet Documents (sans doublon)</div></div><span class="st st-SIGNE">Importer</span></div>
         </div>
         <div id="import-status" style="text-align:center; color:var(--text-muted); font-size:0.8rem; margin-top:8px;"></div>
         <div class="account-actions"><button type="button" id="logout-btn" class="btn-logout" onclick="confirmerDeconnexion()">Se déconnecter</button></div>
@@ -3592,7 +3593,7 @@ function setDevisFilter(k) { devisFilter = k; renderDevisList(); }
 
 /* ---------- Import des données historiques (compte propriétaire uniquement) ---------- */
 async function verifierImport() {
-    try { const r = await fetch(API_URL + "/api/v1/import/sts/disponible", { headers: authHeaders() }); if (r.ok) { document.getElementById('row-import').style.display = (await r.json()).disponible ? "" : "none"; if (typeof renderClients === 'function' && document.getElementById('clients-list')) renderClients(); } } catch (e) {}
+    try { const r = await fetch(API_URL + "/api/v1/import/sts/disponible", { headers: authHeaders() }); if (r.ok) { const dj = await r.json(); document.getElementById('row-import').style.display = dj.disponible ? "" : "none"; const rp = document.getElementById('row-import-pdf'); if (rp) rp.style.display = dj.disponible ? "" : "none"; if (typeof renderClients === 'function' && document.getElementById('clients-list')) renderClients(); } } catch (e) {}
 }
 async function importSts() {
     const st = document.getElementById('import-status');
@@ -3605,6 +3606,18 @@ async function importSts() {
         const i = d.importe;
         st.textContent = d.deja_present ? "Données déjà importées : rien à ajouter." : "Importé : " + i.clients + " clients, " + i.projets + " chantiers, " + i.devis + " devis, " + (i.articles || 0) + " articles.";
         loadClients(); loadDashboard(); loadCompany();
+    } catch (e) { st.textContent = "Erreur réseau : " + e.message; }
+}
+
+async function importDepotPdf() {
+    const st = document.getElementById('import-status');
+    if (!confirm("Importer les PDF de devis et plans du dépôt sts-chantiers dans les chantiers ? (aucun doublon)")) return;
+    st.textContent = "Import des PDF en cours (peut prendre une minute)...";
+    try {
+        const r = await fetch(API_URL + "/api/v1/documents/import-depot", { method: "POST", headers: authHeaders() });
+        const d = await r.json();
+        if (!r.ok) { st.textContent = "Erreur : " + (typeof d.detail === "string" ? d.detail : r.status); return; }
+        st.textContent = d.ajoutes + " PDF ajoutés, " + d.deja_presents + " déjà présents" + (d.sans_chantier.length ? ", " + d.sans_chantier.length + " sans chantier correspondant" : "") + (d.erreurs.length ? ", " + d.erreurs.length + " en erreur" : "") + ".";
     } catch (e) { st.textContent = "Erreur réseau : " + e.message; }
 }
 
@@ -4160,7 +4173,7 @@ async function loadModalSynthese(projetId) {
             '<div class="result-line"><span>Chiffre d\'affaires</span><span>' + formatMoney(d.chiffre_affaires) + '</span></div>' +
             '<div class="result-line"><span>Coût total</span><span>' + formatMoney(d.cout_total) + '</span></div>' +
             '<div class="result-line total"><span>Marge brute</span><span>' + formatMoney(d.marge_brute_eur) + ' (' + d.taux_marque_pct + '%)</span></div>' +
-            '<div class="result-line"><span>Nombre de devis</span><span>' + d.nombre_devis + '</span></div>' +
+            '<div class="result-line"><span>Nombre de devis</span><span id="synth-nb-devis">' + d.nombre_devis + '</span></div>' +
             (d.description ? "<p style='color:var(--text-muted); font-size:0.82rem; margin-top:10px;'>" + d.description + "</p>" : "");
     } catch (err) { el.innerHTML = "Erreur réseau."; }
 }
@@ -4175,6 +4188,7 @@ async function loadDocuments(projetId) {
         if (!res.ok) { box.innerHTML = "<p class='doc-meta'>Erreur de chargement.</p>"; return; }
         docsCache = d.items;
         document.getElementById('docBadgeCount').textContent = d.total;
+        const sn = document.getElementById('synth-nb-devis'); if (sn && d.nombre_devis > Number(sn.textContent)) sn.textContent = d.nombre_devis;
         if (!d.items.length) { box.innerHTML = "<p class='doc-meta'>Aucun document rattaché à ce chantier. Touchez « + Ajouter ».</p>"; return; }
         box.innerHTML = d.items.map(doc => {
             const meta = [doc.type_doc, doc.date_doc ? new Date(doc.date_doc).toLocaleDateString('fr-FR') : null, doc.montant_ht != null ? Number(doc.montant_ht).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " € HT" : null, doc.source === 'devis' ? (doc.pdf_joint ? "PDF joint" : "dans l'app") : null].filter(Boolean).join(" • ");
