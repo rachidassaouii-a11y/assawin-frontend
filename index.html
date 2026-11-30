@@ -2999,12 +2999,15 @@ async function enregistrerCreationRapide() {
 
 /* ---------- Équipe (v1 : stockage local, sans données d'exemple) ---------- */
 let teamState = { members: [], messages: [], schedule: [] };
-const TEAM_CORPS = [["maconnerie", "Maçonnerie / Gros œuvre"], ["plomberie", "Plomberie / Chauffage"], ["electricite", "Électricité"], ["platrerie", "Plâtrerie / Isolation"], ["peinture", "Peinture / Finitions"], ["menuiserie", "Menuiserie / Charpente"], ["carrelage", "Carrelage / Revêtements"]];
+const TEAM_CORPS = [["maconnerie", "Maçonnerie / Gros œuvre"], ["plomberie", "Plomberie / Chauffage"], ["electricite", "Électricité"], ["platrerie", "Plâtrerie / Isolation"], ["peinture", "Peinture / Finitions"], ["menuiserie", "Menuiserie / Charpente"], ["carrelage", "Carrelage / Revêtements"], ["facade", "Façadier / Ravalement"], ["terrassement", "Terrassement / VRD"]];
+const TEAM_SERVICES = [["direction", "Direction"], ["bureaux", "Bureaux et secrétariat"], ["commercial", "Service commercial"], ["planning", "Service planning"]];
+const teamOptGroupes = () => '<optgroup label="Corps d\'état">' + TEAM_CORPS.map(c => '<option value="' + c[0] + '">' + tEsc(c[1]) + '</option>').join("") + '</optgroup><optgroup label="Services">' + TEAM_SERVICES.map(c => '<option value="' + c[0] + '">' + tEsc(c[1]) + '</option>').join("") + '</optgroup>';
 const TEAM_NB = 6;
-const teamLibCorps = c => (TEAM_CORPS.find(x => x[0] === c) || [])[1] || "";
+const teamLibCorps = c => (TEAM_CORPS.concat(TEAM_SERVICES).find(x => x[0] === c) || [])[1] || "";
 function teamOptionsDest(tout) {
     return '<option value="Toute l\'équipe">Toute l\'équipe</option>' +
         '<optgroup label="Par corps d\'état">' + TEAM_CORPS.map(c => '<option value="corps:' + c[0] + '">' + tEsc(c[1]) + '</option>').join("") + '</optgroup>' +
+        '<optgroup label="Services">' + TEAM_SERVICES.map(c => '<option value="corps:' + c[0] + '">' + tEsc(c[1]) + '</option>').join("") + '</optgroup>' +
         '<optgroup label="Par équipe (1 à ' + TEAM_NB + ')">' + Array.from({ length: TEAM_NB }, (_, i) => '<option value="equipe:' + (i + 1) + '">Équipe ' + (i + 1) + '</option>').join("") + '</optgroup>' +
         (teamState.members.length ? '<optgroup label="Employés">' + teamState.members.map(m => '<option value="emp:' + m.id + '">' + tEsc(m.name) + '</option>').join("") + '</optgroup>' : "");
 }
@@ -3030,7 +3033,7 @@ function equipeRender() {
     const optsDest = teamOptionsDest(), vr = $("dm-recipient").value, vs = $("slot-member").value;
     $("dm-recipient").innerHTML = optsDest; $("slot-member").innerHTML = optsDest;
     if (vr) $("dm-recipient").value = vr; if (vs) $("slot-member").value = vs;
-    $("member-corps").innerHTML = '<option value="">Corps d\'état</option>' + TEAM_CORPS.map(c => '<option value="' + c[0] + '">' + tEsc(c[1]) + '</option>').join("");
+    $("member-corps").innerHTML = '<option value="">Corps d\'état / service</option>' + teamOptGroupes();
     $("member-equipe").innerHTML = '<option value="">Équipe (1 à ' + TEAM_NB + ')</option>' + Array.from({ length: TEAM_NB }, (_, i) => '<option value="' + (i + 1) + '">Équipe ' + (i + 1) + '</option>').join("");
     $("dm-thread").innerHTML = teamState.messages.length ? teamState.messages.map(m => '<div class="dm-item"><div class="item-top"><strong>À : ' + tEsc(m.to) + (m.nb != null ? ' <small style="opacity:.65;font-weight:400">(' + m.nb + ' pers.)</small>' : '') + '</strong><span class="status-badge ' + (m.done ? "done" : "") + '">' + (m.done ? "Fait" : m.read ? "Lu" : "Non lu") + '</span></div><div>' + tEsc(m.text) + '</div><div class="actions-row"><button type="button" class="chip-btn" onclick="equipeLu(' + m.id + ')">' + (m.read ? "Marquer non lu" : "Marquer lu") + '</button><button type="button" class="chip-btn" onclick="equipeFait(' + m.id + ')">' + (m.done ? "Annuler « Fait »" : "Marquer « Fait »") + '</button></div></div>').join("") : '<div class="vide">Aucun message.</div>';
     $("schedule-list").innerHTML = teamState.schedule.length ? teamState.schedule.map(sl => '<div class="schedule-item"><div class="item-top"><strong>' + tEsc(sl.label) + '</strong><span class="status-badge ' + (sl.proposal ? "" : "done") + '">' + (sl.proposal ? "Changement proposé" : "Validé") + '</span></div><small>' + tEsc(sl.who) + '</small>' + (sl.note ? '<div>' + tEsc(sl.note) + '</div>' : "") + (sl.proposal ? '<div class="dm-item"><div><strong>Proposition :</strong> ' + tEsc(sl.proposal) + '</div><div class="actions-row"><button type="button" class="btn-primary" onclick="equipeAccepter(' + sl.id + ')">Accepter</button><button type="button" class="chip-btn" onclick="equipeRefuser(' + sl.id + ')">Refuser</button></div></div>' : "") + '</div>').join("") : '<div class="vide">Planning vide.</div>';
