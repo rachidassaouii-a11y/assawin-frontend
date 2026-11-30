@@ -977,6 +977,19 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
 @keyframes micpulse{from{opacity:1}to{opacity:.6}}
 </style>
 <script>try{if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}catch(e){}</script>
+<style id="calibrage">
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#view-chantiers .projet-nom,#view-chantiers .projet-adresse{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+#view-chantiers .projet-metrics{flex-wrap:wrap;gap:6px 16px}
+#view-chantiers .projet-metrics div,.projet-metrics b{white-space:nowrap}
+#view-chantiers .projet-card>svg,#view-chantiers .projet-card>div:last-child:not(.projet-info){flex-shrink:0}
+@media (max-width:460px){
+ #view-chantiers .projet-card{padding:12px;gap:10px}
+ #view-chantiers .projet-thumb{width:44px;height:44px;border-radius:14px;font-size:1.1rem;flex-shrink:0}
+ #view-chantiers .projet-card>svg{width:52px;height:52px}
+ #view-chantiers .projet-nom{font-size:.98rem}
+}
+</style>
 </head>
 <body>
 <div class="aurora"><i></i><i></i><i></i><i></i></div>
