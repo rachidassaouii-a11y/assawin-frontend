@@ -926,6 +926,10 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
 .team-module .status-badge.done{background:rgba(34,197,94,.25);color:#86efac}
 .team-module .actions-row{display:flex;gap:8px;flex-wrap:wrap}
 .team-module .vide{opacity:.6;font-size:.85rem}
+
+.account-actions{margin-top:28px;padding-bottom:90px}
+.btn-logout{width:100%;padding:12px 16px;border-radius:14px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#fca5a5;font-size:.92rem;font-weight:600;cursor:pointer}
+.btn-logout:active{background:rgba(239,68,68,.22)}
 </style>
 <script>try{if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}catch(e){}</script>
 </head>
@@ -1306,9 +1310,9 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
             <div class="row-item" id="row-drone" style="display:none" onclick="soon('Scan Drone / LiDAR (bêta)')"><div class="row-main"><div class="row-title">Scan Drone / LiDAR</div><div class="row-sub">Relevé de mesures — en préparation</div></div><span class="st st-ENVOYE">Bêta</span></div>
             <div class="row-item" id="row-ar" style="display:none" onclick="soon('Mode Lunettes AR (bêta)')"><div class="row-main"><div class="row-title">Mode Lunettes AR</div><div class="row-sub">Métrés en réalité augmentée — en préparation</div></div><span class="st st-ENVOYE">Bêta</span></div>
             <div class="row-item" id="row-import" style="display:none" onclick="importSts()"><div class="row-main"><div class="row-title">Importer mes données historiques</div><div class="row-sub">Clients, chantiers, devis, articles (sans doublon)</div></div><span class="st st-SIGNE">Importer</span></div>
-            <div class="row-item" onclick="logout()"><div class="row-main"><div class="row-title">Se déconnecter</div></div></div>
         </div>
         <div id="import-status" style="text-align:center; color:var(--text-muted); font-size:0.8rem; margin-top:8px;"></div>
+        <div class="account-actions"><button type="button" id="logout-btn" class="btn-logout" onclick="confirmerDeconnexion()">Se déconnecter</button></div>
     </section>
 
 </div>
@@ -2964,6 +2968,7 @@ function equipeInit() {
     equipeRender();
 }
 function logout() { token = null; location.reload(); }
+function confirmerDeconnexion() { if (window.confirm("Voulez-vous vraiment vous déconnecter d'Assawin ?")) logout(); }
 
 /* ---------- Navigation entre vues ---------- */
 function showView(name) {
