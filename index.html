@@ -1194,6 +1194,8 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
                     <input type="text" id="member-role" placeholder="Rôle (ex. Chef de chantier)" required />
                     <input type="tel" id="member-tel" inputmode="tel" placeholder="Téléphone (ex. 06 12 34 56 78)" required />
                     <input type="email" id="member-email" placeholder="Adresse e-mail (facultatif)" />
+                    <select id="member-corps" aria-label="Corps d'état"></select>
+                    <select id="member-equipe" aria-label="Équipe"></select>
                     <button type="submit" class="btn-primary">Ajouter</button>
                 </form>
                 <ul id="member-list" class="member-list"></ul>
@@ -2997,16 +2999,40 @@ async function enregistrerCreationRapide() {
 
 /* ---------- Équipe (v1 : stockage local, sans données d'exemple) ---------- */
 let teamState = { members: [], messages: [], schedule: [] };
+const TEAM_CORPS = [["maconnerie", "Maçonnerie / Gros œuvre"], ["plomberie", "Plomberie / Chauffage"], ["electricite", "Électricité"], ["platrerie", "Plâtrerie / Isolation"], ["peinture", "Peinture / Finitions"], ["menuiserie", "Menuiserie / Charpente"], ["carrelage", "Carrelage / Revêtements"]];
+const TEAM_NB = 6;
+const teamLibCorps = c => (TEAM_CORPS.find(x => x[0] === c) || [])[1] || "";
+function teamOptionsDest(tout) {
+    return '<option value="Toute l\'équipe">Toute l\'équipe</option>' +
+        '<optgroup label="Par corps d\'état">' + TEAM_CORPS.map(c => '<option value="corps:' + c[0] + '">' + tEsc(c[1]) + '</option>').join("") + '</optgroup>' +
+        '<optgroup label="Par équipe (1 à ' + TEAM_NB + ')">' + Array.from({ length: TEAM_NB }, (_, i) => '<option value="equipe:' + (i + 1) + '">Équipe ' + (i + 1) + '</option>').join("") + '</optgroup>' +
+        (teamState.members.length ? '<optgroup label="Employés">' + teamState.members.map(m => '<option value="emp:' + m.id + '">' + tEsc(m.name) + '</option>').join("") + '</optgroup>' : "");
+}
+function teamLibDest(v) {
+    if (v === "Toute l'équipe") return v;
+    const [k, x] = String(v).split(":");
+    if (k === "corps") return teamLibCorps(x) || v;
+    if (k === "equipe") return "Équipe " + x;
+    if (k === "emp") { const m = teamState.members.find(m => String(m.id) === x); return m ? m.name : "Employé"; }
+    return v;
+}
+function teamNbDest(v) {
+    if (v === "Toute l'équipe") return teamState.members.length;
+    const [k, x] = String(v).split(":");
+    return teamState.members.filter(m => k === "corps" ? m.corps === x : k === "equipe" ? String(m.equipe) === x : String(m.id) === x).length;
+}
 function teamSave() { try { localStorage.setItem("assawin_equipe", JSON.stringify(teamState)); } catch (e) {} }
 function teamLoad() { try { const t = JSON.parse(localStorage.getItem("assawin_equipe") || "null"); if (t && t.members) teamState = { members: t.members || [], messages: t.messages || [], schedule: t.schedule || [] }; } catch (e) {} }
 const tEsc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function equipeRender() {
     const $ = id => document.getElementById(id);
-    $("member-list").innerHTML = teamState.members.length ? teamState.members.map(m => '<li class="member-item"><div class="item-top"><strong>' + tEsc(m.name) + '</strong><span class="status-badge">' + tEsc(m.status) + '</span></div><small>' + tEsc(m.role) + (m.tel ? ' · <a href="tel:' + tEsc(String(m.tel).replace(/[^+\d]/g, "")) + '" style="color:#3DD6B5">' + tEsc(m.tel) + '</a>' : '') + (m.email ? ' · ' + tEsc(m.email) : '') + '</small></li>').join("") : '<li class="vide">Aucun employé pour l\'instant.</li>';
-    const opts = teamState.members.map(m => '<option value="' + tEsc(m.name) + '">' + tEsc(m.name) + '</option>').join("");
-    $("dm-recipient").innerHTML = '<option value="Toute l\'équipe">Toute l\'équipe</option>' + opts;
-    $("slot-member").innerHTML = '<option value="Toute l\'équipe">Toute l\'équipe</option>' + opts;
-    $("dm-thread").innerHTML = teamState.messages.length ? teamState.messages.map(m => '<div class="dm-item"><div class="item-top"><strong>À : ' + tEsc(m.to) + '</strong><span class="status-badge ' + (m.done ? "done" : "") + '">' + (m.done ? "Fait" : m.read ? "Lu" : "Non lu") + '</span></div><div>' + tEsc(m.text) + '</div><div class="actions-row"><button type="button" class="chip-btn" onclick="equipeLu(' + m.id + ')">' + (m.read ? "Marquer non lu" : "Marquer lu") + '</button><button type="button" class="chip-btn" onclick="equipeFait(' + m.id + ')">' + (m.done ? "Annuler « Fait »" : "Marquer « Fait »") + '</button></div></div>').join("") : '<div class="vide">Aucun message.</div>';
+    $("member-list").innerHTML = teamState.members.length ? teamState.members.map(m => '<li class="member-item"><div class="item-top"><strong>' + tEsc(m.name) + '</strong><span class="status-badge">' + tEsc(m.status) + '</span></div><small>' + tEsc(m.role) + (m.tel ? ' · <a href="tel:' + tEsc(String(m.tel).replace(/[^+\d]/g, "")) + '" style="color:#3DD6B5">' + tEsc(m.tel) + '</a>' : '') + (m.corps ? ' · ' + tEsc(teamLibCorps(m.corps)) : '') + (m.equipe ? ' · Équipe ' + tEsc(m.equipe) : '') + (m.email ? ' · ' + tEsc(m.email) : '') + '</small></li>').join("") : '<li class="vide">Aucun employé pour l\'instant.</li>';
+    const optsDest = teamOptionsDest(), vr = $("dm-recipient").value, vs = $("slot-member").value;
+    $("dm-recipient").innerHTML = optsDest; $("slot-member").innerHTML = optsDest;
+    if (vr) $("dm-recipient").value = vr; if (vs) $("slot-member").value = vs;
+    $("member-corps").innerHTML = '<option value="">Corps d\'état</option>' + TEAM_CORPS.map(c => '<option value="' + c[0] + '">' + tEsc(c[1]) + '</option>').join("");
+    $("member-equipe").innerHTML = '<option value="">Équipe (1 à ' + TEAM_NB + ')</option>' + Array.from({ length: TEAM_NB }, (_, i) => '<option value="' + (i + 1) + '">Équipe ' + (i + 1) + '</option>').join("");
+    $("dm-thread").innerHTML = teamState.messages.length ? teamState.messages.map(m => '<div class="dm-item"><div class="item-top"><strong>À : ' + tEsc(m.to) + (m.nb != null ? ' <small style="opacity:.65;font-weight:400">(' + m.nb + ' pers.)</small>' : '') + '</strong><span class="status-badge ' + (m.done ? "done" : "") + '">' + (m.done ? "Fait" : m.read ? "Lu" : "Non lu") + '</span></div><div>' + tEsc(m.text) + '</div><div class="actions-row"><button type="button" class="chip-btn" onclick="equipeLu(' + m.id + ')">' + (m.read ? "Marquer non lu" : "Marquer lu") + '</button><button type="button" class="chip-btn" onclick="equipeFait(' + m.id + ')">' + (m.done ? "Annuler « Fait »" : "Marquer « Fait »") + '</button></div></div>').join("") : '<div class="vide">Aucun message.</div>';
     $("schedule-list").innerHTML = teamState.schedule.length ? teamState.schedule.map(sl => '<div class="schedule-item"><div class="item-top"><strong>' + tEsc(sl.label) + '</strong><span class="status-badge ' + (sl.proposal ? "" : "done") + '">' + (sl.proposal ? "Changement proposé" : "Validé") + '</span></div><small>' + tEsc(sl.who) + '</small>' + (sl.note ? '<div>' + tEsc(sl.note) + '</div>' : "") + (sl.proposal ? '<div class="dm-item"><div><strong>Proposition :</strong> ' + tEsc(sl.proposal) + '</div><div class="actions-row"><button type="button" class="btn-primary" onclick="equipeAccepter(' + sl.id + ')">Accepter</button><button type="button" class="chip-btn" onclick="equipeRefuser(' + sl.id + ')">Refuser</button></div></div>' : "") + '</div>').join("") : '<div class="vide">Planning vide.</div>';
     $("proposal-slot").innerHTML = teamState.schedule.map(sl => '<option value="' + sl.id + '">' + tEsc(sl.label) + '</option>').join("");
 }
@@ -3036,9 +3062,9 @@ function equipeInit() {
     if (!equipeBranche) {
         equipeBranche = true;
         const g = id => document.getElementById(id);
-        g("invite-form").addEventListener("submit", e => { e.preventDefault(); const name = g("member-name").value.trim(), role = g("member-role").value.trim(), email = g("member-email").value.trim(), tel = g("member-tel").value.trim(); if (!name || !role || !tel) return; teamState.members.push({ id: Date.now(), name, role, tel, email, status: "Ajouté" }); e.target.reset(); teamSave(); equipeRender(); });
-        g("dm-form").addEventListener("submit", e => { e.preventDefault(); const text = g("dm-input").value.trim(); if (!text) return; teamState.messages.push({ id: Date.now(), to: g("dm-recipient").value, text, read: false, done: false }); e.target.reset(); teamSave(); equipeRender(); });
-        g("slot-form").addEventListener("submit", e => { e.preventDefault(); const label = g("slot-label").value.trim(); if (!label) return; teamState.schedule.push({ id: Date.now(), label, note: g("slot-note").value.trim(), who: g("slot-member").value, proposal: null }); e.target.reset(); teamSave(); equipeRender(); });
+        g("invite-form").addEventListener("submit", e => { e.preventDefault(); const name = g("member-name").value.trim(), role = g("member-role").value.trim(), email = g("member-email").value.trim(), tel = g("member-tel").value.trim(); if (!name || !role || !tel) return; teamState.members.push({ id: Date.now(), name, role, tel, email, corps: g("member-corps").value, equipe: g("member-equipe").value, status: "Ajouté" }); e.target.reset(); teamSave(); equipeRender(); });
+        g("dm-form").addEventListener("submit", e => { e.preventDefault(); const text = g("dm-input").value.trim(); if (!text) return; const dest = g("dm-recipient").value; teamState.messages.push({ id: Date.now(), to: teamLibDest(dest), nb: teamNbDest(dest), text, read: false, done: false }); e.target.reset(); teamSave(); equipeRender(); });
+        g("slot-form").addEventListener("submit", e => { e.preventDefault(); const label = g("slot-label").value.trim(); if (!label) return; teamState.schedule.push({ id: Date.now(), label, note: g("slot-note").value.trim(), who: teamLibDest(g("slot-member").value), proposal: null }); e.target.reset(); teamSave(); equipeRender(); });
         g("proposal-form").addEventListener("submit", e => { e.preventDefault(); const sl = teamState.schedule.find(x => x.id === Number(g("proposal-slot").value)), t = g("proposal-change").value.trim(); if (!sl || !t) return; sl.proposal = t; e.target.reset(); teamSave(); equipeRender(); });
     }
     equipeRender();
