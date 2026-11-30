@@ -1666,7 +1666,8 @@ async function loadClients() {
 function renderClients() {
     const container = document.getElementById('clients-list');
     if (!cachedClients.length) {
-        container.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem;'>Aucun client pour l'instant.</p>";
+        const ri = document.getElementById('row-import'), peutImporter = ri && ri.style.display !== "none";
+        container.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem;'>Aucun client pour l'instant.</p>" + (peutImporter ? "<button type='button' class='btn btn-gold' style='margin-top:8px' onclick='importSts()'>Importer mes clients et chantiers STS</button>" : "");
         return;
     }
     container.innerHTML = cachedClients.map(c => {
@@ -3468,7 +3469,7 @@ function setDevisFilter(k) { devisFilter = k; renderDevisList(); }
 
 /* ---------- Import des données historiques (compte propriétaire uniquement) ---------- */
 async function verifierImport() {
-    try { const r = await fetch(API_URL + "/api/v1/import/sts/disponible", { headers: authHeaders() }); if (r.ok) document.getElementById('row-import').style.display = (await r.json()).disponible ? "" : "none"; } catch (e) {}
+    try { const r = await fetch(API_URL + "/api/v1/import/sts/disponible", { headers: authHeaders() }); if (r.ok) { document.getElementById('row-import').style.display = (await r.json()).disponible ? "" : "none"; if (typeof renderClients === 'function' && document.getElementById('clients-list')) renderClients(); } } catch (e) {}
 }
 async function importSts() {
     const st = document.getElementById('import-status');
