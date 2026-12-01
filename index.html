@@ -1099,6 +1099,9 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 .al-item .qui{font-size:.76rem;color:#9FB4AE;margin-top:3px}
 .al-item .qui b{color:#6EE7B7;font-weight:600}.al-item .qui i{color:#fbbf24;font-style:normal}
 .al-ban{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;margin-bottom:10px;border-radius:16px;border:1px solid rgba(239,68,68,.55);background:rgba(239,68,68,.14);color:#fff;font-size:.88rem}
+.al-heure{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.al-heure select,.al-heure input{height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;padding:0 10px;font-family:inherit;font-size:.9rem;flex:none!important}
+.al-grid.h{grid-template-columns:repeat(5,1fr)!important;gap:6px}.al-grid.h .al-chip{min-height:42px!important;padding:0 2px!important;font-size:.82rem}
+.al-pers{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 6px;font-size:.88rem;color:#fff}.al-pers input{width:20px;height:20px;flex:none}
 .al-ban.brief{border-color:rgba(110,231,183,.5);background:rgba(110,231,183,.12)}
 .al-ban .tx{flex:1}.al-ban small{display:block;color:rgba(255,255,255,.7);margin-top:2px}
 .al-ban button{flex:none;min-height:40px;padding:0 12px;border-radius:12px;border:0;background:#fff;color:#111;font-weight:700;font-size:.8rem;font-family:inherit;cursor:pointer}
@@ -5124,17 +5127,26 @@ let alCtx = null, alMotif = "", alRecog = null;
 function alOpts(arr) { return arr.map(x => '<option value="' + tEsc(x.v) + '">' + tEsc(x.l) + '</option>').join(""); }
 function alRender(ctx) {
     alCtx = ctx; alMotif = "";
-    const sel = (ctx.dests ? '<label class="hint-line" style="margin:0">Destinataires</label><select id="al-dest">' + alOpts(ctx.dests) + '</select>' : '') +
+    const sel = (ctx.dests ? '<label class="hint-line" style="margin:0">Qui convoquer ?</label><select id="al-dest" onchange="alChoixAff()">' + alOpts(ctx.dests) + (ctx.dests.length > 2 ? '<option value="choix">👥 Choisir les personnes…</option>' : '') + '</select>' +
+            '<div id="al-choix" style="display:none"><div class="actions-row" style="margin:6px 0"><button type="button" class="chip-btn" onclick="alChoixTous(true)">Tous</button><button type="button" class="chip-btn" onclick="alChoixTous(false)">Aucun</button></div>' +
+            ctx.dests.filter(x => x.v.startsWith("membre:")).map(x => '<label class="al-pers"><input type="checkbox" value="' + tEsc(x.v.slice(7)) + '"> ' + tEsc(x.l) + '</label>').join("") + '</div>' : '') +
         (ctx.chantiers ? '<label class="hint-line" style="margin:0">Chantier concerné (facultatif)</label><select id="al-chantier"><option value="">Aucun chantier précis</option>' + alOpts(ctx.chantiers) + '</select>' : '<input type="text" id="al-chantier" placeholder="Chantier concerné (facultatif)" />');
     document.getElementById(ctx.cible).innerHTML = '<div class="team-card"><h3>Alertes &amp; Briefings</h3><div class="al-sel">' + sel + '</div>' +
-        (ctx.canBrief ? '<div class="hint-line" style="margin:0 0 6px">Convocation en 1 clic (direction)</div><div class="al-grid">' + AL_BRIEFS.map(b => '<button type="button" class="al-chip" data-brief="' + tEsc(b) + '">' + tEsc(b) + '</button>').join("") + '</div>' : '') +
+        (ctx.canBrief ? '<div class="hint-line" style="margin:0 0 6px">Convocation en 1 clic (direction)</div><div class="al-grid">' + AL_BRIEFS.map(b => '<button type="button" class="al-chip" data-brief="' + tEsc(b) + '">' + tEsc(b) + '</button>').join("") + '</div>' +
+            '<div class="hint-line" style="margin:8px 0 6px">Changer l\'heure en 1 clic <button type="button" class="chip-btn" id="al-jour-btn" data-jour="1" style="margin-left:6px">Aujourd\'hui</button></div><div class="al-grid h">' + ["06h00","06h30","07h00","07h30","08h00","08h30","12h00","16h00","16h30","17h00"].map(h => '<button type="button" class="al-chip" data-heure="' + h + '">' + h + '</button>').join("") + '</div>' +
+            '<div class="al-heure" style="margin-top:8px"><input type="time" id="al-h-time" value="07:45"><button type="button" class="al-chip" data-brief-custom="1">Autre heure → Convoquer</button></div>' : '') +
         '<button type="button" class="al-urgent" data-urgent="1">🚨 Alerte Urgente</button>' +
         '<div class="al-form" id="al-form"><div class="al-grid">' + AL_MOTIFS.map(m => '<button type="button" class="al-chip rouge" data-motif="' + m[0] + '">' + m[1] + '</button>').join("") + '</div>' +
         '<textarea id="al-texte" placeholder="Précisez en quelques mots (facultatif si un motif est choisi)"></textarea>' +
         '<div class="actions-row"><button type="button" class="chip-btn" id="al-mic" data-dicter="1">🎤 Dicter</button><button type="button" class="btn-primary" data-envoyer-alerte="1" style="background:#ef4444;color:#fff">Envoyer l\'alerte</button></div></div>' +
         '<div id="al-partage"></div></div>';
 }
-function alDest() { const d = document.getElementById('al-dest'); return d ? d.value : "tous"; }
+let alDemain = false;
+function alCheckDest() { const d = document.getElementById('al-dest'); if (d && d.value === "choix" && !alChoisis().length) { toast("Cochez au moins une personne à convoquer."); return false; } return true; }
+function alChoixAff() { const d = document.getElementById('al-dest'), c = document.getElementById('al-choix'); if (c) c.style.display = d && d.value === "choix" ? "block" : "none"; }
+function alChoixTous(v) { document.querySelectorAll('#al-choix input').forEach(i => i.checked = v); }
+function alChoisis() { return Array.from(document.querySelectorAll('#al-choix input:checked')).map(i => i.value); }
+function alDest() { const d = document.getElementById('al-dest'); if (d && d.value === "choix") return "membres:" + alChoisis().join(","); return d ? d.value : "tous"; }
 function alChantier() { const c = document.getElementById('al-chantier'); return c ? c.value.trim() : ""; }
 function alPartage(texte, urgent) {
     const d = document.getElementById('al-dest'), opt = d && d.selectedOptions[0], tel = opt && opt.dataset.tel ? eqTelIntl(opt.dataset.tel) : "";
@@ -5143,7 +5155,7 @@ function alPartage(texte, urgent) {
 }
 async function alEnvoyer(kind, texte, motif) {
     const payload = { kind, texte, motif: motif || null, chantier: alChantier() || null };
-    if (alCtx.dests) payload.dest = alDest();
+    if (alCtx.dests) { if (alDest() === "membres:") { toast("Cochez au moins une personne à convoquer."); return; } payload.dest = alDest(); }
     try {
         const r = await alCtx.send(payload);
         toast((kind === "alerte" ? "Alerte" : "Convocation") + " envoyée à " + r.nb + " personne" + (r.nb > 1 ? "s" : ""));
@@ -5154,8 +5166,16 @@ async function alEnvoyer(kind, texte, motif) {
 }
 document.addEventListener('click', e => {
     if (!alCtx) return;
-    const t = e.target.closest('[data-brief],[data-urgent],[data-motif],[data-envoyer-alerte],[data-dicter]'); if (!t) return;
-    if (t.dataset.brief) { const d = document.getElementById('al-dest'), lib = d ? d.selectedOptions[0].textContent : "l'équipe"; if (confirm("Envoyer « " + t.dataset.brief + " » à " + lib + " ?")) alEnvoyer("briefing", t.dataset.brief); }
+    const t = e.target.closest('[data-heure],[data-jour],[data-brief-custom],[data-brief],[data-urgent],[data-motif],[data-envoyer-alerte],[data-dicter]'); if (!t) return;
+    if (t.dataset.jour) { alDemain = !alDemain; t.textContent = alDemain ? "Demain" : "Aujourd'hui"; return; }
+    if (t.dataset.heure !== undefined || t.dataset.briefCustom !== undefined) {
+        const h = t.dataset.heure !== undefined ? t.dataset.heure : (document.getElementById('al-h-time').value || "").replace(":", "h"); if (!h) { toast("Choisissez une heure."); return; }
+        const txt = (parseInt(h, 10) >= 12 ? "Débriefing Soir" : "Briefing Matin") + " — " + (alDemain ? "demain " : "") + h;
+        if (!alCheckDest()) return;
+        const d = document.getElementById('al-dest'), lib = d && d.value === "choix" ? alChoisis().length + " personne(s) choisie(s)" : d ? d.selectedOptions[0].textContent : "l'équipe";
+        if (confirm("Envoyer « " + txt + " » à " + lib + " ?")) alEnvoyer("briefing", txt);
+    }
+    else if (t.dataset.brief) { const d = document.getElementById('al-dest'), lib = d && d.value === "choix" ? alChoisis().length + " personne(s) choisie(s)" : d ? d.selectedOptions[0].textContent : "l'équipe"; if (d && d.value === "choix" && !alChoisis().length) { toast("Cochez au moins une personne à convoquer."); return; } if (confirm("Envoyer « " + t.dataset.brief + " » à " + lib + " ?")) alEnvoyer("briefing", t.dataset.brief); }
     else if (t.dataset.urgent) document.getElementById('al-form').classList.toggle('open');
     else if (t.dataset.motif) { alMotif = alMotif === t.dataset.motif ? "" : t.dataset.motif; document.querySelectorAll('[data-motif]').forEach(b => b.classList.toggle('on', b.dataset.motif === alMotif)); }
     else if (t.dataset.envoyerAlerte) { const tx = document.getElementById('al-texte').value.trim(); if (!alMotif && !tx) { toast("Choisissez un motif ou décrivez l'urgence."); return; } alEnvoyer("alerte", tx, alMotif); }
