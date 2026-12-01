@@ -1555,7 +1555,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
         <div class="card menu-list">
             <div class="row-item" onclick="showView('articles')"><div class="row-main"><div class="row-title">Articles &amp; unités de vente</div><div class="row-sub">Prix de vente, prix de revient, TVA</div></div><span class="st st-SIGNE">Ouvrir</span></div>
             <div class="row-item" onclick="showView('equipe')"><div class="row-main"><div class="row-title">Équipe / Messages <i class="pm" data-pm></i></div><div class="row-sub">Employés, messages directs, planning</div></div><span class="st st-SIGNE">Ouvrir</span></div>
-            <a class="row-item" href="Fiche_Contact_STS.pdf" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="row-main"><div class="row-title">Fiche contact (à imprimer)</div><div class="row-sub">Modèle vierge STS Construction, A4</div></div><span class="st st-SIGNE">Ouvrir</span></a>
+            <a class="row-item" href="Fiche_Contact_STS.pdf" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="row-main"><div class="row-title">Fiche contact (à imprimer)</div><div class="row-sub">Modèle vierge A4 · la fiche préremplie est dans chaque fiche client</div></div><span class="st st-SIGNE">Ouvrir</span></a>
             <div class="row-item" onclick="soon('Rapports (ventes, TVA, bénéfice)')"><div class="row-main"><div class="row-title">Rapports</div><div class="row-sub">Ventes, paiements, TVA, bénéfice par article</div></div><span class="st st-BROUILLON">Bientôt</span></div>
             <div class="row-item" id="row-admin" style="display:none" onclick="showView('admin')"><div class="row-main"><div class="row-title">Cockpit By Assawin</div><div class="row-sub">Santé, erreurs, comptes, options et annonces</div></div><span class="st st-FACTURE">Admin</span></div>
             <div class="row-item" id="row-drone" style="display:none" onclick="soon('Scan Drone / LiDAR (bêta)')"><div class="row-main"><div class="row-title">Scan Drone / LiDAR</div><div class="row-sub">Relevé de mesures — en préparation</div></div><span class="st st-ENVOYE">Bêta</span></div>
@@ -2080,8 +2080,64 @@ async function openClientModal(id) {
             '<div class="result-line total"><span>CA total HT</span><span>' + formatMoney(d.ca_total) + '</span></div>' +
             '<div class="lot-titre" style="margin-top:14px">Devis du client (par n°)</div>' +
             ((d.devis || []).length ? d.devis.map(x => '<div class="row-item" onclick="closeClientModal();showView(\'devis\');chargerDevisPourModification(\'' + x.id_devis + '\')"><div class="row-main"><div class="row-title">' + esc(x.numero_devis || 'Sans n°') + ' · ' + esc(x.reference || '') + '</div><div class="row-sub">' + esc(x.projet || '') + ' · ' + esc(x.statut || '') + '</div></div><div class="row-amount">' + eur(x.total_ttc) + '</div></div>').join('') : '<p>Aucun devis.</p>') +
-            ((d.nombre_projets || 0) > 0 ? '<button class="btn" style="margin-top:10px" onclick="nouveauDevisPourClient(\'' + id + '\')">+ Nouveau devis pour ce client</button>' : '<p style="opacity:.7">Crée d\'abord un projet pour ce client.</p>');
+            ((d.nombre_projets || 0) > 0 ? '<button class="btn" style="margin-top:10px" onclick="nouveauDevisPourClient(\'' + id + '\')">+ Nouveau devis pour ce client</button>' : '<p style="opacity:.7">Crée d\'abord un projet pour ce client.</p>') +
+            '<button class="btn btn-secondary" style="margin-top:8px" onclick="ficheContactClient(\'' + id + '\')">Imprimer la fiche contact</button>';
     } catch (err) { el.innerHTML = "Erreur réseau."; }
+}
+
+/* ---------- Fiche contact imprimable, préremplie depuis la fiche client, pied de page = société active ---------- */
+function ficheContactHtml(c, soc) {
+    const E = x => String(x == null ? "" : x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+    const adr = c.adresse || "", m = adr.match(/^(.*?)[,\s]*\b(\d{5})\s+(.+)$/), rue = m ? m[1] : adr, cp = m ? m[2] : "", ville = m ? m[3] : "";
+    const V = (l, v, f) => '<div class="field" style="flex:' + (f || 1) + '"><label>' + l + ' :</label><div class="line"><b class="h">' + E(v || "") + '</b></div></div>';
+    const R = (...a) => '<div class="field-row">' + a.join("") + '</div>';
+    const cb = t => '<span class="check-label"><span class="checkbox"></span> ' + t + '</span>';
+    const yn = (t, a, b) => '<div class="inline-checks"><span class="lbl">' + t + ' :</span>' + cb(a || "OUI") + cb(b || "NON") + '</div>';
+    const S = (t, body) => '<fieldset class="section"><legend>' + t + '</legend>' + body + '</fieldset>';
+    const grid = (arr, cols) => '<div class="works-grid" style="grid-template-columns:' + (cols || "1fr 1fr") + '">' + arr.map(t => '<div class="work-item">' + cb(t) + '</div>').join("") + '</div>';
+    const num = c.numero_client || ("CLI-" + new Date().getFullYear() + "-___"), nom = (c.nom || "").toUpperCase();
+    const taille = nom.length <= 13 ? 34 : nom.length <= 18 ? 28 : 22;
+    const left = S("Coordonnées", R(V("CIVILITÉ", "")) + R(V("NOM", c.nom), V("PRÉNOM", "")) + R(V("ADRESSE ACTUELLE (DOMICILE)", rue)) + R(V("C.P.", cp, .75), V("VILLE", ville, 1.25)) +
+            R(V("DIGICODE", ""), V("ÉTAGE", ""), V("PORTE", "")) + '<hr class="divider">' + R(V("TÉL. PORTABLE", c.telephone)) + R(V("TÉL. FIXE", "")) + R(V("EMAIL", c.email))) +
+        S("Chantier", yn("ADRESSE IDENTIQUE AU DOMICILE") + R(V("ADRESSE DU CHANTIER", "")) + R(V("C.P.", "", .75), V("VILLE", "", 1.25)) + R(V("ACCÈS / ÉTAGE", "")) + R(V("SURFACE (m²)", "")) + R(V("NOM DU CONTACT SUR PLACE", "")) + R(V("N° DE TÉLÉPHONE DU CONTACT", ""))) +
+        S("Menuiseries – voir détails", grid(["Fenêtres", "Portes", "Boiserie", "Escalier", "Parquet", "Garde-corps", "Porte de garage", "Portail", "Clôture"], "1fr 1fr 1.5fr") + '<div class="sub-title">NATURE DES TRAVAUX :</div>' + grid(["Réfection", "Rénovation", "Dépose totale"], "1fr 1fr 1.2fr") + '<div style="margin-top:2.4mm">' + R(V("DÉTAILS", "")) + '</div>') +
+        S("Rendez-vous", R(V("DATE", ""), V("HEURE", "")) + yn("À CONFIRMER") + yn("COUPLE PRÉSENT"));
+    const right = S("Préqualification", ["LOCATAIRE", "PROPRIÉTAIRE", "APPARTEMENT", "MAISON INDIV.", "ANCIEN CLIENT"].map(t => '<div class="prequal-row"><span>' + t + ' :</span><span class="checkbox"></span></div>').join("") +
+            yn("NIVEAU", "Plain-pied", "Étage") + yn("COPROPRIÉTÉ") + yn("LOGEMENT > 2 ANS (TVA 10 %)") + R(V("DATE DE DÉBUT DES TRAVAUX", "")) + R(V("DATE DE FIN DE CHANTIER", "")) + R(V("DATE DE LA RÉCEPTION", ""))) +
+        S("Intérêt principal<br>Travaux envisagés", grid(["Démolition", "Terrassement/VRD", "Maçonnerie/Gros œuvre", "Extension", "Isolation/Plâtrerie", "Isolation acoustique", "Plomberie", "Électricité/VMC", "Chauffage/Clim", "Sols (carrelage, parquet…)", "Chape / ragréage", "Murs et plafonds", "Menuiseries", "Escalier", "Peinture", "Façade", "Toiture/Charpente", "Terrasse/Carport", "Véranda"]) + '<div class="sub-title">PROBLÈMES À RÉSOUDRE :</div>' + grid(["THERMIQUE", "PHONIQUE", "SÉCURITÉ", "VÉTUSTÉ"])) +
+        S("Informations complémentaires", R(V("AUTRES TRAVAUX / PROBLÈMES", "")) + '<div class="sub-title" style="margin-top:0">DOCUMENTS REÇUS :</div>' + grid(["Photos", "Plans / croquis", "Relevé de cotes", "Permis / DP", "Étude BET", "Devis tiers"], "1fr 1fr 1fr") + R(V("AUTRES DOCUMENTS", "")) + R(V("SOURCE / APPORTEUR", "")));
+    const forme = soc.forme_juridique ? soc.forme_juridique + " " : "";
+    const ligne = [(forme + (soc.nom || "")).toUpperCase(), soc.adresse, soc.telephone || soc.mobile, soc.email].filter(Boolean).map(E).join(" • ");
+    const legal = [soc.siret ? "SIRET " + E(soc.siret) : "", soc.code_ape ? "APE " + E(soc.code_ape) : ""].filter(Boolean).join(" – ");
+    return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Fiche contact ' + E(c.nom) + '</title><style>' +
+        '@page{size:210mm 297mm;margin:0}*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:Carlito,Calibri,"Segoe UI",Arial,sans-serif}' +
+        'body{width:210mm;height:297mm;padding:6mm 12mm 0;color:#262626;font-size:8.8pt;line-height:1.3;position:relative;overflow:hidden;background:#fff}' +
+        '.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:2.4mm}.header img{height:13mm;max-width:60mm;object-fit:contain}.header .nm{font-size:16pt;font-weight:800;color:#b3202a}' +
+        '.nom-geant{text-align:right;min-width:0}.nom-geant small{display:block;font-size:9pt;font-weight:700;letter-spacing:2px;color:#555}.nom-geant b{display:block;color:#b3202a;text-transform:uppercase;font-weight:800;line-height:1;letter-spacing:1px;white-space:nowrap}' +
+        '.ident{display:flex;gap:4mm;margin-bottom:2.6mm;border:1.4px solid #b3202a;border-radius:3mm;overflow:hidden}.ident small{display:block;font-size:7pt;font-weight:700;letter-spacing:.6px;color:#b3202a}' +
+        '.id-num{width:64mm;padding:1.6mm 4mm;background:#f6e9ea}.id-num b{font-size:17pt;letter-spacing:.5px;white-space:nowrap}.id-cli{flex:1;padding:1.6mm 4mm 1.6mm 0;min-width:0}.id-cli b{display:block;font-size:16pt;text-transform:uppercase;line-height:1.15;min-height:7mm;border-bottom:.8px solid #8a8a8a}.id-cli span{display:block;margin-top:.8mm;font-size:11pt;font-weight:700}' +
+        '.main-grid{display:flex;gap:5mm}.col{width:50%;min-width:0;display:flex;flex-direction:column;gap:2mm}fieldset.section{border:1px solid #a8a8a8;border-radius:3.4mm;padding:1mm 3.6mm 2.4mm;min-width:0}' +
+        'fieldset.section legend{margin:0 auto;padding:0 3mm;color:#b3202a;font-weight:700;font-size:10pt;text-transform:uppercase;letter-spacing:.4px;text-align:center;line-height:1.15}' +
+        '.field-row{display:flex;align-items:flex-end;gap:2.4mm;margin-bottom:1.5mm;min-width:0}.field{display:flex;align-items:flex-end;flex:1;gap:1.4mm;min-width:0}.field label{font-size:8.2pt;font-weight:700;white-space:nowrap}' +
+        '.line{flex:1;position:relative;border-bottom:.8px solid #737373;height:5.4mm;min-width:7mm}.h{font-family:"Segoe Script","Bradley Hand",cursive;font-weight:700;color:#0b1f66;white-space:nowrap}.line .h{position:absolute;left:1mm;bottom:.4mm;font-size:10pt}' +
+        '.divider{border:0;border-top:1px solid #d4d4d4;margin:1mm 0}.checkbox{display:inline-block;width:3.4mm;height:3.4mm;border:1.1px solid #404040;border-radius:.6mm;vertical-align:middle;background:#fff}' +
+        '.inline-checks{display:flex;align-items:center;gap:4mm;margin-bottom:2mm;font-size:8.2pt;font-weight:700;flex-wrap:wrap}.check-label{display:inline-flex;align-items:center;gap:1.4mm;font-weight:500;font-size:8pt;white-space:nowrap}' +
+        '.prequal-row{display:flex;justify-content:space-between;align-items:center;width:70%;margin-bottom:.9mm;font-size:8.2pt;font-weight:700}.works-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9mm 2mm}.work-item{font-size:8.4pt}.sub-title{font-size:7.8pt;font-weight:700;margin:2.2mm 0 1.4mm}' +
+        '.obs-section{margin-top:2mm}.oline{border-bottom:.8px solid #8a8a8a;height:3mm;margin-top:4.4mm}' +
+        '.footer{position:absolute;left:12mm;right:12mm;bottom:7mm;text-align:center;font-size:8pt;font-weight:700;border-top:1px solid #d4d4d4;padding-top:2mm}.footer small{display:block;font-size:6.4pt;font-weight:400;color:#555;margin-top:.6mm;line-height:1.35}' +
+        '@media screen{body{margin:0 auto}}</style></head><body>' +
+        '<div class="header">' + (soc.logo_data ? '<img src="' + E(soc.logo_data) + '" alt="">' : '<div class="nm">' + E((forme + (soc.nom || "")).trim()) + '</div>') +
+        '<div class="nom-geant"><small>FICHE CONTACT</small><b style="font-size:' + taille + 'pt">' + E(nom) + '</b></div></div>' +
+        '<div class="ident"><div class="id-num"><small>N° D\'ATTRIBUTION / DOSSIER</small><b>' + E(num) + '</b></div><div class="id-cli"><small>CLIENT</small><b>' + E(c.nom) + '</b><span>' + (c.telephone ? "Tél. " + E(c.telephone) : "Tél. : ______________________") + '</span></div></div>' +
+        '<div class="main-grid"><div class="col">' + left + '</div><div class="col">' + right + '</div></div>' +
+        '<fieldset class="section obs-section"><legend>Observations complémentaires</legend><div class="oline"></div><div class="oline"></div></fieldset>' +
+        '<div class="footer">' + ligne + '<small>' + legal + (legal ? ". " : "") + 'Les informations recueillies servent uniquement à l\'établissement du devis et au suivi du chantier ; droit d\'accès, de rectification et de suppression : ' + E(soc.email || "") + '.</small></div>' +
+        '<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>';
+}
+function ficheContactClient(id) {
+    const c = cachedClients.find(x => x.id === id); if (!c) return;
+    const w = window.open(URL.createObjectURL(new Blob([ficheContactHtml(c, company || {})], { type: "text/html" })), "_blank");
+    if (!w) toast("Autorisez l'ouverture de fenêtres pour imprimer la fiche.");
 }
 function closeClientModal() {
     document.getElementById('client-modal').classList.remove('open');
