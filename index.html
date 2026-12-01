@@ -1063,16 +1063,6 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 .company-card .preview{flex-wrap:wrap;row-gap:8px}
 .company-card .preview b{flex:1 1 160px;min-width:0;overflow-wrap:normal;word-break:normal;hyphens:none;font-size:1.02rem;line-height:1.25}
 .company-card img.pv{max-width:150px}
-/* Carte Lunettes Connectées (pleine largeur, verre dépoli) */
-.ar-glasses-btn,.ar-glasses-btn.etat-actif,.ar-glasses-btn.etat-repos,.ar-glasses-btn.etat-veille{background-image:none;aspect-ratio:auto;width:100%;grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:26px;text-align:left;color:#EAF0F4;border:1px solid rgba(255,255,255,.16);background-color:rgba(255,255,255,.06);background-image:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 14px 34px rgba(0,0,0,.30);font-family:inherit}
-.ar-glasses-btn .arg-ico{flex:none;width:46px;height:46px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:rgba(110,231,183,.10);border:1px solid rgba(110,231,183,.22)}
-.ar-glasses-btn .arg-ico svg{width:28px;height:28px;fill:none;stroke:#6EE7B7;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.ar-glasses-btn .arg-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.ar-glasses-btn .arg-txt b{text-wrap:balance;font-size:.95rem;font-weight:650;line-height:1.2;letter-spacing:-.01em}
-.ar-glasses-btn .arg-txt small{text-wrap:balance;font-size:.76rem;color:#9FB4AE;line-height:1.3}
-.ar-glasses-btn .arg-chev{flex:none;font-size:1.9rem;line-height:1;color:#8FA9A2;margin-top:-3px}
-.ar-glasses-btn.etat-actif{border-color:rgba(110,231,183,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 3px rgba(110,231,183,.15),0 14px 34px rgba(0,0,0,.30)}
-.ar-glasses-btn.etat-veille{opacity:.75}
 /* Partage de l'app (QR code) */
 #qr-overlay{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,12,10,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #qr-overlay.open{display:flex}
@@ -1174,7 +1164,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
             <button class="hm-act" id="tile-vocal" onclick="voiceDevis()"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Devis Vocal</button>
             <button class="hm-act" onclick="scanFacture()"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>Scan Facture</button>
             <button class="hm-act" onclick="ouvrirCreationRapide()"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>Nouveau Projet</button>
-            <button type="button" class="ar-glasses-btn etat-repos" style="touch-action:manipulation;-webkit-touch-callout:none;user-select:none" id="btn-quick-lunettes-ar" aria-label="Lunettes Connectées, Mode Mains Libres" onclick="ouvrirModeLunettesAR()"><span class="arg-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 12h26"/><rect x="3.5" y="12" width="10" height="8" rx="3.5"/><rect x="18.5" y="12" width="10" height="8" rx="3.5"/><path d="M13.5 15h5M3.5 13 2 10M28.5 13 30 10"/></svg></span><span class="arg-txt"><b>Lunettes Connectées&nbsp;· Mode Mains Libres</b><small>Dictée vocale &amp; affichage HUD grand contraste</small></span><span class="arg-chev" aria-hidden="true">&rsaquo;</span></button>
+            <button type="button" class="ar-glasses-btn etat-repos" style="touch-action:manipulation;-webkit-touch-callout:none;user-select:none" id="btn-quick-lunettes-ar" aria-label="Lunettes AR" onclick="ouvrirModeLunettesAR()"></button>
         </div>
 
         <div class="hm-mic" id="mic-banner" style="display:none">
