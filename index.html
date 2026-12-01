@@ -1101,6 +1101,17 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
     <div class="team-card"><h3>Écrire au responsable</h3>
         <form id="ouv-form" class="dm-form"><input type="text" id="ouv-texte" placeholder="Votre message…" required /><button type="submit" class="btn-primary">Envoyer</button></form>
         <div id="ouv-envoyes" class="hint-line" style="margin-top:6px"></div></div>
+    <div class="team-card" id="ouv-acces"><h3>Mon accès</h3>
+        <div id="ouv-acces-ok" class="hint-line" style="display:none"></div>
+        <form id="ouv-acces-form" class="dm-form" style="flex-direction:column;align-items:stretch;gap:8px" onsubmit="ouvCreerAcces(event)">
+            <div class="hint-line">Facultatif : choisissez un e-mail et un mot de passe pour vous reconnecter sans votre lien. Aucune société à créer, vous restez rattaché à la vôtre.</div>
+            <input type="text" id="ouv-nom" placeholder="Prénom Nom" autocomplete="name" />
+            <input type="email" id="ouv-email" placeholder="E-mail" autocomplete="email" />
+            <input type="password" id="ouv-mdp" placeholder="Mot de passe (8 caractères min.)" autocomplete="new-password" />
+            <button type="submit" class="btn-primary">Créer mon accès</button>
+            <div id="ouv-acces-st" class="hint-line" style="color:#ff8a8a"></div>
+        </form></div>
+    <div style="text-align:center;margin-top:14px"><a class="link" onclick="ouvQuitter()" style="font-size:.8rem;cursor:pointer">Quitter ce profil (je suis la direction)</a></div>
 </section>
 <div class="container">
 
@@ -1137,6 +1148,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 <div class="input-group"><span class="input-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><div class="input-content"><label for="reg-password">Mot de passe</label><input type="password" id="reg-password" placeholder="••••••••••" autocomplete="new-password" /></div><button type="button" class="pw-eye" onclick="togglePw('reg-password',this)" aria-label="Afficher le mot de passe"><svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-shut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 9.9a3 3 0 1 0 4.2 4.2"/><path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.3 3.2"/><path d="M6.6 6.6A16.6 16.6 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M2 2l20 20"/></svg></button></div>
 <div class="input-group"><span class="input-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></svg></span><div class="input-content"><label for="reg-entreprise">Entreprise (optionnel)</label><input type="text" id="reg-entreprise" placeholder="Entreprise (optionnel)" /></div></div>
         <button class="btn btn-gold" onclick="register()">Créer mon compte</button>
+        <div class="hint-line" style="text-align:center;margin-top:8px">Vous êtes salarié ou collègue ? N'utilisez pas ce formulaire : ouvrez le lien d'invitation envoyé par votre direction.</div>
         <div id="auth-status"></div>
     </div>
     <div style="text-align:center; color:var(--text-muted); font-size:0.85rem; display:none;" id="to-login">
@@ -1748,6 +1760,7 @@ async function login() {
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) { statusDiv.textContent = "Erreur : " + msgErreur(data, "Email ou mot de passe incorrect.", res.status); return; }
+        if (data.ouvrier_token) { statusDiv.textContent = ""; ouvDemarrer(data.ouvrier_token); return; }   /* salarié rattaché : aucune société à configurer */
         apresConnexion(data.access_token, true);
     } catch (err) { statusDiv.textContent = msgReseau(err); }
 }
@@ -3308,8 +3321,10 @@ function equipeInit() {
 
 /* ---------- Mode ouvrier : lien personnel ?o=JETON (aucun compte, aucun mot de passe) ---------- */
 let ouvJeton = null, ouvTimer = null;
+const OUV_CLE = "assawin_ouvrier";
 function ouvDemarrer(jeton) {
-    ouvJeton = jeton;
+    if (ouvTimer) return;
+    ouvJeton = jeton; bioSet(OUV_CLE, jeton);   /* le lien survit à l'installation de l'appli */
     document.querySelectorAll(".container, #nav-bottom").forEach(el => el.style.display = "none");
     document.getElementById("ouvrier-app").style.display = "block";
     document.getElementById("ouv-form").addEventListener("submit", async e => {
@@ -3325,6 +3340,9 @@ async function ouvCharger() {
         const d = await eqApi("/ouvrier/moi", "GET", null, ouvJeton);
         $("ouv-erreur").style.display = "none";
         $("ouv-bonjour").textContent = "Bonjour " + d.membre.nom;
+        $("ouv-nom").value = $("ouv-nom").value || d.membre.nom;
+        $("ouv-acces-form").style.display = d.membre.a_un_acces ? "none" : "";
+        $("ouv-acces-ok").style.display = d.membre.a_un_acces ? "" : "none"; $("ouv-acces-ok").textContent = "Accès actif : " + (d.membre.email || "");
         $("ouv-sous").textContent = [d.entreprise, d.membre.role, d.membre.corps].filter(Boolean).join(" · ");
         $("ouv-messages").innerHTML = d.messages.length ? d.messages.map(m => '<div class="dm-item"><div class="item-top"><strong>' + tEsc(fmt(m.created_at)) + '</strong><span class="status-badge ' + (m.fait ? "done" : "") + '">' + (m.fait ? "Fait" : m.lu ? "Lu" : "Nouveau") + '</span></div><div>' + tEsc(m.texte) + '</div><div class="actions-row">' + (m.lu ? "" : '<button type="button" class="chip-btn" onclick="ouvAct(\'' + m.id + '\',\'lu\')">Marquer lu</button>') + '<button type="button" class="' + (m.fait ? "chip-btn" : "btn-primary") + '" onclick="ouvAct(\'' + m.id + '\',\'fait\')">' + (m.fait ? "Annuler « Fait »" : "C\'est fait") + '</button></div></div>').join("") : '<div class="vide">Aucun message.</div>';
         $("ouv-planning").innerHTML = d.creneaux.length ? d.creneaux.map(c => '<div class="schedule-item"><div class="item-top"><strong>' + tEsc(c.label) + '</strong>' + (c.proposition ? '<span class="status-badge">Proposition envoyée</span>' : '') + '</div>' + (c.note ? '<div>' + tEsc(c.note) + '</div>' : '') + (c.proposition ? '<small>Votre proposition : ' + tEsc(c.proposition) + '</small>' : '') + '<div class="actions-row"><input type="text" id="prop-' + c.id + '" placeholder="Proposer un autre horaire…" style="flex:1" /><button type="button" class="chip-btn" onclick="ouvPropose(\'' + c.id + '\')">Proposer</button></div></div>').join("") : '<div class="vide">Aucun créneau pour le moment.</div>';
@@ -3335,7 +3353,21 @@ async function ouvCharger() {
 }
 async function ouvAct(id, a) { try { await eqApi("/ouvrier/messages/" + id + "/" + a, "POST", null, ouvJeton); ouvCharger(); } catch (e) { toast(e.message); } }
 async function ouvPropose(id) { const t = document.getElementById("prop-" + id).value.trim(); if (!t) return; try { await eqApi("/ouvrier/creneaux/" + id + "/proposition", "POST", { texte: t }, ouvJeton); toast("Proposition envoyée"); ouvCharger(); } catch (e) { toast(e.message); } }
-(function () { try { const o = new URLSearchParams(location.search).get("o"); if (o) ouvDemarrer(o); } catch (e) {} })();
+(function () { try { const o = new URLSearchParams(location.search).get("o") || bioGet(OUV_CLE); if (o) ouvDemarrer(o); } catch (e) {} })();
+function ouvQuitter() {
+    if (!confirm("Quitter ce profil salarié sur cet appareil ? Vous pourrez le rouvrir avec votre lien d'invitation.")) return;
+    try { localStorage.removeItem(OUV_CLE); } catch (e) {}
+    location.href = location.pathname;
+}
+async function ouvCreerAcces(e) {
+    e.preventDefault();
+    const g = id => document.getElementById(id).value.trim(), st = document.getElementById("ouv-acces-st");
+    const nom = g("ouv-nom"), email = g("ouv-email"), password = document.getElementById("ouv-mdp").value;
+    if (!email || password.length < 8) { st.textContent = "E-mail et mot de passe (8 caractères minimum) obligatoires."; return; }
+    st.textContent = "Création de l'accès…";
+    try { await eqApi("/ouvrier/compte", "POST", { email, password, nom: nom || null }, ouvJeton); st.textContent = ""; toast("Accès créé"); ouvCharger(); }
+    catch (er) { st.textContent = er.message; }
+}
 
 /* Appui sur une ligne sans prix : ouvre directement le champ prix (pavé numérique) */
 document.addEventListener('click', e => {
