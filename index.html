@@ -736,6 +736,10 @@ input[type=range] { accent-color: #FFB547; background: transparent !important; b
 .tuiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
 .tuile { background: rgba(255,255,255,.07); border: 1px solid var(--edge); border-radius: 16px; padding: 12px 6px; text-align: center; box-shadow: inset 0 1px 1px rgba(255,255,255,.12); }
 .tuile b { display: block; font-size: 1.3rem; color: #fff; font-variant-numeric: tabular-nums; } .tuile span { font-size: .62rem; letter-spacing: .05em; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+.tuile.clic { position: relative; cursor: pointer; transition: transform .12s, background .12s; -webkit-tap-highlight-color: transparent; }
+.tuile.clic:active { transform: scale(.95); background: rgba(255,255,255,.16); }
+.tuile.clic::after { content: "\203A"; position: absolute; right: 7px; top: 5px; font-size: .95rem; line-height: 1; color: var(--text-muted); opacity: .55; }
+.liste-ligne { padding: 10px 0; border-top: 1px solid rgba(255,255,255,.08); } .liste-ligne.clic { cursor: pointer; }
 .tuile.alerte { border-color: rgba(255,90,80,.7); box-shadow: 0 0 18px rgba(255,70,60,.3); } .tuile.alerte b { color: #FF9A92; }
 .err { padding: 12px 14px; margin-bottom: 8px; } .err.resolue { opacity: .6; }
 .err-t { display: flex; justify-content: space-between; align-items: center; } .err-d { color: var(--text-muted); font-size: .72rem; }
@@ -2847,7 +2851,7 @@ function afficherAnnonce(a) {
 function fermerAnnonce(id) { try { localStorage.setItem('assawin_annonce_vue', id); } catch (e) {} document.getElementById('annonce').style.display = "none"; }
 
 /* ================= Cockpit By Assawin ================= */
-let adminOnglet = 'sante', adminTimer = null, adminFiltre = 'ouvertes';
+let adminOnglet = 'sante', adminTimer = null, adminFiltre = 'ouvertes', adminComptesFiltre = 'tous';
 async function verifierAdmin() {
     try { const r = await fetch(API_URL + "/api/v1/admin/acces", { headers: authHeaders() }); document.getElementById('row-admin').style.display = r.ok ? "" : "none"; } catch (e) {}
 }
@@ -2891,21 +2895,24 @@ async function rendreSante() {
     }
     const ms = Math.round(performance.now() - t0), s = d.serveur, b = d.base, st = d.stats;
     const pastille = (ok, txt) => '<span class="pastille ' + (ok ? 'ok' : 'ko') + '">' + txt + '</span>';
-    const tuile = (v, l) => '<div class="tuile"><b>' + v + '</b><span>' + l + '</span></div>';
+    const tuile = (v, l, act, cls) => '<div class="tuile clic ' + (cls || '') + '" onclick="' + act + '"><b>' + v + '</b><span>' + l + '</span></div>';
     document.getElementById('admin-body').innerHTML = (conn ? carteConnectes(conn) : "") +
         '<div class="glass sante-bloc"><div class="sante-l"><span>Serveur (Render)</span>' + pastille(s.en_ligne, s.en_ligne ? "En ligne" : "Hors ligne") + '</div>' +
         '<div class="hint-line">Réponse en ' + ms + ' ms · démarré il y a ' + dureeFr(s.demarre_il_y_a_s) + ' · Python ' + esc(s.python) + '</div>' +
         '<div class="sante-l"><span>Base de données (' + (b.type === 'postgresql' ? 'Neon PostgreSQL' : esc(b.type)) + ')</span>' + pastille(b.connectee, b.connectee ? "Connectée" : "Erreur") + '</div>' +
         '<div class="hint-line">' + (b.connectee ? 'Latence ' + b.latence_ms + ' ms' + (b.taille_mo !== null ? ' · taille ' + b.taille_mo + ' Mo' : '') + (b.version ? ' · ' + esc(b.version) : '') : esc(b.erreur || "")) + '</div></div>' +
-        '<div class="tuiles">' + tuile(st.entreprises, "Entreprises") + tuile(st.utilisateurs, "Utilisateurs") + tuile(st.utilisateurs_actifs_7j, "Actifs 7 j") + tuile(st.utilisateurs_actifs_30j, "Actifs 30 j") +
-        tuile(st.devis_total, "Devis créés") + tuile(st.devis_30j, "Devis 30 j") + tuile(st.chantiers, "Chantiers") + tuile(st.clients, "Clients") + tuile(st.achats, "Achats") + tuile(st.comptes_suspendus, "Suspendus") +
-        '<div class="tuile ' + (st.erreurs_ouvertes ? 'alerte' : '') + '" onclick="adminFiltre=\'ouvertes\';adminTab(\'erreurs\')"><b>' + st.erreurs_ouvertes + '</b><span>Erreurs ouvertes</span></div>' + tuile(st.erreurs_24h, "Erreurs 24 h") + '</div>' +
+        '<div class="tuiles">' + tuile(st.entreprises, "Entreprises", "adminComptesFiltre='tous';adminTab('comptes')") + tuile(st.utilisateurs, "Utilisateurs", "ouvrirListeTuile('utilisateurs','tous','Utilisateurs')") +
+        tuile(st.utilisateurs_actifs_7j, "Actifs 7 j", "ouvrirListeTuile('utilisateurs','7j','Actifs sur 7 jours')") + tuile(st.utilisateurs_actifs_30j, "Actifs 30 j", "ouvrirListeTuile('utilisateurs','30j','Actifs sur 30 jours')") +
+        tuile(st.devis_total, "Devis créés", "ouvrirListeTuile('devis','tous','Devis créés')") + tuile(st.devis_30j, "Devis 30 j", "ouvrirListeTuile('devis','30j','Devis des 30 derniers jours')") +
+        tuile(st.chantiers, "Chantiers", "ouvrirListeTuile('chantiers','tous','Chantiers')") + tuile(st.clients, "Clients", "ouvrirListeTuile('clients','tous','Clients')") +
+        tuile(st.achats, "Achats", "ouvrirListeTuile('achats','tous','Factures fournisseurs')") + tuile(st.comptes_suspendus, "Suspendus", "adminComptesFiltre='suspendus';adminTab('comptes')") +
+        tuile(st.erreurs_ouvertes, "Erreurs ouvertes", "adminFiltre='ouvertes';adminTab('erreurs')", st.erreurs_ouvertes ? 'alerte' : '') + tuile(st.erreurs_24h, "Erreurs 24 h", "adminFiltre='24h';adminTab('erreurs')") + '</div>' +
         '<div class="hint-line" style="text-align:center">Actualisation automatique toutes les 20 s</div>';
 }
 async function rendreErreurs() {
-    const q = adminFiltre === 'ouvertes' ? "?ouvertes=true" : adminFiltre === 'toutes' ? "" : "?type=" + adminFiltre;
+    const q = adminFiltre === 'ouvertes' ? "?ouvertes=true" : adminFiltre === '24h' ? "?depuis_h=24" : adminFiltre === 'toutes' ? "" : "?type=" + adminFiltre;
     const d = await adminGet("/erreurs" + q);
-    const filtres = [["ouvertes", "Ouvertes"], ["toutes", "Toutes"], ["serveur", "Serveur"], ["pdf", "PDF"], ["voix", "Voix"], ["front", "Écran"]];
+    const filtres = [["ouvertes", "Ouvertes"], ["24h", "24 h"], ["toutes", "Toutes"], ["serveur", "Serveur"], ["pdf", "PDF"], ["voix", "Voix"], ["front", "Écran"]];
     window._erreurs = d.erreurs;
     document.getElementById('admin-body').innerHTML = '<div class="chips">' + filtres.map(([k, l]) => '<button class="chip' + (adminFiltre === k ? ' active' : '') + '" onclick="adminFiltre=\'' + k + '\';rendreErreursSafe()">' + l + '</button>').join("") + '</div>' +
         (d.erreurs.length ? d.erreurs.map((e, i) => '<div class="card err ' + (e.resolu ? 'resolue' : '') + '"><div class="err-t"><span class="st st-' + (e.type === 'serveur' ? 'RETARD' : e.type === 'pdf' ? 'ENVOYE' : e.type === 'voix' ? 'FACTURE' : 'BROUILLON') + '">' + esc(e.type) + '</span><span class="err-d">' + dateFr(e.date) + '</span></div>' +
@@ -2922,15 +2929,43 @@ function copierErreur(i) {
 }
 async function resoudreErreur(id, v) { try { await adminGet("/erreurs/" + id + "/resolu", { method: "POST", headers: authHeaders(), body: JSON.stringify({ resolu: v }) }); rendreErreursSafe(); } catch (e) { toast(e.message); } }
 async function purgerErreurs() { if (!confirm("Supprimer définitivement les erreurs marquées résolues ?")) return; try { const d = await adminGet("/erreurs", { method: "DELETE" }); toast(d.supprimees + " erreur(s) supprimée(s)"); rendreErreursSafe(); } catch (e) { toast(e.message); } }
+
+function fermerListeTuile() { const m = document.getElementById('liste-tuile'); if (m) m.remove(); }
+const _eur = n => (Number(n) || 0).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+async function ouvrirListeTuile(type, filtre, titre) {
+    fermerListeTuile();
+    const m = document.createElement('div'); m.id = 'liste-tuile';
+    m.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center';
+    m.onclick = e => { if (e.target === m) fermerListeTuile(); };
+    m.innerHTML = '<div class="glass" style="width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px"><div class="devis-header"><span class="devis-titre">' + esc(titre) + '</span><button class="mini-btn" onclick="fermerListeTuile()">Fermer</button></div><div id="liste-tuile-corps"><p style="color:var(--text-muted)">Chargement...</p></div></div>';
+    document.body.appendChild(m);
+    const corps = document.getElementById('liste-tuile-corps');
+    try {
+        const l = (await adminGet("/liste/" + type + "?filtre=" + filtre)).liste;
+        window._lt = l;
+        if (!l.length) { corps.innerHTML = '<p style="color:var(--text-muted)">Aucun élément.</p>'; return; }
+        const soc = x => x.societe ? ' · ' + esc(x.societe) : '';
+        const f = {
+            utilisateurs: x => '<div class="liste-ligne"><b>' + esc(x.nom || x.email || "—") + '</b>' + (x.suspendu ? ' <span class="st st-RETARD">Suspendu</span>' : '') + '<div class="row-sub">' + esc(x.email || "") + '</div><div class="row-sub">' + esc(x.societe || "Sans société") + ' · ' + esc(x.role) + ' · connexion ' + ilYa(x.derniere_activite) + '</div></div>',
+            devis: (x, i) => '<div class="liste-ligne' + (x.a_moi ? ' clic' : '') + '"' + (x.a_moi ? ' onclick="fermerListeTuile();voirDevisDetail(\'' + x.id + '\')"' : '') + '><div class="devis-header"><b>' + esc(x.numero || "Devis") + '</b><span class="st st-' + esc(x.statut) + '">' + esc(x.statut) + '</span></div><div class="row-sub">' + esc(x.client || "—") + soc(x) + '</div><div class="row-sub">' + _eur(x.total_ttc) + ' TTC' + (x.a_moi ? ' · toucher pour ouvrir' : ' · autre compte (lecture seule)') + '</div></div>',
+            chantiers: x => '<div class="liste-ligne' + (x.a_moi ? ' clic' : '') + '"' + (x.a_moi ? ' onclick="fermerListeTuile();showView(\'suivi\');ouvrirSuivi(\'' + x.id + '\')"' : '') + '><div class="devis-header"><b>' + esc(x.titre) + '</b><span class="st st-SIGNE">' + x.avancement + ' %</span></div><div class="row-sub">' + esc(x.client || "—") + soc(x) + '</div><div class="row-sub">Budget ' + _eur(x.budget_ht) + ' HT' + (x.a_moi ? ' · toucher pour ouvrir la fiche' : ' · autre compte (lecture seule)') + '</div></div>',
+            clients: x => { const n = eqTelIntl(x.telephone); return '<div class="liste-ligne"><b>' + esc(x.nom) + '</b><div class="row-sub">' + esc(x.telephone || "Pas de téléphone") + (x.ville ? ' · ' + esc(x.ville) : '') + soc(x) + ' · ' + x.projets + ' projet' + (x.projets > 1 ? 's' : '') + '</div>' + (n ? '<div class="row-actions"><a class="mini-btn" href="tel:' + n + '">Appeler</a><a class="mini-btn" target="_blank" rel="noopener" href="https://wa.me/' + n.replace('+', '') + '">WhatsApp</a></div>' : '') + '</div>'; },
+            achats: x => '<div class="liste-ligne"><div class="devis-header"><b>' + esc(x.fournisseur || "Fournisseur") + '</b><span>' + _eur(x.montant_ttc) + '</span></div><div class="row-sub">' + esc(x.numero) + (x.description ? ' · ' + esc(x.description) : '') + '</div><div class="row-sub">' + (x.date ? x.date.split("T")[0].split("-").reverse().join("/") : "") + soc(x) + (x.statut ? ' · ' + esc(x.statut) : '') + '</div></div>'
+        }[type];
+        corps.innerHTML = l.map(f).join("");
+    } catch (e) { corps.innerHTML = '<div class="alert-banner" style="display:flex"><span class="dot">!</span><span>' + esc(e.message) + '</span></div>'; }
+}
 async function rendreComptes() {
     const d = await adminGet("/societes");
+    if (adminComptesFiltre === 'suspendus') d.societes = d.societes.map(g => Object.assign({}, g, { comptes: g.comptes.filter(c => c.suspendu) })).filter(g => g.comptes.length);
+    const barre = '<div class="chips"><button class="chip' + (adminComptesFiltre === 'tous' ? ' active' : '') + '" onclick="adminComptesFiltre=\'tous\';rendreComptes()">Toutes</button><button class="chip' + (adminComptesFiltre === 'suspendus' ? ' active' : '') + '" onclick="adminComptesFiltre=\'suspendus\';rendreComptes()">Suspendus</button></div>';
     const compte = c => '<div class="compte' + (c.suspendu ? ' susp' : '') + '" style="padding:10px 0;border-top:1px solid rgba(255,255,255,.08)"><div class="devis-header"><span class="devis-titre" style="font-size:.92rem">' + esc(c.nom || c.email) + '</span>' +
         (c.proprietaire ? '<span class="st st-FACTURE">Propriétaire</span>' : c.suspendu ? '<span class="st st-RETARD">Suspendu</span>' : '<span class="st st-SIGNE">Actif</span>') + '</div>' +
         '<div class="row-sub">' + esc(c.email) + '</div>' +
         '<div class="row-sub">Inscrit le ' + dateFr(c.inscrit_le).split(" ")[0] + ' · actif ' + ilYa(c.derniere_activite) + ' · ' + c.devis + ' devis · ' + c.chantiers + ' chantiers · ' + c.clients + ' clients</div>' +
         '<div class="row-actions"><button class="mini-btn" onclick="apercuCompte(\'' + c.id + '\')">Assister</button>' +
         (c.proprietaire ? '' : c.suspendu ? '<button class="mini-btn" onclick="changerCompte(\'' + c.id + '\',\'reactiver\')">Réactiver</button>' : '<button class="mini-btn" style="color:var(--red)" onclick="changerCompte(\'' + c.id + '\',\'suspendre\')">Suspendre</button>') + '</div></div>';
-    document.getElementById('admin-body').innerHTML = d.societes.map(g => '<div class="card"><div class="devis-header"><span class="devis-titre">' + esc(g.nom) + '</span><span class="st st-SIGNE">' + g.comptes.length + ' compte' + (g.comptes.length > 1 ? 's' : '') + '</span></div>' +
+    document.getElementById('admin-body').innerHTML = barre + (d.societes.length ? '' : '<p style="color:var(--text-muted)">Aucun compte suspendu.</p>') + d.societes.map(g => '<div class="card"><div class="devis-header"><span class="devis-titre">' + esc(g.nom) + '</span><span class="st st-SIGNE">' + g.comptes.length + ' compte' + (g.comptes.length > 1 ? 's' : '') + '</span></div>' +
         '<div class="row-sub">' + g.salaries + ' salarié' + (g.salaries > 1 ? 's' : '') + (g.salaries_en_ligne ? ' (' + g.salaries_en_ligne + ' en ligne)' : '') + ' · ' + g.devis + ' devis · ' + g.chantiers + ' chantiers · ' + g.clients + ' clients</div>' +
         g.comptes.map(compte).join("") + '</div>').join("") +
         '<p class="hint-line">Les comptes d\'une même entreprise sont regroupés (« STS », « SAS STS Construction », « sts construction » ne forment qu\'une société). « Assister » ouvre une vue en lecture seule du compte sans vous y connecter.</p>';
