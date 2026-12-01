@@ -1102,11 +1102,21 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 .al-ban.brief{border-color:rgba(110,231,183,.5);background:rgba(110,231,183,.12)}
 .al-ban .tx{flex:1}.al-ban small{display:block;color:rgba(255,255,255,.7);margin-top:2px}
 .al-ban button{flex:none;min-height:40px;padding:0 12px;border-radius:12px;border:0;background:#fff;color:#111;font-weight:700;font-size:.8rem;font-family:inherit;cursor:pointer}
+.pm{display:none;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:#ef4444;color:#fff;font-size:.68rem;font-weight:800;line-height:1;font-style:normal;box-shadow:0 0 8px rgba(239,68,68,.6)}
+.pm.on{display:inline-flex}
+.nav-btn[data-view="entreprise"]{position:relative}.nav-btn[data-view="entreprise"] .pm{position:absolute;top:-2px;left:54%;margin:0}
+#msg-flash{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;z-index:9500;display:none;max-width:520px;margin:0 auto}
+#msg-flash.on{display:block;animation:flashIn .25s ease-out}@keyframes flashIn{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
+#msg-flash .mf{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:16px;border:1px solid rgba(110,231,183,.55);background:rgba(10,24,22,.96);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:.88rem;cursor:pointer}
+#msg-flash .mf .tx{flex:1;min-width:0}#msg-flash .mf small{display:block;color:rgba(255,255,255,.75);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#msg-flash .mf button{flex:none;min-height:38px;padding:0 12px;border-radius:12px;border:0;background:#fff;color:#111;font-weight:700;font-size:.78rem;font-family:inherit;cursor:pointer}
+#msg-flash .mf button.ghost{background:transparent;color:#cbd5e1;border:1px solid rgba(255,255,255,.25)}
 .bell-dot.n{width:auto;min-width:17px;height:17px;padding:0 4px;border-radius:9px;font-size:.66rem;font-weight:800;color:#fff;background:#ef4444;align-items:center;justify-content:center;top:0;right:0}
 </style>
 </head>
 <body>
 <div class="aurora"><i></i><i></i><i></i><i></i></div>
+<div id="msg-flash" role="status" aria-live="polite"></div>
 
 <header>
     <div class="brand">
@@ -1127,7 +1137,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
     <div id="ouv-bandeau"></div>
     <div id="ouv-alertes"></div>
     <div class="team-card" id="ouv-alertes-liste-w" style="display:none"><h3>Mes alertes envoyées</h3><div id="al-liste-ouv"></div></div>
-    <div class="team-card"><h3>Mes messages <span class="link" onclick="ouvCharger()" style="float:right;font-size:.8rem">Actualiser</span></h3><div id="ouv-messages" class="dm-thread"></div></div>
+    <div class="team-card"><h3>Mes messages <i class="pm" id="ouv-pm"></i> <span class="link" onclick="ouvCharger()" style="float:right;font-size:.8rem">Actualiser</span></h3><div id="ouv-messages" class="dm-thread"></div></div>
     <div class="team-card"><h3 id="ouv-plan-titre">Mon planning</h3><div id="ouv-plan-ro" class="hint-line" style="display:none">Lecture seule : seule la direction peut modifier le planning.</div><div id="ouv-planning" class="schedule-list"></div>
         <form id="ouv-plan-form" class="dm-form" style="display:none;flex-direction:column;align-items:stretch;gap:8px;margin-top:10px" onsubmit="ouvPlanAjoute(event)">
             <input type="text" id="ouv-plan-label" placeholder="Créneau (ex. Lundi 7h, chantier Souvans)" required />
@@ -1470,7 +1480,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
             <span class="soc-more">Fiche société / Modifier &rsaquo;</span>
         </div>
 
-        <div class="card equipe-raccourci" onclick="showView('equipe')"><div><b>Équipe</b><small>Ouvriers, messages directs, planning</small></div><span>&rsaquo;</span></div>
+        <div class="card equipe-raccourci" onclick="showView('equipe')"><div><b>Équipe / Messages <i class="pm" data-pm></i></b><small>Ouvriers, messages directs, planning</small></div><span>&rsaquo;</span></div>
 
         <div class="modal-overlay" id="societe-modal" style="z-index:400" onclick="if(event.target===this)fermerFicheSociete()">
         <div class="modal-sheet">
@@ -1544,7 +1554,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
         <button type="button" class="share-app-btn" onclick="ouvrirPartageApp()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/></svg>Partager l'app (QR Code)</button>
         <div class="card menu-list">
             <div class="row-item" onclick="showView('articles')"><div class="row-main"><div class="row-title">Articles &amp; unités de vente</div><div class="row-sub">Prix de vente, prix de revient, TVA</div></div><span class="st st-SIGNE">Ouvrir</span></div>
-            <div class="row-item" onclick="showView('equipe')"><div class="row-main"><div class="row-title">Équipe</div><div class="row-sub">Employés, messages directs, planning</div></div><span class="st st-SIGNE">Ouvrir</span></div>
+            <div class="row-item" onclick="showView('equipe')"><div class="row-main"><div class="row-title">Équipe / Messages <i class="pm" data-pm></i></div><div class="row-sub">Employés, messages directs, planning</div></div><span class="st st-SIGNE">Ouvrir</span></div>
             <a class="row-item" href="Fiche_Contact_STS.pdf" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="row-main"><div class="row-title">Fiche contact (à imprimer)</div><div class="row-sub">Modèle vierge STS Construction, A4</div></div><span class="st st-SIGNE">Ouvrir</span></a>
             <div class="row-item" onclick="soon('Rapports (ventes, TVA, bénéfice)')"><div class="row-main"><div class="row-title">Rapports</div><div class="row-sub">Ventes, paiements, TVA, bénéfice par article</div></div><span class="st st-BROUILLON">Bientôt</span></div>
             <div class="row-item" id="row-admin" style="display:none" onclick="showView('admin')"><div class="row-main"><div class="row-title">Cockpit By Assawin</div><div class="row-sub">Santé, erreurs, comptes, options et annonces</div></div><span class="st st-FACTURE">Admin</span></div>
@@ -1595,7 +1605,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
     <button class="nav-btn" data-view="chantiers" onclick="showView('chantiers')"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M6 21V10l6-6 6 6v11"/><path d="M10 21v-5h4v5"/><path d="M12 4V2"/></svg>Chantiers</button>
     <button class="nav-btn nav-plus" data-view="devis" onclick="ouvrirCreationRapide()" aria-label="Créer"><span class="plus-rond"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>
     <button class="nav-btn" data-view="achats" onclick="showView('achats')"><svg viewBox="0 0 24 24"><path d="M6 6h14l-2 9H8z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg>Achats</button>
-    <button class="nav-btn" data-view="entreprise" onclick="showView('entreprise')"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>Entreprise</button>
+    <button class="nav-btn" data-view="entreprise" onclick="showView('entreprise')"><i class="pm" data-pm></i><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>Entreprise</button>
 </nav>
 
 <div class="modal-overlay" id="detail-modal" onclick="if(event.target===this)closeDetail()">
@@ -1829,7 +1839,7 @@ function apresConnexion(jeton, viaMotDePasse) {
     document.getElementById('nav-bottom').style.display = "flex";
     document.getElementById('login-brand').style.display = "none";
     document.getElementById('login-hello').style.display = "none";
-    loadCompany(); loadConfig(); loadDashboard(); loadClients(); loadProjectsDetail(); loadDevisList(); loadNotifications(); alBandeauCharger();
+    loadCompany(); loadConfig(); loadDashboard(); loadClients(); loadProjectsDetail(); loadDevisList(); loadNotifications(); alBandeauCharger(); msgPoller(); setTimeout(msgDemanderPermission, 2500);
     if (viaMotDePasse) setTimeout(proposerBiometrie, 1200);
 }
 
@@ -3429,7 +3439,7 @@ function equipeInit() {
         g("slot-form").addEventListener("submit", e => { e.preventDefault(); const label = g("slot-label").value.trim(); if (!label) return; const c = { label, note: g("slot-note").value.trim() || null, dest: g("slot-member").value }; e.target.reset(); eqAct(() => eqApi("/creneaux", "POST", c)); });
     }
     equipeRender();
-    equipeCharger();
+    equipeCharger(); msgMarquerLus();
     clearInterval(equipeTimer);
     equipeTimer = setInterval(() => { if (document.getElementById("view-equipe").classList.contains("active") && !document.hidden) equipeCharger(); }, 30000);
 }
@@ -3447,7 +3457,7 @@ function ouvDemarrer(jeton) {
         try { await eqApi("/ouvrier/messages", "POST", { texte: t }, ouvJeton); e.target.reset(); toast("Message envoyé"); ouvCharger(); } catch (er) { toast(er.message); }
     });
     ouvCharger();
-    ouvTimer = setInterval(() => { if (!document.hidden) ouvCharger(); }, 30000);
+    ouvTimer = setInterval(() => ouvCharger(), 15000); setTimeout(msgDemanderPermission, 2500);
 }
 async function ouvCharger() {
     const $ = id => document.getElementById(id), fmt = d => d ? new Date(d).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
@@ -3460,7 +3470,7 @@ async function ouvCharger() {
         $("ouv-acces-ok").style.display = d.membre.a_un_acces ? "" : "none"; $("ouv-acces-ok").textContent = "Accès actif : " + (d.membre.email || "");
         $("ouv-sous").textContent = [d.membre.role || (d.peut_modifier_planning ? "Direction" : "Équipe"), d.entreprise].filter(Boolean).join(" · ");
         $("ouv-messages").innerHTML = d.messages.length ? d.messages.map(m => '<div class="dm-item"><div class="item-top"><strong>' + tEsc(fmt(m.created_at)) + '</strong><span class="status-badge ' + (m.fait ? "done" : "") + '">' + (m.fait ? "Fait" : m.lu ? "Lu" : "Nouveau") + '</span></div><div>' + tEsc(m.texte) + '</div><div class="actions-row">' + (m.lu ? "" : '<button type="button" class="chip-btn" onclick="ouvAct(\'' + m.id + '\',\'lu\')">Marquer lu</button>') + '<button type="button" class="' + (m.fait ? "chip-btn" : "btn-primary") + '" onclick="ouvAct(\'' + m.id + '\',\'fait\')">' + (m.fait ? "Annuler « Fait »" : "C\'est fait") + '</button></div></div>').join("") : '<div class="vide">Aucun message.</div>';
-        ouvAlertesRendre(d);
+        ouvAlertesRendre(d); window._ouvDonnees = d; msgOuvrier(d);
         const dir = !!d.peut_modifier_planning;
         $("ouv-plan-form").style.display = dir ? "flex" : "none"; $("ouv-plan-ro").style.display = dir ? "none" : ""; $("ouv-plan-titre").textContent = dir ? "Planning de l'équipe (direction)" : "Mon planning";
         if (dir) { const v = $("ouv-plan-dest").value; $("ouv-plan-dest").innerHTML = '<option value="tous">Toute l\'équipe</option>' + d.membres_dest.map(x => '<option value="membre:' + tEsc(x.id) + '">' + tEsc(x.nom) + '</option>').join(""); if (v) $("ouv-plan-dest").value = v; }
@@ -4529,6 +4539,7 @@ async function supprimerDevis(id_devis) {
     } catch (err) { alert("Erreur réseau : " + err.message); }
 }
 
+let _nbNotif = 0, _nbMsg = 0;
 async function loadNotifications() {
     try {
         const res = await fetch(API_URL + "/api/v1/notifications/", { headers: { "Authorization": "Bearer " + token } });
@@ -4540,7 +4551,7 @@ async function loadNotifications() {
             listDiv.innerHTML = data.map(n => '<div class="notif-item">' + n.message + '<div class="notif-date">' + new Date(n.created_at).toLocaleString('fr-FR') + '</div></div>').join('');
         }
         const nonLues = data.filter(n => n.lu === 'non').length, bd = document.getElementById('bell-dot');
-        bd.textContent = nonLues > 9 ? "9+" : (nonLues || ""); bd.classList.toggle('n', nonLues > 0); bd.style.display = nonLues ? (nonLues > 0 ? 'flex' : 'block') : 'none';
+        _nbNotif = nonLues; majPastilles();
     } catch (err) {}
 }
 
@@ -5087,7 +5098,96 @@ async function alBandeauCharger() {
         if (badge) { badge.textContent = d.alertes.length; badge.classList.toggle('on', d.alertes.length > 0); }
     } catch (e) {}
 }
-setInterval(() => { if (!document.hidden && typeof token !== "undefined" && token) { alBandeauCharger(); loadNotifications(); } }, 30000);
+
+/* ---------- Alerte de réception des messages (chat équipe) ---------- */
+function msgLs(cle, val) { try { if (val === undefined) return localStorage.getItem(cle); localStorage.setItem(cle, val); } catch (e) {} return null; }
+function majPastilles() {
+    const bd = document.getElementById('bell-dot'), total = _nbNotif + _nbMsg;
+    if (bd) { bd.textContent = total > 9 ? "9+" : (total || ""); bd.classList.toggle('n', total > 0); bd.style.display = total ? 'flex' : 'none'; }
+    document.querySelectorAll('[data-pm]').forEach(e => { e.textContent = _nbMsg > 9 ? "9+" : _nbMsg; e.classList.toggle('on', _nbMsg > 0); });
+    const base = document.title.replace(/^\(\d+\)\s*/, ""); document.title = (_nbMsg ? "(" + _nbMsg + ") " : "") + base;
+}
+function msgBip() {
+    try {
+        const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+        const c = msgBip.c || (msgBip.c = new C()); if (c.state === "suspended") c.resume();
+        const o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+        o.type = "sine"; o.frequency.setValueAtTime(880, t); o.frequency.setValueAtTime(1175, t + .12);
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.07, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .3);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .32);
+    } catch (e) {}
+}
+function msgNouveaux(liste, cle) {
+    const ts = msgLs(cle), max = liste.reduce((a, x) => (x.created_at || "") > a ? x.created_at : a, "");
+    if (ts === null) { msgLs(cle, max || "0"); return []; }   /* première ouverture : on ne rejoue pas l'historique */
+    const n = liste.filter(x => (x.created_at || "") > ts); if (max > ts) msgLs(cle, max); return n;
+}
+function msgFlash(html, ouvrir) {
+    const f = document.getElementById('msg-flash'); if (!f) return;
+    f.innerHTML = '<div class="mf"><span style="font-size:1.3rem">💬</span><div class="tx">' + html + '</div><button type="button">Ouvrir</button></div>';
+    f.classList.add('on'); window._msgOuvrir = ouvrir;
+    f.firstChild.onclick = () => { f.classList.remove('on'); try { ouvrir(); } catch (e) {} };
+    clearTimeout(window._msgFlashT); window._msgFlashT = setTimeout(() => f.classList.remove('on'), 8000);
+}
+async function msgNotifSysteme(titre, corps) {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const o = { body: corps, tag: "assawin-msg", renotify: true, icon: "assawin-icon-192.png", badge: "assawin-favicon.png", vibrate: [120, 60, 120] };
+    try { const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (r) { await r.showNotification(titre, o); return; } } catch (e) {}
+    try { new Notification(titre, o); } catch (e) {}
+}
+function msgSignaler(nouv, ouvrir) {
+    if (!nouv.length) return;
+    const x = nouv[nouv.length - 1], extra = nouv.length > 1 ? " (+" + (nouv.length - 1) + ")" : "";
+    const court = String(x.texte || "").slice(0, 90);
+    if (document.hidden) { msgNotifSysteme("Nouveau message de " + x.auteur + extra, court); try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {} return; }
+    msgBip(); try { navigator.vibrate && navigator.vibrate(120); } catch (e) {}
+    msgFlash('<b>Nouveau message de ' + tEsc(x.auteur) + extra + '</b><small>' + tEsc(court) + '</small>', ouvrir);
+}
+async function msgPoller() {
+    if (typeof token === "undefined" || !token || (typeof ouvJeton !== "undefined" && ouvJeton)) return;
+    try {
+        const d = await eqApi("/non_lus");
+        const nouv = msgNouveaux(d.derniers, "assawin_msg_ts_p");
+        const ouvert = document.getElementById('view-equipe').classList.contains('active') && !document.hidden;
+        if (ouvert) { _nbMsg = 0; if (d.nombre) { await eqApi("/messages/tout_lu", "POST"); equipeCharger(); msgBip(); } }
+        else { _nbMsg = d.nombre; msgSignaler(nouv, () => showView('equipe')); }
+        majPastilles();
+    } catch (e) {}
+}
+async function msgMarquerLus() {
+    if (!_nbMsg) return;
+    try { await eqApi("/messages/tout_lu", "POST"); } catch (e) {}
+    _nbMsg = 0; majPastilles();
+}
+/* côté salarié (lien personnel) */
+let _ouvLuTimer = null;
+function msgOuvrier(d) {
+    const nb = d.nb_non_lus || 0; _nbMsg = nb; _nbNotif = 0;
+    const p = document.getElementById('ouv-pm'); if (p) { p.textContent = nb > 9 ? "9+" : nb; p.classList.toggle('on', nb > 0); }
+    const base = document.title.replace(/^\(\d+\)\s*/, ""); document.title = (nb ? "(" + nb + ") " : "") + base;
+    const nouv = msgNouveaux(d.messages.filter(m => m.type === "message").map(m => ({ created_at: m.created_at, auteur: m.auteur, texte: m.texte })), "assawin_msg_ts_o");
+    msgSignaler(nouv, () => { const e = document.getElementById('ouv-messages'); if (e) e.scrollIntoView({ behavior: "smooth", block: "center" }); });
+    clearTimeout(_ouvLuTimer); if (nb) _ouvLuTimer = setTimeout(() => ouvMarquerVus(d), 3500);
+}
+async function ouvMarquerVus(d) {
+    const e = document.getElementById('ouv-messages'); if (!e || document.hidden) return;
+    const r = e.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight * .85) return;   /* la conversation doit être à l'écran */
+    const ids = d.messages.filter(m => m.type === "message" && !m.lu).map(m => m.id); if (!ids.length) return;
+    try { await Promise.all(ids.map(id => eqApi("/ouvrier/messages/" + id + "/lu", "POST", null, ouvJeton))); ouvCharger(); } catch (er) {}
+}
+window.addEventListener("scroll", () => { if (typeof ouvJeton !== "undefined" && ouvJeton && window._ouvDonnees) { clearTimeout(_ouvLuTimer); _ouvLuTimer = setTimeout(() => ouvMarquerVus(window._ouvDonnees), 1200); } }, { passive: true });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { if (typeof ouvJeton !== "undefined" && ouvJeton) ouvCharger(); else msgPoller(); } });
+/* autorisation des notifications système (une fois, à la connexion) */
+function msgDemanderPermission() {
+    if (!("Notification" in window) || Notification.permission !== "default") return;
+    const refus = Number(msgLs("assawin_notif_refus") || 0); if (refus && Date.now() - refus < 7 * 864e5) return;
+    const f = document.getElementById('msg-flash'); if (!f) return;
+    f.innerHTML = '<div class="mf" style="cursor:default"><span style="font-size:1.3rem">🔔</span><div class="tx"><b>Activer les alertes de messages ?</b><small style="white-space:normal">Pour être prévenu même écran verrouillé.</small></div><button type="button" id="mf-ok">Activer</button><button type="button" class="ghost" id="mf-non">Plus tard</button></div>';
+    f.classList.add('on');
+    document.getElementById('mf-ok').onclick = async () => { f.classList.remove('on'); try { const r = await Notification.requestPermission(); if (r === "granted") { toast("Alertes activées"); msgNotifSysteme("Alertes activées", "Vous serez prévenu à chaque nouveau message."); } else msgLs("assawin_notif_refus", String(Date.now())); } catch (e) {} };
+    document.getElementById('mf-non').onclick = () => { f.classList.remove('on'); msgLs("assawin_notif_refus", String(Date.now())); };
+}
+setInterval(() => { if (typeof token !== "undefined" && token) { if (!document.hidden) { alBandeauCharger(); loadNotifications(); } msgPoller(); } }, 15000);
 /* --- côté salarié (lien personnel) --- */
 function ouvAlertesRendre(d) {
     const aConf = d.messages.filter(m => (m.type === "alerte" || m.type === "briefing") && !m.fait);
