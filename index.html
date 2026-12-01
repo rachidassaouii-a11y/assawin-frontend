@@ -1076,6 +1076,29 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 .share-app-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;margin:0 0 14px;border-radius:16px;border:1px solid rgba(110,231,183,.35);background:rgba(110,231,183,.08);color:#CFFAE8;font-weight:650;font-size:.88rem;font-family:inherit;cursor:pointer}
 #ouv-plan-form>*,#ouv-acces-form>*{flex:none}#ouv-plan-form input,#ouv-plan-form select,#ouv-acces-form input{height:46px;min-height:46px;box-sizing:border-box}
 .share-app-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* Alertes & Briefings */
+.al-quick{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin:0 0 14px;border-radius:18px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);color:#EAF0F4;font-weight:650;font-size:.9rem;font-family:inherit;cursor:pointer}
+.al-quick b{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#ef4444;color:#fff;font-size:.74rem;display:none;align-items:center;justify-content:center}
+.al-quick b.on{display:inline-flex}
+.al-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.al-chip{min-height:48px;padding:8px 10px;border-radius:14px;border:1px solid rgba(110,231,183,.35);background:rgba(110,231,183,.08);color:#CFFAE8;font-weight:650;font-size:.82rem;font-family:inherit;cursor:pointer}
+.al-chip.on{background:rgba(110,231,183,.22);border-color:#6EE7B7}
+.al-chip.rouge{border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.1);color:#fecaca}
+.al-chip.rouge.on{background:rgba(239,68,68,.32);border-color:#ef4444}
+.al-urgent{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;border:0;background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;font-weight:750;font-size:1rem;font-family:inherit;cursor:pointer;box-shadow:0 8px 22px rgba(239,68,68,.35)}
+.al-sel{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.al-sel>*,.al-form>*,.al-sel select,.al-sel input,.al-form textarea{flex:none !important}.al-sel select,.al-sel input{height:46px !important;min-height:46px !important;padding-top:0 !important;padding-bottom:0 !important}.al-sel select,.al-sel input,.al-form textarea{width:100%;box-sizing:border-box;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:#0f1b27;color:#fff;padding:8px 12px;font-family:inherit;font-size:.9rem}
+.al-form{display:none;flex-direction:column;gap:8px;margin-top:10px}.al-form.open{display:flex}
+.al-form textarea{min-height:72px;resize:vertical}
+.al-share{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:.8rem;color:#9FB4AE;align-items:center}
+.al-item{padding:10px 0;border-top:1px solid rgba(255,255,255,.08);font-size:.86rem}
+.al-item .qui{font-size:.76rem;color:#9FB4AE;margin-top:3px}
+.al-item .qui b{color:#6EE7B7;font-weight:600}.al-item .qui i{color:#fbbf24;font-style:normal}
+.al-ban{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;margin-bottom:10px;border-radius:16px;border:1px solid rgba(239,68,68,.55);background:rgba(239,68,68,.14);color:#fff;font-size:.88rem}
+.al-ban.brief{border-color:rgba(110,231,183,.5);background:rgba(110,231,183,.12)}
+.al-ban .tx{flex:1}.al-ban small{display:block;color:rgba(255,255,255,.7);margin-top:2px}
+.al-ban button{flex:none;min-height:40px;padding:0 12px;border-radius:12px;border:0;background:#fff;color:#111;font-weight:700;font-size:.8rem;font-family:inherit;cursor:pointer}
+.bell-dot.n{width:auto;min-width:17px;height:17px;padding:0 4px;border-radius:9px;font-size:.66rem;font-weight:800;color:#fff;background:#ef4444;align-items:center;justify-content:center;top:0;right:0}
 </style>
 </head>
 <body>
@@ -1097,6 +1120,9 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
     <div class="login-brand"><img class="assawin-mark" src="assawin-logo.png" alt="Assawin"><div class="wordmark">Assawin</div></div>
     <div id="ouv-entete" class="card" style="padding:14px;margin-bottom:10px"><div class="row-title" id="ouv-bonjour">Chargement…</div><div class="row-sub" id="ouv-sous"></div></div>
     <div id="ouv-erreur" class="card" style="display:none;padding:14px;color:#ff8a8a"></div>
+    <div id="ouv-bandeau"></div>
+    <div id="ouv-alertes"></div>
+    <div class="team-card" id="ouv-alertes-liste-w" style="display:none"><h3>Mes alertes envoyées</h3><div id="al-liste-ouv"></div></div>
     <div class="team-card"><h3>Mes messages <span class="link" onclick="ouvCharger()" style="float:right;font-size:.8rem">Actualiser</span></h3><div id="ouv-messages" class="dm-thread"></div></div>
     <div class="team-card"><h3 id="ouv-plan-titre">Mon planning</h3><div id="ouv-plan-ro" class="hint-line" style="display:none">Lecture seule : seule la direction peut modifier le planning.</div><div id="ouv-planning" class="schedule-list"></div>
         <form id="ouv-plan-form" class="dm-form" style="display:none;flex-direction:column;align-items:stretch;gap:8px;margin-top:10px" onsubmit="ouvPlanAjoute(event)">
@@ -1171,6 +1197,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
             <div id="welcome-user-sub" style="font-size:12px;color:rgba(255,255,255,0.65);margin-top:2px">Direction</div>
         </div>
         <div class="glass annonce" id="annonce" style="display:none"></div>
+        <div id="alerte-banner"></div>
 
         <div class="hm-card hm-fin">
             <div class="hm-fin-top">
@@ -1188,6 +1215,8 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
             <button class="hm-act" onclick="ouvrirCreationRapide()"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>Nouveau Projet</button>
             <button type="button" class="ar-glasses-btn etat-repos" style="touch-action:manipulation;-webkit-touch-callout:none;user-select:none" id="btn-quick-lunettes-ar" aria-label="Lunettes AR" onclick="ouvrirModeLunettesAR()"></button>
         </div>
+
+        <button type="button" class="al-quick" id="btn-alertes" onclick="showView('alertes')"><span>🔔</span> Alertes &amp; Briefings Équipe <b id="al-badge"></b></button>
 
         <div class="hm-mic" id="mic-banner" style="display:none">
             <span>&#127908; Micro non autorisé. Continuez autrement :</span>
@@ -1339,6 +1368,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 
     <section class="view" id="view-equipe">
         <span class="back-link" onclick="showView('entreprise')">&lsaquo; Entreprise</span>
+        <button type="button" class="al-quick" onclick="showView('alertes')"><span>🔔</span> Alertes &amp; Briefings Équipe</button>
         <section class="team-module" aria-label="Équipe">
             <header class="team-header"><h2>Équipe</h2><p>Invitations par lien, messages directs et planning partagé</p></header>
             <div class="hint-line" id="equipe-info">Chaque ouvrier reçoit son lien personnel (SMS ou WhatsApp) : il l'ouvre sur son téléphone, sans mot de passe, et voit ses messages et son planning.</div>
@@ -1414,6 +1444,16 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
         <button type="button" class="share-app-btn" onclick="ouvrirPartageApp()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/></svg>Partager l'app (QR Code)</button>
         <div class="chips" id="admin-tabs"></div>
         <div id="admin-body"><p style="color:var(--text-muted)">Chargement...</p></div>
+    </section>
+
+    <!-- ============ ALERTES & BRIEFINGS (direction) ============ -->
+    <section class="view" id="view-alertes">
+        <span class="back-link" onclick="showView('home')">&lsaquo; Accueil</span>
+        <section class="team-module" aria-label="Alertes et briefings">
+            <header class="team-header"><h2>Alertes &amp; Briefings Équipe</h2><p>Convocations en 1 clic, alertes urgentes, qui a vu quoi</p></header>
+            <div id="alertes-module"></div>
+            <div class="team-card"><h3>Envoyés <span class="link" onclick="alertesOuvrir()" style="float:right;font-size:.8rem">Actualiser</span></h3><div id="al-liste-boss"></div></div>
+        </section>
     </section>
 
     <!-- ============ ENTREPRISE ============ -->
@@ -1785,7 +1825,7 @@ function apresConnexion(jeton, viaMotDePasse) {
     document.getElementById('nav-bottom').style.display = "flex";
     document.getElementById('login-brand').style.display = "none";
     document.getElementById('login-hello').style.display = "none";
-    loadCompany(); loadConfig(); loadDashboard(); loadClients(); loadProjectsDetail(); loadDevisList(); loadNotifications();
+    loadCompany(); loadConfig(); loadDashboard(); loadClients(); loadProjectsDetail(); loadDevisList(); loadNotifications(); alBandeauCharger();
     if (viaMotDePasse) setTimeout(proposerBiometrie, 1200);
 }
 
@@ -3385,6 +3425,7 @@ async function ouvCharger() {
         $("ouv-acces-ok").style.display = d.membre.a_un_acces ? "" : "none"; $("ouv-acces-ok").textContent = "Accès actif : " + (d.membre.email || "");
         $("ouv-sous").textContent = [d.membre.role || (d.peut_modifier_planning ? "Direction" : "Équipe"), d.entreprise].filter(Boolean).join(" · ");
         $("ouv-messages").innerHTML = d.messages.length ? d.messages.map(m => '<div class="dm-item"><div class="item-top"><strong>' + tEsc(fmt(m.created_at)) + '</strong><span class="status-badge ' + (m.fait ? "done" : "") + '">' + (m.fait ? "Fait" : m.lu ? "Lu" : "Nouveau") + '</span></div><div>' + tEsc(m.texte) + '</div><div class="actions-row">' + (m.lu ? "" : '<button type="button" class="chip-btn" onclick="ouvAct(\'' + m.id + '\',\'lu\')">Marquer lu</button>') + '<button type="button" class="' + (m.fait ? "chip-btn" : "btn-primary") + '" onclick="ouvAct(\'' + m.id + '\',\'fait\')">' + (m.fait ? "Annuler « Fait »" : "C\'est fait") + '</button></div></div>').join("") : '<div class="vide">Aucun message.</div>';
+        ouvAlertesRendre(d);
         const dir = !!d.peut_modifier_planning;
         $("ouv-plan-form").style.display = dir ? "flex" : "none"; $("ouv-plan-ro").style.display = dir ? "none" : ""; $("ouv-plan-titre").textContent = dir ? "Planning de l'équipe (direction)" : "Mon planning";
         if (dir) { const v = $("ouv-plan-dest").value; $("ouv-plan-dest").innerHTML = '<option value="tous">Toute l\'équipe</option>' + d.membres_dest.map(x => '<option value="membre:' + tEsc(x.id) + '">' + tEsc(x.nom) + '</option>').join(""); if (v) $("ouv-plan-dest").value = v; }
@@ -3456,7 +3497,7 @@ function confirmerDeconnexion() { if (window.confirm("Voulez-vous vraiment vous 
 function showView(name) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById('view-' + name).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (name === 'devfact' ? 'devis' : name === 'suivi' ? 'chantiers' : name === 'articles' || name === 'admin' || name === 'equipe' ? 'entreprise' : name)));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (name === 'devfact' ? 'devis' : name === 'suivi' ? 'chantiers' : name === 'articles' || name === 'admin' || name === 'equipe' ? 'entreprise' : name === 'alertes' ? 'home' : name)));
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (name === 'home') { window._cibleId = null; loadDashboard(); }
     if (name === 'chantiers') loadProjectsDetail();
@@ -3466,6 +3507,7 @@ function showView(name) {
     if (name === 'achats') loadAchats();
     if (name === 'articles') loadArticles();
     if (name === 'equipe') equipeInit();
+    if (name === 'alertes') alertesOuvrir();
 }
 function toggleArchives() {
     showArchived = !showArchived;
@@ -4462,7 +4504,8 @@ async function loadNotifications() {
         else {
             listDiv.innerHTML = data.map(n => '<div class="notif-item">' + n.message + '<div class="notif-date">' + new Date(n.created_at).toLocaleString('fr-FR') + '</div></div>').join('');
         }
-        document.getElementById('bell-dot').style.display = data.some(n => n.lu === 'non') ? 'block' : 'none';
+        const nonLues = data.filter(n => n.lu === 'non').length, bd = document.getElementById('bell-dot');
+        bd.textContent = nonLues > 9 ? "9+" : (nonLues || ""); bd.classList.toggle('n', nonLues > 0); bd.style.display = nonLues ? (nonLues > 0 ? 'flex' : 'block') : 'none';
     } catch (err) {}
 }
 
@@ -4922,6 +4965,107 @@ async function copierLienApp() {
 }
 async function partagerNatifApp() { try { await navigator.share({ title: "Assawin", text: "Installe Assawin", url: APP_URL }); } catch (e) {} }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerPartageApp(); });
+
+/* ================= Alertes & Briefings Équipe ================= */
+const AL_BRIEFS = ["Briefing Matin — 06h00", "Briefing Matin — 07h00", "Briefing Matin — 08h00", "Débriefing Soir — 16h00"];
+const AL_MOTIFS = [["materiaux", "Manque de matériaux"], ["securite", "Problème technique / sécurité"], ["retard", "Retard / Imprévu"], ["client", "Urgence client"]];
+let alCtx = null, alMotif = "", alRecog = null;
+function alOpts(arr) { return arr.map(x => '<option value="' + tEsc(x.v) + '">' + tEsc(x.l) + '</option>').join(""); }
+function alRender(ctx) {
+    alCtx = ctx; alMotif = "";
+    const sel = (ctx.dests ? '<label class="hint-line" style="margin:0">Destinataires</label><select id="al-dest">' + alOpts(ctx.dests) + '</select>' : '') +
+        (ctx.chantiers ? '<label class="hint-line" style="margin:0">Chantier concerné (facultatif)</label><select id="al-chantier"><option value="">Aucun chantier précis</option>' + alOpts(ctx.chantiers) + '</select>' : '<input type="text" id="al-chantier" placeholder="Chantier concerné (facultatif)" />');
+    document.getElementById(ctx.cible).innerHTML = '<div class="team-card"><h3>Alertes &amp; Briefings</h3><div class="al-sel">' + sel + '</div>' +
+        (ctx.canBrief ? '<div class="hint-line" style="margin:0 0 6px">Convocation en 1 clic (direction)</div><div class="al-grid">' + AL_BRIEFS.map(b => '<button type="button" class="al-chip" data-brief="' + tEsc(b) + '">' + tEsc(b) + '</button>').join("") + '</div>' : '') +
+        '<button type="button" class="al-urgent" data-urgent="1">🚨 Alerte Urgente</button>' +
+        '<div class="al-form" id="al-form"><div class="al-grid">' + AL_MOTIFS.map(m => '<button type="button" class="al-chip rouge" data-motif="' + m[0] + '">' + m[1] + '</button>').join("") + '</div>' +
+        '<textarea id="al-texte" placeholder="Précisez en quelques mots (facultatif si un motif est choisi)"></textarea>' +
+        '<div class="actions-row"><button type="button" class="chip-btn" id="al-mic" data-dicter="1">🎤 Dicter</button><button type="button" class="btn-primary" data-envoyer-alerte="1" style="background:#ef4444;color:#fff">Envoyer l\'alerte</button></div></div>' +
+        '<div id="al-partage"></div></div>';
+}
+function alDest() { const d = document.getElementById('al-dest'); return d ? d.value : "tous"; }
+function alChantier() { const c = document.getElementById('al-chantier'); return c ? c.value.trim() : ""; }
+function alPartage(texte, urgent) {
+    const d = document.getElementById('al-dest'), opt = d && d.selectedOptions[0], tel = opt && opt.dataset.tel ? eqTelIntl(opt.dataset.tel) : "";
+    const msg = (urgent ? "🚨 ALERTE — " : "📣 ") + texte + (alChantier() ? " (" + alChantier() + ")" : "") + " · Assawin";
+    document.getElementById('al-partage').innerHTML = '<div class="al-share">Prévenir aussi par :<a class="chip-btn" href="sms:' + tEsc(tel) + (tel ? '?' : '?&') + 'body=' + encodeURIComponent(msg) + '">SMS</a><a class="chip-btn" target="_blank" rel="noopener" href="https://wa.me/' + tEsc(tel.replace("+", "")) + '?text=' + encodeURIComponent(msg) + '">WhatsApp</a></div>';
+}
+async function alEnvoyer(kind, texte, motif) {
+    const payload = { kind, texte, motif: motif || null, chantier: alChantier() || null };
+    if (alCtx.dests) payload.dest = alDest();
+    try {
+        const r = await alCtx.send(payload);
+        toast((kind === "alerte" ? "Alerte" : "Convocation") + " envoyée à " + r.nb + " personne" + (r.nb > 1 ? "s" : ""));
+        alPartage((motif ? (AL_MOTIFS.find(m => m[0] === motif) || [])[1] + (texte ? " — " : "") : "") + texte, kind === "alerte");
+        if (kind === "alerte") { document.getElementById('al-form').classList.remove('open'); document.getElementById('al-texte').value = ""; alMotif = ""; }
+        if (alCtx.after) alCtx.after();
+    } catch (e) { toast(e.message); }
+}
+document.addEventListener('click', e => {
+    if (!alCtx) return;
+    const t = e.target.closest('[data-brief],[data-urgent],[data-motif],[data-envoyer-alerte],[data-dicter]'); if (!t) return;
+    if (t.dataset.brief) { const d = document.getElementById('al-dest'), lib = d ? d.selectedOptions[0].textContent : "l'équipe"; if (confirm("Envoyer « " + t.dataset.brief + " » à " + lib + " ?")) alEnvoyer("briefing", t.dataset.brief); }
+    else if (t.dataset.urgent) document.getElementById('al-form').classList.toggle('open');
+    else if (t.dataset.motif) { alMotif = alMotif === t.dataset.motif ? "" : t.dataset.motif; document.querySelectorAll('[data-motif]').forEach(b => b.classList.toggle('on', b.dataset.motif === alMotif)); }
+    else if (t.dataset.envoyerAlerte) { const tx = document.getElementById('al-texte').value.trim(); if (!alMotif && !tx) { toast("Choisissez un motif ou décrivez l'urgence."); return; } alEnvoyer("alerte", tx, alMotif); }
+    else if (t.dataset.dicter) alDicter();
+});
+function alDicter() {
+    const btn = document.getElementById('al-mic'), inp = document.getElementById('al-texte'), SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (alRecog) { try { alRecog.stop(); } catch (e) {} return; }
+    if (!SR) { toast("Dictée indisponible sur ce navigateur : utilisez Chrome."); return; }
+    const r = alRecog = new SR(); r.lang = "fr-FR"; r.continuous = false; r.interimResults = true; const base = inp.value.trim();
+    btn.textContent = "■ Stop";
+    r.onresult = ev => { let t = ""; for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; inp.value = (base ? base + " " : "") + t.trim(); };
+    r.onerror = ev => { if (ev.error === "not-allowed" || ev.error === "service-not-allowed") toast("Micro refusé : autorisez-le dans le navigateur."); };
+    r.onend = () => { alRecog = null; btn.textContent = "🎤 Dicter"; inp.focus(); };
+    try { r.start(); } catch (e) { alRecog = null; btn.textContent = "🎤 Dicter"; }
+}
+function alListeHtml(items) {
+    const heure = d => d ? new Date(d + (/Z|[+-]\d\d:?\d\d$/.test(d) ? "" : "Z")).toLocaleString("fr-FR", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "";
+    return items.length ? items.map(a => '<div class="al-item"><b>' + (a.type === "alerte" ? "🚨 " : "📣 ") + tEsc(a.texte) + '</b>' + (a.chantier ? ' <small>· ' + tEsc(a.chantier) + '</small>' : '') +
+        '<div class="qui">' + (a.auteur ? tEsc(a.auteur) + ' · ' : '') + (a.dest ? 'à ' + tEsc(a.dest) + ' · ' : '') + tEsc(heure(a.created_at)) + '</div>' +
+        '<div class="qui"><b>Vu par : ' + (a.vu_par.length ? a.vu_par.map(tEsc).join(", ") : "personne pour l'instant") + '</b>' + (a.en_attente.length ? ' · <i>en attente : ' + a.en_attente.map(tEsc).join(", ") + '</i>' : '') + '</div>' +
+        (a.sens === "ouvrier" && !a.lu_patron ? '<div class="actions-row"><button type="button" class="chip-btn" onclick="alConfirmerBoss(\'' + a.id + '\')">Vu / Confirmer</button></div>' : '') + '</div>').join("") : '<div class="vide">Rien d\'envoyé pour le moment.</div>';
+}
+/* --- côté direction (compte) --- */
+async function alertesOuvrir() {
+    try {
+        await equipeCharger();
+        let chantiers = [];
+        try { const r = await fetch(API_URL + "/api/v1/projets/", { headers: authHeaders() }); if (r.ok) chantiers = (await r.json()).filter(p => (p.statut || "EN_COURS") !== "ARCHIVE").map(p => ({ v: p.nom_projet || p.nom, l: p.nom_projet || p.nom })); } catch (e) {}
+        const dests = [{ v: "tous", l: "Toute l'équipe" }].concat((teamState.membres || []).map(m => ({ v: "membre:" + m.id, l: m.nom + (m.role ? " (" + m.role + ")" : ""), tel: m.tel })));
+        const tmp = document.getElementById('alertes-module');
+        alRender({ cible: "alertes-module", canBrief: true, dests, chantiers, send: p => eqApi("/alertes", "POST", p), after: () => { alListeBoss(); alBandeauCharger(); } });
+        tmp.querySelectorAll('#al-dest option').forEach((o, i) => { if (dests[i] && dests[i].tel) o.dataset.tel = dests[i].tel; });
+        alListeBoss();
+    } catch (e) { toast(e.message); }
+}
+async function alListeBoss() { try { const d = await eqApi("/alertes/envoyees"); document.getElementById('al-liste-boss').innerHTML = alListeHtml(d.alertes); } catch (e) {} }
+async function alConfirmerBoss(id) { try { await eqApi("/messages/" + id + "/lu", "POST"); alListeBoss(); alBandeauCharger(); } catch (e) { toast(e.message); } }
+/* bandeau de l'Accueil : alertes des équipes à confirmer */
+async function alBandeauCharger() {
+    const b = document.getElementById('alerte-banner'), badge = document.getElementById('al-badge'); if (!b || typeof token === "undefined" || !token) return;
+    try {
+        const d = await eqApi("/alertes/en_attente");
+        b.innerHTML = d.alertes.map(a => '<div class="al-ban"><span style="font-size:1.3rem">🚨</span><div class="tx"><b>' + tEsc(a.auteur) + '</b> : ' + tEsc(a.texte) + (a.chantier ? '<small>Chantier : ' + tEsc(a.chantier) + '</small>' : '') + '</div><button type="button" onclick="alConfirmerBoss(\'' + a.id + '\')">Vu / Confirmer</button></div>').join("");
+        if (badge) { badge.textContent = d.alertes.length; badge.classList.toggle('on', d.alertes.length > 0); }
+    } catch (e) {}
+}
+setInterval(() => { if (!document.hidden && typeof token !== "undefined" && token) { alBandeauCharger(); loadNotifications(); } }, 30000);
+/* --- côté salarié (lien personnel) --- */
+function ouvAlertesRendre(d) {
+    const aConf = d.messages.filter(m => (m.type === "alerte" || m.type === "briefing") && !m.fait);
+    document.getElementById('ouv-bandeau').innerHTML = aConf.map(m => '<div class="al-ban' + (m.type === "briefing" ? ' brief' : '') + '"><span style="font-size:1.3rem">' + (m.type === "alerte" ? "🚨" : "📣") + '</span><div class="tx"><b>' + tEsc(m.texte) + '</b><small>' + tEsc(m.auteur || "Direction") + (m.chantier ? ' · ' + tEsc(m.chantier) : '') + '</small></div><button type="button" onclick="ouvAct(\'' + m.id + '\',\'fait\')">Vu / Confirmer</button></div>').join("");
+    const cle = d.peut_modifier_planning ? "dir" : "lec";
+    if (document.getElementById('ouv-alertes').dataset.cle !== cle) {
+        document.getElementById('ouv-alertes').dataset.cle = cle;
+        alRender({ cible: "ouv-alertes", canBrief: !!d.peut_modifier_planning, dests: d.peut_modifier_planning ? [{ v: "tous", l: "Toute l'équipe" }].concat(d.membres_dest.map(x => ({ v: "membre:" + x.id, l: x.nom }))) : null, chantiers: null,
+            send: p => eqApi("/ouvrier/alertes", "POST", p, ouvJeton), after: ouvCharger });
+    }
+    document.getElementById('ouv-alertes-liste-w').style.display = d.mes_alertes.length ? "" : "none";
+    document.getElementById('al-liste-ouv').innerHTML = alListeHtml(d.mes_alertes.map(a => Object.assign({ sens: "x", lu_patron: true }, a)));
+}
 </script>
 <div id="qr-overlay" role="dialog" aria-modal="true" aria-label="Partager Assawin" onclick="if(event.target===this)fermerPartageApp()">
   <div class="qr-card">
