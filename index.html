@@ -2808,15 +2808,26 @@ async function adminTab(nom) {
         else await rendreOptions();
     } catch (e) { body.innerHTML = '<div class="alert-banner" style="display:flex"><span class="dot">!</span><span>' + esc(e.message) + '</span></div>'; }
 }
+function carteConnectes(c) {
+    const ligne = (x, detail) => '<div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0"><i style="flex:none;margin-top:6px;width:9px;height:9px;border-radius:50%;background:' + (x.en_ligne ? '#2CE59A;box-shadow:0 0 8px #2CE59A' : '#6b7c78') + '"></i><div><b>' + esc(x.nom || "—") + (x.moi ? ' <small>(vous)</small>' : '') + '</b><div class="hint-line" style="margin:2px 0 0">' + esc(detail) + ' · ' + (x.en_ligne ? 'en ligne' : 'vu il y a ' + dureeFr(x.vu_il_y_s)) + '</div></div></div>';
+    const dir = c.direction.map(x => ligne(x, [x.societe, "direction"].filter(Boolean).join(" · "))).join("");
+    const sal = c.salaries.map(x => ligne(x, [x.role, x.societe].filter(Boolean).join(" · "))).join("");
+    return '<div class="glass sante-bloc"><div class="sante-l"><span><b>Connectés maintenant</b></span><span class="pastille ' + (c.en_ligne ? 'ok' : 'ko') + '">' + c.en_ligne + ' en ligne</span></div>' +
+        '<div class="hint-line">Direction : actif depuis moins de 5 min · salariés : moins de 2 min. Dernières 24 h.</div>' +
+        (dir ? '<div class="lot-titre" style="color:#fff;margin-top:8px">Direction</div>' + dir : '') +
+        (sal ? '<div class="lot-titre" style="color:#fff;margin-top:8px">Salariés</div>' + sal : '') +
+        (!dir && !sal ? '<div class="hint-line">Personne dans les dernières 24 h.</div>' : '') + '</div>';
+}
 async function rendreSante() {
-    const t0 = performance.now(); let d;
+    const t0 = performance.now(); let d, conn = null;
+    try { conn = await adminGet("/connectes"); } catch (e) {}
     try { d = await adminGet("/sante"); } catch (e) {
         document.getElementById('admin-body').innerHTML = '<div class="glass sante-ko"><b>Serveur injoignable</b><span>' + esc(e.message) + '</span><small>S\'il vient de se réveiller (hébergement gratuit), réessayez dans 30 à 60 secondes.</small></div>'; return;
     }
     const ms = Math.round(performance.now() - t0), s = d.serveur, b = d.base, st = d.stats;
     const pastille = (ok, txt) => '<span class="pastille ' + (ok ? 'ok' : 'ko') + '">' + txt + '</span>';
     const tuile = (v, l) => '<div class="tuile"><b>' + v + '</b><span>' + l + '</span></div>';
-    document.getElementById('admin-body').innerHTML =
+    document.getElementById('admin-body').innerHTML = (conn ? carteConnectes(conn) : "") +
         '<div class="glass sante-bloc"><div class="sante-l"><span>Serveur (Render)</span>' + pastille(s.en_ligne, s.en_ligne ? "En ligne" : "Hors ligne") + '</div>' +
         '<div class="hint-line">Réponse en ' + ms + ' ms · démarré il y a ' + dureeFr(s.demarre_il_y_a_s) + ' · Python ' + esc(s.python) + '</div>' +
         '<div class="sante-l"><span>Base de données (' + (b.type === 'postgresql' ? 'Neon PostgreSQL' : esc(b.type)) + ')</span>' + pastille(b.connectee, b.connectee ? "Connectée" : "Erreur") + '</div>' +
@@ -3262,8 +3273,8 @@ function eqTelIntl(t) { let n = String(t || "").replace(/[^\d+]/g, ""); if (n.st
 function eqTexteInvit(m) { return "Bonjour " + m.nom + ", voici ton lien personnel Assawin pour voir tes messages et ton planning : " + eqLien(m); }
 function equipeRender() {
     const $ = id => document.getElementById(id), ms = teamState.membres;
-    $("member-count").textContent = ms.length + " membre" + (ms.length > 1 ? "s" : "") + " · " + ms.filter(m => m.statut === "Actif").length + " ont ouvert leur lien";
-    $("member-list").innerHTML = ms.length ? ms.map(m => '<li class="member-item"><div class="item-top"><strong>' + tEsc(m.nom) + '</strong><span class="status-badge ' + (m.statut === "Actif" ? "done" : "") + '">' + tEsc(m.statut) + '</span></div><small>' + tEsc(m.role || "") + (m.tel ? ' · <a href="tel:' + tEsc(eqTelIntl(m.tel)) + '" style="color:#3DD6B5">' + tEsc(m.tel) + '</a>' : '') + (m.corps ? ' · ' + tEsc(teamLibCorps(m.corps)) : '') + (m.equipe ? ' · Équipe ' + tEsc(m.equipe) : '') + '</small>' +
+    $("member-count").textContent = ms.length + " membre" + (ms.length > 1 ? "s" : "") + " · " + ms.filter(m => m.en_ligne).length + " en ligne · " + ms.filter(m => m.statut === "Actif").length + " ont ouvert leur lien";
+    $("member-list").innerHTML = ms.length ? ms.map(m => '<li class="member-item"><div class="item-top"><strong>' + tEsc(m.nom) + '</strong><span class="status-badge ' + (m.en_ligne ? "done" : "") + '">' + (m.en_ligne ? "● En ligne" : m.vu_il_y_s != null ? "Vu il y a " + dureeFr(m.vu_il_y_s) : "Invité, pas encore ouvert") + '</span></div><small>' + tEsc(m.role || "") + (m.tel ? ' · <a href="tel:' + tEsc(eqTelIntl(m.tel)) + '" style="color:#3DD6B5">' + tEsc(m.tel) + '</a>' : '') + (m.corps ? ' · ' + tEsc(teamLibCorps(m.corps)) : '') + (m.equipe ? ' · Équipe ' + tEsc(m.equipe) : '') + '</small>' +
         '<div class="actions-row"><a class="chip-btn" href="sms:' + tEsc(eqTelIntl(m.tel)) + '?body=' + encodeURIComponent(eqTexteInvit(m)) + '">SMS</a><a class="chip-btn" target="_blank" rel="noopener" href="https://wa.me/' + tEsc(eqTelIntl(m.tel).replace("+", "")) + '?text=' + encodeURIComponent(eqTexteInvit(m)) + '">WhatsApp</a><button type="button" class="chip-btn" onclick="eqCopier(\'' + m.id + '\')">Copier le lien</button><button type="button" class="chip-btn" onclick="eqRegenerer(\'' + m.id + '\')">Nouveau lien</button><button type="button" class="chip-btn" onclick="eqRetirer(\'' + m.id + '\')">Retirer</button></div></li>').join("") : '<li class="vide">Aucun employé pour l\'instant.</li>';
     $("member-corps").innerHTML = '<option value="">Corps d\'état</option>' + teamOptGroupes();
     $("member-equipe").innerHTML = '<option value="">Équipe (1 à ' + TEAM_NB + ')</option>' + Array.from({ length: TEAM_NB }, (_, i) => '<option value="' + (i + 1) + '">Équipe ' + (i + 1) + '</option>').join("");
