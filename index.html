@@ -1166,6 +1166,10 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 
     <!-- ============ ACCUEIL ============ -->
     <section class="view active" id="view-home">
+        <div id="welcome-user-banner" style="padding:4px 4px 12px 4px">
+            <div id="welcome-user-title" style="font-size:20px;font-weight:700;color:#FFFFFF;letter-spacing:-0.02em">Bonjour 👋</div>
+            <div id="welcome-user-sub" style="font-size:12px;color:rgba(255,255,255,0.65);margin-top:2px">Direction</div>
+        </div>
         <div class="glass annonce" id="annonce" style="display:none"></div>
 
         <div class="hm-card hm-fin">
@@ -2553,8 +2557,22 @@ function badgeStatut(st) { return '<span class="st st-' + esc(st) + '">' + esc(S
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
 let company = null, companies = [], formMode = 'edit', imgCible = 'company', pendingLogo, pendingSig, obLogo = null, nomInscription = "";
+/* Message d'accueil : prénom (premier mot du nom), rôle · société */
+function prenomDe(nomComplet, email) {
+    let n = String(nomComplet || "").trim().split(/\s+/)[0] || "";
+    if (!n && email) n = String(email).split("@")[0].split(/[._-]/)[0];
+    return n ? n.charAt(0).toUpperCase() + n.slice(1) : "";
+}
+function afficherBienvenue(nomComplet, role, societe, email) {
+    const t = document.getElementById('welcome-user-title'), s = document.getElementById('welcome-user-sub'), p = prenomDe(nomComplet, email);
+    if (t) t.textContent = p ? "Bonjour " + p + " 👋" : "Bonjour 👋";
+    if (s) s.textContent = [role, societe].filter(Boolean).join(" · ");
+}
+let utilisateurCourant = null;
 function appliquerEtat(d) {
     company = d.entreprise || null; companies = d.entreprises || [];
+    if (d.utilisateur) utilisateurCourant = d.utilisateur;
+    afficherBienvenue(utilisateurCourant && utilisateurCourant.nom, "Direction", company && company.nom, utilisateurCourant && utilisateurCourant.email);
     applyCompany();
     if (d.onboarding_requis) showOnboarding(); else hideOnboarding();
 }
@@ -3361,11 +3379,11 @@ async function ouvCharger() {
     try {
         const d = await eqApi("/ouvrier/moi", "GET", null, ouvJeton);
         $("ouv-erreur").style.display = "none";
-        $("ouv-bonjour").textContent = "Bonjour " + d.membre.nom;
+        $("ouv-bonjour").textContent = "Bonjour " + prenomDe(d.membre.nom) + " 👋";
         $("ouv-nom").value = $("ouv-nom").value || d.membre.nom;
         $("ouv-acces-form").style.display = d.membre.a_un_acces ? "none" : "";
         $("ouv-acces-ok").style.display = d.membre.a_un_acces ? "" : "none"; $("ouv-acces-ok").textContent = "Accès actif : " + (d.membre.email || "");
-        $("ouv-sous").textContent = [d.entreprise, d.membre.role, d.membre.corps].filter(Boolean).join(" · ");
+        $("ouv-sous").textContent = [d.membre.role || (d.peut_modifier_planning ? "Direction" : "Équipe"), d.entreprise].filter(Boolean).join(" · ");
         $("ouv-messages").innerHTML = d.messages.length ? d.messages.map(m => '<div class="dm-item"><div class="item-top"><strong>' + tEsc(fmt(m.created_at)) + '</strong><span class="status-badge ' + (m.fait ? "done" : "") + '">' + (m.fait ? "Fait" : m.lu ? "Lu" : "Nouveau") + '</span></div><div>' + tEsc(m.texte) + '</div><div class="actions-row">' + (m.lu ? "" : '<button type="button" class="chip-btn" onclick="ouvAct(\'' + m.id + '\',\'lu\')">Marquer lu</button>') + '<button type="button" class="' + (m.fait ? "chip-btn" : "btn-primary") + '" onclick="ouvAct(\'' + m.id + '\',\'fait\')">' + (m.fait ? "Annuler « Fait »" : "C\'est fait") + '</button></div></div>').join("") : '<div class="vide">Aucun message.</div>';
         const dir = !!d.peut_modifier_planning;
         $("ouv-plan-form").style.display = dir ? "flex" : "none"; $("ouv-plan-ro").style.display = dir ? "none" : ""; $("ouv-plan-titre").textContent = dir ? "Planning de l'équipe (direction)" : "Mon planning";
