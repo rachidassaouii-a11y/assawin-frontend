@@ -1181,6 +1181,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
             <button class="btn btn-gold" onclick="login()">Se connecter</button>
             <button type="button" id="btn-bio" class="btn-bio" onclick="connexionBiometrique()" aria-label="Connexion biométrique (Face ID / empreinte)" title="Connexion biométrique" style="display:none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/><path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/></svg></button>
         </div>
+        <div id="legal-login" style="text-align:center;font-size:.74rem;margin-top:10px;opacity:.8"><a href="confidentialite.html" target="_blank" rel="noopener" style="color:#9fb4ae">Confidentialité</a> · <a href="cgu.html" target="_blank" rel="noopener" style="color:#9fb4ae">Conditions d'utilisation</a></div>
         <div id="oauth-zone" style="display:none">
             <div class="divider"><span>ou continuer avec</span></div>
             <div class="social-row">
@@ -1571,7 +1572,8 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
             <div class="row-item" id="row-import-pdf" style="display:none" onclick="importDepotPdf()"><div class="row-main"><div class="row-title">Importer les PDF devis et plans</div><div class="row-sub">Depuis le dépôt privé sts-chantiers, rangés dans l'onglet Documents (sans doublon)</div></div><span class="st st-SIGNE">Importer</span></div>
         </div>
         <div id="import-status" style="text-align:center; color:var(--text-muted); font-size:0.8rem; margin-top:8px;"></div>
-        <div class="account-actions"><button type="button" id="logout-btn" class="btn-logout" onclick="confirmerDeconnexion()">Se déconnecter</button></div>
+        <div class="legal-links" style="text-align:center;font-size:.78rem;margin:14px 0 4px;opacity:.85"><a href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a> · <a href="cgu.html" target="_blank" rel="noopener">Conditions d'utilisation</a></div>
+        <div class="account-actions"><button type="button" id="logout-btn" class="btn-logout" onclick="confirmerDeconnexion()">Se déconnecter</button><button type="button" class="btn-logout" style="margin-top:8px;background:transparent;border:1px solid rgba(239,68,68,.6);color:#f87171" onclick="ouvrirSuppressionCompte()">Supprimer mon compte</button></div>
     </section>
 
 </div>
@@ -3658,6 +3660,32 @@ function navRetirerCouche() { if (history.state && history.state.m) { navIgnorer
         const v = e.state && e.state.v; if (v) { navSilent = true; try { _showViewBrut(v); } finally { navSilent = false; } }
     });
 })();
+
+/* ---------- Suppression définitive du compte (exigence App Store / Google Play) ---------- */
+function ouvrirSuppressionCompte() {
+    let o = document.getElementById('suppr-compte'); if (o) o.remove();
+    o = document.createElement('div'); o.id = 'suppr-compte'; o.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:18px';
+    o.innerHTML = '<div class="glass" style="width:100%;max-width:400px;padding:18px;border-radius:22px;border:1px solid rgba(239,68,68,.6)"><h3 style="margin:0 0 8px;color:#f87171">Supprimer mon compte</h3>' +
+        '<p style="font-size:.86rem;margin:0 0 10px">Cette action est <b>immédiate et définitive</b> : votre société, vos clients, chantiers, devis, factures, achats, documents, équipe et messages seront effacés. Exportez avant ce que vous devez conserver.</p>' +
+        '<input type="password" id="sc-mdp" placeholder="Mot de passe (comptes Google/Apple : vide)" autocomplete="current-password" style="width:100%;height:46px;margin-bottom:8px">' +
+        '<input type="text" id="sc-conf" placeholder="Tapez SUPPRIMER pour confirmer" autocapitalize="characters" style="width:100%;height:46px;margin-bottom:10px">' +
+        '<div id="sc-err" class="hint-line" style="color:#f87171;min-height:1.2em"></div>' +
+        '<div class="actions-row"><button type="button" class="chip-btn" onclick="document.getElementById(\'suppr-compte\').remove()">Annuler</button><button type="button" class="btn-primary" style="background:#ef4444;color:#fff" id="sc-ok" onclick="supprimerMonCompte()">Supprimer définitivement</button></div></div>';
+    document.body.appendChild(o);
+}
+async function supprimerMonCompte() {
+    const err = document.getElementById('sc-err'), btn = document.getElementById('sc-ok');
+    if (document.getElementById('sc-conf').value.trim().toUpperCase() !== "SUPPRIMER") { err.textContent = "Tapez SUPPRIMER pour confirmer."; return; }
+    btn.disabled = true; err.textContent = "";
+    try {
+        const r = await fetch(API_URL + "/api/v1/auth/supprimer-compte", { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()), body: JSON.stringify({ password: document.getElementById('sc-mdp').value || null, confirmation: "SUPPRIMER" }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { err.textContent = typeof d.detail === "string" ? d.detail : "Erreur " + r.status; btn.disabled = false; return; }
+        try { localStorage.clear(); } catch (e) {}
+        alert("Votre compte et toutes ses données ont été supprimés.");
+        logout();
+    } catch (e) { err.textContent = "Erreur réseau : réessayez."; btn.disabled = false; }
+}
 function logout() { token = null; location.reload(); }
 function confirmerDeconnexion() { if (window.confirm("Voulez-vous vraiment vous déconnecter d'Assawin ?")) logout(); }
 
