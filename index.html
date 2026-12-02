@@ -1118,6 +1118,68 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 #msg-flash .mf button{flex:none;min-height:38px;padding:0 12px;border-radius:12px;border:0;background:#fff;color:#111;font-weight:700;font-size:.78rem;font-family:inherit;cursor:pointer}
 #msg-flash .mf button.ghost{background:transparent;color:#cbd5e1;border:1px solid rgba(255,255,255,.25)}
 .bell-dot.n{width:auto;min-width:17px;height:17px;padding:0 4px;border-radius:9px;font-size:.66rem;font-weight:800;color:#fff;background:#ef4444;align-items:center;justify-content:center;top:0;right:0}
+
+/* ================= Agenda & Planning (Privé 🔒 / Direction 👔) ================= */
+.ag { --ag-priv:#8B5CF6; --ag-dir:#F59E0B; --ag-chan:#10B981; color:#EAF2F7; }
+.ag-panel { background:rgba(15,35,28,.55); border:1px solid rgba(255,255,255,.12); border-radius:24px; padding:14px; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); box-shadow:0 18px 50px rgba(0,0,0,.35); }
+.ag-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+.ag-mois { font-size:1.15rem; font-weight:800; letter-spacing:-.01em; text-transform:capitalize; }
+.ag-nav { display:flex; gap:6px; }
+.ag-nav button, .ag-ic { width:36px; height:36px; border-radius:50%; border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.08); color:#fff; font-size:1rem; cursor:pointer; }
+.ag-auj { border-radius:18px !important; width:auto !important; padding:0 12px; font-weight:700; font-size:.8rem !important; }
+.ag-filtres { display:flex; gap:8px; margin-bottom:12px; }
+.ag-filtre { flex:1; padding:9px 6px; border-radius:20px; font-weight:700; font-size:.85rem; cursor:pointer; background:rgba(255,255,255,.08); color:rgba(255,255,255,.75); border:1px solid rgba(255,255,255,.14); }
+.ag-filtre.on[data-f="all"] { background:rgba(255,255,255,.2); color:#fff; }
+.ag-filtre[data-f="private"] { color:#DDD6FE; } .ag-filtre.on[data-f="private"] { background:rgba(139,92,246,.35); border-color:rgba(139,92,246,.7); color:#fff; }
+.ag-filtre[data-f="direction"] { color:#FDE68A; } .ag-filtre.on[data-f="direction"] { background:rgba(245,158,11,.32); border-color:rgba(245,158,11,.7); color:#fff; }
+.ag-semaine { display:grid; gap:6px; text-align:center; margin-bottom:6px; }
+.ag-jour { padding:8px 0 7px; border-radius:16px; cursor:pointer; border:1px solid transparent; background:rgba(255,255,255,.04); }
+.ag-jour small { display:block; font-size:.7rem; color:rgba(255,255,255,.6); font-weight:700; text-transform:uppercase; }
+.ag-jour b { display:block; font-size:1.15rem; margin:2px 0 4px; }
+.ag-jour.auj b { color:#34D399; }
+.ag-jour.sel { background:#fff; } .ag-jour.sel small { color:#475569; } .ag-jour.sel b { color:#0B1B33; }
+.ag-points { display:flex; justify-content:center; gap:3px; height:6px; }
+.ag-points i { width:6px; height:6px; border-radius:50%; display:block; }
+.ag-points .p { background:var(--ag-priv); } .ag-points .d { background:var(--ag-dir); } .ag-points .c { background:var(--ag-chan); }
+.ag-jourtitre { font-size:.95rem; font-weight:800; margin:14px 2px 8px; text-transform:capitalize; display:flex; justify-content:space-between; align-items:baseline; }
+.ag-jourtitre span { font-size:.78rem; font-weight:600; color:rgba(255,255,255,.55); text-transform:none; }
+.ag-frise { display:flex; flex-direction:column; }
+.ag-h { display:grid; grid-template-columns:44px 1fr; gap:8px; min-height:30px; }
+.ag-h > em { font-style:normal; font-size:.75rem; color:rgba(255,255,255,.5); padding-top:2px; text-align:right; font-variant-numeric:tabular-nums; }
+.ag-h > div { border-top:1px solid rgba(255,255,255,.08); padding:4px 0 6px; display:flex; flex-direction:column; gap:8px; }
+.ag-maint { position:relative; } .ag-maint > div { border-top:2px solid #F43F5E; }
+.ag-carte { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); border-left:4px solid var(--c); border-radius:16px; padding:11px 13px; cursor:pointer; }
+.ag-carte:active { transform:scale(.99); }
+.ag-l1 { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:.78rem; color:rgba(255,255,255,.72); }
+.ag-titre { font-size:1rem; font-weight:800; color:#fff; margin:4px 0 3px; line-height:1.25; }
+.ag-sous { font-size:.8rem; color:rgba(255,255,255,.65); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.ag-av { display:inline-flex; } .ag-av i { width:22px; height:22px; border-radius:50%; display:inline-grid; place-items:center; font-size:.66rem; font-weight:800; font-style:normal; color:#1F1300; background:#FCD34D; border:2px solid rgba(15,35,28,.95); margin-left:-6px; } .ag-av i:first-child { margin-left:0; }
+.ag-bascule { margin-left:auto; font-size:.72rem; font-weight:700; padding:4px 9px; border-radius:12px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.08); color:#fff; cursor:pointer; }
+.ag-vide { text-align:center; color:rgba(255,255,255,.55); padding:18px 8px; font-size:.9rem; }
+.ag-barre { flex-wrap:wrap; position:sticky; bottom:calc(82px + env(safe-area-inset-bottom)); z-index:20; display:flex; align-items:center; gap:8px; padding:10px; margin-top:14px; border-radius:24px; background:rgba(15,35,28,.92); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:1px solid rgba(255,255,255,.14); }
+.ag-micro { width:44px; height:44px; flex:none; border-radius:50%; background:#10B981; color:#fff; border:none; font-size:1.1rem; cursor:pointer; }
+.ag-micro.ecoute { background:#F43F5E; animation:agPuls 1s infinite; }
+@keyframes agPuls { 50% { box-shadow:0 0 0 8px rgba(244,63,94,.25); } }
+.ag-nouveau { flex:1; min-width:0; padding:12px 10px; border-radius:18px; background:linear-gradient(135deg,#10B981,#059669); color:#fff; font-weight:800; border:none; font-size:.95rem; cursor:pointer; white-space:nowrap; }
+.ag-vis { display:flex; background:rgba(255,255,255,.08); border-radius:16px; padding:3px; flex:none; }
+.ag-vis button { padding:8px 9px; border-radius:13px; border:none; background:transparent; color:rgba(255,255,255,.7); font-size:.78rem; font-weight:700; cursor:pointer; white-space:nowrap; }
+.ag-vis button.on[data-vis="private"] { background:#8B5CF6; color:#fff; } .ag-vis button.on[data-vis="direction"] { background:#F59E0B; color:#1F1300; }
+.ag-sync { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px; }
+.ag-sync button { flex:1; min-width:150px; padding:11px 12px; border-radius:16px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.08); color:#fff; font-weight:700; font-size:.88rem; cursor:pointer; }
+.modal-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
+.ag-form input, .ag-form select, .ag-form textarea { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16); border-radius:12px; padding:11px 12px; color:var(--ink); font-size:1rem; font-family:inherit; }
+.ag-form input:focus, .ag-form select:focus, .ag-form textarea:focus { outline:none; border-color:#10B981; box-shadow:0 0 0 3px rgba(16,185,129,.2); }
+.ag-btn { padding:13px 16px; border-radius:16px; border:none; font-weight:800; font-size:.95rem; cursor:pointer; color:#fff; background:linear-gradient(135deg,#10B981,#059669); }
+.ag-btn2 { background:rgba(245,158,11,.22); border:1px solid rgba(245,158,11,.5); color:#FDE68A; }
+.ag-btn-suppr { background:rgba(244,63,94,.18); border:1px solid rgba(244,63,94,.5); color:#FDA4AF; }
+.ag-form label { display:block; font-size:.82rem; font-weight:700; margin:10px 0 4px; }
+.ag-form input, .ag-form textarea { width:100%; box-sizing:border-box; }
+.ag-ligne { display:flex; gap:8px; } .ag-ligne > * { flex:1; }
+.ag-src { display:flex; align-items:center; gap:8px; padding:10px 12px; border-radius:14px; background:rgba(255,255,255,.06); margin-top:8px; font-size:.85rem; }
+.ag-src b { flex:1; } .ag-src small { color:var(--text-muted); display:block; font-weight:500; }
+.ag-aide { font-size:.82rem; color:var(--text-muted); line-height:1.45; }
+.ag-aide b { color:var(--ink); }
+@media (max-width:520px) { .ag-barre .ag-vis { order:9; flex:1 1 100%; } .ag-barre .ag-vis button { flex:1; } }
 </style>
 </head>
 <body>
@@ -1150,6 +1212,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
             <input type="text" id="ouv-plan-note" placeholder="Précision (facultatif)" />
             <select id="ouv-plan-dest"></select>
             <button type="submit" class="btn-primary">Ajouter au planning</button></form></div>
+    <div class="team-card ag" style="display:none"><h3>Planning Direction 👔</h3><div class="hint-line">Rendez-vous partagés par la Direction (les RDV privés ne sont jamais visibles ici).</div><div id="ouv-agenda" class="ag-frise" style="margin-top:8px"></div></div>
     <div class="team-card"><h3>Écrire au responsable</h3>
         <form id="ouv-form" class="dm-form"><input type="text" id="ouv-texte" placeholder="Votre message…" required /><button type="submit" class="btn-primary">Envoyer</button></form>
         <div id="ouv-envoyes" class="hint-line" style="margin-top:6px"></div></div>
@@ -1343,6 +1406,36 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
     </section>
 
     <!-- ============ ACHATS ============ -->
+
+    <section class="view ag" id="view-planning">
+        <div class="view-title">Planning</div>
+        <div class="ag-sync">
+            <button type="button" onclick="agSyncOuvrir()">🔄 Synchroniser mon calendrier (Google / Apple / .ics)</button>
+        </div>
+        <div class="ag-panel">
+            <div class="ag-top">
+                <div class="ag-mois" id="ag-mois"></div>
+                <div class="ag-nav"><button type="button" aria-label="Semaine précédente" onclick="agSemaine(-1)">‹</button><button type="button" class="ag-auj" onclick="agAujourdhui()">Aujourd'hui</button><button type="button" aria-label="Semaine suivante" onclick="agSemaine(1)">›</button></div>
+            </div>
+            <div class="ag-filtres">
+                <button type="button" class="ag-filtre on" data-f="all" onclick="agFiltre('all')">Tout</button>
+                <button type="button" class="ag-filtre" data-f="private" onclick="agFiltre('private')">Privé 🔒</button>
+                <button type="button" class="ag-filtre" data-f="direction" onclick="agFiltre('direction')">Direction 👔</button>
+            </div>
+            <div class="ag-semaine" id="ag-semaine"></div>
+            <div class="ag-jourtitre" id="ag-jourtitre"></div>
+            <div class="ag-frise" id="ag-frise"></div>
+        </div>
+        <div class="ag-barre">
+            <button type="button" class="ag-micro" id="ag-micro" title="Dicter un RDV" aria-label="Dicter un rendez-vous" onclick="agDicter()">🎤</button>
+            <button type="button" class="ag-nouveau" onclick="agNouveau()">+ Nouveau RDV</button>
+            <div class="ag-vis" id="ag-vis-def">
+                <button type="button" data-vis="private" class="on" onclick="agVisDefaut('private')">🔒 Privé</button>
+                <button type="button" data-vis="direction" onclick="agVisDefaut('direction')">👔 Direction</button>
+            </div>
+            <button type="button" class="ag-ic" title="Exporter vers le calendrier du téléphone (.ics)" aria-label="Exporter en .ics" onclick="agExporter()">⤓</button>
+        </div>
+    </section>
     <section class="view" id="view-achats">
         <div class="view-title">Achats <span class="link" onclick="toggleAchatForm()">+ Nouveau</span></div>
         <div class="glass sum-row" id="achats-sum"></div>
@@ -1612,11 +1705,50 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 <nav class="nav-bottom" id="nav-bottom" style="display:none">
     <button class="nav-btn active" data-view="home" onclick="showView('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Accueil</button>
     <button class="nav-btn" data-view="chantiers" onclick="showView('chantiers')"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M6 21V10l6-6 6 6v11"/><path d="M10 21v-5h4v5"/><path d="M12 4V2"/></svg>Chantiers</button>
+    <button class="nav-btn" data-view="planning" onclick="showView('planning')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18"/><path d="M8 3v4M16 3v4"/><path d="M8 14h3"/></svg>Planning</button>
     <button class="nav-btn nav-plus" data-view="devis" onclick="ouvrirCreationRapide()" aria-label="Créer"><span class="plus-rond"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>
     <button class="nav-btn" data-view="achats" onclick="showView('achats')"><svg viewBox="0 0 24 24"><path d="M6 6h14l-2 9H8z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg>Achats</button>
     <button class="nav-btn" data-view="entreprise" onclick="showView('entreprise')"><i class="pm" data-pm></i><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>Entreprise</button>
 </nav>
 
+
+<div class="modal-overlay" id="ag-modal" onclick="if(event.target===this)agFermer()">
+    <div class="modal-sheet ag-form">
+        <div class="modal-head"><h3 id="ag-m-titre" style="margin:0">Nouveau rendez-vous</h3><button type="button" class="link" onclick="agFermer()">Fermer</button></div>
+        <label for="ag-f-titre">Objet</label><input type="text" id="ag-f-titre" maxlength="200" placeholder="Ex. RDV client Krummenacher" />
+        <div class="ag-ligne"><div><label for="ag-f-date">Date</label><input type="date" id="ag-f-date" /></div>
+            <div><label for="ag-f-journee">Journée entière</label><select id="ag-f-journee" onchange="agJourneeMaj()"><option value="0">Non</option><option value="1">Oui</option></select></div></div>
+        <div class="ag-ligne" id="ag-f-heures"><div><label for="ag-f-h1">Début</label><input type="time" id="ag-f-h1" /></div><div><label for="ag-f-h2">Fin</label><input type="time" id="ag-f-h2" /></div></div>
+        <label for="ag-f-lieu">Lieu</label><input type="text" id="ag-f-lieu" maxlength="300" placeholder="Bureau, chantier, adresse…" />
+        <label for="ag-f-note">Note</label><textarea id="ag-f-note" rows="2" maxlength="2000"></textarea>
+        <label>Visibilité</label>
+        <div class="ag-vis" id="ag-f-vis" style="display:inline-flex;background:rgba(127,127,127,.15)">
+            <button type="button" data-vis="private" onclick="agFormVis('private')">🔒 Privé</button>
+            <button type="button" data-vis="direction" onclick="agFormVis('direction')">👔 Direction</button>
+        </div>
+        <div class="ag-aide" id="ag-f-visaide" style="margin-top:6px"></div>
+        <div style="display:flex;gap:8px;margin-top:16px">
+            <button type="button" class="ag-btn" style="flex:1" onclick="agEnregistrer()">Enregistrer</button>
+            <button type="button" class="ag-btn ag-btn-suppr" id="ag-f-suppr" style="display:none;flex:none" onclick="agSupprimer()">Supprimer</button>
+        </div>
+    </div>
+</div>
+<div class="modal-overlay" id="ag-sync-modal" onclick="if(event.target===this)agSyncFermer()">
+    <div class="modal-sheet ag-form">
+        <div class="modal-head"><h3 style="margin:0">🔄 Synchroniser mon calendrier</h3><button type="button" class="link" onclick="agSyncFermer()">Fermer</button></div>
+        <p class="ag-aide">Les rendez-vous importés de votre agenda personnel arrivent en <b>🔒 Privé</b> (visibles uniquement par vous). Un clic sur « Partager Direction » les rend visibles par l'équipe Direction.</p>
+        <label for="ag-s-url">1. Lien privé iCal (Google Agenda / Apple iCloud)</label>
+        <input type="url" id="ag-s-url" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics" autocomplete="off" />
+        <button type="button" class="ag-btn" style="width:100%;margin-top:8px" onclick="agSourceAjouter()">Connecter ce calendrier</button>
+        <div class="ag-aide" style="margin-top:6px"><b>Google :</b> Paramètres de l'agenda → votre agenda → « Adresse secrète au format iCal ». <b>Apple :</b> iCloud.com → Calendrier → partager l'agenda → « Calendrier public » → copier le lien (webcal://…). Synchronisation automatique toutes les 10 minutes à l'ouverture du Planning.</div>
+        <div id="ag-s-liste"></div>
+        <label for="ag-s-fichier" style="margin-top:16px">2. Ou importer un fichier .ics exporté du téléphone</label>
+        <input type="file" id="ag-s-fichier" accept=".ics,text/calendar" onchange="agFichierImporter(this)" />
+        <label style="margin-top:16px">3. Dates de mes dossiers et chantiers</label>
+        <button type="button" class="ag-btn ag-btn2" style="width:100%" onclick="agDossiersImporter()">Réimporter les dates des dossiers (👔 Direction)</button>
+        <div class="ag-aide" style="margin-top:6px">Démarrages et livraisons de chantiers, rendez-vous, échéances et fins de validité des devis : importés automatiquement dans le Planning Direction.</div>
+    </div>
+</div>
 <div class="modal-overlay" id="detail-modal" onclick="if(event.target===this)closeDetail()">
     <div class="modal-sheet">
         <div class="modal-header">
@@ -3641,6 +3773,7 @@ async function ouvCharger() {
         $("ouv-messages").innerHTML = d.messages.length ? d.messages.map(m => '<div class="dm-item"><div class="item-top"><strong>' + tEsc(fmt(m.created_at)) + '</strong><span class="status-badge ' + (m.fait ? "done" : "") + '">' + (m.fait ? "Fait" : m.lu ? "Lu" : "Nouveau") + '</span></div><div>' + tEsc(m.texte) + '</div><div class="actions-row">' + (m.lu ? "" : '<button type="button" class="chip-btn" onclick="ouvAct(\'' + m.id + '\',\'lu\')">Marquer lu</button>') + '<button type="button" class="' + (m.fait ? "chip-btn" : "btn-primary") + '" onclick="ouvAct(\'' + m.id + '\',\'fait\')">' + (m.fait ? "Annuler « Fait »" : "C\'est fait") + '</button></div></div>').join("") : '<div class="vide">Aucun message.</div>';
         ouvAlertesRendre(d); window._ouvDonnees = d; msgOuvrier(d);
         const dir = !!d.peut_modifier_planning;
+        if (dir) ouvAgenda(ouvJeton);
         $("ouv-plan-form").style.display = dir ? "flex" : "none"; $("ouv-plan-ro").style.display = dir ? "none" : ""; $("ouv-plan-titre").textContent = dir ? "Planning de l'équipe (direction)" : "Mon planning";
         if (dir) { const v = $("ouv-plan-dest").value; $("ouv-plan-dest").innerHTML = '<option value="tous">Toute l\'équipe</option>' + d.membres_dest.map(x => '<option value="membre:' + tEsc(x.id) + '">' + tEsc(x.nom) + '</option>').join(""); if (v) $("ouv-plan-dest").value = v; }
         $("ouv-planning").innerHTML = dir ? (d.creneaux.length ? d.creneaux.map(c => '<div class="schedule-item"><div class="item-top"><strong>' + tEsc(c.label) + '</strong><small>' + tEsc(c.who || "") + '</small></div>' + (c.note ? '<div>' + tEsc(c.note) + '</div>' : '') + (c.proposition ? '<div class="hint-line">Proposition de ' + tEsc(c.proposition_par || "un membre") + ' : ' + tEsc(c.proposition) + '</div><div class="actions-row"><button type="button" class="chip-btn" onclick="ouvPlanAct(\'' + c.id + '\',\'accepter\')">Accepter</button><button type="button" class="chip-btn" onclick="ouvPlanAct(\'' + c.id + '\',\'refuser\')">Refuser</button></div>' : '') + '<div class="actions-row"><button type="button" class="chip-btn" onclick="ouvPlanSuppr(\'' + c.id + '\')">Supprimer</button></div></div>').join("") : '<div class="vide">Aucun créneau pour le moment.</div>') : d.creneaux.length ? d.creneaux.map(c => '<div class="schedule-item"><div class="item-top"><strong>' + tEsc(c.label) + '</strong>' + (c.proposition ? '<span class="status-badge">Proposition envoyée</span>' : '') + '</div>' + (c.note ? '<div>' + tEsc(c.note) + '</div>' : '') + (c.proposition ? '<small>Votre proposition : ' + tEsc(c.proposition) + '</small>' : '') + '<div class="actions-row"><input type="text" id="prop-' + c.id + '" placeholder="Proposer un autre horaire…" style="flex:1" /><button type="button" class="chip-btn" onclick="ouvPropose(\'' + c.id + '\')">Proposer</button></div></div>').join("") : '<div class="vide">Aucun créneau pour le moment.</div>';
@@ -3748,6 +3881,7 @@ function showView(name) {
     if (name === 'articles') loadArticles();
     if (name === 'equipe') equipeInit();
     if (name === 'alertes') alertesOuvrir();
+    if (name === 'planning') agCharger();
 }
 function toggleArchives() {
     showArchived = !showArchived;
@@ -5412,6 +5546,224 @@ function ouvAlertesRendre(d) {
     }
     document.getElementById('ouv-alertes-liste-w').style.display = d.mes_alertes.length ? "" : "none";
     document.getElementById('al-liste-ouv').innerHTML = alListeHtml(d.mes_alertes.map(a => Object.assign({ sens: "x", lu_patron: true }, a)));
+}
+
+/* ================= Agenda & Planning : Mes RDV privés 🔒 / Planning Direction 👔 =================
+   La confidentialité est garantie par le serveur (un RDV privé n'est jamais renvoyé à un autre compte ou membre) ;
+   l'interface applique en plus le même contrôle au rendu (renderAgendaCard). */
+const AG_JOURS = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
+const AG_COUL = { private: "#8B5CF6", direction: "#F59E0B", chantier: "#10B981" };
+let agEtat = { rdv: [], direction: [], sources: [], filtre: "all", lundi: null, jour: null, visDef: "private", edit: null, formVis: "private", charge: false };
+function agEl(id) { return document.getElementById(id); }
+function agE(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function agISO(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function agHM(d) { return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+function agHeure(d) { return d.getHours() + "h" + (d.getMinutes() ? String(d.getMinutes()).padStart(2, "0") : ""); }
+function agLundi(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const j = (x.getDay() + 6) % 7; x.setDate(x.getDate() - j); return x; }
+function agMoi() { const p = (agEtat.direction || []).find(x => x.proprietaire); return p ? p.nom : "moi"; }
+function agCat(r) { return r.visibility === "private" ? "private" : (r.type === "chantier" ? "chantier" : "direction"); }
+function agApi(chemin, methode, corps) {
+    return fetch(API_URL + "/api/v1/agenda" + chemin, { method: methode || "GET", headers: authHeaders(), body: corps ? JSON.stringify(corps) : undefined })
+        .then(async r => { let d = null; try { d = await r.json(); } catch (e) {} if (!r.ok) throw new Error(msgErreur(d, "action impossible", r.status)); return d; });
+}
+
+// Rendu d'une carte RDV avec contrôle strict de confidentialité
+function renderAgendaCard(rdv, currentUser) {
+    if (rdv.visibility === 'private' && !currentUser.isOwner) return '';
+    if (rdv.visibility === 'direction' && !currentUser.isDirection && !currentUser.isOwner) return '';
+    const isPrivate = rdv.visibility === 'private', cat = agCat(rdv), d0 = new Date(rdv.debut), d1 = rdv.fin ? new Date(rdv.fin) : null;
+    const quand = rdv.journee ? "Toute la journée" : agHeure(d0) + (d1 ? " – " + agHeure(d1) : "");
+    const subLabel = isPrivate
+        ? agE(rdv.lieu || 'Personnel') + ' · Visible uniquement par ' + agE(currentUser.nom || 'moi')
+        : agE(rdv.lieu || (cat === 'chantier' ? 'Chantier' : 'Bureau')) + ' · Partagé Direction';
+    const av = isPrivate ? '' : '<span class="ag-av">' + (currentUser.direction || []).slice(0, 5).map(m => '<i title="' + agE(m.nom) + '">' + agE(m.initiale) + '</i>').join("") + '</span>';
+    const bascule = currentUser.isOwner ? '<button type="button" class="ag-bascule" onclick="event.stopPropagation();agBasculer(\'' + agE(rdv.id) + '\',\'' + (isPrivate ? 'direction' : 'private') + '\')">' + (isPrivate ? '👔 Partager Direction' : '🔒 Rendre privé') + '</button>' : '';
+    const badge = isPrivate ? '🔒 Privé' : (cat === 'chantier' ? '🏗️ Chantier' : rdv.type === 'echeance' ? '⏳ Échéance' : '👔 Direction');
+    return '<div class="ag-carte" style="--c:' + AG_COUL[cat] + '"' + (currentUser.isOwner ? ' onclick="agOuvrir(\'' + agE(rdv.id) + '\')"' : '') + '>' +
+        '<div class="ag-l1"><span>' + quand + '</span><span>' + badge + '</span></div>' +
+        '<div class="ag-titre">' + agE(rdv.titre) + '</div>' +
+        '<div class="ag-sous"><span>' + subLabel + '</span>' + av + bascule + '</div>' +
+        (rdv.note ? '<div class="ag-sous" style="margin-top:4px">' + agE(rdv.note) + '</div>' : '') + '</div>';
+}
+
+function agVisibles() { return agEtat.rdv.filter(r => agEtat.filtre === "all" || r.visibility === agEtat.filtre); }
+function agDuJour(jour) {   // RDV qui touchent ce jour (événements sur plusieurs jours compris)
+    const d0 = new Date(jour.getFullYear(), jour.getMonth(), jour.getDate()), d1 = new Date(d0); d1.setDate(d1.getDate() + 1);
+    return agVisibles().filter(r => { const a = new Date(r.debut), b = r.fin ? new Date(r.fin) : a; return a < d1 && (b > d0 || +a === +d0); });
+}
+async function agCharger() {
+    if (!agEtat.lundi) agAujourdhui(true);
+    const debut = new Date(agEtat.lundi); debut.setDate(debut.getDate() - 7);
+    const fin = new Date(agEtat.lundi); fin.setDate(fin.getDate() + 42);
+    try {
+        const d = await agApi("/?debut=" + agISO(debut) + "&fin=" + agISO(fin));
+        agEtat.rdv = d.rdv || []; agEtat.direction = d.direction || []; agEtat.sources = d.sources || []; agEtat.charge = true;
+    } catch (e) { toast(e.message); }
+    agRendre();
+}
+function agAujourdhui(silencieux) { const n = new Date(); agEtat.lundi = agLundi(n); agEtat.jour = new Date(n.getFullYear(), n.getMonth(), n.getDate()); if (!silencieux) agCharger(); }
+function agSemaine(n) { agEtat.lundi.setDate(agEtat.lundi.getDate() + 7 * n); agEtat.jour = new Date(agEtat.lundi); agCharger(); }
+function agFiltre(f) { agEtat.filtre = f; document.querySelectorAll(".ag-filtre").forEach(b => b.classList.toggle("on", b.dataset.f === f)); agRendre(); }
+function agChoisirJour(iso) { const p = iso.split("-"); agEtat.jour = new Date(+p[0], +p[1] - 1, +p[2]); agRendre(); }
+function agRendre() {
+    const lundi = agEtat.lundi, jours = [];
+    for (let i = 0; i < 7; i++) { const d = new Date(lundi); d.setDate(d.getDate() + i); jours.push(d); }
+    const dim = jours[6], avecDim = agDuJour(dim).length > 0 || +dim === +agEtat.jour, aff = avecDim ? jours : jours.slice(0, 6);
+    const auj = agISO(new Date());
+    agEl("ag-mois").textContent = (agEtat.jour || lundi).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+    const sem = agEl("ag-semaine"); sem.style.gridTemplateColumns = "repeat(" + aff.length + ",1fr)";
+    sem.innerHTML = aff.map(d => {
+        const l = agDuJour(d), cats = new Set(l.map(agCat));
+        const pts = (cats.has("private") ? '<i class="p"></i>' : "") + (cats.has("direction") ? '<i class="d"></i>' : "") + (cats.has("chantier") ? '<i class="c"></i>' : "");
+        return '<div class="ag-jour' + (agISO(d) === auj ? " auj" : "") + (+d === +agEtat.jour ? " sel" : "") + '" onclick="agChoisirJour(\'' + agISO(d) + '\')"><small>' + AG_JOURS[d.getDay()] + '</small><b>' + d.getDate() + '</b><div class="ag-points">' + pts + '</div></div>';
+    }).join("");
+    const jour = agEtat.jour, liste = agDuJour(jour).sort((a, b) => new Date(a.debut) - new Date(b.debut));
+    agEl("ag-jourtitre").innerHTML = jour.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + '<span>' + (liste.length ? liste.length + " rendez-vous" : "") + '</span>';
+    const moi = { isOwner: true, isDirection: true, nom: agMoi(), direction: agEtat.direction };
+    const journee = liste.filter(r => r.journee || new Date(r.debut) < new Date(jour.getFullYear(), jour.getMonth(), jour.getDate()));
+    const horaires = liste.filter(r => !journee.includes(r));
+    let h0 = 7, h1 = 19;
+    horaires.forEach(r => { const d = new Date(r.debut); h0 = Math.min(h0, d.getHours()); h1 = Math.max(h1, d.getHours()); });
+    const maintenant = new Date(), estAuj = agISO(jour) === auj;
+    let html = journee.length ? '<div class="ag-h"><em>Jour</em><div>' + journee.map(r => renderAgendaCard(r, moi)).join("") + '</div></div>' : "";
+    for (let h = h0; h <= h1; h++) {
+        const ici = horaires.filter(r => new Date(r.debut).getHours() === h);
+        html += '<div class="ag-h' + (estAuj && maintenant.getHours() === h ? " ag-maint" : "") + '"><em>' + h + ':00</em><div>' + ici.map(r => renderAgendaCard(r, moi)).join("") + '</div></div>';
+    }
+    if (!liste.length) html = '<div class="ag-vide">' + (agEtat.charge ? "Aucun rendez-vous ce jour-là" + (agEtat.filtre !== "all" ? " dans ce filtre" : "") + "." : "Chargement…") + '</div>' + html;
+    agEl("ag-frise").innerHTML = html;
+}
+function agVisDefaut(v) { agEtat.visDef = v; document.querySelectorAll("#ag-vis-def button").forEach(b => b.classList.toggle("on", b.dataset.vis === v)); }
+function agFormVis(v) {
+    agEtat.formVis = v; document.querySelectorAll("#ag-f-vis button").forEach(b => b.classList.toggle("on", b.dataset.vis === v));
+    agEl("ag-f-visaide").textContent = v === "private" ? "Visible uniquement par " + agMoi() + "." : "Partagé avec l'équipe Direction (" + agEtat.direction.map(m => m.nom).join(", ") + "). Jamais visible par les chefs d'équipe ni les ouvriers.";
+}
+function agJourneeMaj() { agEl("ag-f-heures").style.display = agEl("ag-f-journee").value === "1" ? "none" : "flex"; }
+function agNouveau(pre) {
+    pre = pre || {}; agEtat.edit = null;
+    const j = pre.date || agEtat.jour || new Date(), h = pre.heure || "09:00";
+    agEl("ag-m-titre").textContent = "Nouveau rendez-vous";
+    agEl("ag-f-titre").value = pre.titre || ""; agEl("ag-f-date").value = agISO(j); agEl("ag-f-journee").value = "0";
+    agEl("ag-f-h1").value = h; const f = new Date("2000-01-01T" + h); f.setHours(f.getHours() + 1); agEl("ag-f-h2").value = agHM(f);
+    agEl("ag-f-lieu").value = pre.lieu || ""; agEl("ag-f-note").value = ""; agEl("ag-f-suppr").style.display = "none";
+    agFormVis(pre.vis || agEtat.visDef); agJourneeMaj(); agEl("ag-modal").classList.add("open");
+    setTimeout(() => agEl("ag-f-titre").focus(), 200);
+}
+function agOuvrir(id) {
+    const r = agEtat.rdv.find(x => x.id === id); if (!r) return; agEtat.edit = r;
+    const d0 = new Date(r.debut), d1 = r.fin ? new Date(r.fin) : d0;
+    agEl("ag-m-titre").textContent = "Modifier le rendez-vous";
+    agEl("ag-f-titre").value = r.titre; agEl("ag-f-date").value = agISO(d0); agEl("ag-f-journee").value = r.journee ? "1" : "0";
+    agEl("ag-f-h1").value = agHM(d0); agEl("ag-f-h2").value = agHM(d1); agEl("ag-f-lieu").value = r.lieu || ""; agEl("ag-f-note").value = r.note || "";
+    agEl("ag-f-suppr").style.display = ""; agFormVis(r.visibility); agJourneeMaj(); agEl("ag-modal").classList.add("open");
+}
+function agFermer() { agEl("ag-modal").classList.remove("open"); }
+async function agEnregistrer() {
+    const titre = agEl("ag-f-titre").value.trim(), date = agEl("ag-f-date").value, journee = agEl("ag-f-journee").value === "1";
+    if (!titre || !date) { toast("Indiquez l'objet et la date."); return; }
+    const corps = { titre, journee, lieu: agEl("ag-f-lieu").value.trim() || null, note: agEl("ag-f-note").value.trim() || null, visibility: agEtat.formVis,
+        type: agEtat.edit ? agEtat.edit.type : "rdv", debut: date + "T" + (journee ? "00:00" : (agEl("ag-f-h1").value || "09:00")), fin: journee ? null : date + "T" + (agEl("ag-f-h2").value || agEl("ag-f-h1").value) };
+    try {
+        await agApi(agEtat.edit ? "/" + agEtat.edit.id : "/", agEtat.edit ? "PUT" : "POST", corps);
+        const p = date.split("-"); agEtat.jour = new Date(+p[0], +p[1] - 1, +p[2]); agEtat.lundi = agLundi(agEtat.jour);
+        agFermer(); toast(corps.visibility === "private" ? "RDV privé enregistré 🔒" : "RDV partagé avec la Direction 👔"); agCharger();
+    } catch (e) { toast(e.message); }
+}
+async function agSupprimer() {
+    if (!agEtat.edit || !confirm("Supprimer « " + agEtat.edit.titre + " » ?")) return;
+    try { await agApi("/" + agEtat.edit.id, "DELETE"); agFermer(); toast("Rendez-vous supprimé"); agCharger(); } catch (e) { toast(e.message); }
+}
+async function agBasculer(id, vis) {
+    try { const r = await agApi("/" + id + "/visibilite", "POST", { visibility: vis }); const i = agEtat.rdv.findIndex(x => x.id === id); if (i >= 0) agEtat.rdv[i] = r; agRendre();
+        toast(vis === "private" ? "Rendu privé 🔒 : visible uniquement par vous" : "Partagé avec la Direction 👔"); } catch (e) { toast(e.message); }
+}
+async function agExporter() {
+    try {
+        const r = await fetch(API_URL + "/api/v1/agenda/export.ics?filtre=" + agEtat.filtre, { headers: authHeaders() });
+        if (!r.ok) throw new Error("Export impossible");
+        const blob = await r.blob(), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "assawin-agenda.ics"; document.body.appendChild(a); a.click(); a.remove();
+        toast("Fichier .ics prêt : ouvrez-le pour l'ajouter au calendrier du téléphone");
+    } catch (e) { toast(e.message); }
+}
+/* ---------- Synchronisation calendrier externe ---------- */
+function agSyncOuvrir() { agSourcesRendre(); agEl("ag-sync-modal").classList.add("open"); }
+function agSyncFermer() { agEl("ag-sync-modal").classList.remove("open"); }
+function agSourcesRendre() {
+    agEl("ag-s-liste").innerHTML = (agEtat.sources || []).map(s => '<div class="ag-src"><b>' + agE(s.nom) + '<small>' + (s.statut === "ok" ? s.nb + " RDV · synchronisé " + (s.derniere_synchro ? new Date(s.derniere_synchro + "Z").toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "") : "⚠️ " + agE(s.statut || "jamais synchronisé")) + '</small></b>' +
+        '<button type="button" class="link" onclick="agSourceSync(\'' + agE(s.id) + '\')">Synchroniser</button><button type="button" class="link" style="color:#F43F5E" onclick="agSourceRetirer(\'' + agE(s.id) + '\')">Retirer</button></div>').join("");
+}
+async function agSourceAjouter() {
+    const url = agEl("ag-s-url").value.trim(); if (!url) { toast("Collez le lien privé iCal de votre agenda."); return; }
+    try { toast("Connexion au calendrier…"); const r = await agApi("/sources", "POST", { url }); agEl("ag-s-url").value = ""; toast(r.nb + " rendez-vous importés en 🔒 Privé"); await agCharger(); agSourcesRendre(); } catch (e) { toast(e.message); }
+}
+async function agSourceSync(id) { try { const r = await agApi("/sources/" + id + "/synchroniser", "POST"); toast(r.nb + " rendez-vous à jour"); await agCharger(); agSourcesRendre(); } catch (e) { toast(e.message); } }
+async function agSourceRetirer(id) {
+    if (!confirm("Retirer ce calendrier ? Ses rendez-vous importés seront retirés du Planning.")) return;
+    try { await agApi("/sources/" + id, "DELETE"); await agCharger(); agSourcesRendre(); toast("Calendrier retiré"); } catch (e) { toast(e.message); }
+}
+function agFichierImporter(inp) {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    const lu = new FileReader();
+    lu.onload = async () => { try { const r = await agApi("/import-ics", "POST", { contenu: String(lu.result) }); toast(r.importes + " rendez-vous importés en 🔒 Privé" + (r.lus > r.importes ? " (" + (r.lus - r.importes) + " déjà présents)" : "")); inp.value = ""; agCharger(); } catch (e) { toast(e.message); } };
+    lu.readAsText(f);
+}
+async function agDossiersImporter() { try { const r = await agApi("/importer-dossiers", "POST"); toast(r.total + " dates de dossiers dans le Planning Direction" + (r.ajoutes ? " (" + r.ajoutes + " nouvelles)" : "")); agCharger(); } catch (e) { toast(e.message); } }
+/* ---------- Ajout vocal : « demain 14h15 RDV Thibaut au bureau », « jeudi 9h dentiste privé » ---------- */
+const AG_MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+function agAnalyser(txt) {
+    // Les limites de mots tiennent compte des accents (\b de JavaScript ne les reconnaît pas)
+    const B = "(?<![\\p{L}\\d])", E = "(?![\\p{L}\\d])", R = (x) => new RegExp(B + x + E, "iu");
+    let t = " " + String(txt).replace(/[’']/g, "'") + " ", date = null, heure = null, vis = null, m;
+    const auj = new Date(); auj.setHours(0, 0, 0, 0);
+    const ote = x => { t = t.replace(x, " "); };
+    if ((m = t.match(R("(?:en )?(?:privé|privée|perso|personnel)")))) { vis = "private"; ote(m[0]); }
+    if ((m = t.match(R("(?:en |pour la )?direction")))) { vis = "direction"; ote(m[0]); }
+    if ((m = t.match(R("après-demain|apres demain|après demain")))) { date = new Date(auj); date.setDate(date.getDate() + 2); ote(m[0]); }
+    else if ((m = t.match(R("demain")))) { date = new Date(auj); date.setDate(date.getDate() + 1); ote(m[0]); }
+    else if ((m = t.match(R("aujourd'hui")))) { date = new Date(auj); ote(m[0]); }
+    if (!date && (m = t.match(R("(?:le )?(\\d{1,2})(?:er)? (janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)")))) {
+        const mo = AG_MOIS.indexOf(m[2].toLowerCase().replace("fevrier", "février").replace("aout", "août").replace("decembre", "décembre"));
+        date = new Date(auj.getFullYear(), mo, +m[1]); if (date < auj) date.setFullYear(date.getFullYear() + 1); ote(m[0]);
+    }
+    if (!date && (m = t.match(R("(?:le )?(\\d{1,2})/(\\d{1,2})")))) { date = new Date(auj.getFullYear(), +m[2] - 1, +m[1]); if (date < auj) date.setFullYear(date.getFullYear() + 1); ote(m[0]); }
+    if (!date && (m = t.match(R("(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)( prochain)?")))) {
+        const cible = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"].indexOf(m[1].toLowerCase()); date = new Date(auj);
+        let ecart = (cible - date.getDay() + 7) % 7; if (ecart === 0 && m[2]) ecart = 7; date.setDate(date.getDate() + ecart); ote(m[0]);
+    }
+    if ((m = t.match(R("(?:à |a |vers )?(\\d{1,2}) ?(?:h|heures?)(?: ?(\\d{2}))?")))) { heure = String(+m[1]).padStart(2, "0") + ":" + (m[2] || "00"); ote(m[0]); }
+    else if ((m = t.match(R("(?:à |a )?midi")))) { heure = "12:00"; ote(m[0]); }
+    let titre = t.replace(/\s+/g, " ").trim().replace(new RegExp("^(?:ajoute|ajouter|note|noter|mets|met|crée|créer|créé)(?: un| le)?\\s+", "iu"), "")
+        .replace(new RegExp("^(?:rendez-vous|rendez vous|rdv)" + E, "iu"), "RDV");
+    titre = titre.charAt(0).toUpperCase() + titre.slice(1);
+    let lieu = null;
+    if ((m = titre.match(new RegExp("\\s(?:au|à la|chez|à)\\s+(.+)$", "iu")))) { lieu = m[1].trim(); if (/^bureau$/i.test(lieu)) lieu = "Bureau"; }
+    return { titre: titre || "Rendez-vous", date, heure, vis, lieu };
+}
+function agDicter() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast("Dictée indisponible sur ce navigateur : utilisez + Nouveau RDV"); return; }
+    const rec = new SR(), b = agEl("ag-micro"); rec.lang = "fr-FR"; rec.interimResults = false; rec.maxAlternatives = 1;
+    b.classList.add("ecoute"); toast("Parlez : « jeudi 14h RDV Coyer au bureau »");
+    rec.onresult = e => { const txt = e.results[0][0].transcript, a = agAnalyser(txt); agNouveau({ titre: a.titre, date: a.date, heure: a.heure, vis: a.vis, lieu: a.lieu }); toast("« " + txt + " »"); };
+    rec.onerror = () => toast("Je n'ai pas compris : réessayez ou utilisez + Nouveau RDV");
+    rec.onend = () => b.classList.remove("ecoute");
+    try { rec.start(); } catch (e) { b.classList.remove("ecoute"); }
+}
+/* ---------- Membres Direction (lien personnel) : Planning Direction en lecture ---------- */
+async function ouvAgenda(jeton) {
+    const box = document.getElementById("ouv-agenda"); if (!box) return;
+    try {
+        const r = await fetch(API_URL + "/api/v1/agenda/equipe", { headers: { "X-Ouvrier-Token": jeton } });
+        if (!r.ok) { box.parentElement.style.display = "none"; return; }
+        const d = await r.json(), auj = new Date(); auj.setHours(0, 0, 0, 0);
+        const moi = { isOwner: false, isDirection: true, direction: d.direction || [] };
+        const futurs = (d.rdv || []).filter(x => new Date(x.fin || x.debut) >= auj).slice(0, 40);
+        let jourPrec = "", html = "";
+        futurs.forEach(x => { const j = new Date(x.debut).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+            if (j !== jourPrec) { html += '<div class="ag-jourtitre">' + j + '</div>'; jourPrec = j; } html += renderAgendaCard(x, moi); });
+        box.innerHTML = html || '<div class="ag-vide">Aucun rendez-vous Direction à venir.</div>';
+        box.parentElement.style.display = "";
+    } catch (e) { box.parentElement.style.display = "none"; }
 }
 </script>
 <div id="qr-overlay" role="dialog" aria-modal="true" aria-label="Partager Assawin" onclick="if(event.target===this)fermerPartageApp()">
