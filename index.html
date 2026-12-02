@@ -1180,6 +1180,19 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 .ag-aide { font-size:.82rem; color:var(--text-muted); line-height:1.45; }
 .ag-aide b { color:var(--ink); }
 @media (max-width:520px) { .ag-barre .ag-vis { order:9; flex:1 1 100%; } .ag-barre .ag-vis button { flex:1; } }
+
+/* ================= Packs d'exportation (fiche projet > Documents) ================= */
+.pk-ouvrir { width:100%; margin:8px 0 6px; padding:12px 14px; border-radius:16px; border:1px solid rgba(16,185,129,.45); background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(5,150,105,.18)); color:var(--ink); font-weight:800; font-size:.95rem; cursor:pointer; }
+.pk-choix { display:flex; flex-direction:column; gap:10px; margin-top:10px; }
+.pk-carte { text-align:left; padding:14px; border-radius:16px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:var(--ink); cursor:pointer; }
+.pk-carte b { display:block; font-size:1rem; font-weight:800; margin-bottom:4px; }
+.pk-carte span { display:block; font-weight:500; font-size:.82rem; color:var(--text-muted); line-height:1.4; }
+.pk-carte.interne { border-left:4px solid #F59E0B; } .pk-carte.st { border-left:4px solid #3B82F6; } .pk-carte.cl { border-left:4px solid #10B981; }
+.pk-carte select { margin-top:8px; width:100%; padding:9px 10px; border-radius:10px; background:rgba(255,255,255,.08); color:var(--ink); border:1px solid rgba(255,255,255,.18); font-size:.92rem; }
+.pk-format { display:flex; gap:6px; background:rgba(255,255,255,.08); border-radius:14px; padding:3px; margin-top:8px; }
+.pk-format button { flex:1; padding:9px; border-radius:11px; border:none; background:transparent; color:var(--text-muted); font-weight:800; cursor:pointer; }
+.pk-format button.on { background:#10B981; color:#fff; }
+.pk-statut { overflow-wrap:anywhere; margin-top:10px; font-size:.86rem; color:var(--text-muted); min-height:1.2em; text-align:center; }
 </style>
 </head>
 <body>
@@ -1749,6 +1762,21 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
         <div class="ag-aide" style="margin-top:6px">Démarrages et livraisons de chantiers, rendez-vous, échéances et fins de validité des devis : importés automatiquement dans le Planning Direction.</div>
     </div>
 </div>
+
+<div class="modal-overlay" id="pk-modal" style="z-index:3000" onclick="if(event.target===this)packFermer()">
+    <div class="modal-sheet">
+        <div class="modal-head"><h3 style="margin:0">📦 Générer un Pack</h3><button type="button" class="link" onclick="packFermer()">Fermer</button></div>
+        <div class="pk-format" id="pk-format"><button type="button" class="on" data-f="pdf" onclick="packFormat('pdf')">PDF unique</button><button type="button" data-f="zip" onclick="packFormat('zip')">ZIP (fichiers séparés)</button></div>
+        <div class="pk-choix">
+            <button type="button" class="pk-carte interne" onclick="packGenerer('interne')"><b>Pack 1 — Dossier STS CONSTRUCTION (interne complet)</b><span>01 Technique + 02 Devis &amp; marges + 03 Client entier (factures, achats, fiche contact). Réservé à la Direction.</span></button>
+            <div class="pk-carte st"><b>Pack 2 — Dossier Sous-traitant (chiffrage de l'intervention)</b><span>Fiche technique et descriptif quantitatif sans prix, plans et vues 3D. Prix, marges, factures et coordonnées du client exclus automatiquement.</span>
+                <select id="pk-partenaire" aria-label="Sous-traitant"><option value="">Chargement…</option></select>
+                <button type="button" class="pk-ouvrir" style="margin-top:8px" onclick="packGenerer('sous-traitant')">Générer le pack sous-traitant</button></div>
+            <button type="button" class="pk-carte cl" onclick="packGenerer('client')"><b>Pack 3 — Dossier Client (remise officielle)</b><span>Page de couverture officielle, fiche contact, devis client (sans IBAN/BIC), plans cotés et vues 3D validés.</span></button>
+        </div>
+        <div class="pk-statut" id="pk-statut"></div>
+    </div>
+</div>
 <div class="modal-overlay" id="detail-modal" onclick="if(event.target===this)closeDetail()">
     <div class="modal-sheet">
         <div class="modal-header">
@@ -1818,6 +1846,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 
         <div class="tab-panel" id="tab-docs">
             <div class="docs-header"><span class="docs-subtitle" id="docs-sub">Devis, plans, permis, photos du chantier</span><button type="button" class="btn-add-doc" onclick="docAjouterOuvrir()">+ Ajouter</button></div>
+            <button type="button" class="pk-ouvrir" onclick="packOuvrir()">📦 Générer un Pack PDF / ZIP en 1 clic</button>
             <input type="file" id="doc-input" multiple accept="application/pdf,image/*,.doc,.docx,.xls,.xlsx,.dwg" style="display:none" onchange="docAjouterFichiers(this)" />
             <div id="doc-status" class="docs-subtitle" style="text-align:center;margin:4px 0"></div>
             <div class="docs-list" id="chantierDocsList"></div>
@@ -5764,6 +5793,42 @@ async function ouvAgenda(jeton) {
         box.innerHTML = html || '<div class="ag-vide">Aucun rendez-vous Direction à venir.</div>';
         box.parentElement.style.display = "";
     } catch (e) { box.parentElement.style.display = "none"; }
+}
+
+/* ================= Packs d'exportation en 1 clic (fiche projet > Documents) ================= */
+let pkFormat = "pdf";
+function packFormat(f) { pkFormat = f; document.querySelectorAll("#pk-format button").forEach(b => b.classList.toggle("on", b.dataset.f === f)); }
+function packFermer() { document.getElementById("pk-modal").classList.remove("open"); }
+async function packOuvrir() {
+    if (!currentProjetId) return;
+    document.getElementById("pk-statut").textContent = "";
+    document.getElementById("pk-modal").classList.add("open");
+    const sel = document.getElementById("pk-partenaire");
+    try {
+        const r = await fetch(API_URL + "/api/v1/documents/projet/" + currentProjetId + "/packs/options", { headers: authHeaders() });
+        const d = await r.json();
+        sel.innerHTML = (d.partenaires || []).length ? d.partenaires.map(p => '<option value="' + docEsc(p.cle) + '">' + docEsc(p.nom) + '</option>').join("")
+            : '<option value="">Aucune fiche partenaire dans ce dossier</option>';
+    } catch (e) { sel.innerHTML = '<option value="">Hors ligne</option>'; }
+}
+async function packGenerer(type) {
+    const st = document.getElementById("pk-statut");
+    let url = API_URL + "/api/v1/documents/projet/" + currentProjetId + "/packs/" + type + "?format=" + pkFormat;
+    if (type === "sous-traitant") {
+        const p = document.getElementById("pk-partenaire").value;
+        if (!p) { st.textContent = "Ajoutez d'abord la fiche technique du sous-traitant au dossier."; return; }
+        url += "&partenaire=" + encodeURIComponent(p);
+    }
+    st.textContent = "Assemblage du pack en cours…";
+    try {
+        const r = await fetch(url, { headers: authHeaders() });
+        if (!r.ok) { const e = await r.json().catch(() => ({})); st.textContent = typeof e.detail === "string" ? e.detail : "Génération impossible (" + r.status + ")."; return; }
+        const nom = ((r.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/) || [null, "pack." + pkFormat])[1];
+        const blob = await r.blob(), a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = nom; document.body.appendChild(a); a.click(); a.remove();
+        let av = r.headers.get("X-Pack-Avertissements"); if (av) { try { av = decodeURIComponent(escape(atob(av))); } catch (e) {} }
+        st.textContent = "✅ " + nom + " (" + (r.headers.get("X-Pack-Documents") || "?") + " documents)" + (av ? " – ⚠️ " + av : "");
+    } catch (e) { st.textContent = "Erreur réseau."; }
 }
 </script>
 <div id="qr-overlay" role="dialog" aria-modal="true" aria-label="Partager Assawin" onclick="if(event.target===this)fermerPartageApp()">
