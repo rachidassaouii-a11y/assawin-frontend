@@ -1673,6 +1673,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
             <div id="client-status"></div>
         </div>
         <div id="clients-list"><p style="color:var(--text-muted); font-size:0.85rem;">Chargement...</p></div>
+        <div id="clients-hors" style="display:none;margin-top:10px"></div>
 
         
 
@@ -1731,6 +1732,13 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
     </div>
 </div>
 
+<div class="modal-overlay" id="hs-modal" style="z-index:3100" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal-sheet">
+        <div class="modal-header"><div class="modal-title">Clients hors de cette société</div><button class="modal-close" onclick="document.getElementById('hs-modal').classList.remove('open')">&times;</button></div>
+        <p style="color:var(--text-muted);font-size:.88rem;margin-top:0">Ces clients ne s'affichent pas dans la société active. Ils ne sont pas effacés : rattachez seulement ceux qui en font partie.</p>
+        <div id="hs-liste"></div>
+    </div>
+</div>
 <div class="modal-overlay" id="mdp-modal" style="z-index:3100" onclick="if(event.target===this)mdpFermer()">
     <div class="modal-sheet">
         <div class="modal-header"><div class="modal-title" id="mdp-titre">Mot de passe oublié</div><button class="modal-close" onclick="mdpFermer()">&times;</button></div>
@@ -2185,6 +2193,7 @@ async function loadClients() {
         cachedClients = data;
         renderClients();
         refreshClientSelect();
+        chargerHorsSociete();
     } catch (err) {
         container.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem;'>Erreur réseau.</p>";
     }
@@ -4407,7 +4416,9 @@ async function importSts() {
         const d = await r.json();
         if (!r.ok) { st.textContent = "Erreur : " + (d.detail || r.status); return; }
         const i = d.importe;
-        st.textContent = d.deja_present ? "Données déjà importées : rien à ajouter." : "Importé : " + i.clients + " clients, " + i.projets + " chantiers, " + i.devis + " devis, " + (i.articles || 0) + " articles.";
+        const ra = d.rattachement || {};
+        const rat = (ra.projets_sts || ra.clients_sts || ra.rapatries_projets) ? " Rattachés à STS : " + (ra.clients_sts || 0) + " clients, " + (ra.projets_sts || 0) + " chantiers" + (ra.rapatries_projets ? " (dont " + ra.rapatries_projets + " rapatriés d'un autre compte)" : "") + "." : "";
+        st.textContent = (d.deja_present ? "Données déjà importées." : "Importé : " + i.clients + " clients, " + i.projets + " chantiers, " + i.devis + " devis, " + (i.articles || 0) + " articles.") + rat;
         loadClients(); loadDashboard(); loadCompany();
     } catch (e) { st.textContent = "Erreur réseau : " + e.message; }
 }
@@ -5927,6 +5938,38 @@ async function majApp() {
     const u = new URL(location.href); u.searchParams.set("v", Date.now()); location.replace(u.toString());
 }
 (async () => { try { const ks = window.caches ? await caches.keys() : []; const v = ks.find(k => k.startsWith("assawin-shell-")); const el = document.getElementById('app-version'); if (el && v) el.textContent = "(version " + v.replace("assawin-shell-", "") + ")"; } catch (e) {} })();
+
+/* ---------- Étanchéité par société : clients et chantiers hors de la société active ---------- */
+let horsSociete = null;
+async function chargerHorsSociete() {
+    const box = document.getElementById('clients-hors'); if (!box) return;
+    try {
+        const r = await fetch(API_URL + "/api/v1/clients/hors-societe", { headers: authHeaders() });
+        if (!r.ok) { box.style.display = "none"; return; }
+        horsSociete = await r.json();
+        const n = horsSociete.clients.length;
+        if (!n) { box.style.display = "none"; return; }
+        box.style.display = "";
+        box.innerHTML = '<div class="row-item" onclick="ouvrirHorsSociete()"><div class="row-main"><div class="row-title">' + n + ' client' + (n > 1 ? 's' : '') +
+            ' hors de cette société</div><div class="row-sub">Masqués ici (autre activité ou autre société), jamais effacés. Voir ou rattacher.</div></div><span class="st st-SIGNE">Voir</span></div>';
+    } catch (e) { box.style.display = "none"; }
+}
+function ouvrirHorsSociete() {
+    if (!horsSociete) return;
+    const m = document.getElementById('hs-modal'), l = document.getElementById('hs-liste');
+    l.innerHTML = horsSociete.clients.map(c => '<div class="row-item"><div class="row-main"><div class="row-title">' + esc(c.nom) + '</div><div class="row-sub">' +
+        esc([c.numero_client, c.adresse].filter(Boolean).join(" · ")) + '</div></div><button type="button" class="btn btn-secondary" style="padding:8px 12px" onclick="rattacherClient(\'' + c.id + '\', this)">Rattacher ici</button></div>').join("");
+    m.classList.add('open');
+}
+async function rattacherClient(id, btn) {
+    if (!confirm("Rattacher ce client (et ses chantiers) à la société active ?")) return;
+    btn.disabled = true;
+    try {
+        const r = await fetch(API_URL + "/api/v1/clients/" + id + "/rattacher", { method: "POST", headers: authHeaders() });
+        if (!r.ok) { btn.disabled = false; toast("Échec du rattachement"); return; }
+        btn.closest('.row-item').remove(); toast("Client rattaché"); loadClients(); loadDashboard();
+    } catch (e) { btn.disabled = false; }
+}
 </script>
 </body>
 </html>
