@@ -1193,6 +1193,15 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 .pk-format button { flex:1; padding:9px; border-radius:11px; border:none; background:transparent; color:var(--text-muted); font-weight:800; cursor:pointer; }
 .pk-format button.on { background:#10B981; color:#fff; }
 .pk-statut { overflow-wrap:anywhere; margin-top:10px; font-size:.86rem; color:var(--text-muted); min-height:1.2em; text-align:center; }
+
+/* ===== Barre du bas symétrique (02/12/2026) : Accueil · Chantiers · [ + ] · Planning · Entreprise ===== */
+.nav-bottom.bottom-nav-bar { display: grid !important; grid-template-columns: 1fr 1fr 76px 1fr 1fr; align-items: center; justify-content: stretch;
+    height: 70px; box-sizing: content-box; background: rgba(11, 28, 22, 0.94) !important; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid rgba(255, 255, 255, 0.1) !important; padding: 0 6px env(safe-area-inset-bottom, 0px) 6px !important; z-index: 1000 !important; }
+.bottom-nav-bar .nav-btn:not(.nav-plus) { min-width: 0; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    color: rgba(255, 255, 255, 0.65); font-size: 11px; font-weight: 500; background: none !important; box-shadow: none !important; border: none; }
+.bottom-nav-bar .nav-btn.active:not(.nav-plus) { color: #34D399; font-weight: 700; }
+.bottom-nav-bar .nav-plus { min-width: 0; flex: none; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
 </style>
 </head>
 <body>
@@ -1667,6 +1676,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
         <div class="section-title">Outils</div>
         <button type="button" class="share-app-btn" onclick="ouvrirPartageApp()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/></svg>Partager l'app (QR Code)</button>
         <div class="card menu-list">
+            <div class="row-item" onclick="showView('achats')"><div class="row-main"><div class="row-title">Achats / factures fournisseurs</div><div class="row-sub">Scan, saisie et suivi des coûts par chantier</div></div><span class="st st-SIGNE">Ouvrir</span></div>
             <div class="row-item" onclick="showView('articles')"><div class="row-main"><div class="row-title">Articles &amp; unités de vente</div><div class="row-sub">Prix de vente, prix de revient, TVA</div></div><span class="st st-SIGNE">Ouvrir</span></div>
             <div class="row-item" onclick="showView('equipe')"><div class="row-main"><div class="row-title">Équipe / Messages <i class="pm" data-pm></i></div><div class="row-sub">Employés, messages directs, planning</div></div><span class="st st-SIGNE">Ouvrir</span></div>
             <a class="row-item" href="Fiche_Contact_STS.pdf" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="row-main"><div class="row-title">Fiche contact (à imprimer)</div><div class="row-sub">Modèle vierge A4 · la fiche préremplie est dans chaque fiche client</div></div><span class="st st-SIGNE">Ouvrir</span></a>
@@ -1715,12 +1725,11 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
     </div>
 </div>
 
-<nav class="nav-bottom" id="nav-bottom" style="display:none">
+<nav class="nav-bottom bottom-nav-bar" id="nav-bottom" style="display:none">
     <button class="nav-btn active" data-view="home" onclick="showView('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Accueil</button>
     <button class="nav-btn" data-view="chantiers" onclick="showView('chantiers')"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M6 21V10l6-6 6 6v11"/><path d="M10 21v-5h4v5"/><path d="M12 4V2"/></svg>Chantiers</button>
-    <button class="nav-btn" data-view="planning" onclick="showView('planning')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18"/><path d="M8 3v4M16 3v4"/><path d="M8 14h3"/></svg>Planning</button>
     <button class="nav-btn nav-plus" data-view="devis" onclick="ouvrirCreationRapide()" aria-label="Créer"><span class="plus-rond"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>
-    <button class="nav-btn" data-view="achats" onclick="showView('achats')"><svg viewBox="0 0 24 24"><path d="M6 6h14l-2 9H8z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg>Achats</button>
+    <button class="nav-btn" data-view="planning" onclick="showView('planning')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18"/><path d="M8 3v4M16 3v4"/><path d="M8 14h3"/></svg>Planning</button>
     <button class="nav-btn" data-view="entreprise" onclick="showView('entreprise')"><i class="pm" data-pm></i><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>Entreprise</button>
 </nav>
 
@@ -1847,6 +1856,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
         <div class="tab-panel" id="tab-docs">
             <div class="docs-header"><span class="docs-subtitle" id="docs-sub">Devis, plans, permis, photos du chantier</span><button type="button" class="btn-add-doc" onclick="docAjouterOuvrir()">+ Ajouter</button></div>
             <button type="button" class="pk-ouvrir" onclick="packOuvrir()">📦 Générer un Pack PDF / ZIP en 1 clic</button>
+            <button type="button" class="pk-ouvrir" onclick="closeProjetModal();showView('achats')">🧾 Achats / factures fournisseurs</button>
             <input type="file" id="doc-input" multiple accept="application/pdf,image/*,.doc,.docx,.xls,.xlsx,.dwg" style="display:none" onchange="docAjouterFichiers(this)" />
             <div id="doc-status" class="docs-subtitle" style="text-align:center;margin:4px 0"></div>
             <div class="docs-list" id="chantierDocsList"></div>
