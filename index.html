@@ -1195,7 +1195,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 .pk-statut { overflow-wrap:anywhere; margin-top:10px; font-size:.86rem; color:var(--text-muted); min-height:1.2em; text-align:center; }
 
 /* ===== Barre du bas symétrique (02/12/2026) : Accueil · Chantiers · [ + ] · Planning · Entreprise ===== */
-.nav-bottom.bottom-nav-bar { display: grid !important; grid-template-columns: 1fr 1fr 76px 1fr 1fr; align-items: center; justify-content: stretch;
+.nav-bottom.bottom-nav-bar { display: grid; grid-template-columns: 1fr 1fr 76px 1fr 1fr; align-items: center; justify-content: stretch;
     height: 70px; box-sizing: content-box; background: rgba(11, 28, 22, 0.94) !important; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
     border-top: 1px solid rgba(255, 255, 255, 0.1) !important; padding: 0 6px env(safe-area-inset-bottom, 0px) 6px !important; z-index: 1000 !important; }
 .bottom-nav-bar .nav-btn:not(.nav-plus) { min-width: 0; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
@@ -2040,7 +2040,7 @@ function apresConnexion(jeton, viaMotDePasse) {
     ["login-section", "to-register", "register-section", "to-login"].forEach(id => document.getElementById(id).style.display = "none");
     document.getElementById('app').style.display = "block";
     document.body.classList.add('logged');
-    document.getElementById('nav-bottom').style.display = "flex";
+    document.getElementById('nav-bottom').style.display = "grid";
     document.getElementById('login-brand').style.display = "none";
     document.getElementById('login-hello').style.display = "none";
     loadCompany(); loadConfig(); loadDashboard(); loadClients(); loadProjectsDetail(); loadDevisList(); loadNotifications(); alBandeauCharger(); msgPoller(); setTimeout(msgDemanderPermission, 2500);
