@@ -186,13 +186,48 @@ input[type=range] { width: 100%; accent-color: var(--gold); }
 .docs-subtitle { font-size:12px; color:#9ca3af; }
 .btn-add-doc { background:#1ae09a; color:#050807; font-size:12px; font-weight:700; padding:8px 14px; border-radius:8px; border:0; cursor:pointer; }
 .docs-list { display:flex; flex-direction:column; gap:10px; max-height:55vh; overflow-y:auto; }
-.doc-item { background:#16191d; border:1px solid #262b33; border-radius:12px; padding:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
-.doc-info { display:flex; flex-direction:column; gap:3px; min-width:0; }
-.doc-title { font-size:14px; font-weight:600; color:#fff; overflow-wrap:anywhere; }
+.doc-item { background:#16191d; border:1px solid #262b33; border-radius:14px; padding:12px 12px 12px 14px; display:flex; flex-direction:column; gap:10px; }
+.doc-item.ouvrable { cursor:pointer; }
+.doc-item.ouvrable:active { background:#1d2127; }
+.doc-head { display:flex; align-items:flex-start; gap:8px; }
+.doc-info { display:flex; flex-direction:column; gap:4px; min-width:0; flex:1; }
+.doc-title { font-size:15px; font-weight:700; color:#fff; overflow-wrap:anywhere; }
+.doc-ind { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:6px; background:#232830; border:1px solid #374151; color:#e5e7eb; font-size:12px; font-weight:700; vertical-align:middle; }
 .doc-meta { font-size:12px; color:#9ca3af; }
-.doc-actions { display:flex; gap:6px; flex-shrink:0; }
-.doc-action-btn { background:#232830; color:#f59e0b; border:1px solid #374151; border-radius:8px; padding:7px 10px; font-size:12px; font-weight:600; cursor:pointer; }
-.doc-action-btn.sup { color:#f87171; }
+.doc-tags { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.doc-st { font-size:11px; font-weight:800; letter-spacing:.3px; padding:3px 8px; border-radius:999px; border:1px solid currentColor; }
+.doc-st.s-chiffrer { color:#9ca3af; } .doc-st.s-cours { color:#60a5fa; } .doc-st.s-envoye { color:#f59e0b; }
+.doc-st.s-accepte { color:#1ae09a; } .doc-st.s-sanssuite { color:#f87171; }
+.doc-envoi { font-size:12px; color:#9ca3af; }
+.doc-relance { font-size:12px; font-weight:700; color:#f59e0b; }
+.doc-more { flex-shrink:0; width:44px; height:44px; margin:-8px -6px 0 0; border:0; border-radius:50%; background:transparent; color:#d1d5db; font-size:22px; line-height:1; cursor:pointer; }
+.doc-more:active { background:#262b33; }
+.doc-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.doc-action-btn { min-height:46px; border-radius:10px; font-size:14px; font-weight:700; cursor:pointer; background:transparent; color:#f59e0b; border:1px solid rgba(245,158,11,.6); }
+.doc-action-btn.prim { background:#1ae09a; color:#050807; border-color:#1ae09a; }
+.doc-tools { display:flex; flex-direction:column; gap:8px; margin:8px 0; }
+.doc-search { width:100%; box-sizing:border-box; min-height:42px; padding:0 12px; border-radius:10px; border:1px solid #374151; background:#16191d; color:#fff; font-size:14px; }
+.doc-chips { display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; -webkit-overflow-scrolling:touch; }
+.doc-chip { flex-shrink:0; min-height:36px; padding:0 12px; border-radius:999px; border:1px solid #374151; background:#16191d; color:#d1d5db; font-size:13px; font-weight:600; cursor:pointer; }
+.doc-chip.on { background:#f59e0b; border-color:#f59e0b; color:#111; }
+.pk-ligne { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.pk-ligne .pk-ouvrir { margin:0; font-size:13px; padding:10px 8px; }
+.ds-fond { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:10000; display:flex; align-items:flex-end; }
+.ds-feuille { width:100%; max-width:560px; margin:0 auto; background:#16191d; border-top:1px solid #262b33; border-radius:22px 22px 0 0; padding:10px 16px calc(18px + env(safe-area-inset-bottom)); max-height:85vh; overflow-y:auto; }
+.ds-poignee { width:40px; height:4px; border-radius:4px; background:#374151; margin:0 auto 10px; }
+.ds-titre { color:#9ca3af; font-size:13px; margin-bottom:4px; overflow-wrap:anywhere; }
+.ds-item { display:flex; align-items:center; gap:12px; width:100%; min-height:54px; padding:0 6px; border:0; background:transparent; color:#fff; font-size:16px; text-align:left; cursor:pointer; border-radius:10px; }
+.ds-item:active { background:#232830; }
+.ds-item.danger { color:#f87171; }
+.ds-item.on { color:#1ae09a; font-weight:700; }
+.ds-sep { height:1px; background:#262b33; margin:6px 0; }
+.ds-annuler { width:100%; min-height:48px; margin-top:10px; border-radius:12px; border:0; background:#262b33; color:#fff; font-size:15px; font-weight:600; cursor:pointer; }
+.ds-champ { width:100%; box-sizing:border-box; min-height:46px; margin:6px 0 10px; padding:0 12px; border-radius:10px; border:1px solid #374151; background:#0f1215; color:#fff; font-size:15px; }
+.ds-label { color:#9ca3af; font-size:13px; }
+.ds-ok { width:100%; min-height:48px; border-radius:12px; border:0; background:#1ae09a; color:#050807; font-size:15px; font-weight:800; cursor:pointer; }
+.ds-rouge { width:100%; min-height:48px; border-radius:12px; border:0; background:#dc2626; color:#fff; font-size:15px; font-weight:800; cursor:pointer; }
+.doc-toast { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(90px + env(safe-area-inset-bottom)); z-index:10001; display:flex; align-items:center; gap:14px; background:#262b33; color:#fff; padding:12px 14px 12px 16px; border-radius:12px; font-size:14px; box-shadow:0 8px 24px rgba(0,0,0,.4); max-width:92vw; }
+.doc-toast button { border:0; background:transparent; color:#1ae09a; font-weight:800; font-size:14px; cursor:pointer; min-height:36px; }
 .tab-panel.active { display:block; }
 .photo-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px; }
 .photo-grid img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:9px; border: 1px solid var(--border-color); }
@@ -1887,8 +1922,14 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 
         <div class="tab-panel" id="tab-docs">
             <div class="docs-header"><span class="docs-subtitle" id="docs-sub">Devis, plans, permis, photos du chantier</span><button type="button" class="btn-add-doc" onclick="docAjouterOuvrir()">+ Ajouter</button></div>
-            <button type="button" class="pk-ouvrir" onclick="packOuvrir()">📦 Générer un Pack PDF / ZIP en 1 clic</button>
-            <button type="button" class="pk-ouvrir" onclick="closeProjetModal();showView('achats')">🧾 Achats / factures fournisseurs</button>
+            <div class="pk-ligne">
+                <button type="button" class="pk-ouvrir" onclick="packOuvrir()">📦 Pack PDF / ZIP</button>
+                <button type="button" class="pk-ouvrir" onclick="closeProjetModal();showView('achats')">🧾 Achats fournisseurs</button>
+            </div>
+            <div class="doc-tools">
+                <input type="search" class="doc-search" id="doc-recherche" placeholder="🔍 Rechercher un document" oninput="docFiltreTexte=this.value;docAfficher()" />
+                <div class="doc-chips" id="doc-chips"></div>
+            </div>
             <input type="file" id="doc-input" multiple accept="application/pdf,image/*,.doc,.docx,.xls,.xlsx,.dwg" style="display:none" onchange="docAjouterFichiers(this)" />
             <div id="doc-status" class="docs-subtitle" style="text-align:center;margin:4px 0"></div>
             <div class="docs-list" id="chantierDocsList"></div>
@@ -4995,9 +5036,21 @@ async function loadModalSynthese(projetId) {
 }
 const docEsc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let docsCache = [];
+let docFiltreType = "Tous", docFiltreTexte = "";
+const DOC_STATUTS = ["À CHIFFRER", "EN COURS", "DEVIS ENVOYÉ", "ACCEPTÉ", "SANS SUITE"];
+const DOC_ST_CLASSE = {"À CHIFFRER": "s-chiffrer", "EN COURS": "s-cours", "DEVIS ENVOYÉ": "s-envoye", "ACCEPTÉ": "s-accepte", "SANS SUITE": "s-sanssuite"};
+// filtres de l'onglet : libellé -> types de documents regroupés
+const DOC_FILTRES = [["Tous", null], ["Devis", ["Devis"]], ["Plans", ["Plan", "Présentation", "Relevé"]], ["Photos", ["Photo"]],
+    ["Factures", ["Facture", "Achat"]], ["Client", ["Page de garde", "Fiche contact", "Fiche client", "Contrat", "PV de réception"]],
+    ["Autres", ["Permis", "Compte-rendu", "Fiche technique", "Marges", "Archive", "Autre"]]];
+const DOC_RELANCE_JOURS = 7;
+let docSuppressionsEnAttente = new Set();
+
 async function loadDocuments(projetId) {
     const box = document.getElementById('chantierDocsList');
     box.innerHTML = "<p class='doc-meta'>Chargement...</p>";
+    docFiltreType = "Tous"; docFiltreTexte = "";
+    const rech = document.getElementById('doc-recherche'); if (rech) rech.value = "";
     try {
         const res = await fetch(API_URL + "/api/v1/documents/projet/" + projetId, { headers: { "Authorization": "Bearer " + token } });
         const d = await res.json();
@@ -5005,13 +5058,222 @@ async function loadDocuments(projetId) {
         docsCache = d.items;
         document.getElementById('docBadgeCount').textContent = d.total;
         const sn = document.getElementById('synth-nb-devis'); if (sn && d.nombre_devis > Number(sn.textContent)) sn.textContent = d.nombre_devis;
-        if (!d.items.length) { box.innerHTML = "<p class='doc-meta'>Aucun document rattaché à ce chantier. Touchez « + Ajouter ».</p>"; return; }
-        box.innerHTML = d.items.map(doc => {
-            const meta = [doc.type_doc, doc.date_doc ? new Date(doc.date_doc).toLocaleDateString('fr-FR') : null, doc.montant_ht != null ? Number(doc.montant_ht).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " € HT" : null, doc.source === 'devis' ? (doc.pdf_joint ? "PDF joint" : "dans l'app") : null].filter(Boolean).join(" • ");
-            const ouvrir = doc.ouvrable ? '<button type="button" class="doc-action-btn" data-id="' + docEsc(doc.id) + '" onclick="docOuvrir(this.dataset.id)">Ouvrir</button><button type="button" class="doc-action-btn sup" data-id="' + docEsc(doc.id) + '" onclick="docSupprimer(this.dataset.id)">Suppr.</button>' : '';
-            return '<div class="doc-item"><div class="doc-info"><span class="doc-title">' + docEsc(doc.titre) + '</span><span class="doc-meta">' + docEsc(meta) + '</span></div><div class="doc-actions">' + ouvrir + '</div></div>';
-        }).join("");
+        docAfficher();
     } catch (err) { box.innerHTML = "<p class='doc-meta'>Erreur réseau.</p>"; }
+}
+function docTrouver(id) { return docsCache.find(x => String(x.id) === String(id)); }
+function docDateFr(v) { if (!v) return null; const t = new Date(v); return isNaN(t) ? null : t.toLocaleDateString('fr-FR'); }
+function docDernierEnvoi(doc) { const e = doc.envois || []; return e.length ? e[e.length - 1] : null; }
+function docARelancer(doc) {
+    const e = docDernierEnvoi(doc);
+    return doc.statut === "DEVIS ENVOYÉ" && e && (Date.now() - new Date(e.date).getTime()) > DOC_RELANCE_JOURS * 86400000;
+}
+function docAfficher() {
+    const box = document.getElementById('chantierDocsList'), chips = document.getElementById('doc-chips');
+    const visibles = docsCache.filter(x => !docSuppressionsEnAttente.has(String(x.id)));
+    if (chips) chips.innerHTML = DOC_FILTRES.map(([lib, types]) => {
+        const n = types ? visibles.filter(x => types.includes(x.type_doc)).length : visibles.length;
+        if (types && !n) return "";
+        return '<button type="button" class="doc-chip' + (docFiltreType === lib ? ' on' : '') + '" data-f="' + docEsc(lib) + '" onclick="docFiltreType=this.dataset.f;docAfficher()">' + docEsc(lib) + ' ' + n + '</button>';
+    }).join("");
+    if (!visibles.length) { box.innerHTML = "<p class='doc-meta'>Aucun document rattaché à ce chantier. Touchez « + Ajouter ».</p>"; return; }
+    const types = (DOC_FILTRES.find(f => f[0] === docFiltreType) || [0, null])[1];
+    const q = docFiltreTexte.trim().toLowerCase();
+    const liste = visibles.filter(x => (!types || types.includes(x.type_doc)) &&
+        (!q || [x.titre, x.type_doc, x.reference, x.nom_fichier, x.statut].filter(Boolean).join(" ").toLowerCase().includes(q)));
+    if (!liste.length) { box.innerHTML = "<p class='doc-meta'>Aucun document ne correspond.</p>"; return; }
+    // deux documents au même titre : on ajoute le nom du fichier pour les distinguer
+    const titres = {}; liste.forEach(x => { titres[x.titre] = (titres[x.titre] || 0) + 1; });
+    box.innerHTML = liste.map(doc => {
+        const id = docEsc(doc.id);
+        const meta = [doc.type_doc, docDateFr(doc.date_doc), doc.montant_ht != null ? Number(doc.montant_ht).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " € HT" : null,
+            doc.source === 'devis' ? (doc.pdf_joint ? "PDF joint" : "dans l'app") : null,
+            titres[doc.titre] > 1 && doc.nom_fichier ? doc.nom_fichier : null,
+            doc.versions && doc.versions.length ? (doc.versions.length + " ancienne" + (doc.versions.length > 1 ? "s" : "") + " version" + (doc.versions.length > 1 ? "s" : "")) : null].filter(Boolean).join(" • ");
+        const e = docDernierEnvoi(doc);
+        const tags = (doc.statut ? '<span class="doc-st ' + (DOC_ST_CLASSE[doc.statut] || '') + '">' + docEsc(doc.statut) + '</span>' : '') +
+            (docARelancer(doc) ? '<span class="doc-relance">⏰ À relancer</span>' : '');
+        const envoi = e ? '<span class="doc-envoi">➤ ' + docEsc([e.destinataire, e.canal, docDateFr(e.date)].filter(Boolean).join(" · ")) + '</span>' : '';
+        const tete = '<div class="doc-head"><div class="doc-info"><span class="doc-title">' + docEsc(doc.titre) +
+            (doc.indice && !/ind\.?\s?[A-Z]\b/i.test(doc.titre) ? '<span class="doc-ind">ind. ' + docEsc(doc.indice) + '</span>' : '') + '</span>' +
+            '<span class="doc-meta">' + docEsc(meta) + '</span>' + (tags ? '<span class="doc-tags">' + tags + '</span>' : '') + envoi + '</div>' +
+            (doc.ouvrable ? '<button type="button" class="doc-more" aria-label="Plus d\'actions" data-id="' + id + '" onclick="event.stopPropagation();docMenu(this.dataset.id)">⋮</button>' : '') + '</div>';
+        if (!doc.ouvrable) return '<div class="doc-item">' + tete + '</div>';
+        return '<div class="doc-item ouvrable" data-id="' + id + '" onclick="docOuvrir(this.dataset.id)">' + tete +
+            '<div class="doc-actions"><button type="button" class="doc-action-btn" data-id="' + id + '" onclick="event.stopPropagation();docOuvrir(this.dataset.id)">📂 Ouvrir</button>' +
+            '<button type="button" class="doc-action-btn prim" data-id="' + id + '" onclick="event.stopPropagation();docEnvoyer(this.dataset.id)">➤ Envoyer</button></div></div>';
+    }).join("");
+}
+
+/* ---------- feuille d'actions (monte du bas) ---------- */
+function docFeuille(html) {
+    docFermerFeuille();
+    const f = document.createElement('div');
+    f.className = 'ds-fond'; f.id = 'doc-feuille';
+    f.onclick = ev => { if (ev.target === f) docFermerFeuille(); };
+    f.innerHTML = '<div class="ds-feuille" role="dialog"><div class="ds-poignee"></div>' + html + '</div>';
+    document.body.appendChild(f);
+    return f;
+}
+function docFermerFeuille() { const f = document.getElementById('doc-feuille'); if (f) f.remove(); }
+function docMenu(id) {
+    const doc = docTrouver(id); if (!doc) return;
+    const i = docEsc(doc.id), nv = (doc.versions || []).length;
+    docFeuille('<div class="ds-titre">' + docEsc(doc.titre) + '</div>' +
+        '<button type="button" class="ds-item" data-id="' + i + '" onclick="docModifier(this.dataset.id)">✏️ Modifier (titre, type)</button>' +
+        '<button type="button" class="ds-item" data-id="' + i + '" onclick="docChoisirStatut(this.dataset.id)">🏷️ Statut' + (doc.statut ? ' : ' + docEsc(doc.statut) : '') + '</button>' +
+        '<button type="button" class="ds-item" data-id="' + i + '" onclick="docFermerFeuille();docImprimer(this.dataset.id)">🖨️ Imprimer</button>' +
+        (nv ? '<button type="button" class="ds-item" data-id="' + i + '" onclick="docVersions(this.dataset.id)">🕘 Versions (' + (nv + 1) + ')</button>' : '') +
+        ((doc.envois || []).length ? '<button type="button" class="ds-item" data-id="' + i + '" onclick="docHistoriqueEnvois(this.dataset.id)">📨 Historique des envois (' + doc.envois.length + ')</button>' : '') +
+        '<div class="ds-sep"></div>' +
+        '<button type="button" class="ds-item danger" data-id="' + i + '" onclick="docDemanderSuppression(this.dataset.id)">🗑️ Supprimer…</button>' +
+        '<button type="button" class="ds-annuler" onclick="docFermerFeuille()">Annuler</button>');
+}
+async function docPatch(id, corps) {
+    const r = await fetch(API_URL + "/api/v1/documents/" + id, { method: "PATCH", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token }, body: JSON.stringify(corps) });
+    if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(typeof e.detail === "string" ? e.detail : "erreur " + r.status); }
+    return r.json();
+}
+function docRemplacerLocal(maj) {
+    const k = docsCache.findIndex(x => String(x.id) === String(maj.id));
+    if (k >= 0) docsCache[k] = Object.assign({}, docsCache[k], maj, { versions: docsCache[k].versions });
+    docAfficher();
+}
+function docChoisirStatut(id) {
+    const doc = docTrouver(id); if (!doc) return;
+    docFeuille('<div class="ds-titre">Statut – ' + docEsc(doc.titre) + '</div>' +
+        DOC_STATUTS.map(s => '<button type="button" class="ds-item' + (doc.statut === s ? ' on' : '') + '" data-s="' + docEsc(s) + '" onclick="docAppliquerStatut(\'' + docEsc(doc.id) + '\', this.dataset.s)"><span class="doc-st ' + DOC_ST_CLASSE[s] + '">' + docEsc(s) + '</span></button>').join("") +
+        (doc.statut ? '<div class="ds-sep"></div><button type="button" class="ds-item" onclick="docAppliquerStatut(\'' + docEsc(doc.id) + '\', \'\')">Retirer le statut</button>' : '') +
+        '<button type="button" class="ds-annuler" onclick="docFermerFeuille()">Annuler</button>');
+}
+async function docAppliquerStatut(id, statut) {
+    docFermerFeuille();
+    try { docRemplacerLocal(await docPatch(id, { statut: statut })); }
+    catch (e) { document.getElementById('doc-status').textContent = "Statut non enregistré : " + e.message; }
+}
+function docModifier(id) {
+    const doc = docTrouver(id); if (!doc) return;
+    const types = ["Devis", "Plan", "Présentation", "Photo", "Facture", "Achat", "Permis", "Compte-rendu", "Fiche contact", "Fiche client", "Page de garde", "Fiche technique", "Relevé", "Marges", "Contrat", "PV de réception", "Archive", "Autre"];
+    docFeuille('<div class="ds-titre">Modifier le document</div>' +
+        '<label class="ds-label" for="ds-titre-doc">Titre</label><input class="ds-champ" id="ds-titre-doc" maxlength="200" value="' + docEsc(doc.titre) + '" />' +
+        '<label class="ds-label" for="ds-type-doc">Type</label><select class="ds-champ" id="ds-type-doc">' + types.map(t => '<option' + (t === doc.type_doc ? ' selected' : '') + '>' + docEsc(t) + '</option>').join("") + '</select>' +
+        '<p class="ds-label" style="margin:0 0 12px">Le fichier lui-même n\'est pas modifié. Pour une nouvelle version, ajoutez le PDF avec son indice (ex. _indD) : l\'ancienne reste dans « Versions ».</p>' +
+        '<button type="button" class="ds-ok" onclick="docEnregistrerModif(\'' + docEsc(doc.id) + '\')">Enregistrer</button>' +
+        '<button type="button" class="ds-annuler" onclick="docFermerFeuille()">Annuler</button>');
+}
+async function docEnregistrerModif(id) {
+    const titre = document.getElementById('ds-titre-doc').value.trim(), type_doc = document.getElementById('ds-type-doc').value;
+    if (!titre) return;
+    docFermerFeuille();
+    try { docRemplacerLocal(await docPatch(id, { titre, type_doc })); }
+    catch (e) { document.getElementById('doc-status').textContent = "Modification non enregistrée : " + e.message; }
+}
+function docVersions(id) {
+    const doc = docTrouver(id); if (!doc) return;
+    const toutes = [{ id: doc.id, indice: doc.indice, titre: doc.titre, date_doc: doc.date_doc, actuelle: true }].concat(doc.versions || []);
+    docFeuille('<div class="ds-titre">Versions – ' + docEsc(doc.reference || doc.titre) + '</div>' +
+        toutes.map(v => '<button type="button" class="ds-item" data-id="' + docEsc(v.id) + '" onclick="docFermerFeuille();docOuvrir(this.dataset.id)">📄 ind. ' + docEsc(v.indice) +
+            (v.actuelle ? ' <span class="doc-st s-accepte">EN VIGUEUR</span>' : '') + ' <span class="ds-label">' + docEsc(docDateFr(v.date_doc) || "") + '</span></button>').join("") +
+        '<button type="button" class="ds-annuler" onclick="docFermerFeuille()">Fermer</button>');
+}
+function docHistoriqueEnvois(id) {
+    const doc = docTrouver(id); if (!doc) return;
+    docFeuille('<div class="ds-titre">Envois – ' + docEsc(doc.titre) + '</div>' +
+        (doc.envois || []).slice().reverse().map(e => '<div class="ds-item" style="cursor:default">➤ ' + docEsc([docDateFr(e.date), e.canal, e.destinataire].filter(Boolean).join(" · ")) + '</div>').join("") +
+        '<button type="button" class="ds-annuler" onclick="docFermerFeuille()">Fermer</button>');
+}
+
+/* ---------- Envoyer : partage du téléphone puis trace de l'envoi ---------- */
+async function docFichier(id) {
+    const r = await fetch(API_URL + "/api/v1/documents/" + id + "/fichier", { headers: { "Authorization": "Bearer " + token } });
+    if (!r.ok) throw new Error("Impossible de récupérer le document.");
+    return r.blob();
+}
+async function docEnvoyer(id) {
+    const doc = docTrouver(id), st = document.getElementById('doc-status');
+    if (!doc) return;
+    st.textContent = "Préparation de l'envoi...";
+    try {
+        const blob = await docFichier(id);
+        const ext = (doc.nom_fichier && /\.[a-z0-9]+$/i.test(doc.nom_fichier)) ? "" : (blob.type === "application/pdf" ? ".pdf" : "");
+        const fichier = new File([blob], (doc.nom_fichier || doc.titre) + ext, { type: blob.type || "application/octet-stream" });
+        st.textContent = "";
+        if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
+            try { await navigator.share({ files: [fichier], title: doc.titre, text: doc.titre + " – STS Construction" }); }
+            catch (e) { if (e && e.name === "AbortError") return; throw e; }
+            docNoterEnvoiFeuille(id, null);
+        } else {
+            // ordinateur sans partage natif : on télécharge le fichier, à joindre au mail
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fichier.name; a.click();
+            st.textContent = "Fichier téléchargé : joignez-le à votre mail ou message.";
+            docNoterEnvoiFeuille(id, "Mail");
+        }
+    } catch (e) { st.textContent = e.message || "Envoi impossible."; }
+}
+function docNoterEnvoiFeuille(id, canalDefaut) {
+    const doc = docTrouver(id); if (!doc) return;
+    const canaux = ["WhatsApp", "Mail", "SMS", "Remis en main propre", "Autre"];
+    docFeuille('<div class="ds-titre">Noter l\'envoi – ' + docEsc(doc.titre) + '</div>' +
+        '<label class="ds-label" for="ds-dest">Envoyé à (facultatif)</label><input class="ds-champ" id="ds-dest" maxlength="120" placeholder="ex. M. Brugnot" value="' + docEsc((docDernierEnvoi(doc) || {}).destinataire || "") + '" />' +
+        '<div class="ds-label" style="margin-bottom:4px">Par :</div>' +
+        canaux.map(c => '<button type="button" class="ds-item' + (c === canalDefaut ? ' on' : '') + '" data-c="' + docEsc(c) + '" onclick="docNoterEnvoi(\'' + docEsc(doc.id) + '\', this.dataset.c)">' + docEsc(c) + '</button>').join("") +
+        '<button type="button" class="ds-annuler" onclick="docFermerFeuille()">Ne pas noter</button>');
+}
+async function docNoterEnvoi(id, canal) {
+    const destinataire = (document.getElementById('ds-dest') || {}).value || null;
+    docFermerFeuille();
+    try {
+        const r = await fetch(API_URL + "/api/v1/documents/" + id + "/envoi", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token }, body: JSON.stringify({ canal, destinataire }) });
+        if (r.ok) docRemplacerLocal(await r.json());
+    } catch (e) {}
+}
+
+/* ---------- Imprimer ---------- */
+async function docImprimer(id) {
+    const st = document.getElementById('doc-status');
+    const tactile = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    if (tactile) { // sur téléphone : le lecteur PDF du système gère l'impression
+        st.textContent = "Dans le lecteur PDF qui s'ouvre : menu ⋮ puis « Imprimer ».";
+        return docOuvrir(id);
+    }
+    try {
+        st.textContent = "Préparation de l'impression...";
+        const url = URL.createObjectURL(await docFichier(id));
+        const cadre = document.createElement('iframe');
+        cadre.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+        cadre.src = url;
+        cadre.onload = () => { try { cadre.contentWindow.focus(); cadre.contentWindow.print(); st.textContent = ""; } catch (e) { docOuvrir(id); } setTimeout(() => cadre.remove(), 60000); };
+        document.body.appendChild(cadre);
+    } catch (e) { st.textContent = e.message || "Impression impossible."; }
+}
+
+/* ---------- Supprimer : confirmation nommée + 8 s pour annuler ---------- */
+function docDemanderSuppression(id) {
+    const doc = docTrouver(id); if (!doc) return;
+    const nv = (doc.versions || []).length;
+    docFeuille('<div class="ds-titre" style="color:#fff;font-size:16px;font-weight:700;margin-bottom:8px">Supprimer « ' + docEsc(doc.titre) + ' » ?</div>' +
+        '<p class="ds-label" style="margin:0 0 14px">Le fichier sera retiré du chantier.' + (nv ? ' Les ' + nv + ' ancienne(s) version(s) restent conservées.' : '') + '</p>' +
+        '<button type="button" class="ds-annuler" style="margin:0 0 10px;background:#1ae09a;color:#050807;font-weight:800" onclick="docFermerFeuille()">Garder le document</button>' +
+        '<button type="button" class="ds-rouge" onclick="docSupprimer(\'' + docEsc(doc.id) + '\')">Supprimer</button>');
+}
+function docSupprimer(id) {
+    docFermerFeuille();
+    const doc = docTrouver(id); if (!doc) return;
+    docSuppressionsEnAttente.add(String(id));
+    docAfficher();
+    const ancien = document.getElementById('doc-toast'); if (ancien) ancien.remove();
+    const t = document.createElement('div');
+    t.className = 'doc-toast'; t.id = 'doc-toast';
+    t.innerHTML = '<span>Document supprimé</span><button type="button">ANNULER</button>';
+    document.body.appendChild(t);
+    const projet = currentProjetId;
+    const minuterie = setTimeout(async () => {
+        t.remove();
+        try { await fetch(API_URL + "/api/v1/documents/" + id, { method: "DELETE", headers: { "Authorization": "Bearer " + token } }); } catch (e) {}
+        docSuppressionsEnAttente.delete(String(id));
+        if (projet && projet === currentProjetId) loadDocuments(projet);
+    }, 8000);
+    t.querySelector('button').onclick = () => { clearTimeout(minuterie); t.remove(); docSuppressionsEnAttente.delete(String(id)); docAfficher(); };
 }
 function docAjouterOuvrir() { document.getElementById('doc-input').click(); }
 function docDevinerType(nom) {
@@ -5055,11 +5317,6 @@ async function docOuvrir(id) {
         const url = URL.createObjectURL(await r.blob());
         if (w) w.location.href = url; else location.href = url;
     } catch (e) { if (w) w.close(); st.textContent = "Erreur réseau."; }
-}
-async function docSupprimer(id) {
-    if (!confirm("Supprimer ce document ?")) return;
-    try { await fetch(API_URL + "/api/v1/documents/" + id, { method: "DELETE", headers: { "Authorization": "Bearer " + token } }); } catch (e) {}
-    loadDocuments(currentProjetId);
 }
 async function loadPhotos(projetId) {
     const grid = document.getElementById('photo-grid');
