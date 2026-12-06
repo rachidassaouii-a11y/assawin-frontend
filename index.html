@@ -229,6 +229,62 @@ input[type=range] { width: 100%; accent-color: var(--gold); }
 .doc-toast { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(90px + env(safe-area-inset-bottom)); z-index:10001; display:flex; align-items:center; gap:14px; background:#262b33; color:#fff; padding:12px 14px 12px 16px; border-radius:12px; font-size:14px; box-shadow:0 8px 24px rgba(0,0,0,.4); max-width:92vw; }
 .doc-toast button { border:0; background:transparent; color:#1ae09a; font-weight:800; font-size:14px; cursor:pointer; min-height:36px; }
 .tab-panel.active { display:block; }
+/* =================== Onglet Entreprise façon Apple Wallet =================== */
+#view-entreprise{--wl-peek:64px;--wl-h:156px;--wl-ease:cubic-bezier(.2,.8,.2,1)}
+.wl-quick{display:flex;gap:8px;overflow-x:auto;margin:4px -16px 16px;padding:0 16px 4px;scrollbar-width:none}
+.wl-quick::-webkit-scrollbar{display:none}
+.wl-chip{flex-shrink:0;display:flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.wl-chip svg{width:17px;height:17px;stroke:var(--mint,#3dd6b5);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wl-chip:active{transform:scale(.97)}
+.wl-ver{color:var(--text-muted);font-weight:500}
+.wl-pass{position:relative;border-radius:20px;padding:16px 18px 14px;margin:0 0 26px;cursor:pointer;color:#fff;overflow:hidden;
+  background:radial-gradient(120% 80% at 100% 0%,rgba(255,255,255,.18),transparent 55%),repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 2px,transparent 2px 9px),linear-gradient(155deg,#1d4f45,#0f2a2c 70%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 16px 34px rgba(0,0,0,.5)}
+.wl-pass:active{transform:scale(.99)}
+.wl-pass .preview{display:flex;align-items:center;gap:12px;min-height:48px;font-size:18px}
+.wl-pass .preview img.pv{height:48px;max-width:150px;object-fit:contain;background:rgba(255,255,255,.94);border-radius:12px;padding:5px 10px}
+.wl-pass .preview b{overflow-wrap:anywhere}
+.wl-pass-infos{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:14px 0 12px}
+.wl-pass-infos div span{display:block;font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.wl-pass-infos div b{display:block;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.wl-pass-infos .large{grid-column:1/-1}
+.wl-pass-bas{display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.15);padding-top:10px;font-size:14px;font-weight:700;color:rgba(255,255,255,.9)}
+.wl-stack{margin:0 0 26px;scroll-margin-top:84px}
+.wl-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 4px 10px}
+.wl-title{font-size:13px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--text-muted)}
+.wl-toggle{border:0;background:none;color:var(--mint,#3dd6b5);font-size:14px;font-weight:600;min-height:32px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s;font-family:inherit}
+.wl-stack.open .wl-toggle{opacity:1;pointer-events:auto}
+.wl-pile{position:relative;cursor:pointer}
+.wl-card{position:relative;height:var(--wl-h);border-radius:18px;padding:0 18px;color:#fff;overflow:hidden;
+  background-image:radial-gradient(130% 90% at 100% 0%,rgba(255,255,255,.16),transparent 55%),repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 9px),linear-gradient(160deg,var(--c1),var(--c2));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.25),0 -2px 12px rgba(0,0,0,.25),0 14px 30px rgba(0,0,0,.45);
+  transition:margin-top .45s var(--wl-ease),transform .3s var(--wl-ease)}
+.wl-card.wl-suite{margin-top:calc(var(--wl-peek) - var(--wl-h))}
+.wl-stack.open .wl-card.wl-suite{margin-top:12px}
+.wl-card:active{transform:scale(.985)}
+.wl-band{height:var(--wl-peek);display:flex;align-items:center;gap:12px}
+.wl-ico{width:38px;height:38px;border-radius:11px;flex-shrink:0;display:grid;place-items:center;background:rgba(0,0,0,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.wl-ico svg{width:21px;height:21px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wl-ttl{flex:1;min-width:0;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.wl-badge{flex-shrink:0;font-size:11px;font-weight:800;letter-spacing:.6px;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.28);text-transform:uppercase}
+.wl-band .pm{margin:0}
+.wl-body{border-top:1px solid rgba(255,255,255,.14);padding-top:12px;display:flex;flex-direction:column;gap:12px}
+.wl-sub{font-size:15px;line-height:1.35;color:rgba(255,255,255,.86)}
+.wl-go{display:flex;justify-content:flex-end;font-size:14px;font-weight:700;opacity:.9}
+.wl-inactive{filter:saturate(.55) brightness(.9)}
+.c-cli{--c1:#0e6b4f;--c2:#083d31} .c-ach{--c1:#0f7a5c;--c2:#0a4a3a} .c-art{--c1:#16806e;--c2:#0b4b48}
+.c-fic{--c1:#1f6f86;--c2:#123f52} .c-rap{--c1:#3a5568;--c2:#1f2f3b}
+.c-equ{--c1:#2c5e8f;--c2:#15304d} .c-cock{--c1:#4b4f86;--c2:#24264a}
+.c-dro{--c1:#5b3f8f;--c2:#2a1d48} .c-ar{--c1:#7a3f7c;--c2:#381c3d}
+.wl-labo .wl-card{background-image:radial-gradient(130% 90% at 100% 0%,rgba(255,255,255,.14),transparent 55%),linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(160deg,var(--c1),var(--c2));background-size:auto,18px 18px,18px 18px,auto}
+.wl-cli-outils{display:flex;gap:8px;margin:4px 0 12px}
+.wl-cli-recherche{flex:1;min-width:0;min-height:44px;margin:0!important}
+.wl-cli-ajout{width:auto!important;margin:0!important;white-space:nowrap;padding:0 16px!important}
+.wl-cli-vide{color:var(--text-muted);font-size:.85rem;text-align:center}
+#wallet-plus .account-actions{margin-top:12px}
+#clients-sheet .modal-sheet,#wallet-plus .modal-sheet{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){.wl-card,.wl-toggle{transition:none}}
+
 .photo-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px; }
 .photo-grid img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:9px; border: 1px solid var(--border-color); }
 .cr-item { padding:10px; border-bottom:1px solid var(--border-color); }
@@ -1006,11 +1062,6 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
 #devis-barre{flex-wrap:wrap}
 #devis-barre button{flex:1 1 100%}
 
-.equipe-raccourci{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;margin-top:10px}
-.equipe-raccourci div{display:flex;flex-direction:column;gap:2px}
-.equipe-raccourci b{font-size:1rem}
-.equipe-raccourci small{opacity:.7;font-size:.8rem}
-.equipe-raccourci span{font-size:1.6rem;color:#3DD6B5}
 
 .team-module .dm-mic.ecoute{background:#E07A5F;color:#fff;animation:micpulse 1s infinite alternate}
 @keyframes micpulse{from{opacity:1}to{opacity:.6}}
@@ -1635,18 +1686,26 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
     <!-- ============ ENTREPRISE ============ -->
     <section class="view" id="view-entreprise">
         <div class="view-title">Entreprise</div>
-        <div class="soc-switch" id="soc-switch"></div>
 
-        <div class="card company-card soc-compact" onclick="ouvrirFicheSociete()">
-            <div class="preview" id="company-preview"></div>
-            <span class="soc-more">Fiche société / Modifier &rsaquo;</span>
+        <!-- Réglages rapides (hors des cartes métier) -->
+        <div class="wl-quick">
+            <button type="button" class="wl-chip" onclick="mdpOuvrir(true)"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Mot de passe</button>
+            <button type="button" class="wl-chip" onclick="majApp()"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Mettre à jour <span class="wl-ver" id="app-version"></span></button>
+            <button type="button" class="wl-chip" onclick="ouvrirPartageApp()"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 20h1"/></svg>Partager l'app</button>
+            <button type="button" class="wl-chip" onclick="walletPlus(true)"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Plus</button>
         </div>
 
-        <div class="card equipe-raccourci" onclick="showView('equipe')"><div><b>Équipe / Messages <i class="pm" data-pm></i></b><small>Ouvriers, messages directs, planning</small></div><span>&rsaquo;</span></div>
+        <!-- Carte « Pass » : la société -->
+        <div class="wl-pass" id="company-pass" onclick="ouvrirFicheSociete()">
+            <div class="wl-pass-top"><div class="preview" id="company-preview"></div></div>
+            <div class="wl-pass-infos" id="company-pass-infos"></div>
+            <div class="wl-pass-bas"><span>Fiche société</span><span>Modifier ›</span></div>
+        </div>
 
         <div class="modal-overlay" id="societe-modal" style="z-index:400" onclick="if(event.target===this)fermerFicheSociete()">
         <div class="modal-sheet">
             <div class="modal-header"><div class="modal-title">Fiche société</div><button class="modal-close" onclick="fermerFicheSociete()">&times;</button></div>
+            <div class="soc-switch" id="soc-switch"></div>
             <div class="identite" id="company-identite"></div>
             <div id="soc-actions" style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
                 <button class="btn btn-gold" onclick="ouvrirFormSociete('edit')">Modifier</button>
@@ -1682,11 +1741,47 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
             <div id="co-status" style="text-align:center; color:var(--text-muted); font-size:0.8rem; margin-top:8px;"></div>
         </div>
         </div>
+        
         <input type="file" id="img-file" accept="image/*" style="display:none" onchange="imageChoisie(this)" />
 
-<div class="section-title" id="clients-title">Clients <span class="link" onclick="toggleClientForm()">+ Ajouter</span></div>
+        <!-- PILE 1 -->
+        <section class="wl-stack" id="pile-gestion">
+            <div class="wl-head"><span class="wl-title">Gestion &amp; Commerce</span><button type="button" class="wl-toggle">Réduire</button></div>
+            <div class="wl-pile">
+                <article class="wl-card c-cli" data-action="clientsOuvrir()"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17a3.5 3.5 0 0 1 7 0M14 9h4M14 13h4"/></svg></div><div class="wl-ttl">Clients</div><span class="wl-badge" id="wl-clients-nb" style="display:none"></span></div><div class="wl-body"><div class="wl-sub"><span id="wl-clients-resume">Rechercher, ajouter, fiches clients</span></div><div class="wl-go">Ouvrir ›</div></div></article>
+                <article class="wl-card c-ach" data-action="showView('achats')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></div><div class="wl-ttl">Achats / factures fournisseurs</div></div><div class="wl-body"><div class="wl-sub">Scan, saisie et suivi des coûts par chantier</div><div class="wl-go">Ouvrir ›</div></div></article>
+                <article class="wl-card c-art" data-action="showView('articles')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></div><div class="wl-ttl">Articles &amp; unités de vente</div></div><div class="wl-body"><div class="wl-sub">Prix de vente, prix de revient, TVA</div><div class="wl-go">Ouvrir ›</div></div></article>
+                <article class="wl-card c-fic" data-action="pdf:Fiche_Contact_STS.pdf"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v8H6z"/></svg></div><div class="wl-ttl">Fiche contact à imprimer</div></div><div class="wl-body"><div class="wl-sub">Modèle vierge A4 · la fiche préremplie est dans chaque fiche client</div><div class="wl-go">Imprimer ›</div></div></article>
+                <article class="wl-card c-rap wl-inactive" data-action="soon('Rapports (ventes, TVA, bénéfice)')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div><div class="wl-ttl">Rapports</div><span class="wl-badge">Bientôt</span></div><div class="wl-body"><div class="wl-sub">Ventes, paiements, TVA, bénéfice par article</div><div class="wl-go">En préparation</div></div></article>
+            </div>
+        </section>
 
-        <div class="card form-card" id="client-form">
+        <!-- PILE 2 -->
+        <section class="wl-stack" id="pile-pilotage">
+            <div class="wl-head"><span class="wl-title">Équipe &amp; Pilotage</span><button type="button" class="wl-toggle">Réduire</button></div>
+            <div class="wl-pile">
+                <article class="wl-card c-equ" data-action="showView('equipe')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M22 21a7 7 0 0 0-4-6.3"/></svg></div><div class="wl-ttl">Équipe / Messages</div><i class="pm" data-pm></i></div><div class="wl-body"><div class="wl-sub">Employés, messages directs, planning</div><div class="wl-go">Ouvrir ›</div></div></article>
+                <article class="wl-card c-cock" data-action="showView('admin')" id="row-admin" style="display:none"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-3"/><path d="M12 5V3"/></svg></div><div class="wl-ttl">Cockpit By Assawin</div><span class="wl-badge">Admin</span></div><div class="wl-body"><div class="wl-sub">Santé, erreurs, comptes, options et annonces</div><div class="wl-go">Ouvrir ›</div></div></article>
+            </div>
+        </section>
+
+        <!-- PILE 3 -->
+        <section class="wl-stack wl-labo" id="pile-labo">
+            <div class="wl-head"><span class="wl-title">Innovations · Labo</span><button type="button" class="wl-toggle">Réduire</button></div>
+            <div class="wl-pile">
+                <article class="wl-card c-dro" data-action="soon('Scan Drone / LiDAR (bêta)')" id="row-drone" style="display:none"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M7 7l2 2M17 7l-2 2M7 17l2-2M17 17l-2-2"/></svg></div><div class="wl-ttl">Scan Drone / LiDAR</div><span class="wl-badge">Bêta</span></div><div class="wl-body"><div class="wl-sub">Relevé de mesures — en préparation</div><div class="wl-go">Découvrir ›</div></div></article>
+                <article class="wl-card c-ar" data-action="soon('Mode Lunettes AR (bêta)')" id="row-ar" style="display:none"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><circle cx="6.5" cy="14" r="3.5"/><circle cx="17.5" cy="14" r="3.5"/><path d="M10 14h4M3 14l1-6h3M21 14l-1-6h-3"/></svg></div><div class="wl-ttl">Mode Lunettes AR</div><span class="wl-badge">Bêta</span></div><div class="wl-body"><div class="wl-sub">Métrés en réalité augmentée — en préparation</div><div class="wl-go">Découvrir ›</div></div></article>
+            </div>
+        </section>
+
+        <div id="import-status" style="text-align:center; color:var(--text-muted); font-size:0.8rem; margin-top:8px;"></div>
+
+        <!-- Feuille « Clients » : recherche + liste complète -->
+        <div class="modal-overlay" id="clients-sheet" style="z-index:190" onclick="if(event.target===this)clientsFermer()">
+        <div class="modal-sheet">
+            <div class="modal-header"><div class="modal-title" id="clients-title">Clients</div><button class="modal-close" onclick="clientsFermer()">&times;</button></div>
+            <div class="wl-cli-outils"><input type="search" class="wl-cli-recherche" id="clients-recherche" placeholder="🔍 Nom, téléphone, n° client…" oninput="clientsFiltrer()" /><button type="button" class="btn btn-gold wl-cli-ajout" onclick="toggleClientForm()">+ Ajouter</button></div>
+            <div class="card form-card" id="client-form">
             <label>Nom / Raison sociale</label>
             <input type="text" id="cli-nom" placeholder="Ex: Mme Dupont" />
             <label>Type</label>
@@ -1708,30 +1803,24 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
             <div id="client-status"></div>
         </div>
         <div id="clients-list"><p style="color:var(--text-muted); font-size:0.85rem;">Chargement...</p></div>
-        <div id="clients-hors" style="display:none;margin-top:10px"></div>
-
-        
-
-        
-        <div class="section-title">Outils</div>
-        <button type="button" class="share-app-btn" onclick="ouvrirPartageApp()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/></svg>Partager l'app (QR Code)</button>
-        <div class="card menu-list">
-            <div class="row-item" onclick="mdpOuvrir(true)"><div class="row-main"><div class="row-title">Changer mon mot de passe</div><div class="row-sub">Nouveau mot de passe pour la connexion par e-mail</div></div><span class="st st-SIGNE">Modifier</span></div>
-            <div class="row-item" onclick="majApp()"><div class="row-main"><div class="row-title">Mettre à jour l'application</div><div class="row-sub">Charger la dernière version d'Assawin <span id="app-version"></span></div></div><span class="st st-SIGNE">Mettre à jour</span></div>
-            <div class="row-item" onclick="showView('achats')"><div class="row-main"><div class="row-title">Achats / factures fournisseurs</div><div class="row-sub">Scan, saisie et suivi des coûts par chantier</div></div><span class="st st-SIGNE">Ouvrir</span></div>
-            <div class="row-item" onclick="showView('articles')"><div class="row-main"><div class="row-title">Articles &amp; unités de vente</div><div class="row-sub">Prix de vente, prix de revient, TVA</div></div><span class="st st-SIGNE">Ouvrir</span></div>
-            <div class="row-item" onclick="showView('equipe')"><div class="row-main"><div class="row-title">Équipe / Messages <i class="pm" data-pm></i></div><div class="row-sub">Employés, messages directs, planning</div></div><span class="st st-SIGNE">Ouvrir</span></div>
-            <a class="row-item" href="Fiche_Contact_STS.pdf" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="row-main"><div class="row-title">Fiche contact (à imprimer)</div><div class="row-sub">Modèle vierge A4 · la fiche préremplie est dans chaque fiche client</div></div><span class="st st-SIGNE">Ouvrir</span></a>
-            <div class="row-item" onclick="soon('Rapports (ventes, TVA, bénéfice)')"><div class="row-main"><div class="row-title">Rapports</div><div class="row-sub">Ventes, paiements, TVA, bénéfice par article</div></div><span class="st st-BROUILLON">Bientôt</span></div>
-            <div class="row-item" id="row-admin" style="display:none" onclick="showView('admin')"><div class="row-main"><div class="row-title">Cockpit By Assawin</div><div class="row-sub">Santé, erreurs, comptes, options et annonces</div></div><span class="st st-FACTURE">Admin</span></div>
-            <div class="row-item" id="row-drone" style="display:none" onclick="soon('Scan Drone / LiDAR (bêta)')"><div class="row-main"><div class="row-title">Scan Drone / LiDAR</div><div class="row-sub">Relevé de mesures — en préparation</div></div><span class="st st-ENVOYE">Bêta</span></div>
-            <div class="row-item" id="row-ar" style="display:none" onclick="soon('Mode Lunettes AR (bêta)')"><div class="row-main"><div class="row-title">Mode Lunettes AR</div><div class="row-sub">Métrés en réalité augmentée — en préparation</div></div><span class="st st-ENVOYE">Bêta</span></div>
-            <div class="row-item" id="row-import" style="display:none" onclick="importSts()"><div class="row-main"><div class="row-title">Importer mes données historiques</div><div class="row-sub">Clients, chantiers, devis, articles (sans doublon)</div></div><span class="st st-SIGNE">Importer</span></div>
-            <div class="row-item" id="row-import-pdf" style="display:none" onclick="importDepotPdf()"><div class="row-main"><div class="row-title">Importer les PDF devis et plans</div><div class="row-sub">Depuis le dépôt privé sts-chantiers, rangés dans l'onglet Documents (sans doublon)</div></div><span class="st st-SIGNE">Importer</span></div>
+            <p class="wl-cli-vide" id="clients-aucun" style="display:none">Aucun client ne correspond.</p>
+            <div id="clients-hors" style="display:none;margin-top:10px"></div>
         </div>
-        <div id="import-status" style="text-align:center; color:var(--text-muted); font-size:0.8rem; margin-top:8px;"></div>
-        <div class="legal-links" style="text-align:center;font-size:.78rem;margin:14px 0 4px;opacity:.85"><a href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a> · <a href="cgu.html" target="_blank" rel="noopener">Conditions d'utilisation</a></div>
-        <div class="account-actions"><button type="button" id="logout-btn" class="btn-logout" onclick="confirmerDeconnexion()">Se déconnecter</button><button type="button" class="btn-logout" style="margin-top:8px;background:transparent;border:1px solid rgba(239,68,68,.6);color:#f87171" onclick="ouvrirSuppressionCompte()">Supprimer mon compte</button></div>
+        </div>
+
+        <!-- Feuille « Plus » -->
+        <div class="modal-overlay" id="wallet-plus" style="z-index:190" onclick="if(event.target===this)walletPlus(false)">
+        <div class="modal-sheet">
+            <div class="modal-header"><div class="modal-title">Plus</div><button class="modal-close" onclick="walletPlus(false)">&times;</button></div>
+            <div class="card menu-list" onclick="if(event.target.closest('.row-item'))walletPlus(false)">
+                <div class="row-item" id="row-import" style="display:none" onclick="importSts()"><div class="row-main"><div class="row-title">Importer mes données historiques</div><div class="row-sub">Clients, chantiers, devis, articles (sans doublon)</div></div><span class="st st-SIGNE">Importer</span></div>
+            <div class="row-item" id="row-import-pdf" style="display:none" onclick="importDepotPdf()"><div class="row-main"><div class="row-title">Importer les PDF devis et plans</div><div class="row-sub">Depuis le dépôt privé sts-chantiers, rangés dans l'onglet Documents (sans doublon)</div></div><span class="st st-SIGNE">Importer</span></div>
+                <a class="row-item" href="confidentialite.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="row-main"><div class="row-title">Confidentialité</div></div><span>&rsaquo;</span></a>
+                <a class="row-item" href="cgu.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="row-main"><div class="row-title">Conditions d'utilisation</div></div><span>&rsaquo;</span></a>
+            </div>
+            <div class="account-actions"><button type="button" id="logout-btn" class="btn-logout" onclick="confirmerDeconnexion()">Se déconnecter</button><button type="button" class="btn-logout" style="margin-top:8px;background:transparent;border:1px solid rgba(239,68,68,.6);color:#f87171" onclick="ouvrirSuppressionCompte()">Supprimer mon compte</button></div>
+        </div>
+        </div>
     </section>
 
 </div>
@@ -2257,6 +2346,15 @@ function renderClients() {
             (c.numero_client ? ' <span class="projet-budget">' + esc(c.numero_client) + '</span>' : '') +
             '</div></div>';
     }).join("");
+    walletClientsResume();
+}
+function walletClientsResume() {
+    const nb = document.getElementById('wl-clients-nb'), res = document.getElementById('wl-clients-resume');
+    if (!nb || !res) return;
+    const n = cachedClients.length;
+    nb.style.display = n ? "" : "none"; nb.textContent = n;
+    res.textContent = n ? "Récents : " + cachedClients.slice(0, 3).map(c => c.nom).join(" · ") : "Aucun client · touchez pour en ajouter";
+    clientsFiltrer();
 }
 function refreshClientSelect() {
     const select = document.getElementById('proj-client');
@@ -2277,7 +2375,7 @@ function toggleClientForm(force) {
     const el = document.getElementById('client-form');
     const willShow = typeof force === "boolean" ? force : el.style.display !== "block";
     el.style.display = willShow ? "block" : "none";
-    if (willShow) { if (!editingClientId) resetClientForm(); el.scrollIntoView({behavior:'smooth'}); }
+    if (willShow) { const fc = document.getElementById('clients-sheet'); if (fc) fc.classList.add('open'); if (!editingClientId) resetClientForm(); el.scrollIntoView({behavior:'smooth'}); }
     else resetClientForm();
 }
 async function saveClient() {
@@ -2998,6 +3096,9 @@ function applyCompany() {
     const pv = document.getElementById('company-preview');
     if (pv) pv.innerHTML = (logo ? '<img class="pv" src="' + esc(logo) + '" alt="">' : '') + '<b>' + esc(((c.forme_juridique || "") + " " + (company ? c.nom : "")).trim() || "Aucune société") + '</b>' +
         (c.signature_data ? '<img class="pv" style="height:40px;margin-left:auto" src="' + esc(c.signature_data) + '" alt="Signature">' : '');
+    const pi = document.getElementById('company-pass-infos');
+    if (pi) pi.innerHTML = company ? [["SIRET", c.siret], ["TVA intracom.", c.tva_intra], ["Téléphone", c.telephone || c.mobile], ["Email", c.email, "large"], ["Adresse", c.adresse, "large"]]
+        .filter(x => x[1]).map(x => '<div' + (x[2] ? ' class="large"' : '') + '><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>').join("") : '';
     const idt = document.getElementById('company-identite');
     if (idt) idt.innerHTML = company ? [["Adresse", c.adresse], ["Téléphone", c.telephone], ["Mobile", c.mobile], ["Email", c.email], ["SIRET", c.siret], ["TVA intracom.", c.tva_intra], ["Code APE", c.code_ape], ["Mentions légales", c.mentions], ["Coordonnées bancaires", c.coordonnees_bancaires]]
         .filter(x => x[1]).map(x => '<div><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>').join("") || '<div><span>Complétez votre fiche</span><b>Touchez « Modifier »</b></div>'
@@ -6194,8 +6295,60 @@ async function majApp() {
     try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } } catch (e) {}
     const u = new URL(location.href); u.searchParams.set("v", Date.now()); location.replace(u.toString());
 }
-(async () => { try { const ks = window.caches ? await caches.keys() : []; const v = ks.find(k => k.startsWith("assawin-shell-")); const el = document.getElementById('app-version'); if (el && v) el.textContent = "(version " + v.replace("assawin-shell-", "") + ")"; } catch (e) {} })();
+(async () => { try { const ks = window.caches ? await caches.keys() : []; const v = ks.find(k => k.startsWith("assawin-shell-")); const el = document.getElementById('app-version'); if (el && v) el.textContent = v.replace("assawin-shell-", ""); } catch (e) {} })();
 
+
+/* =================== Onglet Entreprise façon Apple Wallet =================== */
+function walletHaptique() { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} }
+function walletMaj() {
+    // empilement : marge négative sur chaque carte visible après la première ; pile vide masquée
+    document.querySelectorAll('#view-entreprise .wl-stack').forEach(st => {
+        const vis = [...st.querySelectorAll('.wl-card')].filter(c => c.style.display !== "none");
+        st.style.display = vis.length ? "" : "none";
+        vis.forEach((c, i) => c.classList.toggle('wl-suite', i > 0));
+    });
+}
+function walletLancer(action) {
+    if (action.startsWith("pdf:")) { window.open(action.slice(4), "_blank", "noopener"); return; }
+    try { (new Function(action))(); } catch (e) { console.error(e); }
+}
+(function walletInit() {
+    // feuilles sorties de l'onglet pour passer au-dessus de la barre du bas
+    ['clients-sheet', 'wallet-plus', 'societe-modal'].forEach(id => { const m = document.getElementById(id); if (m) document.body.appendChild(m); });
+    const piles = [...document.querySelectorAll('#view-entreprise .wl-stack')];
+    piles.forEach(st => {
+        st.querySelector('.wl-pile').addEventListener('click', ev => {
+            const carte = ev.target.closest('.wl-card');
+            if (!st.classList.contains('open')) {          // 1er appui : on déplie la pile
+                piles.forEach(p => { if (p !== st) p.classList.remove('open'); });
+                st.classList.add('open'); walletHaptique();
+                setTimeout(() => st.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+                return;
+            }
+            if (carte) { walletHaptique(); walletLancer(carte.dataset.action); }   // 2e appui : on ouvre
+        });
+        st.querySelector('.wl-toggle').addEventListener('click', () => { st.classList.remove('open'); walletHaptique(); });
+    });
+    // les cartes Admin / Bêta apparaissent selon les droits : on recalcule l'empilement
+    const obs = new MutationObserver(walletMaj);
+    document.querySelectorAll('#view-entreprise .wl-card').forEach(c => obs.observe(c, { attributes: true, attributeFilter: ['style'] }));
+    walletMaj();
+})();
+function walletPlus(ouvrir) { const m = document.getElementById('wallet-plus'); if (m) m.classList.toggle('open', !!ouvrir); }
+function clientsOuvrir() {
+    const m = document.getElementById('clients-sheet'); if (!m) return;
+    m.classList.add('open');
+    const r = document.getElementById('clients-recherche'); if (r) { r.value = ""; clientsFiltrer(); }
+}
+function clientsFermer() { const m = document.getElementById('clients-sheet'); if (m) m.classList.remove('open'); toggleClientForm(false); }
+function clientsFiltrer() {
+    const r = document.getElementById('clients-recherche'), box = document.getElementById('clients-list');
+    if (!r || !box) return;
+    const q = r.value.trim().toLowerCase();
+    let vis = 0;
+    box.querySelectorAll('.projet-card').forEach(el => { const ok = !q || el.textContent.toLowerCase().includes(q); el.style.display = ok ? "" : "none"; if (ok) vis++; });
+    const vide = document.getElementById('clients-aucun'); if (vide) vide.style.display = q && !vis ? "" : "none";
+}
 /* ---------- Étanchéité par société : clients et chantiers hors de la société active ---------- */
 let horsSociete = null;
 async function chargerHorsSociete() {
