@@ -342,6 +342,50 @@ input[type=range] { width: 100%; accent-color: var(--gold); }
 #wallet-plus .account-actions{margin-top:12px}
 #clients-sheet .modal-sheet,#wallet-plus .modal-sheet{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){.wl-card,.wl-toggle{transition:none}}
+/* ======== Variante grille (bento) + carte titane ======== */
+#view-entreprise .wl-toggle{display:none}
+#view-entreprise .wl-stack{margin:0 0 22px}
+#view-entreprise .wl-head{margin:0 4px 10px}
+#view-entreprise .wl-pile{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0}
+#view-entreprise .wl-card{height:auto!important;min-height:128px;margin:0!important;padding:14px 14px 13px;display:flex;flex-direction:column;gap:9px;border-radius:20px;
+  background:linear-gradient(165deg,rgba(255,255,255,.085) 0%,rgba(255,255,255,.025) 60%),linear-gradient(165deg,color-mix(in srgb,var(--c1) 30%,#0f191d),#0c1417);
+  border:1px solid rgba(255,255,255,.07);border-top:1px solid rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 26px -10px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#view-entreprise .wl-labo .wl-card{background:linear-gradient(165deg,rgba(255,255,255,.085) 0%,rgba(255,255,255,.025) 60%),linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px) 0 0/14px 14px,linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px) 0 0/14px 14px,linear-gradient(165deg,color-mix(in srgb,var(--c1) 34%,#0f191d),#0c1417)}
+#view-entreprise .wl-card:active{transform:scale(.97)}
+#view-entreprise .wl-band{height:auto;flex-wrap:wrap;gap:9px 8px;align-items:center}
+#view-entreprise .wl-band>.wl-ico{margin-right:auto}
+#view-entreprise .wl-ico{width:40px;height:40px;border-radius:12px;background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 70%,#fff 22%),var(--c1));border:1px solid rgba(255,255,255,.22)}
+#view-entreprise .wl-ico svg{width:21px;height:21px}
+#view-entreprise .wl-ttl{order:5;flex-basis:100%;white-space:normal;font-size:16.5px;line-height:1.2;text-shadow:none}
+#view-entreprise .wl-fl{width:24px;height:24px;background:rgba(255,255,255,.07)}
+#view-entreprise .wl-badge{font-size:10px;padding:3px 7px}
+#view-entreprise .wl-body{padding:0;margin:0;opacity:1!important}
+#view-entreprise .wl-sub{font-size:13.5px;color:rgba(255,255,255,.62)}
+#view-entreprise .c-cli{grid-column:1/-1;min-height:0}
+#view-entreprise .c-cli .wl-sub{display:flex;flex-direction:column;gap:9px;-webkit-line-clamp:unset;color:#fff}
+.wl-rec{display:flex;align-items:center;gap:9px;min-width:0}
+.wl-rec i{flex-shrink:0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.wl-rec b{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* couleurs d'accent plus vives pour les icônes */
+.c-cli{--c1:#1fa37b} .c-ach{--c1:#16a06f} .c-art{--c1:#3c7fe0} .c-fic{--c1:#2b8fb3} .c-rap{--c1:#6b7c8c}
+.c-equ{--c1:#2f9e6e} .c-cock{--c1:#6b6fd6} .c-dro{--c1:#8a5cd6} .c-ar{--c1:#c0569c}
+/* carte titane brossé */
+#view-entreprise .wl-pass{background:
+    linear-gradient(115deg,transparent 30%,rgba(255,255,255,.10) 46%,transparent 58%),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,rgba(0,0,0,.035) 1px 2px,transparent 2px 3px),
+    radial-gradient(120% 80% at 20% 0%,#5d6468 0%,transparent 60%),
+    linear-gradient(160deg,#3e4447 0%,#25292c 45%,#141719 100%);
+  border:1px solid rgba(255,255,255,.12);border-top:1px solid rgba(255,255,255,.32);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -24px 40px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.4),0 26px 50px -14px rgba(0,0,0,.8),0 0 60px -10px rgba(62,232,181,.18)}
+#view-entreprise .wl-pass::after{background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.06) 50%,transparent 60%)}
+#view-entreprise .wl-pass-id{background:rgba(0,0,0,.32);border-color:rgba(255,255,255,.12);font-family:ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.5px}
+#view-entreprise .wl-pass-label{display:none}
+.wl-pass-qr{position:absolute;top:16px;right:16px;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;cursor:pointer;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.wl-pass-qr svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wl-pass.vide .wl-pass-qr{display:none}
+
 
 .photo-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px; }
 .photo-grid img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:9px; border: 1px solid var(--border-color); }
@@ -1749,7 +1793,6 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
         <div class="wl-quick">
             <button type="button" class="wl-chip" onclick="mdpOuvrir(true)"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Mot de passe</button>
             <button type="button" class="wl-chip" onclick="majApp()"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Mettre à jour <span class="wl-ver" id="app-version"></span></button>
-            <button type="button" class="wl-chip" onclick="ouvrirPartageApp()"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 20h1"/></svg>Partager l'app</button>
             <button type="button" class="wl-chip" onclick="walletPlus(true)"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Plus</button>
         </div>
 
@@ -1757,6 +1800,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
         <div class="wl-pass vide" id="company-pass" onclick="if(!this.classList.contains('vide'))ouvrirFicheSociete()">
             <div class="wl-pass-filigrane"></div>
             <div class="wl-pass-top"><div class="preview" id="company-preview"></div><div class="wl-pass-mono" id="company-pass-mono"></div><span class="wl-pass-label">Pass société</span></div>
+            <button type="button" class="wl-pass-qr" aria-label="QR code" onclick="event.stopPropagation();ouvrirPartageApp()"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M20 20v.01M17 20h.01"/></svg></button>
             <div id="company-pass-infos" style="display:contents"></div>
             <div class="wl-pass-vide">
                 <div class="t">Votre société</div>
@@ -2418,7 +2462,14 @@ function walletClientsResume() {
     if (!nb || !res) return;
     const n = cachedClients.length;
     nb.style.display = n ? "" : "none"; nb.textContent = n;
-    res.textContent = n ? "Récents : " + cachedClients.slice(0, 3).map(c => c.nom).join(" · ") : "Aucun client · touchez pour en ajouter";
+    const CIV = ["m.", "m", "mme", "mlle", "mr", "monsieur", "madame", "et", "&", "de", "du", "la", "le", "des"];
+    const TEINTES = ["#1fbf8f", "#e3962b", "#4f8ff0", "#b46be0", "#e0607e", "#2bb5c9"];
+    res.innerHTML = n ? cachedClients.slice(0, 3).map(c => {
+        const mots = String(c.nom || "?").split(/\s+/).filter(w => w && !CIV.includes(w.toLowerCase()));
+        const ini = mots.slice(0, 2).map(w => w.charAt(0)).join("").toUpperCase() || "?";
+        let h = 0; for (const ch of String(c.nom || "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+        return '<span class="wl-rec"><i style="background:' + TEINTES[h % TEINTES.length] + '">' + esc(ini) + '</i><b>' + esc(c.nom) + '</b></span>';
+    }).join("") : "Aucun client · touchez pour en ajouter";
     clientsFiltrer();
 }
 function refreshClientSelect() {
@@ -6380,7 +6431,6 @@ function walletMaj() {
     document.querySelectorAll('#view-entreprise .wl-stack').forEach(st => {
         const vis = [...st.querySelectorAll('.wl-card')].filter(c => c.style.display !== "none");
         st.style.display = vis.length ? "" : "none";
-        vis.forEach((c, i) => { c.classList.toggle('wl-suite', i > 0); c.classList.toggle('wl-der', i === vis.length - 1); });
     });
 }
 function walletLancer(action) {
@@ -6390,20 +6440,8 @@ function walletLancer(action) {
 (function walletInit() {
     // feuilles sorties de l'onglet pour passer au-dessus de la barre du bas
     ['clients-sheet', 'wallet-plus', 'societe-modal'].forEach(id => { const m = document.getElementById(id); if (m) document.body.appendChild(m); });
-    const piles = [...document.querySelectorAll('#view-entreprise .wl-stack')];
-    piles.forEach(st => {
-        st.querySelector('.wl-pile').addEventListener('click', ev => {
-            const carte = ev.target.closest('.wl-card');
-            if (!st.classList.contains('open')) {          // 1er appui : on déplie la pile
-                piles.forEach(p => { if (p !== st) p.classList.remove('open'); });
-                st.classList.add('open'); walletHaptique();
-                setTimeout(() => st.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
-                return;
-            }
-            if (carte) { walletHaptique(); walletLancer(carte.dataset.action); }   // 2e appui : on ouvre
-        });
-        st.querySelector('.wl-toggle').addEventListener('click', () => { st.classList.remove('open'); walletHaptique(); });
-    });
+    // grille : un seul appui ouvre la rubrique
+    document.querySelectorAll('#view-entreprise .wl-card').forEach(c => c.addEventListener('click', () => { walletHaptique(); walletLancer(c.dataset.action); }));
     // les cartes Admin / Bêta apparaissent selon les droits : on recalcule l'empilement
     const obs = new MutationObserver(walletMaj);
     document.querySelectorAll('#view-entreprise .wl-card').forEach(c => obs.observe(c, { attributes: true, attributeFilter: ['style'] }));
