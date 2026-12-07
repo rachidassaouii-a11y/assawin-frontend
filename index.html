@@ -230,56 +230,114 @@ input[type=range] { width: 100%; accent-color: var(--gold); }
 .doc-toast button { border:0; background:transparent; color:#1ae09a; font-weight:800; font-size:14px; cursor:pointer; min-height:36px; }
 .tab-panel.active { display:block; }
 /* =================== Onglet Entreprise façon Apple Wallet =================== */
-#view-entreprise{--wl-peek:64px;--wl-h:156px;--wl-ease:cubic-bezier(.2,.8,.2,1)}
-.wl-quick{display:flex;gap:8px;overflow-x:auto;margin:4px -16px 16px;padding:0 16px 4px;scrollbar-width:none}
+#view-entreprise{--wl-peek:60px;--wl-h:108px;--wl-ease:cubic-bezier(.2,.8,.2,1);--wl-menthe:#3ee8b5;--wl-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* réglages rapides : verre dépoli */
+.wl-quick{display:flex;gap:8px;overflow-x:auto;margin:4px -16px 18px;padding:2px 16px 6px;scrollbar-width:none}
 .wl-quick::-webkit-scrollbar{display:none}
-.wl-chip{flex-shrink:0;display:flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
-.wl-chip svg{width:17px;height:17px;stroke:var(--mint,#3dd6b5);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.wl-chip:active{transform:scale(.97)}
-.wl-ver{color:var(--text-muted);font-weight:500}
-.wl-pass{position:relative;border-radius:20px;padding:16px 18px 14px;margin:0 0 26px;cursor:pointer;color:#fff;overflow:hidden;
-  background:radial-gradient(120% 80% at 100% 0%,rgba(255,255,255,.18),transparent 55%),repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 2px,transparent 2px 9px),linear-gradient(155deg,#1d4f45,#0f2a2c 70%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 16px 34px rgba(0,0,0,.5)}
+.wl-chip{flex-shrink:0;display:flex;align-items:center;gap:7px;min-height:40px;padding:0 15px;border-radius:999px;color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.08);border-top-color:rgba(255,255,255,.2);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:0 6px 16px rgba(0,0,0,.28)}
+.wl-chip svg{width:17px;height:17px;stroke:var(--wl-menthe);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wl-chip:active{transform:scale(.96)}
+.wl-ver{color:var(--text-muted);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* ---------- carte « Pass » société : format carte bancaire ---------- */
+.wl-pass{position:relative;aspect-ratio:1.586;min-height:208px;border-radius:22px;padding:18px 20px;margin:0 0 30px;cursor:pointer;color:#fff;overflow:hidden;isolation:isolate;
+  display:flex;flex-direction:column;
+  background:
+    radial-gradient(90% 70% at 0% 0%,rgba(62,232,181,.22),transparent 60%),
+    radial-gradient(80% 90% at 100% 100%,rgba(0,0,0,.55),transparent 60%),
+    linear-gradient(135deg,#1b3a37 0%,#11262a 45%,#0a1519 100%);
+  border:1px solid rgba(255,255,255,.07);border-top:1px solid rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -20px 40px rgba(0,0,0,.25),0 2px 4px rgba(0,0,0,.3),0 22px 44px -10px rgba(0,0,0,.7)}
+.wl-pass::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--wl-grain);opacity:.07;mix-blend-mode:overlay}
+.wl-pass::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.07) 52%,rgba(255,255,255,.015) 58%,transparent 66%)}
+.wl-pass-filigrane{position:absolute;right:-26px;bottom:-34px;width:200px;height:200px;z-index:-1;opacity:.06;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='white' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M8 18 28 84 50 34 72 84 92 18'/%3E%3Cpath d='M30 84 50 22 70 84'/%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(-10deg)}
 .wl-pass:active{transform:scale(.99)}
-.wl-pass .preview{display:flex;align-items:center;gap:12px;min-height:48px;font-size:18px}
-.wl-pass .preview img.pv{height:48px;max-width:150px;object-fit:contain;background:rgba(255,255,255,.94);border-radius:12px;padding:5px 10px}
-.wl-pass .preview b{overflow-wrap:anywhere}
-.wl-pass-infos{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:14px 0 12px}
-.wl-pass-infos div span{display:block;font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:rgba(255,255,255,.6)}
-.wl-pass-infos div b{display:block;font-size:14px;font-weight:600;overflow-wrap:anywhere}
-.wl-pass-infos .large{grid-column:1/-1}
-.wl-pass-bas{display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.15);padding-top:10px;font-size:14px;font-weight:700;color:rgba(255,255,255,.9)}
-.wl-stack{margin:0 0 26px;scroll-margin-top:84px}
+.wl-pass-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wl-pass .preview{display:flex;align-items:center;min-height:0;margin:0}
+.wl-pass .preview b,.wl-pass .preview img.pv ~ img.pv{display:none}
+.wl-pass .preview img.pv{height:40px;max-width:150px;object-fit:contain;background:rgba(255,255,255,.95);border-radius:10px;padding:4px 9px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.wl-pass-mono{display:none;width:44px;height:44px;border-radius:12px;place-items:center;font-weight:800;font-size:17px;letter-spacing:.5px;color:#0b1f1b;
+  background:linear-gradient(145deg,#e9f5f1,#9fc8bb);box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(0,0,0,.35)}
+.wl-pass.sans-logo .wl-pass-mono{display:grid}
+.wl-pass-label{font-size:10.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:rgba(255,255,255,.6);padding:5px 10px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05)}
+.wl-pass-nom{margin-top:auto;font-size:22px;font-weight:800;letter-spacing:-.2px;line-height:1.15;text-shadow:0 2px 8px rgba(0,0,0,.4);overflow-wrap:anywhere}
+.wl-pass-forme{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--wl-menthe);margin-right:6px;vertical-align:3px}
+.wl-pass-ids{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
+.wl-pass-id{display:inline-flex;align-items:baseline;gap:6px;padding:5px 9px;border-radius:8px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.1);
+  font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.wl-pass-id span{font-size:9.5px;font-weight:800;letter-spacing:1.2px;color:rgba(255,255,255,.5)}
+.wl-pass-pied{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;font-size:12.5px;color:rgba(255,255,255,.72);line-height:1.35}
+.wl-pass-pied .fl{flex-shrink:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14)}
+.wl-pass-pied .fl svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* état vide */
+.wl-pass-vide{display:none;flex:1;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px}
+.wl-pass.vide .wl-pass-vide{display:flex}
+.wl-pass.vide .wl-pass-top,.wl-pass.vide #company-pass-infos{display:none}
+.wl-pass-vide .t{font-size:21px;font-weight:800}
+.wl-pass-vide .s{font-size:14px;color:rgba(255,255,255,.7);max-width:280px;line-height:1.4}
+.wl-pass-vide button{margin-top:10px;min-height:44px;padding:0 20px;border:0;border-radius:999px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;color:#06231b;
+  background:linear-gradient(180deg,#6ff5cc,#2fd8a6);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 22px rgba(47,216,166,.35)}
+
+/* ---------- piles ---------- */
+.wl-stack{margin:0 0 28px;scroll-margin-top:84px}
 .wl-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 4px 10px}
 .wl-title{font-size:13px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--text-muted)}
-.wl-toggle{border:0;background:none;color:var(--mint,#3dd6b5);font-size:14px;font-weight:600;min-height:32px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s;font-family:inherit}
+.wl-toggle{border:0;background:none;color:var(--wl-menthe);font-size:14px;font-weight:600;min-height:32px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s;font-family:inherit}
 .wl-stack.open .wl-toggle{opacity:1;pointer-events:auto}
-.wl-pile{position:relative;cursor:pointer}
-.wl-card{position:relative;height:var(--wl-h);border-radius:18px;padding:0 18px;color:#fff;overflow:hidden;
-  background-image:radial-gradient(130% 90% at 100% 0%,rgba(255,255,255,.16),transparent 55%),repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 9px),linear-gradient(160deg,var(--c1),var(--c2));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.25),0 -2px 12px rgba(0,0,0,.25),0 14px 30px rgba(0,0,0,.45);
-  transition:margin-top .45s var(--wl-ease),transform .3s var(--wl-ease)}
+.wl-pile{position:relative;cursor:pointer;padding-bottom:4px}
+
+/* ---------- cartes : ardoise satinée, liseré lumineux, relief ---------- */
+.wl-card{position:relative;height:var(--wl-h);border-radius:18px;padding:0 16px;color:#fff;overflow:hidden;isolation:isolate;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,0) 38%),
+    radial-gradient(120% 140% at 0% 0%,var(--c1) 0%,transparent 70%),
+    linear-gradient(160deg,var(--c1) 0%,var(--c2) 100%);
+  border:1px solid rgba(255,255,255,.06);border-top:1px solid rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -14px 24px rgba(0,0,0,.18),0 -8px 18px -6px rgba(0,0,0,.55),0 16px 32px -12px rgba(0,0,0,.65);
+  transition:margin-top .45s var(--wl-ease),transform .25s var(--wl-ease)}
+.wl-card::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--wl-grain);opacity:.06;mix-blend-mode:overlay;pointer-events:none}
 .wl-card.wl-suite{margin-top:calc(var(--wl-peek) - var(--wl-h))}
-.wl-stack.open .wl-card.wl-suite{margin-top:12px}
+.wl-stack.open .wl-card.wl-suite{margin-top:10px}
 .wl-card:active{transform:scale(.985)}
 .wl-band{height:var(--wl-peek);display:flex;align-items:center;gap:12px}
-.wl-ico{width:38px;height:38px;border-radius:11px;flex-shrink:0;display:grid;place-items:center;background:rgba(0,0,0,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
-.wl-ico svg{width:21px;height:21px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.wl-ttl{flex:1;min-width:0;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-.wl-badge{flex-shrink:0;font-size:11px;font-weight:800;letter-spacing:.6px;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.28);text-transform:uppercase}
+.wl-ico{width:34px;height:34px;border-radius:10px;flex-shrink:0;display:grid;place-items:center;
+  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.wl-ico svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wl-ttl{flex:1;min-width:0;font-size:16.5px;font-weight:700;letter-spacing:-.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.wl-badge{flex-shrink:0;font-size:10.5px;font-weight:800;letter-spacing:.7px;padding:4px 8px;border-radius:999px;text-transform:uppercase;
+  background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.2)}
+.wl-fl{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14)}
+.wl-fl svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .wl-band .pm{margin:0}
-.wl-body{border-top:1px solid rgba(255,255,255,.14);padding-top:12px;display:flex;flex-direction:column;gap:12px}
-.wl-sub{font-size:15px;line-height:1.35;color:rgba(255,255,255,.86)}
-.wl-go{display:flex;justify-content:flex-end;font-size:14px;font-weight:700;opacity:.9}
-.wl-inactive{filter:saturate(.55) brightness(.9)}
-.c-cli{--c1:#0e6b4f;--c2:#083d31} .c-ach{--c1:#0f7a5c;--c2:#0a4a3a} .c-art{--c1:#16806e;--c2:#0b4b48}
-.c-fic{--c1:#1f6f86;--c2:#123f52} .c-rap{--c1:#3a5568;--c2:#1f2f3b}
-.c-equ{--c1:#2c5e8f;--c2:#15304d} .c-cock{--c1:#4b4f86;--c2:#24264a}
-.c-dro{--c1:#5b3f8f;--c2:#2a1d48} .c-ar{--c1:#7a3f7c;--c2:#381c3d}
-.wl-labo .wl-card{background-image:radial-gradient(130% 90% at 100% 0%,rgba(255,255,255,.14),transparent 55%),linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(160deg,var(--c1),var(--c2));background-size:auto,18px 18px,18px 18px,auto}
+.wl-body{padding:0 0 14px 46px;margin-top:-4px;transition:opacity .3s}
+.wl-stack:not(.open) .wl-card:not(.wl-der) .wl-body{opacity:0}
+.wl-stack.open .wl-card{height:auto;min-height:var(--wl-peek)}
+.wl-sub{font-size:14px;line-height:1.35;color:rgba(255,255,255,.78);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wl-inactive{filter:saturate(.5) brightness(.88)}
+.wl-inactive .wl-fl{display:none}
+/* palette : tons profonds, désaturés */
+.c-cli{--c1:#17604d;--c2:#0b2b25} .c-ach{--c1:#1a6b58;--c2:#0c2f2a} .c-art{--c1:#1a6a6a;--c2:#0c2d33}
+.c-fic{--c1:#1f5c78;--c2:#0e2736} .c-rap{--c1:#3b4c5a;--c2:#1a232b}
+.c-equ{--c1:#2a5584;--c2:#111f33} .c-cock{--c1:#454a7e;--c2:#1a1c36}
+.c-dro{--c1:#553a86;--c2:#1f1636} .c-ar{--c1:#73396f;--c2:#2a142a}
+.wl-labo .wl-card{background:
+    linear-gradient(180deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,0) 38%),
+    linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/16px 16px,
+    linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/16px 16px,
+    radial-gradient(120% 140% at 0% 0%,var(--c1) 0%,transparent 70%),
+    linear-gradient(160deg,var(--c1) 0%,var(--c2) 100%)}
+/* feuilles */
 .wl-cli-outils{display:flex;gap:8px;margin:4px 0 12px}
-.wl-cli-recherche{flex:1;min-width:0;min-height:44px;margin:0!important}
-.wl-cli-ajout{width:auto!important;margin:0!important;white-space:nowrap;padding:0 16px!important}
+.wl-cli-recherche{flex:1;min-width:0;min-height:44px;margin:0!important;padding:0 14px!important;border-radius:12px!important;border:1px solid rgba(255,255,255,.1)!important;border-top-color:rgba(255,255,255,.18)!important;background:rgba(255,255,255,.06)!important;color:var(--ink)!important;font-size:15px!important;outline:none}
+.wl-cli-recherche:focus{border-color:rgba(62,232,181,.6)!important;box-shadow:0 0 0 3px rgba(62,232,181,.15)}
+.wl-cli-ajout{flex-shrink:0;min-height:44px;padding:0 18px;border:0;border-radius:12px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;color:#06231b;
+  background:linear-gradient(180deg,#6ff5cc,#2fd8a6);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 18px rgba(47,216,166,.3)}
+.wl-cli-ajout:active{transform:scale(.97)}
 .wl-cli-vide{color:var(--text-muted);font-size:.85rem;text-align:center}
 #wallet-plus .account-actions{margin-top:12px}
 #clients-sheet .modal-sheet,#wallet-plus .modal-sheet{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
@@ -1696,10 +1754,15 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
         </div>
 
         <!-- Carte « Pass » : la société -->
-        <div class="wl-pass" id="company-pass" onclick="ouvrirFicheSociete()">
-            <div class="wl-pass-top"><div class="preview" id="company-preview"></div></div>
-            <div class="wl-pass-infos" id="company-pass-infos"></div>
-            <div class="wl-pass-bas"><span>Fiche société</span><span>Modifier ›</span></div>
+        <div class="wl-pass vide" id="company-pass" onclick="if(!this.classList.contains('vide'))ouvrirFicheSociete()">
+            <div class="wl-pass-filigrane"></div>
+            <div class="wl-pass-top"><div class="preview" id="company-preview"></div><div class="wl-pass-mono" id="company-pass-mono"></div><span class="wl-pass-label">Pass société</span></div>
+            <div id="company-pass-infos" style="display:contents"></div>
+            <div class="wl-pass-vide">
+                <div class="t">Votre société</div>
+                <div class="s">Nom, logo, SIRET et TVA : renseignez-les une fois, ils figureront sur tous vos devis et factures.</div>
+                <button type="button" onclick="event.stopPropagation();ouvrirFormSociete('new')">Créer ma société</button>
+            </div>
         </div>
 
         <div class="modal-overlay" id="societe-modal" style="z-index:400" onclick="if(event.target===this)fermerFicheSociete()">
@@ -1748,11 +1811,11 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
         <section class="wl-stack" id="pile-gestion">
             <div class="wl-head"><span class="wl-title">Gestion &amp; Commerce</span><button type="button" class="wl-toggle">Réduire</button></div>
             <div class="wl-pile">
-                <article class="wl-card c-cli" data-action="clientsOuvrir()"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17a3.5 3.5 0 0 1 7 0M14 9h4M14 13h4"/></svg></div><div class="wl-ttl">Clients</div><span class="wl-badge" id="wl-clients-nb" style="display:none"></span></div><div class="wl-body"><div class="wl-sub"><span id="wl-clients-resume">Rechercher, ajouter, fiches clients</span></div><div class="wl-go">Ouvrir ›</div></div></article>
-                <article class="wl-card c-ach" data-action="showView('achats')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></div><div class="wl-ttl">Achats / factures fournisseurs</div></div><div class="wl-body"><div class="wl-sub">Scan, saisie et suivi des coûts par chantier</div><div class="wl-go">Ouvrir ›</div></div></article>
-                <article class="wl-card c-art" data-action="showView('articles')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></div><div class="wl-ttl">Articles &amp; unités de vente</div></div><div class="wl-body"><div class="wl-sub">Prix de vente, prix de revient, TVA</div><div class="wl-go">Ouvrir ›</div></div></article>
-                <article class="wl-card c-fic" data-action="pdf:Fiche_Contact_STS.pdf"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v8H6z"/></svg></div><div class="wl-ttl">Fiche contact à imprimer</div></div><div class="wl-body"><div class="wl-sub">Modèle vierge A4 · la fiche préremplie est dans chaque fiche client</div><div class="wl-go">Imprimer ›</div></div></article>
-                <article class="wl-card c-rap wl-inactive" data-action="soon('Rapports (ventes, TVA, bénéfice)')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div><div class="wl-ttl">Rapports</div><span class="wl-badge">Bientôt</span></div><div class="wl-body"><div class="wl-sub">Ventes, paiements, TVA, bénéfice par article</div><div class="wl-go">En préparation</div></div></article>
+                <article class="wl-card c-cli" data-action="clientsOuvrir()"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17a3.5 3.5 0 0 1 7 0M14 9h4M14 13h4"/></svg></div><div class="wl-ttl">Clients</div><span class="wl-badge" id="wl-clients-nb" style="display:none"></span><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub"><span id="wl-clients-resume">Rechercher, ajouter, fiches clients</span></div></div></article>
+                <article class="wl-card c-ach" data-action="showView('achats')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></div><div class="wl-ttl">Achats / factures fournisseurs</div><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Scan, saisie et suivi des coûts par chantier</div></div></article>
+                <article class="wl-card c-art" data-action="showView('articles')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></div><div class="wl-ttl">Articles &amp; unités de vente</div><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Prix de vente, prix de revient, TVA</div></div></article>
+                <article class="wl-card c-fic" data-action="pdf:Fiche_Contact_STS.pdf"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v8H6z"/></svg></div><div class="wl-ttl">Fiche contact à imprimer</div><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Modèle vierge A4 · la fiche préremplie est dans chaque fiche client</div></div></article>
+                <article class="wl-card c-rap wl-inactive" data-action="soon('Rapports (ventes, TVA, bénéfice)')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div><div class="wl-ttl">Rapports</div><span class="wl-badge">Bientôt</span><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Ventes, paiements, TVA, bénéfice par article</div></div></article>
             </div>
         </section>
 
@@ -1760,8 +1823,8 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
         <section class="wl-stack" id="pile-pilotage">
             <div class="wl-head"><span class="wl-title">Équipe &amp; Pilotage</span><button type="button" class="wl-toggle">Réduire</button></div>
             <div class="wl-pile">
-                <article class="wl-card c-equ" data-action="showView('equipe')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M22 21a7 7 0 0 0-4-6.3"/></svg></div><div class="wl-ttl">Équipe / Messages</div><i class="pm" data-pm></i></div><div class="wl-body"><div class="wl-sub">Employés, messages directs, planning</div><div class="wl-go">Ouvrir ›</div></div></article>
-                <article class="wl-card c-cock" data-action="showView('admin')" id="row-admin" style="display:none"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-3"/><path d="M12 5V3"/></svg></div><div class="wl-ttl">Cockpit By Assawin</div><span class="wl-badge">Admin</span></div><div class="wl-body"><div class="wl-sub">Santé, erreurs, comptes, options et annonces</div><div class="wl-go">Ouvrir ›</div></div></article>
+                <article class="wl-card c-equ" data-action="showView('equipe')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M22 21a7 7 0 0 0-4-6.3"/></svg></div><div class="wl-ttl">Équipe / Messages</div><i class="pm" data-pm></i><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Employés, messages directs, planning</div></div></article>
+                <article class="wl-card c-cock" data-action="showView('admin')" id="row-admin" style="display:none"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-3"/><path d="M12 5V3"/></svg></div><div class="wl-ttl">Cockpit By Assawin</div><span class="wl-badge">Admin</span><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Santé, erreurs, comptes, options et annonces</div></div></article>
             </div>
         </section>
 
@@ -1769,8 +1832,8 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
         <section class="wl-stack wl-labo" id="pile-labo">
             <div class="wl-head"><span class="wl-title">Innovations · Labo</span><button type="button" class="wl-toggle">Réduire</button></div>
             <div class="wl-pile">
-                <article class="wl-card c-dro" data-action="soon('Scan Drone / LiDAR (bêta)')" id="row-drone" style="display:none"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M7 7l2 2M17 7l-2 2M7 17l2-2M17 17l-2-2"/></svg></div><div class="wl-ttl">Scan Drone / LiDAR</div><span class="wl-badge">Bêta</span></div><div class="wl-body"><div class="wl-sub">Relevé de mesures — en préparation</div><div class="wl-go">Découvrir ›</div></div></article>
-                <article class="wl-card c-ar" data-action="soon('Mode Lunettes AR (bêta)')" id="row-ar" style="display:none"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><circle cx="6.5" cy="14" r="3.5"/><circle cx="17.5" cy="14" r="3.5"/><path d="M10 14h4M3 14l1-6h3M21 14l-1-6h-3"/></svg></div><div class="wl-ttl">Mode Lunettes AR</div><span class="wl-badge">Bêta</span></div><div class="wl-body"><div class="wl-sub">Métrés en réalité augmentée — en préparation</div><div class="wl-go">Découvrir ›</div></div></article>
+                <article class="wl-card c-dro" data-action="soon('Scan Drone / LiDAR (bêta)')" id="row-drone" style="display:none"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M7 7l2 2M17 7l-2 2M7 17l2-2M17 17l-2-2"/></svg></div><div class="wl-ttl">Scan Drone / LiDAR</div><span class="wl-badge">Bêta</span><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Relevé de mesures — en préparation</div></div></article>
+                <article class="wl-card c-ar" data-action="soon('Mode Lunettes AR (bêta)')" id="row-ar" style="display:none"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><circle cx="6.5" cy="14" r="3.5"/><circle cx="17.5" cy="14" r="3.5"/><path d="M10 14h4M3 14l1-6h3M21 14l-1-6h-3"/></svg></div><div class="wl-ttl">Mode Lunettes AR</div><span class="wl-badge">Bêta</span><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Métrés en réalité augmentée — en préparation</div></div></article>
             </div>
         </section>
 
@@ -1780,7 +1843,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
         <div class="modal-overlay" id="clients-sheet" style="z-index:190" onclick="if(event.target===this)clientsFermer()">
         <div class="modal-sheet">
             <div class="modal-header"><div class="modal-title" id="clients-title">Clients</div><button class="modal-close" onclick="clientsFermer()">&times;</button></div>
-            <div class="wl-cli-outils"><input type="search" class="wl-cli-recherche" id="clients-recherche" placeholder="🔍 Nom, téléphone, n° client…" oninput="clientsFiltrer()" /><button type="button" class="btn btn-gold wl-cli-ajout" onclick="toggleClientForm()">+ Ajouter</button></div>
+            <div class="wl-cli-outils"><input type="search" class="wl-cli-recherche" id="clients-recherche" placeholder="🔍 Nom, téléphone, n° client…" oninput="clientsFiltrer()" /><button type="button" class="wl-cli-ajout" onclick="toggleClientForm()">+ Ajouter</button></div>
             <div class="card form-card" id="client-form">
             <label>Nom / Raison sociale</label>
             <input type="text" id="cli-nom" placeholder="Ex: Mme Dupont" />
@@ -2336,7 +2399,9 @@ function renderClients() {
         return;
     }
     container.innerHTML = cachedClients.map(c => {
-        const initiale = (c.nom || "?").charAt(0).toUpperCase();
+        const CIV = ["m.", "m", "mme", "mlle", "mr", "monsieur", "madame", "et", "&"];
+        const mots = String(c.nom || "?").split(/\s+/).filter(w => w && !CIV.includes(w.toLowerCase()));
+        const initiale = ((mots[0] || c.nom || "?").charAt(0)).toUpperCase();
         return '<div class="card projet-card" onclick="openClientModal(\'' + esc(c.id) + '\')">' +
             '<div class="projet-thumb">' + esc(initiale) + '</div>' +
             '<div class="projet-info">' +
@@ -3096,9 +3161,19 @@ function applyCompany() {
     const pv = document.getElementById('company-preview');
     if (pv) pv.innerHTML = (logo ? '<img class="pv" src="' + esc(logo) + '" alt="">' : '') + '<b>' + esc(((c.forme_juridique || "") + " " + (company ? c.nom : "")).trim() || "Aucune société") + '</b>' +
         (c.signature_data ? '<img class="pv" style="height:40px;margin-left:auto" src="' + esc(c.signature_data) + '" alt="Signature">' : '');
-    const pi = document.getElementById('company-pass-infos');
-    if (pi) pi.innerHTML = company ? [["SIRET", c.siret], ["TVA intracom.", c.tva_intra], ["Téléphone", c.telephone || c.mobile], ["Email", c.email, "large"], ["Adresse", c.adresse, "large"]]
-        .filter(x => x[1]).map(x => '<div' + (x[2] ? ' class="large"' : '') + '><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>').join("") : '';
+    const pass = document.getElementById('company-pass'), pi = document.getElementById('company-pass-infos');
+    if (pass && pi) {
+        pass.classList.toggle('vide', !company);
+        pass.classList.toggle('sans-logo', !!company && !logo);
+        const mono = document.getElementById('company-pass-mono');
+        if (mono) mono.textContent = String(c.nom || "").split(/\s+/).filter(Boolean).slice(0, 2).map(m => m[0]).join("").toUpperCase();
+        const ids = [["SIRET", c.siret], ["TVA", c.tva_intra], ["APE", c.code_ape]].filter(x => x[1])
+            .map(x => '<span class="wl-pass-id"><span>' + x[0] + '</span>' + esc(x[1]) + '</span>').join("");
+        const pied = [c.adresse, c.telephone || c.mobile].filter(Boolean).map(esc).join("<br>");
+        pi.innerHTML = company ? '<div class="wl-pass-nom">' + (c.forme_juridique ? '<span class="wl-pass-forme">' + esc(c.forme_juridique) + '</span>' : '') + esc(c.nom || "") + '</div>' +
+            (ids ? '<div class="wl-pass-ids">' + ids + '</div>' : '') +
+            '<div class="wl-pass-pied"><span>' + (pied || "Complétez la fiche société") + '</span><span class="fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div>' : '';
+    }
     const idt = document.getElementById('company-identite');
     if (idt) idt.innerHTML = company ? [["Adresse", c.adresse], ["Téléphone", c.telephone], ["Mobile", c.mobile], ["Email", c.email], ["SIRET", c.siret], ["TVA intracom.", c.tva_intra], ["Code APE", c.code_ape], ["Mentions légales", c.mentions], ["Coordonnées bancaires", c.coordonnees_bancaires]]
         .filter(x => x[1]).map(x => '<div><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>').join("") || '<div><span>Complétez votre fiche</span><b>Touchez « Modifier »</b></div>'
@@ -6305,7 +6380,7 @@ function walletMaj() {
     document.querySelectorAll('#view-entreprise .wl-stack').forEach(st => {
         const vis = [...st.querySelectorAll('.wl-card')].filter(c => c.style.display !== "none");
         st.style.display = vis.length ? "" : "none";
-        vis.forEach((c, i) => c.classList.toggle('wl-suite', i > 0));
+        vis.forEach((c, i) => { c.classList.toggle('wl-suite', i > 0); c.classList.toggle('wl-der', i === vis.length - 1); });
     });
 }
 function walletLancer(action) {
