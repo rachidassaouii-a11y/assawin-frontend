@@ -1836,7 +1836,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
                 <label>Code APE</label><input type="text" id="co-ape" placeholder="Ex: 4332B" />
                 <label>Mentions légales <span class="opt">(imprimées sur les devis)</span></label><input type="text" id="co-mentions" placeholder="Ex: capital, RCS, assurance décennale…" />
                 <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="co-debits" style="width:auto;height:auto"> Option pour le paiement de la TVA sur les débits <span class="opt">(mention des factures)</span></label>
-                <label>Coordonnées bancaires <span class="opt">(facultatif, réservé aux factures)</span></label><input type="text" id="co-banque" placeholder="Facultatif" />
+                <label>Coordonnées bancaires <span class="opt">(facultatif, devis et factures)</span></label><input type="text" id="co-banque" placeholder="Facultatif" />
                 <button type="button" class="file-btn" onclick="choisirLogo('company')">&#128444;&#65039; Logo : importer ou remplacer</button>
                 <div class="hint-line" id="co-logo-etat"></div>
                 <button type="button" class="file-btn" onclick="choisirLogo('signature')">&#9997;&#65039; Signature / cachet : importer ou remplacer</button>
@@ -1921,7 +1921,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
             <div class="modal-header"><div class="modal-title">Plus</div><button class="modal-close" onclick="walletPlus(false)">&times;</button></div>
             <div class="card menu-list" onclick="if(event.target.closest('.row-item'))walletPlus(false)">
                 <div class="row-item" id="row-import" style="display:none" onclick="importSts()"><div class="row-main"><div class="row-title">Importer mes données historiques</div><div class="row-sub">Clients, chantiers, devis, articles (sans doublon)</div></div><span class="st st-SIGNE">Importer</span></div>
-            <div class="row-item" id="row-import-pdf" style="display:none" onclick="importDepotPdf()"><div class="row-main"><div class="row-title">Importer les PDF devis et plans</div><div class="row-sub">Depuis le dépôt privé sts-chantiers, rangés dans l'onglet Documents (sans doublon)</div></div><span class="st st-SIGNE">Importer</span></div>
+            <div class="row-item" id="row-import-pdf" style="display:none" onclick="importDepotPdf()"><div class="row-main"><div class="row-title">Importer les PDF devis et plans</div><div class="row-sub">Depuis mon espace documentaire privé, rangés dans l'onglet Documents (sans doublon)</div></div><span class="st st-SIGNE">Importer</span></div>
                 <a class="row-item" href="confidentialite.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="row-main"><div class="row-title">Confidentialité</div></div><span>&rsaquo;</span></a>
                 <a class="row-item" href="cgu.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="row-main"><div class="row-title">Conditions d'utilisation</div></div><span>&rsaquo;</span></a>
             </div>
@@ -2044,7 +2044,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
             <div class="pk-carte st"><b>Pack 2 — Dossier Sous-traitant (chiffrage de l'intervention)</b><span>Fiche technique et descriptif quantitatif sans prix, plans et vues 3D. Prix, marges, factures et coordonnées du client exclus automatiquement.</span>
                 <select id="pk-partenaire" aria-label="Sous-traitant"><option value="">Chargement…</option></select>
                 <button type="button" class="pk-ouvrir" style="margin-top:8px" onclick="packGenerer('sous-traitant')">Générer le pack sous-traitant</button></div>
-            <button type="button" class="pk-carte cl" onclick="packGenerer('client')"><b>Pack 3 — Dossier Client (remise officielle)</b><span>Page de couverture officielle, fiche contact, devis client (sans IBAN/BIC), plans cotés et vues 3D validés.</span></button>
+            <button type="button" class="pk-carte cl" onclick="packGenerer('client')"><b>Pack 3 — Dossier Client (remise officielle)</b><span>Page de couverture officielle, fiche contact, devis client, plans cotés et vues 3D validés.</span></button>
         </div>
         <div class="pk-statut" id="pk-statut"></div>
     </div>
@@ -4693,7 +4693,7 @@ async function importSts() {
 
 async function importDepotPdf() {
     const st = document.getElementById('import-status');
-    if (!confirm("Importer les PDF de devis et plans du dépôt sts-chantiers dans les chantiers ? (aucun doublon)")) return;
+    if (!confirm("Importer les PDF de devis et plans de mon espace documentaire privé dans les chantiers ? (aucun doublon)")) return;
     st.textContent = "Import des PDF en cours (peut prendre une minute)...";
     try {
         const r = await fetch(API_URL + "/api/v1/documents/import-depot", { method: "POST", headers: authHeaders() });
