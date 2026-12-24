@@ -1876,7 +1876,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
         <section class="wl-stack wl-labo" id="pile-labo">
             <div class="wl-head"><span class="wl-title">Innovations · Labo</span><button type="button" class="wl-toggle">Réduire</button></div>
             <div class="wl-pile">
-                <article class="wl-card c-dro" data-action="soon('Scan Drone / LiDAR (bêta)')" id="row-drone" style="display:none"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M7 7l2 2M17 7l-2 2M7 17l2-2M17 17l-2-2"/></svg></div><div class="wl-ttl">Scan Drone / LiDAR</div><span class="wl-badge">Bêta</span><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Relevé de mesures — en préparation</div></div></article>
+                <article class="wl-card c-dro" data-action="laserOuvrir()" id="row-laser"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M7 7l2 2M17 7l-2 2M7 17l2-2M17 17l-2-2"/></svg></div><div class="wl-ttl">Télémètre Laser Leica DISTO X3 &amp; Import Plans</div><span class="wl-badge">Bêta</span><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Mesures vers le devis · plans PDF/CSV</div></div></article>
                 <article class="wl-card c-ar" data-action="soon('Mode Lunettes AR (bêta)')" id="row-ar" style="display:none"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><circle cx="6.5" cy="14" r="3.5"/><circle cx="17.5" cy="14" r="3.5"/><path d="M10 14h4M3 14l1-6h3M21 14l-1-6h-3"/></svg></div><div class="wl-ttl">Mode Lunettes AR</div><span class="wl-badge">Bêta</span><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Métrés en réalité augmentée — en préparation</div></div></article>
             </div>
         </section>
@@ -2157,7 +2157,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
     <div class="hud-bloc"><div class="hud-lib">Total devis en cours</div><div id="hud-total-devis" class="hud-val hud-total">0,00 € HT · 0,00 € TTC</div></div>
     <span class="ai-badge" id="hud-ai-badge"><i class="ai-wave"></i>IA</span>
     <div id="hud-retour-vocal">Dictée continue prête (ex. : « 45 m2 de peinture murs à 38 euros »).</div>
-    <input type="file" id="hud-photo-input" accept="image/*" style="display:none" onchange="importerPhotoChantierActif(event)" />
+    <input type="file" id="hud-photo-input" accept="image/*" multiple style="display:none" onchange="importerPhotoChantierActif(event)" />
 </section>
 <script>
 const API_URL = "https://assawin-backend.onrender.com";
@@ -3429,7 +3429,6 @@ async function loadConfig() {
 function appliquerFlags() {
     const v = FLAGS.devis_vocal;
     ['tile-vocal'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = v ? "" : "none"; });
-    document.getElementById('row-drone').style.display = FLAGS.scan_drone ? "" : "none";
     document.getElementById('row-ar').style.display = FLAGS.lunettes_ar ? "" : "none";
 }
 function afficherAnnonce(a) {
@@ -5156,14 +5155,18 @@ function reduirePhoto(file, max) {
     return new Promise((res, rej) => { const fr = new FileReader(); fr.onerror = rej; fr.onload = () => { const im = new Image(); im.onerror = () => res(fr.result); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.8)); }; im.src = fr.result; }; fr.readAsDataURL(file); });
 }
 async function importerPhotoChantierActif(ev) {
-    const input = ev.target, f = input.files && input.files[0]; input.value = ""; if (!f) return;
+    const input = ev.target, fichiers = Array.from(input.files || []); input.value = ""; if (!fichiers.length) return;
     const p = chantierActif(); if (!p) { dire("Aucun chantier actif : ouvrez un chantier depuis l'accueil."); return; }
-    try {
-        const img = await reduirePhoto(f, 1600);
-        const res = await fetch(API_URL + "/api/v1/photos/", { method: "POST", headers: authHeaders(), body: JSON.stringify({ projet_id: p.id_projet, image_base64: img }) });
-        if (!res.ok) { const d = await res.json().catch(() => ({})); dire("Photo refusée : " + (typeof d.detail === "string" ? d.detail : res.status)); return; }
-        actifPhoto[p.id_projet] = img; dire("Photo ajoutée au chantier " + (p.projet || p.nom_projet || "") + ".");
-    } catch (e) { dire("Erreur réseau, la photo n'a pas été envoyée."); }
+    let ok = 0, refus = "";
+    for (const f of fichiers) {
+        try {
+            const img = await reduirePhoto(f, 1600);
+            const res = await fetch(API_URL + "/api/v1/photos/", { method: "POST", headers: authHeaders(), body: JSON.stringify({ projet_id: p.id_projet, image_base64: img }) });
+            if (!res.ok) { const d = await res.json().catch(() => ({})); refus = "Photo refusée : " + (typeof d.detail === "string" ? d.detail : res.status); continue; }
+            actifPhoto[p.id_projet] = img; ok++;
+        } catch (e) { refus = "Erreur réseau, une photo n'a pas été envoyée."; }
+    }
+    dire((ok ? ok + (ok > 1 ? " photos ajoutées" : " photo ajoutée") + " au chantier " + (p.projet || p.nom_projet || "") + ". " : "") + refus);
 }
 
 async function chargerDevisPourModification(id_devis) {
@@ -6494,5 +6497,6 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
+<script src="laser.js"></script>
 </body>
 </html>
