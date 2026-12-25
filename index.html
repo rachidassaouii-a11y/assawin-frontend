@@ -2908,12 +2908,14 @@ async function deleteClient() {
     } catch (err) { st.textContent = "Erreur réseau : " + err.message; }
 }
 
+/* Marge connue seulement si un coût existe (déboursé, achat ou note de frais validée) : sinon « — », jamais 100 % */
+const margeConnue = d => Number(d.cout_total) > 0 && d.marge_brute_eur !== null && d.marge_brute_eur !== undefined;
 function rendreProjetsDetail(details) {
     const container = document.getElementById('projets-list');
     if (!details.length) { container.innerHTML = etatVideChantiers(); return; }
     container.innerHTML = details.map(d => {
             const initiale = (d.nom_projet || "?").charAt(0).toUpperCase();
-            const color = d.taux_marque_pct >= 30 ? "var(--green)" : d.taux_marque_pct >= 15 ? "var(--gold)" : "var(--amber)";
+            const connue = margeConnue(d), color = !connue ? "var(--gold)" : d.taux_marque_pct >= 30 ? "var(--green)" : d.taux_marque_pct >= 15 ? "var(--gold)" : "var(--amber)";
             const nomEchap = d.nom_projet.replace(/'/g, "");
             return '<div class="card projet-card" onclick="ouvrirSuivi(\'' + d.id_projet + '\')">' +
                 '<div class="projet-thumb">' + initiale + '</div>' +
@@ -2922,16 +2924,16 @@ function rendreProjetsDetail(details) {
                 '<div class="projet-adresse">' + (d.adresse || 'Adresse non renseignée') + '</div>' +
                 '<span class="badge ' + (d.statut === 'ARCHIVE' ? 'badge-attente">Archivé' : 'badge-actif">Actif') + '</span>' +
                 '<span class="projet-budget">Budget : ' + formatMoney(d.budget_initial_ht) + '</span>' +
-                '<div class="projet-metrics"><div>CA<b>' + formatMoney(d.chiffre_affaires) + '</b></div><div>Marge<b>' + formatMoney(d.marge_brute_eur) + '</b></div><div>Devis<b>' + d.nombre_devis + '</b></div></div>' +
+                '<div class="projet-metrics"><div>CA<b>' + formatMoney(d.chiffre_affaires) + '</b></div><div>Marge<b>' + (connue ? formatMoney(d.marge_brute_eur) : "—") + '</b></div><div>Devis<b>' + d.nombre_devis + '</b></div></div>' +
                 '</div>' +
-                (d._sv ? anneauAvancement(d._sv, 64) : ringSVG(d.taux_marque_pct, color)) +
+                (d._sv ? anneauAvancement(d._sv, 64) : ringSVG(connue ? d.taux_marque_pct : 0, color)) +
                 '</div>';
         }).join("");
 }
 async function loadProjectsDetail() {
     const container = document.getElementById('projets-list');
     container.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem;'>Chargement...</p>"; majBandeauDemo();
-    if (demoOn) { rendreProjetsDetail(demoData.map(x => ({ id_projet: x.id_projet, nom_projet: x.nom, adresse: x.adresse, statut: "EN_COURS", budget_initial_ht: x.budget_initial_ht, chiffre_affaires: x.budget.ca_total, marge_brute_eur: x.budget.marge_brute, taux_marque_pct: x.budget.taux_marque_pct, nombre_devis: 1, _sv: x }))); return; }
+    if (demoOn) { rendreProjetsDetail(demoData.map(x => ({ id_projet: x.id_projet, nom_projet: x.nom, adresse: x.adresse, statut: "EN_COURS", budget_initial_ht: x.budget_initial_ht, chiffre_affaires: x.budget.ca_total, cout_total: x.budget.couts, marge_brute_eur: x.budget.marge_brute, taux_marque_pct: x.budget.taux_marque_pct, nombre_devis: 1, _sv: x }))); return; }
     try {
         const res = await fetch(API_URL + "/api/v1/projets/", { headers: { "Authorization": "Bearer " + token } });
         const projetsAll = await res.json();
@@ -5614,8 +5616,8 @@ async function loadModalSynthese(projetId) {
         el.innerHTML = '<div class="result-line"><span>Adresse</span><span>' + (d.adresse || '—') + '</span></div>' +
             '<div class="result-line"><span>Budget initial</span><span>' + formatMoney(d.budget_initial_ht) + '</span></div>' +
             '<div class="result-line"><span>Chiffre d\'affaires</span><span>' + formatMoney(d.chiffre_affaires) + '</span></div>' +
-            '<div class="result-line"><span>Coût total</span><span>' + formatMoney(d.cout_total) + '</span></div>' +
-            '<div class="result-line total"><span>Marge brute</span><span>' + formatMoney(d.marge_brute_eur) + ' (' + d.taux_marque_pct + '%)</span></div>' +
+            '<div class="result-line"><span>Coût total</span><span>' + (Number(d.cout_total) > 0 ? formatMoney(d.cout_total) : "—") + '</span></div>' +
+            '<div class="result-line total"><span>Marge brute</span><span>' + (margeConnue(d) ? formatMoney(d.marge_brute_eur) + ' (' + String(d.taux_marque_pct).replace(".", ",") + ' %)' : "—") + '</span></div>' +
             '<div class="result-line"><span>Nombre de devis</span><span id="synth-nb-devis">' + d.nombre_devis + '</span></div>' +
             (d.description ? "<p style='color:var(--text-muted); font-size:0.82rem; margin-top:10px;'>" + d.description + "</p>" : "");
     } catch (err) { el.innerHTML = "Erreur réseau."; }
