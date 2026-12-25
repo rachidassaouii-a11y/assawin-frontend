@@ -358,7 +358,7 @@ input[type=range] { width: 100%; accent-color: var(--gold); }
 .wl-cli-ajout:active{transform:scale(.97)}
 .wl-cli-vide{color:var(--text-muted);font-size:.85rem;text-align:center}
 #wallet-plus .account-actions{margin-top:12px}
-#clients-sheet .modal-sheet,#wallet-plus .modal-sheet{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+#client-modal{z-index:195} #clients-sheet .modal-sheet,#wallet-plus .modal-sheet{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){.wl-card,.wl-toggle{transition:none}}
 /* ======== Variante grille (bento) + carte titane ======== */
 #view-entreprise .wl-toggle{display:none}
@@ -1172,7 +1172,12 @@ body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe
 
 .alerte-prix{margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--c4-or-voile);border:1px solid var(--c4-or);color:var(--c4-or);font-size:.85rem;line-height:1.35}
 .alerte-prix button{display:block;margin-top:8px;border:0;border-radius:10px;padding:8px 12px;font-weight:700;background:var(--c4-act);color:var(--c4-act-txt)}
-#devis-barre{flex-wrap:wrap}
+#devis-barre{flex-wrap:wrap} #devis-barre button{min-height:46px;font-size:.98rem} #devis-barre button:disabled, #btn-submit-devis:disabled{opacity:.55}
+html{scroll-padding-top:calc(78px + env(safe-area-inset-top))}
+.toast{pointer-events:none} body:has(#devis-form #devis-barre[style*="flex"]) .toast{bottom:230px}
+#devis-edition{align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1px solid var(--c4-act);background:var(--c4-em-voile);color:var(--c4-txt);line-height:1.35} #devis-edition.ko{border-color:var(--c4-alerte);background:var(--c4-alerte-voile)}
+#devis-edition span{flex:1;min-width:0} #devis-edition b{display:block;font-size:1rem} #devis-edition small{font-size:.88rem;color:var(--c4-txt2);overflow-wrap:anywhere} #devis-edition button{flex:none;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--c4-trait2);background:var(--c4-surf2);color:var(--c4-txt);font:inherit;font-size:.9rem;font-weight:600}
+.devis-card .row-actions{gap:8px} .devis-card .row-actions .mini-btn{min-height:44px;padding:8px 13px;font-size:.88rem;border-radius:12px;touch-action:manipulation}
 #devis-barre button{flex:1 1 100%}
 
 
@@ -1772,6 +1777,7 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
     <section class="view" id="view-devis">
         <div class="view-title">Devis &amp; Factures <span class="link" onclick="toggleDevisForm()">+ Nouveau</span></div>
 <div class="card form-card" id="devis-form">
+            <div id="devis-edition" role="status" style="display:none"></div>
             <label>Projet (client)</label>
             <select id="devis-projet"></select>
             <label>Titre du devis</label>
@@ -1800,7 +1806,7 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
             <button class="btn btn-secondary" id="btn-new-devis-client" onclick="nouveauDevisDepuisFormulaire()" style="margin-top:6px">+ Nouveau devis pour ce client</button>
             <button class="btn btn-pdf" id="btn-pdf" onclick="generatePDF()">Télécharger le PDF</button>
             <div id="devis-status"></div>
-            <div id="devis-barre" style="display:none"><div><small id="db-nb"></small><b id="db-ht"></b></div><div class="db-ttc"><small>TTC</small><b id="db-ttc"></b></div><button type="button" onclick="document.getElementById('btn-submit-devis').scrollIntoView({behavior:'smooth',block:'center'})">Créer le devis ›</button></div>
+            <div id="devis-barre" style="display:none"><div><small id="db-nb"></small><b id="db-ht"></b></div><div class="db-ttc"><small>TTC</small><b id="db-ttc"></b></div><button type="button" id="btn-barre-devis" onclick="createDevis()">Créer le devis</button></div>
         </div>
 
         
@@ -2770,7 +2776,7 @@ async function openClientModal(id) {
             '<div class="result-line"><span>Devis</span><span>' + d.nombre_devis + '</span></div>' +
             '<div class="result-line total"><span>CA total HT</span><span>' + formatMoney(d.ca_total) + '</span></div>' +
             '<div class="lot-titre" style="margin-top:14px">Devis du client (par n°)</div>' +
-            ((d.devis || []).length ? d.devis.map(x => '<div class="row-item" onclick="closeClientModal();showView(\'devis\');chargerDevisPourModification(\'' + x.id_devis + '\')"><div class="row-main"><div class="row-title">' + esc(x.numero_devis || 'Sans n°') + ' · ' + esc(x.reference || '') + '</div><div class="row-sub">' + esc(x.projet || '') + ' · ' + esc(x.statut || '') + '</div></div><div class="row-amount">' + eur(x.total_ttc) + '</div></div>').join('') : '<p>Aucun devis.</p>') +
+            ((d.devis || []).length ? d.devis.map(x => '<div class="row-item" onclick="closeClientModal();clientsFermer();showView(\'devis\');chargerDevisPourModification(\'' + x.id_devis + '\')"><div class="row-main"><div class="row-title">' + esc(x.numero_devis || 'Sans n°') + ' · ' + esc(x.reference || '') + '</div><div class="row-sub">' + esc(x.projet || '') + ' · ' + esc(x.statut || '') + '</div></div><div class="row-amount">' + eur(x.total_ttc) + '</div></div>').join('') : '<p>Aucun devis.</p>') +
             ((d.nombre_projets || 0) > 0 ? '<button class="btn" style="margin-top:10px" onclick="nouveauDevisPourClient(\'' + id + '\')">+ Nouveau devis pour ce client</button>' : '<p style="opacity:.7">Crée d\'abord un projet pour ce client.</p>') +
             '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-secondary" style="flex:1" onclick="ficheContactModifier(\'' + id + '\')">Fiche contact : modifier</button><button class="btn btn-secondary" style="flex:1" onclick="ficheContactClient(\'' + id + '\')">Imprimer</button></div>';
     } catch (err) { el.innerHTML = "Erreur réseau."; }
@@ -3286,7 +3292,7 @@ function collectLignes() {
 // Nouveau devis (variante / 2e devis) pour un client : formulaire vierge, même projet ;
 // le n° DEV-xxxx-NN suivant est attribué par l'API à l'enregistrement.
 async function nouveauDevisPourClient(clientId, idProjet) {
-    try { if (typeof closeClientModal === 'function') closeClientModal(); } catch (e) {}
+    try { closeClientModal(); clientsFermer(); } catch (e) {}
     showView('devis');
     const form = document.getElementById('devis-form');
     if (form.style.display !== 'block') await toggleDevisForm(); else await refreshProjectSelect();
@@ -3307,10 +3313,18 @@ function nouveauDevisDepuisFormulaire() {
     if (!p || !p.client_id) { toast("Ce projet n'est rattaché à aucun client : rattache-le d'abord."); return; }
     nouveauDevisPourClient(p.client_id, id);
 }
+/* Le formulaire dit toujours ce qu'il fait : bandeau en tête, bouton du bas et barre fixe portent le même libellé */
+let devisOuverture = 0, devisCharge = false, devisEnvoi = false;
+function majModeDevis(bandeau, erreur) {
+    const modif = !!editingDevisId || devisCharge, z = document.getElementById('devis-edition'), occupe = devisCharge || devisEnvoi;
+    [document.getElementById('btn-submit-devis'), document.getElementById('btn-barre-devis')].forEach(b => { b.textContent = devisCharge ? "Ouverture du devis…" : devisEnvoi ? "Enregistrement…" : modif ? "Enregistrer les modifications" : "Créer le devis"; b.disabled = occupe; });
+    document.getElementById('btn-cancel-edit').style.display = modif ? "block" : "none";
+    if (bandeau !== undefined) { z.innerHTML = bandeau; z.style.display = bandeau ? "flex" : "none"; z.classList.toggle('ko', !!erreur); }
+}
 function resetDevisFormState() {
-    editingDevisId = null;
-    document.getElementById('btn-submit-devis').textContent = "Créer le devis";
-    document.getElementById('btn-cancel-edit').style.display = "none";
+    editingDevisId = null; devisCharge = false; devisOuverture++;   // une ouverture encore en route est abandonnée
+    const ac = document.getElementById('devis-acompte'); ac.value = ac.defaultValue;   // l'acompte d'un devis ne passe pas au suivant
+    majModeDevis("");
 }
 function cancelEdit() {
     resetDevisFormState();
@@ -3343,7 +3357,15 @@ function majRecapDevis() {
     if (bar) { const nb = lots.reduce((n, l) => n + l.lignes.filter(x => x.designation && x.designation !== '(sans nom)').length, 0); bar.style.display = nb ? 'flex' : 'none';
         document.getElementById('db-nb').textContent = nb + (nb > 1 ? ' lignes · HT' : ' ligne · HT'); document.getElementById('db-ht').textContent = eur(round2(tHT)); document.getElementById('db-ttc').textContent = eur(round2(round2(tHT) + round2(tTVA))); }
 }
-async function createDevis() {
+async function createDevis() {   // un seul envoi à la fois, et le résultat est toujours visible
+    if (devisEnvoi || devisCharge) return;
+    devisEnvoi = true; majModeDevis();
+    try { await enregistrerDevis(); } finally {
+        devisEnvoi = false; majModeDevis();
+        const st = document.getElementById('devis-status'); if (st.textContent && !document.activeElement.matches('[data-field="prix_manuel"]')) st.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+}
+async function enregistrerDevis() {
     const projetSelect = document.getElementById('devis-projet');
     const id_projet = projetSelect.value;
     const nomProjet = projetSelect.options[projetSelect.selectedIndex] ? projetSelect.options[projetSelect.selectedIndex].text : '';
@@ -3381,7 +3403,7 @@ async function createDevis() {
         const res = await fetch(url, { method, headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token }, body: JSON.stringify(payload) });
         const data = await res.json();
         if (!res.ok) { statusDiv.textContent = "Erreur : " + msgErreur(data, res.status, res.status); return; }
-        statusDiv.textContent = messageDevisOk(!!editingDevisId, data);
+        statusDiv.textContent = messageDevisOk(!!editingDevisId, data); toast(editingDevisId ? "Devis mis à jour !" : "Devis créé !");
         lastDevis = { ...data, titre, nomProjet, acompte_pct };
         btnPdf.style.display = "block";
         resetDevisFormState();
@@ -4879,12 +4901,12 @@ async function setStatut(id, statut) {
     try {
         const r = await fetch(API_URL + "/api/v1/devis/" + id + "/statut", { method: "PUT", headers: authHeaders(), body: JSON.stringify({ statut }) });
         const d = await r.json();
-        if (!r.ok) { toast("Erreur : " + (d.detail || r.status)); return false; }
+        if (!r.ok) { toast("Erreur : " + (d.detail || r.status)); renderDevisList(); return false; }
         toast("Statut : " + (STATUT_LABEL[statut] || statut));
         await loadDashboard(); if (document.getElementById('view-devis').classList.contains('active')) loadDevisList();
         if (document.getElementById('detail-modal').classList.contains('open')) closeDetail();
         return true;
-    } catch (e) { toast("Erreur réseau"); return false; }
+    } catch (e) { toast("Erreur réseau"); renderDevisList(); return false; }
 }
 async function facturerDevis(id) {
     try {
@@ -5532,18 +5554,37 @@ async function importerPhotoChantierActif(ev) {
 }
 
 async function chargerDevisPourModification(id_devis) {
-    const devis = (window._devisCache || []).find(d => d.id_devis === id_devis);
-    if (!devis) return;
-    let det = null;
-    try { const r = await fetch(API_URL + "/api/v1/devis/" + id_devis + "/detail", { headers: authHeaders() }); if (r.ok) det = await r.json(); } catch (e) {}
-    await refreshProjectSelect();
-    editingDevisId = id_devis;
-    document.getElementById('btn-submit-devis').textContent = "Enregistrer les modifications";
-    document.getElementById('btn-cancel-edit').style.display = "block";
-    document.getElementById('devis-form').style.display = "block";
+    const trouver = () => {
+        const c = (window._devisCache || []).find(d => d.id_devis === id_devis), t = ((dashDetails && dashDetails.devis) || []).find(d => d.id_devis === id_devis);
+        return c || t ? Object.assign({}, t, t && t.cout_source !== "devis" ? { cout_total: 0 } : {}, c) : null;   // un coût venu des achats n'est jamais recopié en déboursé
+    };
+    let devis = trouver();
+    if (!devis) { toast("Ouverture du devis…"); await loadDevisList(); devis = trouver(); }
+    if (!devis) { toast("Devis introuvable : actualisez la liste."); return; }
+    // réponse immédiate à l'appui : le formulaire s'ouvre et annonce le devis, avant même la réponse du serveur
+    resetDevisFormState();
+    const tour = devisOuverture, form = document.getElementById('devis-form'), nom = '<small>' + esc([devis.client || devis.projet, devis.reference].filter(Boolean).join(" · ")) + '</small>', num = devis.numero_devis ? "N° " + esc(devis.numero_devis) : "du devis";
+    devisCharge = true;
+    form.style.display = "block";
+    document.getElementById('lignes-container').innerHTML = ""; document.getElementById('devis-status').textContent = ""; majRecapDevis();
+    document.getElementById('devis-titre').value = devis.reference || '';
+    majModeDevis('<span><b>Ouverture ' + num + '…</b>' + nom + '</span>');
+    form.scrollIntoView({ behavior: 'smooth' });
+    let det = null, cause = "Le serveur ne répond pas.";
+    const arret = new AbortController(), minuteur = setTimeout(() => arret.abort(), 60000);
+    try { const [r] = await Promise.all([fetch(API_URL + "/api/v1/devis/" + id_devis + "/detail", { headers: authHeaders(), signal: arret.signal }), refreshProjectSelect()]); if (r.ok) det = await r.json(); else cause = msgErreur(await r.json().catch(() => ({})), "Erreur " + r.status + ".", r.status); } catch (e) {}
+    clearTimeout(minuteur);
+    if (tour !== devisOuverture) return;   // annulé, ou un autre devis a été ouvert entre-temps
+    if (!det) {   // sans le détail, on n'ouvre rien : enregistrer écraserait les lignes du devis
+        cancelEdit();
+        majModeDevis('<span><b>Le devis ne s\'est pas ouvert</b><small>' + esc(cause.replace(/[.\s]*$/, ".")) + ' Rien n\'a été modifié.</small></span><button type="button" onclick="chargerDevisPourModification(\'' + id_devis + '\')">Réessayer</button>', true);
+        return;
+    }
+    devisCharge = false; editingDevisId = id_devis;
+    majModeDevis('<span><b>Modification ' + num + '</b>' + nom + '</span><button type="button" onclick="cancelEdit()">Annuler</button>');
     document.getElementById('devis-titre').value = devis.reference || '';
     if (devis.id_projet) document.getElementById('devis-projet').value = devis.id_projet;
-    if (det) document.getElementById('devis-acompte').value = det.acompte_pct;
+    document.getElementById('devis-acompte').value = det.acompte_pct;
     document.getElementById('lignes-container').innerHTML = "";
     if (det && det.lignes_detaillees) {
         det.lots.forEach(lot => lot.lignes.forEach(l => {
@@ -5564,13 +5605,15 @@ async function chargerDevisPourModification(id_devis) {
         recalc(ligneCounter);
         document.getElementById('devis-status').textContent = "Devis historique : le détail des lignes n'avait pas été conservé. Ressaisissez les lots ou gardez cette ligne globale.";
     }
-    document.getElementById('devis-form').scrollIntoView({behavior:'smooth'});
+    form.scrollIntoView({ behavior: 'smooth' });
 }
 async function supprimerDevis(id_devis) {
     if (!confirm("Supprimer ce devis ?")) return;
     try {
         const res = await fetch(API_URL + "/api/v1/devis/" + id_devis, { method: "DELETE", headers: { "Authorization": "Bearer " + token } });
         if (!res.ok) { const data = await res.json(); alert("Erreur : " + msgErreur(data, res.status, res.status)); return; }
+        if (editingDevisId === id_devis) cancelEdit();
+        toast("Devis supprimé");
         loadDevisList(); loadDashboard(); loadProjectsDetail();
     } catch (err) { alert("Erreur réseau : " + err.message); }
 }
