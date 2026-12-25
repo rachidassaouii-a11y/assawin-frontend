@@ -32,9 +32,28 @@ function lcTotaux(l) {
     const c = x => Math.round((x + Number.EPSILON) * 100) / 100, ht = l.reduce((s, x) => c(s + c(x.quantite * x.prix)), 0), tva = l.reduce((s, x) => c(s + c(c(x.quantite * x.prix) * x.tva / 100)), 0);
     return { ht, tva, ttc: c(ht + tva), lots: new Set(l.map(x => x.lot)).size, sans: l.filter(x => !x.debourse).length };
 }
+/* Charger un fichier au lieu de coller : certains téléphones coupent les longs collages. Le fichier est lu sur l'appareil, rien n'est envoyé. */
+const lcBoutonFichier = (cible, voir) => '<div class="ck-champs"><button type="button" class="chip-btn" style="min-height:48px;font-size:1rem" onclick="this.nextElementSibling.click()">Choisir un fichier (.txt ou .csv)</button><input type="file" id="' + cible + '-fichier" accept="text/plain,text/csv,text/tab-separated-values,.txt,.csv,.tsv" style="display:none" onchange="lcFichier(this,\'' + cible + '\',' + voir + ')"></div>';
+async function lcFichier(champ, cible, voir) {
+    const f = champ.files && champ.files[0]; champ.value = ""; if (!f) return;
+    if (f.size > 2e6) { toast("Fichier trop lourd : 2 Mo au maximum."); return; }
+    if (/\.(xlsx?|ods|pdf|docx?)$/i.test(f.name)) { toast("Format non lu : enregistrez votre tableau en .csv ou en texte."); return; }
+    const o = await f.arrayBuffer(); let t;
+    try { t = new TextDecoder("utf-8", { fatal: true }).decode(o); } catch (e) { t = new TextDecoder("windows-1252").decode(o); }
+    t = t.replace(/^\ufeff/, "");
+    if (!/[\t|]/.test(t) && t.includes(";")) t = lcPointVirgule(t);
+    if (!document.getElementById(cible)) return;   // fenêtre fermée entre-temps
+    ckEl(cible).value = t; voir();
+    ckEl(cible).parentNode.scrollIntoView({ block: "start" });
+}
+function lcPointVirgule(t) {   // .csv de tableur français : points-virgules, textes entre guillemets
+    let r = "", dans = false;
+    for (let i = 0; i < t.length; i++) { const c = t[i]; if (c === '"') { if (dans && t[i + 1] === '"') { r += '"'; i++; } else dans = !dans; } else if (dans && /[\r\n]/.test(c)) r += " "; else r += !dans && c === ";" ? "\t" : c; }
+    return r;
+}
 function lcOuvrir() {
     lcLignes = [];
-    ckModal("Coller des lignes", '<p class="hint-line" style="margin:0">Copiez vos lignes depuis un tableur, une ligne par ouvrage, dans cet ordre : ' + LC_COLS.join(", ") + '. Le déboursé est facultatif.</p>' +
+    ckModal("Coller des lignes", '<p class="hint-line" style="margin:0">Choisissez un fichier, ou copiez vos lignes depuis un tableur, une ligne par ouvrage, dans cet ordre : ' + LC_COLS.join(", ") + '. Le déboursé est facultatif.</p>' + lcBoutonFichier("lc-texte", "lcVoir") +
         '<div class="ck-champs"><label>Lignes du devis<textarea id="lc-texte" rows="9" spellcheck="false" oninput="lcVoir()"></textarea></label></div><div id="lc-bilan" aria-live="polite"></div>',
         '<button type="button" class="btn-primary" id="lc-ok" disabled onclick="lcRemplir()">Remplir le devis</button>');
 }
@@ -89,7 +108,7 @@ function laAnalyser(texte) {
 }
 function laOuvrir() {
     laArticles = [];
-    ckModal("Coller des articles", '<p class="hint-line" style="margin:0">Copiez vos articles depuis un tableur, un article par ligne, dans cet ordre : ' + LA_COLS.join(", ") + '. Le prix de revient et la note sont facultatifs.</p>' +
+    ckModal("Coller des articles", '<p class="hint-line" style="margin:0">Choisissez un fichier, ou copiez vos articles depuis un tableur, un article par ligne, dans cet ordre : ' + LA_COLS.join(", ") + '. Le prix de revient et la note sont facultatifs.</p>' + lcBoutonFichier("la-texte", "laVoir") +
         '<div class="ck-champs"><label>Articles<textarea id="la-texte" rows="9" spellcheck="false" oninput="laVoir()"></textarea></label></div><div id="la-bilan" aria-live="polite"></div>' +
         '<div class="ck-champs" id="la-choix" style="display:none"><label class="ck-case"><input type="checkbox" id="la-maj" onchange="laVoir()"><span>Mettre à jour les articles déjà au catalogue</span></label></div>',
         '<button type="button" class="btn-primary" id="la-ok" disabled onclick="laEnregistrer()">Ajouter au catalogue</button>');
