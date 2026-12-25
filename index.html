@@ -1429,8 +1429,87 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 .art-averifier { display:inline-block; margin-left:4px; padding:1px 7px; border-radius:999px; border:1px solid rgba(232,185,58,.55); color:var(--or-16); font-size:11px; font-weight:700; white-space:nowrap; vertical-align:middle; }
 #art-recherche { width:100%; height:46px; margin-bottom:10px; padding:0 14px; border-radius:14px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:inherit; font-size:16px; box-sizing:border-box; }
 </style>
+<style id="charte-44">
+/* ===== CHARTE 4.4 — ACCUEIL UNIQUEMENT (body.ch44 est posé par showView quand l'Accueil est affiché) =====
+   Émeraude --c4-em : fonds de boutons à texte blanc. --c4-em-txt : textes et icônes. Or --c4-or : accents. */
+body.logged.ch44 {
+    --c4-fond:#10171B; --c4-surf:#202B30; --c4-surf2:#2A373D; --c4-trait:#3A4A51; --c4-txt:#F3F6F6; --c4-txt2:#B4C1C6;
+    --c4-em:#087C68; --c4-em-txt:#45D0B0; --c4-em-voile:rgba(69,208,176,.14); --c4-or:#C8A962; --c4-or-voile:rgba(200,169,98,.14);
+    --c4-ok:#5BDB9C; --c4-moyen:#F0BE5A; --c4-alerte:#FF9C92; --c4-alerte-voile:rgba(255,110,96,.15); --c4-ombre:0 6px 18px rgba(0,0,0,.28);
+    background:var(--c4-fond); color:var(--c4-txt);
+}
+/* Mode Clair Terrain : fond clair mat, textes très foncés, or et vert assombris pour rester lisibles au soleil */
+:root[data-terrain="clair"] body.logged.ch44 {
+    --c4-fond:#F1F4F3; --c4-surf:#FFFFFF; --c4-surf2:#E6ECEA; --c4-trait:#B3C0BD; --c4-txt:#10171B; --c4-txt2:#43535A;
+    --c4-em-txt:#066453; --c4-em-voile:rgba(8,124,104,.12); --c4-or:#765910; --c4-or-voile:rgba(200,169,98,.20);
+    --c4-ok:#0A6B3F; --c4-moyen:#7F5000; --c4-alerte:#AE2118; --c4-alerte-voile:rgba(200,40,28,.10); --c4-ombre:0 2px 8px rgba(16,23,27,.10);
+}
+body.logged.ch44 .aurora { background:var(--c4-fond); } body.logged.ch44 .aurora i { display:none; }
+body.logged.ch44 header { background:var(--c4-surf); border-bottom:1px solid var(--c4-trait); box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; }
+body.logged.ch44 header .company-name { background:none; color:var(--c4-txt); -webkit-text-fill-color:currentColor; }
+body.logged.ch44 header .bell-btn { color:var(--c4-or); min-width:44px; min-height:44px; }
+
+body.ch44 #view-home { --ink:var(--c4-txt); --text-main:var(--c4-txt); --text-muted:var(--c4-txt2); --hm-txt:var(--c4-txt); --ap-sec:var(--c4-txt2); --ap-acc:var(--c4-em-txt); }
+body.ch44 #view-home #welcome-user-title { color:var(--c4-txt)!important; font-size:24px!important; }
+body.ch44 #view-home #welcome-user-sub { color:var(--c4-txt2)!important; font-size:15px!important; }
+body.ch44 #view-home .hm-card, body.ch44 #view-home .hm-act, body.ch44 #view-home .al-quick, body.ch44 #view-home .annonce, body.ch44 #view-home .voice-panel, body.ch44 #view-home .hm-mic {
+    background:var(--c4-surf); border:1px solid var(--c4-trait); border-radius:18px; box-shadow:var(--c4-ombre); color:var(--c4-txt); -webkit-backdrop-filter:none; backdrop-filter:none; }
+body.ch44 #view-home .glass::after { display:none; }
+body.ch44 #view-home .annonce .an-t { color:var(--c4-or); } body.ch44 #view-home .annonce .an-m, body.ch44 #view-home .voice-sub { color:var(--c4-txt); }
+body.ch44 #view-home .hm-fin { border-top:3px solid var(--c4-or); }
+body.ch44 #view-home .hm-num span { font-size:.92rem; color:var(--c4-txt2); } body.ch44 #view-home .hm-num b, body.ch44 #view-home .jauge-val b, body.ch44 #view-home .anneau .ring-txt { color:var(--c4-txt); }
+body.ch44 #view-home .hm-num b { font-size:clamp(1.25rem,5.9vw,1.75rem); }
+body.ch44 #view-home .hm-hint { font-size:.88rem; color:var(--c4-txt2); }
+body.ch44 #view-home .ring-txt small { font-size:.8rem; opacity:1; }
+:root[data-terrain="clair"] body.ch44 #view-home .jauge, :root[data-terrain="clair"] body.ch44 #view-home .anneau svg { filter:brightness(.66) saturate(1.25); }
+body.ch44 #view-home .alert-banner { background:var(--c4-alerte-voile); border:1px solid var(--c4-alerte); color:var(--c4-alerte); box-shadow:none; font-size:.92rem; min-height:44px; } body.ch44 #view-home .alert-banner .dot { background:#C62B20; font-size:.9rem; }
+body.ch44 #view-home .hm-act { font-size:.92rem; min-height:96px; } body.ch44 #view-home .hm-act svg { stroke:var(--c4-em-txt); }
+body.ch44 #view-home .al-quick { font-size:1rem; }
+body.ch44 #view-home .hm-titre { color:var(--c4-txt); } body.ch44 #view-home .hm-titre-row a { color:var(--c4-em-txt); font-size:.95rem; font-weight:600; padding:10px 0; }
+body.ch44 #view-home .hm-ch-nom { color:var(--c4-txt); } body.ch44 #view-home .hm-ch-lieu { color:var(--c4-txt2); font-size:.92rem; }
+body.ch44 #view-home .hm-thumb { background:var(--c4-surf2); border:1px solid var(--c4-trait); color:var(--c4-or); }
+body.ch44 #view-home .hm-pastille { font-size:.86rem; }
+body.ch44 #view-home .hm-pastille.ok { background:var(--c4-em-voile); color:var(--c4-ok); } body.ch44 #view-home .hm-pastille.mid { background:var(--c4-or-voile); color:var(--c4-moyen); }
+body.ch44 #view-home .hm-pastille.ko { background:var(--c4-alerte-voile); color:var(--c4-alerte); } body.ch44 #view-home .hm-pastille.neutre { background:var(--c4-surf2); color:var(--c4-txt2); }
+body.ch44 #view-home .hm-demo { background:var(--c4-or-voile); border-color:var(--c4-or); color:var(--c4-or); font-size:.88rem; }
+body.ch44 #view-home .hm-demo button { color:var(--c4-or); border-color:var(--c4-or); font-size:.88rem; min-height:44px; }
+body.ch44 #view-home .hm-vide small { color:var(--c4-txt2); font-size:.92rem; } body.ch44 #view-home .hm-demo-lien { color:var(--c4-em-txt); font-size:.92rem; min-height:44px; }
+
+/* Encart ASSAWIN INSIGHT */
+.ins { display:none; } body.ch44 #view-home .ins.on { display:block; padding:16px; border-left:4px solid var(--c4-or); }
+.ins-t { font-size:.9rem; font-weight:800; letter-spacing:.08em; color:var(--c4-or); }
+.ins-e { margin-top:14px; } .ins-e h4 { margin:0 0 4px; font-size:1rem; font-weight:700; color:var(--c4-txt); } .ins-e p { margin:0; font-size:1rem; line-height:1.4; color:var(--c4-txt2); }
+.ins-e p b, body.ch44 #view-home .ins-res b { color:var(--c4-txt); font-variant-numeric:tabular-nums; }
+.ins-e label { display:block; margin:0; font-size:1rem; color:var(--c4-txt2); } .ins-e output { font-weight:800; color:var(--c4-em-txt); }
+.ins-e input[type=range] { width:100%; height:44px; margin:0; padding:0; background:transparent!important; border:0!important; box-shadow:none!important; accent-color:var(--c4-em-txt); }
+.ins-res { display:flex; justify-content:space-between; gap:12px; font-size:1rem; color:var(--c4-txt2); } .ins-res b { display:block; font-size:1.15rem; white-space:nowrap; }
+.ins-btn { width:100%; min-height:50px; margin-top:10px; border:0; border-radius:14px; background:var(--c4-em); color:#FFFFFF; font-family:inherit; font-size:1rem; font-weight:700; cursor:pointer; }
+
+/* Suivi financier par chantier */
+.sf { display:none; } body.ch44 #view-home .sf.on { display:block; padding:16px; }
+.sf h3 { margin:0 0 10px; font-size:1.15rem; }
+body.ch44 #view-home .sf select { width:100%; min-height:48px; margin:0 0 8px; padding:0 12px; border-radius:12px; font-size:1rem; background:var(--c4-surf2); color:var(--c4-txt); border:1px solid var(--c4-trait); box-shadow:none; } body.ch44 #view-home .sf option { background:var(--c4-surf); color:var(--c4-txt); }
+.sf-l { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:9px 0; border-bottom:1px solid var(--c4-trait); font-size:1rem; color:var(--c4-txt2); }
+body.ch44 #view-home .sf-l b { color:var(--c4-txt); white-space:nowrap; font-variant-numeric:tabular-nums; } .sf-l.fort { font-weight:700; } .sf-l:last-of-type { border-bottom:0; }
+body.ch44 #view-home .sf-l.ok b { color:var(--c4-ok); } body.ch44 #view-home .sf-l.ko b { color:var(--c4-alerte); }
+.sf p { margin:8px 0 0; font-size:.92rem; line-height:1.4; color:var(--c4-txt2); }
+
+/* Fenêtres ouvertes depuis l'Accueil : la barre du bas ne masque plus leur contenu */
+body.logged.ch44:has(.modal-overlay.open) .nav-bottom.bottom-nav-bar { display:none!important; }
+body.logged.ch44 #notif-panel { background:var(--c4-surf); border-color:var(--c4-trait); color:var(--c4-txt); --text-muted:var(--c4-txt2); --ink:var(--c4-txt); --text-main:var(--c4-txt); }
+body.logged.ch44 #notif-panel :is(b,h3,.row-title,.section-title) { color:var(--c4-txt); } body.logged.ch44 #notif-panel :is(.row-sub,small) { color:var(--c4-txt2); }
+
+/* Barre du bas détachée du contenu */
+body.logged.ch44 .nav-bottom.bottom-nav-bar { left:10px!important; right:10px!important; bottom:calc(10px + env(safe-area-inset-bottom,0px))!important; padding:0 6px!important; border:1px solid var(--c4-trait)!important;
+    border-radius:22px!important; background:var(--c4-surf)!important; box-shadow:0 8px 24px rgba(0,0,0,.30)!important; -webkit-backdrop-filter:none; backdrop-filter:none; }
+body.logged.ch44 .bottom-nav-bar .nav-btn:not(.nav-plus) { color:var(--c4-txt2); font-size:12.5px; } body.logged.ch44 .bottom-nav-bar .nav-btn.active:not(.nav-plus) { color:var(--c4-em-txt); }
+body.logged.ch44 .nav-plus .plus-rond { background:var(--c4-em); border-color:var(--c4-fond); box-shadow:none; } body.logged.ch44 .nav-plus .plus-rond svg { stroke:#FFFFFF; }
+body.logged.ch44 { padding-bottom:calc(130px + env(safe-area-inset-bottom))!important; }
+body.logged.ch44 button:focus-visible, body.ch44 .ins input:focus-visible { outline:3px solid var(--c4-or); outline-offset:0; }
+</style>
+<script>try { if (localStorage.getItem('assawin_terrain') === 'clair') document.documentElement.dataset.terrain = 'clair'; } catch (e) {}</script>
 </head>
-<body>
+<body class="ch44">
 <div class="aurora"><i></i><i></i><i></i><i></i></div>
 <div id="msg-flash" role="status" aria-live="polite"></div>
 
@@ -1549,6 +1628,9 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
             <button class="hm-act" onclick="ouvrirCreationRapide()"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>Nouveau Projet</button>
             <button type="button" class="ar-glasses-btn etat-repos" style="touch-action:manipulation;-webkit-touch-callout:none;user-select:none" id="btn-quick-lunettes-ar" aria-label="Lunettes AR" onclick="ouvrirModeLunettesAR()"></button>
         </div>
+
+        <div class="hm-card ins" id="insight"></div>
+        <div class="hm-card sf" id="suivi-fin"></div>
 
         <button type="button" class="al-quick" id="btn-alertes" onclick="showView('alertes')"><span>🔔</span> Alertes &amp; Briefings Équipe <b id="al-badge"></b></button>
 
@@ -1829,6 +1911,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 
         <!-- Réglages rapides (hors des cartes métier) -->
         <div class="wl-quick">
+            <button type="button" class="wl-chip" id="btn-terrain" role="switch" aria-checked="false" onclick="terrainBasculer()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Mode Clair Terrain : <span id="terrain-etat">non</span></button>
             <button type="button" class="wl-chip" onclick="mdpOuvrir(true)"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Mot de passe</button>
             <button type="button" class="wl-chip" onclick="majApp()"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Mettre à jour <span class="wl-ver" id="app-version"></span></button>
             <button type="button" class="wl-chip" onclick="walletPlus(true)"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Plus</button>
@@ -3835,9 +3918,9 @@ async function actionFacturation() {
 /* ================= Accueil : chantiers en cours, création rapide, menu « + » ================= */
 let homeSuivi = [];
 async function chargerSuiviAccueil() {
-    if (demoOn) { homeSuivi = demoData; renderChantierActif(); return; }
+    if (demoOn) { homeSuivi = demoData; renderChantierActif(); sfRendre(); return; }
     try { const r = await fetch(API_URL + "/api/v1/suivi/", { headers: authHeaders() }); if (r.ok) homeSuivi = (await r.json()).chantiers || []; } catch (e) {}
-    renderChantierActif();
+    renderChantierActif(); sfCharger();
 }
 function etatChantier(sv) {
     if (sv.avancement_pct >= 100) return ["Terminé", "ok"];
@@ -3895,6 +3978,7 @@ function appliquerResumeDemo() {
     document.getElementById('ca').textContent = eur(r.ca); document.getElementById('marge').textContent = eur(r.marge);
     document.getElementById('marge-hint').textContent = "Sur coûts connus (démo)"; document.getElementById('gauge').innerHTML = jaugeMarge(r.taux);
     document.getElementById('retard-banner').style.display = "none";
+    insightMaj();
 }
 function majBandeauDemo() {
     const h = demoOn ? '<div class="hm-demo"><span>Mode démo : chantiers fictifs, rien n\'est enregistré.</span><button onclick="reinitialiserDemo()">Réinitialiser</button><button onclick="quitterDemo()">Quitter</button></div>' : "";
@@ -4257,6 +4341,7 @@ function confirmerDeconnexion() { if (window.confirm("Voulez-vous vraiment vous 
 function showView(name) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById('view-' + name).classList.add('active');
+    document.body.classList.toggle('ch44', name === 'home'); terrainMaj();   // charte 4.4 : Accueil seulement
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (name === 'devfact' ? 'devis' : name === 'suivi' ? 'chantiers' : name === 'articles' || name === 'admin' || name === 'equipe' ? 'entreprise' : name === 'alertes' ? 'home' : name)));
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (name === 'home') { window._cibleId = null; loadDashboard(); }
@@ -4274,6 +4359,77 @@ function toggleArchives() {
     showArchived = !showArchived;
     document.getElementById('archive-toggle').textContent = showArchived ? "Masquer les dossiers archivés" : "Voir les dossiers archivés";
     loadProjectsDetail();
+}
+
+/* ---------- Mode Clair Terrain (préférence de l'appareil) ---------- */
+function terrainMaj() {
+    const clair = document.documentElement.dataset.terrain === 'clair', b = document.getElementById('btn-terrain');
+    if (b) { b.setAttribute('aria-checked', clair); document.getElementById('terrain-etat').textContent = clair ? "oui" : "non"; }
+}
+function terrainBasculer() {
+    const clair = document.documentElement.dataset.terrain !== 'clair';
+    if (clair) document.documentElement.dataset.terrain = 'clair'; else delete document.documentElement.dataset.terrain;
+    lsSet('assawin_terrain', clair ? 'clair' : 'sombre'); terrainMaj();
+    toast(clair ? "Mode Clair Terrain activé sur l'Accueil" : "Mode sombre rétabli");
+}
+terrainMaj();
+
+/* ---------- ASSAWIN INSIGHT : Comprendre → Simuler → Décider ----------
+   Calcul exact sur les seuls devis dont le coût est connu ; rien n'est estimé ni enregistré. */
+let insBase = null;
+function insightMaj() {
+    const el = document.getElementById('insight'); if (!el) return;
+    let ca = 0, marge = 0, connus = 0, sans = 0;
+    if (demoOn) { const r = demoResume(); ca = r.ca; marge = r.marge; connus = demoData.length; }
+    else ((dashDetails && dashDetails.ca) || []).forEach(x => { if (x.marge_brute_eur === null || x.marge_brute_eur === undefined) sans++; else { connus++; ca += Number(x.total_ht) || 0; marge += Number(x.marge_brute_eur) || 0; } });
+    insBase = ca > 0 ? { ca, marge } : null;
+    el.classList.toggle('on', !!insBase || sans > 0); if (!insBase && !sans) { el.innerHTML = ""; return; }
+    const devisSans = sans + " devis sans coût renseigné", base = connus + (demoOn ? " chantiers fictifs" : " devis au coût connu");
+    const etape = (t, c) => '<div class="ins-e"><h4>' + t + '</h4>' + c + '</div>';
+    let h = '<div class="ins-t">ASSAWIN INSIGHT</div>';
+    if (insBase) {
+        h += etape("Comprendre", '<p>Chaque remise de 1 % sur vos prix vous coûte <b>' + eur(ca / 100) + '</b> de marge (calcul sur ' + base + ').</p>') +
+            etape("Simuler", '<label for="ins-prix">Si vos prix changeaient de <output id="ins-pct"></output></label><input type="range" id="ins-prix" min="-10" max="10" step="1" value="0" oninput="insightSimuler()">' +
+                '<div class="ins-res"><span>Marge<b id="ins-marge"></b></span><span style="text-align:right">Taux de marque<b id="ins-taux"></b></span></div>');
+    } else h += etape("Comprendre", '<p>Votre marge ne peut pas être calculée : <b>' + devisSans + '</b>.</p>');
+    h += etape("Décider", sans ? (insBase ? '<p>' + devisSans + ' : à compléter pour un calcul complet.</p>' : "") + '<button type="button" class="ins-btn" onclick="showView(\'devis\')">Compléter les coûts</button>'
+        : demoOn ? '<button type="button" class="ins-btn" onclick="showView(\'chantiers\')">Voir les chantiers</button>' : '<button type="button" class="ins-btn" onclick="openDetail(\'marge\')">Voir la marge par devis</button>');
+    el.innerHTML = h; if (insBase) insightSimuler();
+}
+function insightSimuler() {
+    const p = Number(document.getElementById('ins-prix').value), ca = insBase.ca * (1 + p / 100), m = insBase.marge + insBase.ca * p / 100;   // coûts inchangés
+    document.getElementById('ins-pct').textContent = (p > 0 ? "+" : p < 0 ? "−" : "") + Math.abs(p) + " %";
+    document.getElementById('ins-marge').textContent = eur(m); document.getElementById('ins-taux').textContent = (m / ca * 100).toFixed(1).replace(".", ",") + " %";
+}
+
+/* ---------- Suivi financier par chantier ----------
+   CA prévisionnel = devis signés ou facturés ; coûts prévisionnels = déboursés de ces devis ; dépenses engagées = achats HT rattachés au chantier. */
+let sfAchats = null, sfChoix = null;
+function sfCalcul(ca, couts, dep) {
+    const c = x => Math.round(x * 100) / 100, complet = ca > 0 && couts !== null;
+    return { resultat: complet ? c(ca - couts) : null, marge: complet ? c((ca - couts) / ca * 100) : null, reste: couts !== null && dep !== null ? c(couts - dep) : null };
+}
+function sfDonnees(x) {
+    const lots = x.lots || [], ca = x.budget.ca_total, manque = lots.filter(l => !(l.cout_ht > 0)).length;
+    const couts = lots.length && !manque ? lots.reduce((a, l) => a + l.cout_ht, 0) : null;
+    const dep = estDemo(x.id_projet) ? lots.reduce((a, l) => a + l.cout_ht * l.pct / 100, 0) : sfAchats === null ? null : sfAchats.filter(a => a.projet_id === x.id_projet).reduce((a, b) => a + (Number(b.montant_ht) || 0), 0);
+    return Object.assign({ ca, couts, dep, manque, sansDevis: !lots.length }, sfCalcul(ca, couts, dep));
+}
+function sfRendre() {
+    const el = document.getElementById('suivi-fin'), l = homeSuivi.filter(x => (x.statut || "EN_COURS") === "EN_COURS");
+    el.classList.toggle('on', l.length > 0); if (!l.length) { el.innerHTML = ""; return; }
+    const x = l.find(y => y.id_projet === sfChoix) || l.find(y => y.budget.ca_total > 0) || l[0], d = sfDonnees(x); sfChoix = x.id_projet;
+    const ligne = (t, v, cl) => '<div class="sf-l ' + (cl || "") + '"><span>' + t + '</span><b>' + v + '</b></div>', m = v => v === null ? "—" : eur(v), signe = v => v === null ? "" : v < 0 ? " ko" : " ok";
+    el.innerHTML = '<h3>Suivi financier</h3><select id="sf-choix" aria-label="Chantier" onchange="sfChoix=this.value;sfRendre()">' + l.map(y => '<option value="' + esc(y.id_projet) + '"' + (y === x ? " selected" : "") + '>' + esc(y.nom) + '</option>').join("") + '</select>' +
+        ligne("CA prévisionnel HT", eur(d.ca)) + ligne("Coûts prévisionnels HT", m(d.couts)) + ligne("Dépenses engagées HT", m(d.dep)) +
+        ligne("Résultat prévisionnel", m(d.resultat), "fort" + signe(d.resultat)) + ligne("Marge brute prévisionnelle", d.marge === null ? "—" : d.marge.toFixed(1).replace(".", ",") + " %", "fort" + signe(d.marge)) +
+        (d.reste !== null && d.reste < 0 ? ligne("Dépassement du budget", eur(-d.reste), "fort ko") : ligne("Reste à engager", m(d.reste), "fort")) +
+        (d.sansDevis ? '<p>Aucun devis signé sur ce chantier : le prévisionnel se remplira à la signature.</p>' : d.manque ? '<p>Coût manquant sur ' + d.manque + (d.manque > 1 ? " lots" : " lot") + ' : complétez les déboursés du devis pour obtenir le résultat.</p>' : "") +
+        (d.dep === null ? '<p>Achats indisponibles pour le moment.</p>' : "");
+}
+async function sfCharger() {
+    if (!demoOn) try { const r = await fetch(API_URL + "/api/v1/achats/", { headers: authHeaders() }); sfAchats = r.ok ? (await r.json()).achats || [] : null; } catch (e) { sfAchats = null; }
+    sfRendre();
 }
 
 /* ---------- Tableau de bord ---------- */
@@ -4316,6 +4472,7 @@ async function loadDashboard() {
             } else b.style.display = "none";
         }
         if (r2.ok) { dashDetails = await r2.json(); }
+        insightMaj();
         chargerSuiviAccueil();
     } catch (err) {}
 }
