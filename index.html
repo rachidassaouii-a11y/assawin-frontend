@@ -1317,7 +1317,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 .bell-dot.n{width:auto;min-width:17px;height:17px;padding:0 4px;border-radius:9px;font-size:.66rem;font-weight:800;color:#FFFFFF;background:#B4261C;align-items:center;justify-content:center;top:0;right:0}
 
 /* ================= Agenda & Planning (Privé 🔒 / Direction 👔) ================= */
-.ag { --ag-priv:var(--violet-07); --ag-dir:var(--or-12); --ag-chan:var(--vert-30); color:var(--c4-txt); }
+.ag { --ag-priv:#DC2626; --ag-dir:var(--or-12); --ag-chan:var(--vert-30); color:var(--c4-txt); }
 .ag-panel { background:var(--c4-surf); border:1px solid var(--c4-trait); border-radius:24px; padding:14px; backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:none; }
 .ag-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
 .ag-mois { font-size:1.15rem; font-weight:800; letter-spacing:-.01em; text-transform:capitalize; }
@@ -1386,6 +1386,9 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 .pk-carte span { display:block; font-weight:500; font-size:.82rem; color:var(--text-muted); line-height:1.4; }
 .pk-carte.interne { border-left:4px solid var(--c4-or); } .pk-carte.st { border-left:4px solid var(--c4-bleu); } .pk-carte.cl { border-left:4px solid var(--c4-em-txt); }
 .pk-carte select { margin-top:8px; width:100%; padding:9px 10px; border-radius:10px; background:var(--c4-surf2); color:var(--ink); border:1px solid var(--c4-trait); font-size:.92rem; }
+.st-champs { cursor:default; box-sizing:border-box; width:100%; } .st-champs label { display:block; margin-top:12px; font-size:.86rem; font-weight:700; color:var(--ink); } .st-champs label:first-child { margin-top:0; }
+.st-champs input, .st-champs select, .st-champs textarea { box-sizing:border-box; margin-top:6px; width:100%; min-height:46px; padding:10px 12px; border-radius:12px; background:var(--c4-surf); color:var(--ink); border:1px solid var(--c4-trait); font:inherit; font-size:1rem; }
+.pk-ouvrir:disabled { opacity:.45; }
 .pk-format { display:flex; gap:6px; background:var(--c4-surf2); border-radius:14px; padding:3px; margin-top:8px; }
 .pk-format button { flex:1; padding:9px; border-radius:11px; border:none; background:transparent; color:var(--text-muted); font-weight:800; cursor:pointer; }
 .pk-format button.on { background:var(--c4-em); color:#FFFFFF; }
@@ -2007,7 +2010,8 @@ header .bell-btn, body.logged header .bell-btn { color:#E2E8F0; display:inline-g
                 <article class="wl-card c-cli" data-action="clientsOuvrir()"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17a3.5 3.5 0 0 1 7 0M14 9h4M14 13h4"/></svg></div><div class="wl-ttl">Clients</div><span class="wl-badge" id="wl-clients-nb" style="display:none"></span><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub"><span id="wl-clients-resume">Rechercher, ajouter, fiches clients</span></div></div></article>
                 <article class="wl-card c-ach" data-action="showView('achats')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></div><div class="wl-ttl">Achats / factures fournisseurs</div><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Scan, saisie et suivi des coûts par chantier</div></div></article>
                 <article class="wl-card c-art" data-action="showView('articles')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></div><div class="wl-ttl">Articles &amp; unités de vente</div><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Prix de vente, prix de revient, TVA</div></div></article>
-                <article class="wl-card c-fic" data-action="pdf:Fiche_Contact_STS.pdf"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v8H6z"/></svg></div><div class="wl-ttl">Fiche contact à imprimer</div><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Modèle vierge A4 · la fiche préremplie est dans chaque fiche client</div></div></article>
+                <article class="wl-card c-fic" data-action="ficheContactVierge()"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v8H6z"/></svg></div><div class="wl-ttl">Fiche contact à imprimer</div><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Modèle vierge A4 à votre en-tête · la fiche préremplie est dans chaque fiche client</div></div></article>
+                <article class="wl-card c-fic" data-action="stOuvrir()"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></div><div class="wl-ttl">Fiches sous-traitants</div><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">15 corps d'état + autre désignation · sans prix</div></div></article>
                 <article class="wl-card c-rap wl-inactive" data-action="soon('Rapports (ventes, TVA, bénéfice)')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div><div class="wl-ttl">Rapports</div><span class="wl-badge">Bientôt</span><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Ventes, paiements, TVA, bénéfice par article</div></div></article>
             </div>
         </section>
@@ -2025,8 +2029,8 @@ header .bell-btn, body.logged header .bell-btn { color:#E2E8F0; display:inline-g
         <section class="wl-stack wl-labo" id="pile-labo">
             <div class="wl-head"><span class="wl-title">Innovations · Labo</span><button type="button" class="wl-toggle">Réduire</button></div>
             <div class="wl-pile">
-                <article class="wl-card c-dro" data-action="laserOuvrir()" id="row-laser"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M7 7l2 2M17 7l-2 2M7 17l2-2M17 17l-2-2"/></svg></div><div class="wl-ttl">Télémètre Laser Leica DISTO X3 &amp; Import Plans</div><span class="wl-badge">Bêta</span><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Mesures vers le devis · plans PDF/CSV</div></div></article>
-                <article class="wl-card c-ar" data-action="soon('Mode Lunettes AR (bêta)')" id="row-ar" style="display:none"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><circle cx="6.5" cy="14" r="3.5"/><circle cx="17.5" cy="14" r="3.5"/><path d="M10 14h4M3 14l1-6h3M21 14l-1-6h-3"/></svg></div><div class="wl-ttl">Mode Lunettes AR</div><span class="wl-badge">Bêta</span><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Métrés en réalité augmentée — en préparation</div></div></article>
+                <article class="wl-card c-dro" data-action="laserOuvrir()" id="row-laser"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M7 7l2 2M17 7l-2 2M7 17l2-2M17 17l-2-2"/></svg></div><div class="wl-ttl">Télémètre Laser Leica DISTO X3 &amp; Import Plans</div><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Mesures vers le devis · plans PDF/CSV</div></div></article>
+                <article class="wl-card c-ar" data-action="soon('Mode Lunettes AR')" id="row-ar" style="display:none"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><circle cx="6.5" cy="14" r="3.5"/><circle cx="17.5" cy="14" r="3.5"/><path d="M10 14h4M3 14l1-6h3M21 14l-1-6h-3"/></svg></div><div class="wl-ttl">Mode Lunettes AR</div><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Métrés en réalité augmentée — en préparation</div></div></article>
             </div>
         </section>
 
@@ -2189,13 +2193,30 @@ header .bell-btn, body.logged header .bell-btn { color:#E2E8F0; display:inline-g
         <div class="modal-head"><h3 style="margin:0">📦 Générer un Pack</h3><button type="button" class="link" onclick="packFermer()">Fermer</button></div>
         <div class="pk-format" id="pk-format"><button type="button" class="on" data-f="pdf" onclick="packFormat('pdf')">PDF unique</button><button type="button" data-f="zip" onclick="packFormat('zip')">ZIP (fichiers séparés)</button></div>
         <div class="pk-choix">
-            <button type="button" class="pk-carte interne" onclick="packGenerer('interne')"><b>Pack 1 — Dossier STS CONSTRUCTION (interne complet)</b><span>01 Technique + 02 Devis &amp; marges + 03 Client entier (factures, achats, fiche contact). Réservé à la Direction.</span></button>
+            <button type="button" class="pk-carte interne" onclick="packGenerer('interne')"><b>Pack 1 — Dossier Direction (interne complet)</b><span>01 Technique + 02 Devis &amp; marges + 03 Client entier (factures, achats, fiche contact). Réservé à la Direction.</span></button>
             <div class="pk-carte st"><b>Pack 2 — Dossier Sous-traitant (chiffrage de l'intervention)</b><span>Fiche technique et descriptif quantitatif sans prix, plans et vues 3D. Prix, marges, factures et coordonnées du client exclus automatiquement.</span>
                 <select id="pk-partenaire" aria-label="Sous-traitant"><option value="">Chargement…</option></select>
-                <button type="button" class="pk-ouvrir" style="margin-top:8px" onclick="packGenerer('sous-traitant')">Générer le pack sous-traitant</button></div>
+                <button type="button" class="pk-ouvrir" style="margin-top:8px" onclick="packGenerer('sous-traitant')">Générer le pack sous-traitant</button>
+                <button type="button" class="pk-ouvrir" onclick="stOuvrir(currentProjetId)">+ Nouvelle fiche sous-traitant</button></div>
             <button type="button" class="pk-carte cl" onclick="packGenerer('client')"><b>Pack 3 — Dossier Client (remise officielle)</b><span>Page de couverture officielle, fiche contact, devis client, plans cotés et vues 3D validés.</span></button>
         </div>
         <div class="pk-statut" id="pk-statut"></div>
+    </div>
+</div>
+<div class="modal-overlay" id="st-modal" style="z-index:3010" onclick="if(event.target===this)stFermer()">
+    <div class="modal-sheet">
+        <div class="modal-head"><h3 style="margin:0" id="st-titre">Fiche sous-traitant</h3><button type="button" class="link" onclick="stFermer()">Fermer</button></div>
+        <div class="pk-carte st st-champs" style="margin-top:10px">
+            <label for="st-metier">Désignation</label><select id="st-metier" onchange="stMaj()"></select>
+            <div id="st-autre-bloc" style="display:none"><label for="st-autre">Autre désignation</label><input id="st-autre" maxlength="40" placeholder="Ex. Charpentier, Cuisiniste…" oninput="stMaj()"></div>
+            <label for="st-chantier">Chantier</label><select id="st-chantier" onchange="stMaj()"></select>
+            <label for="st-entreprise">Entreprise sous-traitante (facultatif)</label><input id="st-entreprise" maxlength="80">
+            <label for="st-tel">Téléphone du sous-traitant (facultatif)</label><input id="st-tel" type="tel" maxlength="30">
+            <label for="st-lignes">Descriptif sans prix (facultatif)</label><textarea id="st-lignes" rows="4" placeholder="Une ligne par ouvrage : désignation ; unité ; quantité"></textarea>
+        </div>
+        <button type="button" class="pk-ouvrir" onclick="stImprimer()">Ouvrir / imprimer la fiche A4</button>
+        <button type="button" class="pk-ouvrir" id="st-ajouter" onclick="stAjouter()">Ajouter au dossier du chantier</button>
+        <div class="pk-statut" id="st-statut"></div>
     </div>
 </div>
 <div class="modal-overlay" id="detail-modal" onclick="if(event.target===this)closeDetail()">
@@ -2588,7 +2609,7 @@ function renderClients() {
     const container = document.getElementById('clients-list');
     if (!cachedClients.length) {
         const ri = document.getElementById('row-import'), peutImporter = ri && ri.style.display !== "none";
-        container.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem;'>Aucun client pour l'instant.</p>" + (peutImporter ? "<button type='button' class='btn btn-gold' style='margin-top:8px' onclick='importSts()'>Importer mes clients et chantiers STS</button>" : "");
+        container.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem;'>Aucun client pour l'instant.</p>" + (peutImporter ? "<button type='button' class='btn btn-gold' style='margin-top:8px' onclick='importSts()'>Importer mes clients et chantiers</button>" : "");
         return;
     }
     container.innerHTML = cachedClients.map(c => {
@@ -2761,7 +2782,7 @@ function ficheContactHtml(c, soc, fiche, edit) {
         '<div class="ident"><div class="id-num"><small>N° D\'ATTRIBUTION / DOSSIER</small>' + (edit ? '<input data-k="id:DOSSIER" value="' + E(num) + '">' : '<b>' + E(num) + '</b>') + '</div><div class="id-cli"><small>CLIENT</small>' + (edit ? '<input data-k="id:CLIENT" value="' + E(nomId) + '">' : '<b>' + E(nomId) + '</b>') + '<span>' + (tel ? "Tél. " + E(tel) : "Tél. : ______________________") + '</span></div></div>' +
         '<div class="main-grid"><div class="col">' + left + '</div><div class="col">' + right + '</div></div>' +
         '<fieldset class="section obs-section"><legend>Observations complémentaires</legend>' + (edit ? '<textarea data-k="obs">' + E(obs) + '</textarea>' : '<div class="obs-lines"><div class="h obs">' + E(obs) + '</div><div class="oline"></div><div class="oline"></div></div>') + '</fieldset>' +
-        '<div class="footer">' + ligne + '<small>' + legal + (legal ? ". " : "") + 'Les informations recueillies servent uniquement à l\'établissement du devis et au suivi du chantier ; droit d\'accès, de rectification et de suppression : ' + E(soc.email || "") + '.</small></div>' +
+        '<div class="footer">' + ligne + '<small>' + legal + (legal ? ". " : "") + 'Les informations recueillies servent uniquement à l\'établissement du devis et au suivi du chantier ; droit d\'accès, de rectification et de suppression' + (soc.email ? " : " + E(soc.email) : " auprès de l'entreprise") + '.</small></div>' +
         (edit ? '<script>document.addEventListener("click",function(e){var b=e.target.closest(".checkbox[data-c]");if(!b)return;var on=!b.classList.contains("on");if(on&&b.dataset.g){document.querySelectorAll(".checkbox[data-g]").forEach(function(o){if(o.dataset.g===b.dataset.g){o.classList.remove("on");o.textContent=""}})}b.classList.toggle("on",on);b.textContent=on?"✕":""})<\/script>'
               : '<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script>') + '</body></html>';
 }
@@ -2776,6 +2797,10 @@ async function ficheContactClient(id) {
     const c = cachedClients.find(x => x.id === id); if (!c) return;
     const fiche = await ficheContactCharger(id);
     const w = window.open(URL.createObjectURL(new Blob([ficheContactHtml(c, company || {}, fiche, false)], { type: "text/html" })), "_blank");
+    if (!w) toast("Autorisez l'ouverture de fenêtres pour imprimer la fiche.");
+}
+function ficheContactVierge() {
+    const w = window.open(URL.createObjectURL(new Blob([ficheContactHtml({}, company || {}, null, false)], { type: "text/html" })), "_blank");
     if (!w) toast("Autorisez l'ouverture de fenêtres pour imprimer la fiche.");
 }
 async function ficheContactModifier(id) {
@@ -3717,7 +3742,7 @@ async function rendreComptes() {
     document.getElementById('admin-body').innerHTML = barre + (d.societes.length ? '' : '<p style="color:var(--text-muted)">Aucun compte suspendu.</p>') + d.societes.map(g => '<div class="card"><div class="devis-header"><span class="devis-titre">' + esc(g.nom) + '</span><span class="st st-SIGNE">' + g.comptes.length + ' compte' + (g.comptes.length > 1 ? 's' : '') + '</span></div>' +
         '<div class="row-sub">' + g.salaries + ' salarié' + (g.salaries > 1 ? 's' : '') + (g.salaries_en_ligne ? ' (' + g.salaries_en_ligne + ' en ligne)' : '') + ' · ' + g.devis + ' devis · ' + g.chantiers + ' chantiers · ' + g.clients + ' clients</div>' +
         g.comptes.map(compte).join("") + '</div>').join("") +
-        '<p class="hint-line">Les comptes d\'une même entreprise sont regroupés (« STS », « SAS STS Construction », « sts construction » ne forment qu\'une société). « Assister » ouvre une vue en lecture seule du compte sans vous y connecter.</p>';
+        '<p class="hint-line">Les comptes d\'une même entreprise sont regroupés (« Exemple », « SAS Exemple Bâtiment », « exemple bâtiment » ne forment qu\'une société). « Assister » ouvre une vue en lecture seule du compte sans vous y connecter.</p>';
 }
 async function changerCompte(id, action) {
     if (action === 'suspendre' && !confirm("Suspendre ce compte ? L'utilisateur sera déconnecté et ne pourra plus se connecter.")) return;
@@ -3993,7 +4018,7 @@ function demoJeu() {
     const j = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
     return [
         demoConstruire("demo-1", "Rénovation Perrin", "14 rue des Tilleuls, 39100 Dole", 52000, j(-75), j(12), [["LOT 01 Base de vie & installation", 3500, 2800, 100], ["LOT 02 Échafaudage façade", 7800, 6300, 100], ["LOT 03 Gros œuvre & maçonnerie", 18900, 14500, 100], ["LOT 04 Plâtrerie & isolation", 11600, 8200, 95], ["LOT 05 Finitions & peinture", 10200, 6900, 60]]),
-        demoConstruire("demo-2", "Extension Mendy", "3 impasse du Verger, 39000 Lons-le-Saunier", 68500, j(-50), j(30), [["LOT 01 Base de vie & installation", 3200, 2600, 100], ["LOT 02 Échafaudage", 5400, 4700, 100], ["LOT 03 Gros œuvre & maçonnerie", 27800, 21900, 90], ["LOT 04 Charpente & couverture", 17600, 13400, 70], ["LOT 05 Finitions & peinture", 14500, 9600, 23]]),
+        demoConstruire("demo-2", "Extension Exemple", "3 impasse du Verger, 39000 Lons-le-Saunier", 68500, j(-50), j(30), [["LOT 01 Base de vie & installation", 3200, 2600, 100], ["LOT 02 Échafaudage", 5400, 4700, 100], ["LOT 03 Gros œuvre & maçonnerie", 27800, 21900, 90], ["LOT 04 Charpente & couverture", 17600, 13400, 70], ["LOT 05 Finitions & peinture", 14500, 9600, 23]]),
         demoConstruire("demo-3", "Grange Bouvier", "8 chemin de la Source, 39800 Poligny", 49000, j(-40), j(-5), [["LOT 01 Base de vie & installation", 3000, 2500, 100], ["LOT 02 Échafaudage", 6200, 5300, 100], ["LOT 03 Gros œuvre & maçonnerie", 19800, 17100, 60, true], ["LOT 04 Plâtrerie & isolation", 12000, 8900, 8], ["LOT 05 Finitions & peinture", 8000, 5200, 0]])
     ];
 }
@@ -4098,7 +4123,7 @@ async function enregistrerCreationRapide() {
 
 
 /* ---------- Équipe (v1 : stockage local, sans données d'exemple) ---------- */
-const TEAM_CORPS = [["maconnerie", "Maçonnerie / Gros œuvre"], ["plomberie", "Plomberie / Chauffage"], ["electricite", "Électricité"], ["platrerie", "Plâtrerie / Isolation"], ["peinture", "Peinture / Finitions"], ["charpente", "Charpente / Couverture / Zinguerie"], ["menuiserie", "Menuiserie / Finitions"], ["carrelage", "Carrelage / Revêtements"], ["facade", "Façadier / Ravalement"], ["terrassement", "Terrassement / VRD"]];
+const TEAM_CORPS = [["maconnerie", "Maçonnerie / Gros œuvre"], ["plomberie", "Plomberie / Chauffage"], ["electricite", "Électricité"], ["platrerie", "Plâtrerie / Isolation"], ["peinture", "Peinture / Finitions"], ["charpente", "Charpente / Couverture / Zinguerie"], ["menuiserie", "Menuiserie / Finitions"], ["carrelage", "Carrelage / Revêtements"], ["facade", "Façadier / Ravalement"], ["terrassement", "Terrassement / VRD"], ["etancheite", "Étanchéité"], ["agencement", "Agencement"], ["paysage", "Paysagiste"], ["piscine", "Pisciniste"]];
 const TEAM_SERVICES = [["direction", "Direction"], ["conducteur", "Conducteur de travaux"], ["bureaux", "Bureaux et secrétariat"], ["commercial", "Service commercial"], ["achats", "Service achats"], ["planning", "Service planning"]];
 const teamOptGroupes = () => '<optgroup label="Corps d\'état">' + TEAM_CORPS.map(c => '<option value="' + c[0] + '">' + tEsc(c[1]) + '</option>').join("") + '</optgroup><optgroup label="Services">' + TEAM_SERVICES.map(c => '<option value="' + c[0] + '">' + tEsc(c[1]) + '</option>').join("") + '</optgroup>';
 const TEAM_NB = 6;
@@ -4126,8 +4151,8 @@ function eqTelIntl(t) { let n = String(t || "").replace(/[^\d+]/g, ""); if (n.st
 function eqTexteInvit(m) { return "Bonjour " + m.nom + ", voici ton lien personnel Assawin pour voir tes messages et ton planning : " + eqLien(m); }
 
 /* ---------- Couleurs par rôle / corps de métier + composition d'équipe au clic ---------- */
-const EQ_COULEURS = { direction: "#F59E0B", conducteur: "#F97316", commercial: "#EC4899", chef: "#EF4444", maconnerie: "#2563EB", terrassement: "#0284C7", charpente: "#D97706", facade: "#EAB308", platrerie: "#10B981", plomberie: "#06B6D4", electricite: "#6366F1", peinture: "#8B5CF6", carrelage: "#8B5CF6", menuiserie: "#8B5CF6" };
-const EQ_FAMILLES = [["conducteur", "Conducteur de travaux", ["conducteur"]], ["commercial", "Équipe commerciale", ["commercial"]], ["terrassement", "Terrassement / VRD", ["terrassement"]], ["maconnerie", "Gros Œuvre & Maçonnerie", ["maconnerie"]], ["charpente", "Charpente, Couverture & Zinguerie", ["charpente"]], ["facade", "Façades & Enduits", ["facade"]], ["platrerie", "Plâtrerie & Isolation", ["platrerie"]], ["plomberie", "Plomberie, Chauffage & CVC", ["plomberie"]], ["electricite", "Électricité", ["electricite"]], ["peinture", "Finitions (Peinture, Sols, Menuiseries)", ["peinture", "carrelage", "menuiserie"]]];
+const EQ_COULEURS = { direction: "#F59E0B", conducteur: "#F97316", commercial: "#EC4899", chef: "#EF4444", maconnerie: "#2563EB", terrassement: "#0284C7", charpente: "#D97706", facade: "#EAB308", platrerie: "#10B981", plomberie: "#06B6D4", electricite: "#6366F1", peinture: "#8B5CF6", carrelage: "#8B5CF6", menuiserie: "#8B5CF6", etancheite: "#D97706", agencement: "#8B5CF6", paysage: "#0284C7", piscine: "#0284C7" };
+const EQ_FAMILLES = [["conducteur", "Conducteur de travaux", ["conducteur"]], ["commercial", "Équipe commerciale", ["commercial"]], ["terrassement", "Terrassement / VRD", ["terrassement", "paysage", "piscine"]], ["maconnerie", "Gros Œuvre & Maçonnerie", ["maconnerie"]], ["charpente", "Charpente, Couverture & Zinguerie", ["charpente", "etancheite"]], ["facade", "Façades & Enduits", ["facade"]], ["platrerie", "Plâtrerie & Isolation", ["platrerie"]], ["plomberie", "Plomberie, Chauffage & CVC", ["plomberie"]], ["electricite", "Électricité", ["electricite"]], ["peinture", "Finitions (Peinture, Sols, Menuiseries)", ["peinture", "carrelage", "menuiserie", "agencement"]]];
 const eqEstChef = m => /chef/i.test(m.role || "");
 const EQ_ENCADREMENT = ["conducteur", "commercial"];   // gardent leur propre pastille, même avec l'accès Direction
 const eqEstDir = m => m.corps === "direction" || (m.niveau === "direction" && !EQ_ENCADREMENT.includes(m.corps));
@@ -4377,7 +4402,7 @@ function showView(name) {
     if (name === 'home') { window._cibleId = null; loadDashboard(); }
     if (name === 'chantiers') loadProjectsDetail();
     if (name === 'devis') loadDevisList();
-    if (name === 'entreprise') { loadCompany(); loadClients(); verifierImport(); verifierAdmin(); }
+    if (name === 'entreprise') { loadCompany(); loadClients(); verifierImport(); verifierImportPdf(); verifierAdmin(); }
     if (name === 'admin') ouvrirAdmin();
     if (name === 'achats') loadAchats();
     if (name === 'articles') loadArticles();
@@ -4676,7 +4701,7 @@ async function loadArticles() {
 }
 /* Affichage sur chantier : les mentions internes (origine du prix, nom de client) sont masquées ; la note enregistrée n'est pas modifiée */
 function notePublique(note) {
-    return String(note || "").split(/\s+[–-]\s+/).filter(x => !/^\s*(prix (du )?devis|grille sts|prix hypoth[èe]se|prix fix[ée] par|demande )/i.test(x)).join(" – ");
+    return String(note || "").split(/\s+[–-]\s+/).filter(x => !/^\s*(prix (du )?devis|grille \S+ 20\d\d|prix hypoth[èe]se|prix fix[ée] par|demande )/i.test(x)).join(" – ");
 }
 const FILTRES_ARTICLES = [["tout", "Tout"], ["go", "Gros œuvre"], ["platre", "Plâtrerie"], ["sols", "Sols & Revêtements"], ["peinture", "Peinture"], ["elec", "Électricité"], ["plomb", "Plomberie"], ["autres", "Autres"]];
 let filtreArticles = "tout";
@@ -4944,7 +4969,10 @@ function setDevisFilter(k) { devisFilter = k; renderDevisList(); }
 
 /* ---------- Import des données historiques (compte propriétaire uniquement) ---------- */
 async function verifierImport() {
-    try { const r = await fetch(API_URL + "/api/v1/import/sts/disponible", { headers: authHeaders() }); if (r.ok) { const dj = await r.json(); document.getElementById('row-import').style.display = dj.disponible ? "" : "none"; const rp = document.getElementById('row-import-pdf'); if (rp) rp.style.display = dj.disponible ? "" : "none"; if (typeof renderClients === 'function' && document.getElementById('clients-list')) renderClients(); } } catch (e) {}
+    try { const r = await fetch(API_URL + "/api/v1/import/sts/disponible", { headers: authHeaders() }); if (r.ok) { const dj = await r.json(); document.getElementById('row-import').style.display = dj.disponible ? "" : "none"; if (typeof renderClients === 'function' && document.getElementById('clients-list')) renderClients(); } } catch (e) {}
+}
+async function verifierImportPdf() {
+    try { const r = await fetch(API_URL + "/api/v1/documents/import-depot/disponible", { headers: authHeaders() }); if (r.ok) document.getElementById('row-import-pdf').style.display = (await r.json()).disponible ? "" : "none"; } catch (e) {}
 }
 async function importSts() {
     const st = document.getElementById('import-status');
@@ -4956,7 +4984,7 @@ async function importSts() {
         if (!r.ok) { st.textContent = "Erreur : " + (d.detail || r.status); return; }
         const i = d.importe;
         const ra = d.rattachement || {};
-        const rat = (ra.projets_sts || ra.clients_sts || ra.rapatries_projets) ? " Rattachés à STS : " + (ra.clients_sts || 0) + " clients, " + (ra.projets_sts || 0) + " chantiers" + (ra.rapatries_projets ? " (dont " + ra.rapatries_projets + " rapatriés d'un autre compte)" : "") + "." : "";
+        const rat = (ra.projets_sts || ra.clients_sts || ra.rapatries_projets) ? " Rattachés à la société : " + (ra.clients_sts || 0) + " clients, " + (ra.projets_sts || 0) + " chantiers" + (ra.rapatries_projets ? " (dont " + ra.rapatries_projets + " rapatriés d'un autre compte)" : "") + "." : "";
         st.textContent = (d.deja_present ? "Données déjà importées." : "Importé : " + i.clients + " clients, " + i.projets + " chantiers, " + i.devis + " devis, " + (i.articles || 0) + " articles.") + rat;
         loadClients(); loadDashboard(); loadCompany();
     } catch (e) { st.textContent = "Erreur réseau : " + e.message; }
@@ -5702,7 +5730,7 @@ async function docEnvoyer(id) {
         const fichier = new File([blob], (doc.nom_fichier || doc.titre) + ext, { type: blob.type || "application/octet-stream" });
         st.textContent = "";
         if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
-            try { await navigator.share({ files: [fichier], title: doc.titre, text: doc.titre + " – STS Construction" }); }
+            try { await navigator.share({ files: [fichier], title: doc.titre, text: doc.titre + (company && company.nom ? " – " + company.nom : "") }); }
             catch (e) { if (e && e.name === "AbortError") return; throw e; }
             docNoterEnvoiFeuille(id, null);
         } else {
@@ -6386,7 +6414,7 @@ function ouvAlertesRendre(d) {
    La confidentialité est garantie par le serveur (un RDV privé n'est jamais renvoyé à un autre compte ou membre) ;
    l'interface applique en plus le même contrôle au rendu (renderAgendaCard). */
 const AG_JOURS = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
-const AG_COUL = { private: "#8B5CF6", direction: "#F59E0B", chantier: "#10B981" };
+const AG_COUL = { private: "#DC2626", direction: "#F59E0B", chantier: "#10B981" };
 let agEtat = { rdv: [], direction: [], sources: [], filtre: "all", lundi: null, jour: null, visDef: "private", edit: null, formVis: "private", charge: false };
 function agEl(id) { return document.getElementById(id); }
 function agE(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
@@ -6612,8 +6640,8 @@ async function packOuvrir() {
     try {
         const r = await fetch(API_URL + "/api/v1/documents/projet/" + currentProjetId + "/packs/options", { headers: authHeaders() });
         const d = await r.json();
-        sel.innerHTML = (d.partenaires || []).length ? d.partenaires.map(p => '<option value="' + docEsc(p.cle) + '">' + docEsc(p.nom) + '</option>').join("")
-            : '<option value="">Aucune fiche partenaire dans ce dossier</option>';
+        sel.innerHTML = (d.partenaires || []).length ? d.partenaires.map(p => '<option value="' + docEsc(p.cle) + '">' + docEsc(stLibelle(p.cle) || p.nom) + '</option>').join("")
+            : '<option value="">Aucune fiche sous-traitant dans ce dossier</option>';
     } catch (e) { sel.innerHTML = '<option value="">Hors ligne</option>'; }
 }
 async function packGenerer(type) {
@@ -6633,6 +6661,132 @@ async function packGenerer(type) {
         a.href = URL.createObjectURL(blob); a.download = nom; document.body.appendChild(a); a.click(); a.remove();
         let av = r.headers.get("X-Pack-Avertissements"); if (av) { try { av = decodeURIComponent(escape(atob(av))); } catch (e) {} }
         st.textContent = "✅ " + nom + " (" + (r.headers.get("X-Pack-Documents") || "?") + " documents)" + (av ? " – ⚠️ " + av : "");
+    } catch (e) { st.textContent = "Erreur réseau."; }
+}
+
+/* ================= Fiches sous-traitants : modèle vierge par corps d'état, sans prix (Entreprise et Pack 2) ================= */
+const ST_METIERS = [
+    ["Maçon", ["Implantation", "Fondations", "Dallage / dalle", "Élévation des murs", "Ouvertures / linteaux", "Reprise en sous-œuvre", "Chaînages / poteaux", "Seuils et appuis", "Démolition", "Évacuation des gravats"]],
+    ["Terrassier", ["Décapage de la terre végétale", "Fouilles en rigole", "Fouilles en pleine masse", "Remblaiement", "Évacuation des terres", "Plateforme / empierrement", "Drainage", "Talutage", "Démolition d'ouvrages", "Remise en état"]],
+    ["VRD", ["Tranchées et réseaux", "Eaux usées", "Eaux pluviales", "Adduction d'eau", "Fourreaux secs", "Regards et tampons", "Assainissement individuel", "Bordures et caniveaux", "Enrobé / voirie", "Contrôle des réseaux"]],
+    ["Étancheur", ["Toiture-terrasse", "Étanchéité bicouche", "Membrane PVC / EPDM", "Relevés d'étanchéité", "Évacuations d'eau", "Isolation sous étanchéité", "Murs enterrés", "Balcons / loggias", "Résine d'étanchéité", "Mise en eau / essai"]],
+    ["Électricien", ["Tableau / protections", "Mise à la terre", "Prises et circuits", "Éclairage", "Courants faibles / réseau", "VMC", "Chauffage électrique", "Volets / motorisations", "Borne de recharge", "Consuel / essais"]],
+    ["Plombier", ["Alimentation eau", "Évacuations", "Appareils sanitaires", "Douche / baignoire", "Production d'eau chaude", "Chauffage", "Plancher chauffant", "Raccordement cuisine", "Dépose existant", "Essais de pression"]],
+    ["Plaquiste", ["Cloisons", "Doublages", "Faux plafonds", "Bandes et enduits", "Plaques hydrofuges", "Coupe-feu / acoustique", "Trappes et réservations", "Habillages / coffres", "Renforts (meubles, sanitaires)", "Pose des huisseries"]],
+    ["Isolation", ["Combles perdus", "Rampants", "Murs par l'intérieur", "Murs par l'extérieur", "Planchers / sous-faces", "Isolation acoustique", "Pare-vapeur / étanchéité à l'air", "Isolant soufflé", "Dépose ancien isolant", "Test d'étanchéité à l'air"]],
+    ["Menuisier", ["Fenêtres", "Portes-fenêtres / baies", "Portes intérieures", "Porte d'entrée", "Volets", "Porte de garage", "Escalier", "Garde-corps", "Parquet / plinthes", "Dépose totale"]],
+    ["Carreleur", ["Préparation du support", "Ragréage", "Chape", "Étanchéité sous carrelage", "Carrelage au sol", "Faïence murale", "Plinthes", "Seuils et profilés", "Joints", "Dépose ancien revêtement"]],
+    ["Peintre", ["Protection des sols", "Lessivage / ponçage", "Rebouchage / enduit", "Impression", "Murs", "Plafonds", "Boiseries et portes", "Métaux / ferronneries", "Papier peint / toile", "Peinture extérieure"]],
+    ["Façadier", ["Échafaudage", "Nettoyage / décapage", "Traitement des fissures", "Enduit monocouche", "Enduit à la chaux", "Peinture de façade", "Isolation par l'extérieur", "Joints de pierre", "Encadrements / modénatures", "Protection des abords"]],
+    ["Agencement", ["Relevé de cotes", "Cuisine", "Salle de bains", "Dressing / placards", "Mobilier sur mesure", "Plans de travail", "Habillages muraux", "Cloisons amovibles", "Comptoir / banque d'accueil", "Pose et réglages"]],
+    ["Paysagiste", ["Préparation du terrain", "Engazonnement", "Plantations", "Arrosage automatique", "Clôtures et portails", "Allées et pavages", "Terrasse", "Murets", "Éclairage extérieur", "Élagage / abattage"]],
+    ["Pisciniste", ["Implantation / terrassement", "Structure du bassin", "Revêtement / liner", "Filtration", "Pièces à sceller", "Chauffage du bassin", "Plage et bordures", "Volet / couverture", "Dispositif de sécurité", "Mise en service"]]
+];
+const stCle = d => String(d || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe").split(/[^A-Za-z0-9]+/).filter(Boolean).map(m => m[0].toUpperCase() + m.slice(1)).join("").slice(0, 40);
+const stLibelle = cle => (ST_METIERS.find(m => stCle(m[0]) === cle) || [])[0] || "";
+async function stOuvrir(projetId) {
+    const v = id => document.getElementById(id);
+    if (!(cachedProjects || []).length) try { const r = await fetch(API_URL + "/api/v1/projets/", { headers: authHeaders() }); if (r.ok) cachedProjects = await r.json(); } catch (e) {}
+    v("st-metier").innerHTML = '<option value="">Choisir un corps d\'état…</option>' + ST_METIERS.map(m => '<option>' + docEsc(m[0]) + '</option>').join("") + '<option value="autre">Autre désignation…</option>';
+    v("st-chantier").innerHTML = '<option value="">Aucun (fiche vierge)</option>' + (cachedProjects || []).map(p => '<option value="' + docEsc(p.id_projet) + '">' + docEsc(p.nom_projet) + '</option>').join("");
+    v("st-chantier").value = projetId || "";
+    ["st-autre", "st-entreprise", "st-tel", "st-lignes"].forEach(i => { v(i).value = ""; });
+    v("st-statut").textContent = ""; stMaj(); v("st-modal").classList.add("open");
+}
+function stFermer() { document.getElementById("st-modal").classList.remove("open"); }
+function stMaj() {
+    const v = id => document.getElementById(id), autre = v("st-metier").value === "autre";
+    v("st-autre-bloc").style.display = autre ? "" : "none";
+    v("st-titre").textContent = "Fiche sous-traitant" + (stDesignation() ? " — " + stDesignation() : "");
+    v("st-ajouter").disabled = !v("st-chantier").value;
+}
+function stDesignation() { const m = document.getElementById("st-metier").value; return m === "autre" ? document.getElementById("st-autre").value.trim() : m; }
+function stPdf() {
+    const val = id => document.getElementById(id).value.trim(), des = stDesignation();
+    const p = (cachedProjects || []).find(x => String(x.id_projet) === val("st-chantier")) || {};
+    const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: "a4" }), soc = company || {};
+    const M = 12, W = 210, CW = W - 2 * M, RED = [179, 32, 42], TXT = [38, 38, 38], BAS = 279;
+    const n = s => String(s == null ? "" : s).replace(/[\u202f\u00a0]/g, " ").replace(/’/g, "'");
+    const f = (t, g) => { doc.setFont("helvetica", g ? "bold" : "normal"); doc.setFontSize(t); };
+    const titre = "Fiche sous-traitant — " + des;
+    doc.setProperties({ title: titre, author: soc.nom || "", creator: soc.nom || "" });
+    let y = 10;
+    const tete = () => {
+        let logo = false;
+        if (soc.logo_data) try { const i = doc.getImageProperties(soc.logo_data), h = Math.min(13, 58 * i.height / i.width); doc.addImage(soc.logo_data, i.fileType, M, 9, h * i.width / i.height, h); logo = true; } catch (e) {}
+        if (!logo) { f(15, 1); doc.setTextColor(...RED); doc.text(n(soc.nom), M, 17, { maxWidth: 80 }); }
+        f(9.5, 1); doc.setTextColor(90); doc.text("FICHE SOUS-TRAITANT", W - M, 12, { align: "right" });
+        const DES = n(des).toUpperCase().replace(/Œ/g, "OE"); let t = 22; f(t, 1); while (t > 11 && doc.getTextWidth(DES) > 100) f(--t, 1);
+        doc.setTextColor(...RED); doc.text(DES, W - M, 20.5, { align: "right" }); y = 27;
+    };
+    const pied = () => {
+        const l = [((soc.forme_juridique ? soc.forme_juridique + " " : "") + (soc.nom || "")).toUpperCase(), soc.adresse, soc.telephone || soc.mobile, soc.email].filter(Boolean).join("  •  ");
+        doc.setDrawColor(212); doc.line(M, 285, W - M, 285); f(8, 1); doc.setTextColor(...TXT); doc.text(n(l), W / 2, 289.5, { align: "center", maxWidth: CW });
+    };
+    const bloc = (t, h) => { doc.setDrawColor(168); doc.setLineWidth(.25); doc.roundedRect(M, y, CW, h, 2.5, 2.5); f(10, 1); const w = doc.getTextWidth(t) + 6; doc.setFillColor(255); doc.rect(W / 2 - w / 2, y - 1, w, 2, "F"); doc.setTextColor(...RED); doc.text(t, W / 2, y + 1.3, { align: "center" }); };
+    const champ = (l, v, x, yy, w) => { f(9, 1); doc.setTextColor(...TXT); doc.text(l + " :", x, yy); const d = doc.getTextWidth(l + " :") + 1.5; doc.setDrawColor(115); doc.setLineWidth(.2); doc.line(x + d, yy + .8, x + w, yy + .8); if (v) { let t = 10; f(t); while (t > 7 && doc.getTextWidth(n(v)) > w - d - 1) f(t -= .5); doc.text(n(v), x + d + 1, yy); } };
+    const cases = (arr, cols, y0, pas) => arr.forEach((t, i) => { const x = M + 4 + (i % cols) * (CW - 4) / cols, yy = y0 + Math.floor(i / cols) * pas; doc.setDrawColor(64); doc.setLineWidth(.3); doc.roundedRect(x, yy - 3, 3.6, 3.6, .5, .5); f(10); doc.setTextColor(...TXT); doc.text(n(t), x + 5.6, yy); });
+    const G = M + 4, D = M + CW / 2 + 2, L = CW / 2 - 6;
+    tete();
+    bloc("ENTREPRISE SOUS-TRAITANTE", 24.5);
+    champ("ENTREPRISE", val("st-entreprise"), G, y + 7.5, L); champ("CONTACT", "", D, y + 7.5, L);
+    champ("TÉL.", val("st-tel"), G, y + 14, L); champ("E-MAIL", "", D, y + 14, L);
+    champ("SIRET", "", G, y + 20.5, L); champ("ASSURANCE DÉCENNALE N°", "", D, y + 20.5, L); y += 29;
+    bloc("CHANTIER", 24.5);
+    champ("CHANTIER", p.nom_projet, G, y + 7.5, CW - 8); champ("ADRESSE", p.adresse, G, y + 14, CW - 8);
+    champ("ACCÈS / ÉTAGE", "", G, y + 20.5, 74); champ("DÉBUT", "", G + 78, y + 20.5, 48); champ("FIN", "", G + 130, y + 20.5, 48); y += 29;
+    const items = (ST_METIERS.find(m => m[0] === des) || [0, ["", "", "", "", "", ""]])[1];
+    const rang = Math.ceil(items.length / 2), hp = 6 + rang * 6;
+    bloc("PRESTATIONS DEMANDÉES", hp); cases(items, 2, y + 8, 6);
+    if (!items[0]) items.forEach((t, i) => { const x = M + 4 + (i % 2) * (CW - 4) / 2, yy = y + 8 + Math.floor(i / 2) * 6; doc.setDrawColor(115); doc.setLineWidth(.2); doc.line(x + 5.6, yy + .6, x + CW / 2 - 8, yy + .6); });
+    y += hp + 5;
+    // descriptif quantitatif sans prix : une ligne saisie = « désignation ; unité ; quantité »
+    const lignes = val("st-lignes").split("\n").map(l => l.trim()).filter(Boolean).map(l => l.split(/\s*;\s*/)), C = [M, M + 126, M + 150, W - M];
+    const enTete = () => { doc.setFillColor(246, 233, 234); doc.rect(M, y, CW, 7, "F"); f(9.5, 1); doc.setTextColor(...RED); doc.text("DESCRIPTIF QUANTITATIF (SANS PRIX)", M + 2, y + 4.8); doc.text("UNITÉ", (C[1] + C[2]) / 2, y + 4.8, { align: "center" }); doc.text("QUANTITÉ", (C[2] + C[3]) / 2, y + 4.8, { align: "center" }); y += 7; };
+    const FIN = 58;   // hauteur réservée aux documents, observations et signatures
+    enTete();
+    const rangee = r => {
+        f(10); const t = doc.splitTextToSize(n(r[0] || ""), 122), h = Math.max(7, t.length * 4.4 + 2.6);
+        if (y + h > BAS) { pied(); doc.addPage(); tete(); enTete(); f(10); }
+        doc.setTextColor(...TXT); doc.text(t, M + 2, y + 4.8); doc.text(n(r[1] || ""), (C[1] + C[2]) / 2, y + 4.8, { align: "center" }); doc.text(n(r[2] || ""), (C[2] + C[3]) / 2, y + 4.8, { align: "center" });
+        y += h; doc.setDrawColor(168); doc.setLineWidth(.2); doc.line(M, y, W - M, y); C.forEach(x => doc.line(x, y - h, x, y));
+    };
+    lignes.forEach(rangee);
+    if (y + FIN > BAS) { pied(); doc.addPage(); tete(); enTete(); }
+    while (y + 7 + FIN <= BAS) rangee([]);
+    y += 5;
+    bloc("DOCUMENTS REMIS", 9.5); cases(["Plans cotés", "Vues 3D", "Photos", "Relevé de cotes", "Étude technique"], 5, y + 6.8, 6); y += 14;
+    bloc("PIÈCES À FOURNIR PAR LE SOUS-TRAITANT", 9.5); cases(["Attestation décennale", "Vigilance URSSAF", "Extrait Kbis", "Qualifications"], 4, y + 6.8, 6); y += 13;
+    champ("OBSERVATIONS", "", M, y + 3, CW); y += 8;
+    champ("DATE", "", M, y + 3, 40); f(9, 1); doc.setTextColor(...TXT); doc.text("POUR L'ENTREPRISE :", M + 48, y + 3); doc.text("LE SOUS-TRAITANT :", M + 118, y + 3);
+    pied();
+    return { doc, des, titre, projet: p, nom: "Fiche_Partenaire_" + stCle(des) + "_" + (stCle(p.nom_projet) || "Vierge") + ".pdf" };
+}
+function stPret() {
+    const st = document.getElementById("st-statut");
+    if (!stCle(stDesignation())) { st.textContent = "Choisissez un corps d'état ou saisissez une désignation."; return false; }
+    if (!window.jspdf) { st.textContent = "PDF indisponible hors ligne : réessayez avec du réseau."; return false; }
+    return true;
+}
+function stImprimer() {
+    if (!stPret()) return;
+    const f = stPdf(), w = window.open(URL.createObjectURL(f.doc.output("blob")), "_blank");
+    if (!w) f.doc.save(f.nom);
+}
+async function stAjouter() {
+    if (!stPret()) return;
+    const st = document.getElementById("st-statut"), f = stPdf(), pid = f.projet.id_projet;
+    if (!pid) { st.textContent = "Choisissez un chantier pour l'ajouter à son dossier."; return; }
+    st.textContent = "Ajout au dossier…";
+    try {
+        const l = await fetch(API_URL + "/api/v1/documents/projet/" + pid, { headers: authHeaders() });
+        const deja = l.ok && ((await l.json()).items || []).some(d => d.nom_fichier === f.nom);
+        if (deja && !confirm("Une « " + f.titre + " » existe déjà dans ce dossier. En ajouter une deuxième ?")) { st.textContent = ""; return; }
+        const r = await fetch(API_URL + "/api/v1/documents/", { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
+            body: JSON.stringify({ projet_id: pid, titre: f.titre, type_doc: "Fiche technique", date_doc: new Date().toISOString().slice(0, 10), nom_fichier: f.nom, contenu_base64: f.doc.output("datauristring") }) });
+        if (!r.ok) { const e = await r.json().catch(() => ({})); st.textContent = typeof e.detail === "string" ? e.detail : "Ajout impossible (" + r.status + ")."; return; }
+        st.textContent = "✅ " + f.titre + " ajoutée au dossier. Elle est disponible dans le Pack 2.";
+        if (pid === currentProjetId) { loadDocuments(pid); if (document.getElementById("pk-modal").classList.contains("open")) packOuvrir(); }
     } catch (e) { st.textContent = "Erreur réseau."; }
 }
 </script>

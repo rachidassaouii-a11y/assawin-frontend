@@ -59,6 +59,6 @@ npm run ios             # ouvre Xcode           → Product > Archive > Distribu
 - **Texte de description, mots-clés** : à valider par vous (je peux les rédiger).
 
 ## 7. À confirmer par le dirigeant
-- Qui est l'**éditeur légal** de l'application (société titulaire des comptes de développeur) : les pages légales indiquent aujourd'hui SAS STS CONSTRUCTION.
+- **Éditeur légal** : Rachid Assaoui, éditeur indépendant. Adresse et contact à confirmer, puis à reporter dans `cgu.html` et `confidentialite.html` avant l'envoi aux stores.
 - La **région d'hébergement** (Render / Neon) à mentionner dans la politique de confidentialité si vous voulez la préciser (UE recommandé).
 - Relecture des pages légales par un juriste : ce sont des modèles sérieux mais non des conseils juridiques.
