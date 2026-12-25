@@ -52,13 +52,13 @@ npm run ios             # ouvre Xcode           → Product > Archive > Distribu
 ## 6. Fiches des stores
 - **URL de confidentialité** : https://rachidassaouii-a11y.github.io/assawin-frontend/confidentialite.html
 - **URL de suppression de compte** (Google) : https://rachidassaouii-a11y.github.io/assawin-frontend/suppression-compte.html
-- **Support** : [e-mail de contact à compléter] — **Catégorie** : Productivité / Professionnel — **Âge** : 4+ / Tous publics.
+- **Support** : rachid.assaouii@gmail.com — **Catégorie** : Productivité / Professionnel — **Âge** : 4+ / Tous publics.
 - **Apple « App Privacy »** : données collectées, liées à l'utilisateur, non utilisées pour le suivi publicitaire : coordonnées (nom, e-mail, téléphone), contenu utilisateur (photos, documents), identifiants. Aucun suivi (« Tracking » = non).
 - **Google « Sécurité des données »** : collecte de nom, e-mail, téléphone, photos, fichiers ; chiffrées en transit ; suppression possible (lien ci-dessus) ; pas de partage à des fins publicitaires ; sous-traitants techniques : Render, Neon, Anthropic (IA).
 - **Captures d'écran** : iPhone 6,7″ (1290×2796) et 6,5″, iPad 12,9″ si compatible ; Android téléphone (min. 2 par format). Visuel de présentation Google : 1024×500.
 - **Texte de description, mots-clés** : à valider par vous (je peux les rédiger).
 
 ## 7. À confirmer par le dirigeant
-- **Éditeur légal** : Rachid Assaoui, éditeur indépendant. Adresse et contact à confirmer, puis à reporter dans `cgu.html` et `confidentialite.html` avant l'envoi aux stores.
+- **Éditeur légal** : Rachid Assaoui, éditeur indépendant. E-mail reporté ; adresse postale et SIRET à ajouter dès qu'ils sont connus dans `cgu.html` et `confidentialite.html` avant l'envoi aux stores.
 - La **région d'hébergement** (Render / Neon) à mentionner dans la politique de confidentialité si vous voulez la préciser (UE recommandé).
 - Relecture des pages légales par un juriste : ce sont des modèles sérieux mais non des conseils juridiques.
