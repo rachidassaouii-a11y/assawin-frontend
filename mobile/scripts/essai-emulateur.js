@@ -3,7 +3,7 @@ const { execFileSync, execSync } = require("child_process"), fs = require("fs"),
 const APP = "com.assawin.app", sorties = path.join(__dirname, "../android/app/build/outputs/apk"), dossier = path.join(process.cwd(), "essai"); fs.mkdirSync(dossier, { recursive: true });
 const adb = (...a) => execFileSync("adb", a, { encoding: "utf8", maxBuffer: 5e7 }), pause = ms => new Promise(r => setTimeout(r, ms)), photo = n => {
   const f = path.join(dossier, n + ".png"); fs.writeFileSync(f, execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 5e7 }));
-  if (process.env.IMAGES_AU_JOURNAL) try { console.log("IMAGE " + n + " " + execSync("convert " + JSON.stringify(f) + " -resize 420 -quality 55 jpg:- | base64 -w0", { encoding: "utf8", maxBuffer: 5e6 })); } catch (e) {}
+  if (process.env.IMAGES_AU_JOURNAL) require("../node_modules/sharp")(f).resize(420).jpeg({ quality: 55 }).toBuffer().then(b => console.log("IMAGE " + n + " " + b.toString("base64")), () => {});
 };
 let echecs = 0; const ok = (quoi, vrai, detail) => { if (!vrai) echecs++; console.log((vrai ? "OK     " : "ECHEC  ") + quoi + (vrai || detail === undefined ? "" : " : " + JSON.stringify(detail).slice(0, 400))); };
 const lancer = () => adb("shell", "am", "start", "-W", "-n", APP + "/.MainActivity"), vivant = () => { try { return adb("shell", "pidof", APP).trim(); } catch (e) { return ""; } };
@@ -17,7 +17,7 @@ const lancer = () => adb("shell", "am", "start", "-W", "-n", APP + "/.MainActivi
   let n = 0; const attente = new Map(); ws.onmessage = m => { const d = JSON.parse(m.data); if (attente.has(d.id)) attente.get(d.id)(d.result); };
   const js = async code => { const r = await new Promise(ok2 => { setTimeout(() => ok2({ exceptionDetails: { text: "aucune réponse en 30 s" } }), 30000); attente.set(++n, ok2); ws.send(JSON.stringify({ id: n, method: "Runtime.evaluate", params: { expression: "(async()=>{" + code + "})()", awaitPromise: true, returnByValue: true } })); }); if (r.exceptionDetails) return { erreur: (r.exceptionDetails.exception || {}).description || r.exceptionDetails.text }; return r.result.value; };
   ok("application et pont natif chargés", await js("return location.origin==='https://localhost'&&!!window.__natif&&Capacitor.isNativePlatform()&&typeof jspdf==='object'"), page.url);
-  ok("tous les modules web présents", await js("return ['lcOuvrir','ckModal','dpOuvrir','ivForm','optimiserAuBudget','dlOuvrir','ptMois'].filter(f=>typeof window[f]!=='function')").then(l => Array.isArray(l) && !l.length));
+  ok("tous les modules web présents", await js("return ['lcOuvrir','ckModal','dpOuvrir','ivForm','optimiserAuBudget','dlOuvrir','ptMois','urOuvrir'].filter(f=>typeof window[f]!=='function')").then(l => Array.isArray(l) && !l.length));
   ok("ni service worker ni connexion Google", await js("return !document.getElementById('oauth-zone')&&!(await navigator.serviceWorker?.getRegistration?.())"));
   const lien = await js("document.getElementById('natif-lien').scrollIntoView({block:'center'});return document.getElementById('natif-lien').offsetHeight>0"); ok("bouton « coller mon lien »", lien === true, lien); photo("2-connexion");
   ok("biométrie : réponse du téléphone", typeof await js("return await bioDispo()") === "boolean");

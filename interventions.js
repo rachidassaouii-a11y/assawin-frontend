@@ -22,17 +22,17 @@ const ivSec = (nom, j) => '<span class="sec">Séchage' + (nom ? " " + tEsc(nom) 
 /* Étiquettes : le séchage qui précède, l'équipe et ses jours ouvrés, puis le séchage qui suit si aucune équipe ne l'attend encore */
 function ivEtiquettes(x, l) {
     const s = x.sechage_avant, suit = x.sechage_jours && !(l || []).some(y => y.sechage_avant && y.sechage_avant.de === x.id);
-    return '<div class="pl-b">' + (s ? ivSec(s.nom, s.jours) : "") + '<span' + (s ? ' class="attend"' : "") + '>' + tEsc(x.equipe) + " ·\u00a0" + ivJours(x.date_debut, x.date_fin) + '\u00a0j</span>' + (suit ? ivSec(x.sechage_nom, x.sechage_jours) : "") + '</div>';
+    return '<div class="pl-b">' + (x.urgence_id ? '<span class="pl-u">Urgence</span>' : "") + (s ? ivSec(s.nom, s.jours) : "") + '<span' + (s ? ' class="attend"' : "") + '>' + tEsc(x.equipe) + " ·\u00a0" + ivJours(x.date_debut, x.date_fin) + '\u00a0j</span>' + (suit ? ivSec(x.sechage_nom, x.sechage_jours) : "") + '</div>';
 }
 const ivJalon = x => x.jalon ? '<span class="pl-j' + (x.jalon_ok ? " ok" : "") + '">' + tEsc(x.jalon) + (x.jalon_ok ? " OK" : "") + '</span>' : "";
 /* Une carte par chantier, une ligne par période */
 function ivChantiers(l) {
-    const g = new Map(), tout = ivD ? ivD.interventions : l; l.forEach(x => g.has(x.projet_id) ? g.get(x.projet_id).push(x) : g.set(x.projet_id, [x]));
+    const g = new Map(), tout = ivD ? ivD.interventions : l; l.forEach(x => { const k = x.projet_id || "u-" + x.urgence_id; if (g.has(k)) g.get(k).push(x); else g.set(k, [x]); });
     const auj = agISO(new Date()), max = 4;
     return '<div class="iv-liste">' + [...g].map(([pid, v]) => {
         const vus = v.length > max + 1 && !ivOuverts.has(pid) ? v.slice(0, max) : v;
-        return '<div class="pl-c' + (v[0].sechage_avant && v[0].date_debut > auj ? " seche" : "") + '"><h3>' + tEsc(v[0].chantier) + (v.some(x => ivTouche(x, auj, auj)) ? "<small>En cours</small>" : "") + '</h3>' +
-            vus.map(x => '<button type="button" class="pl-l" onclick="ivForm(\'' + x.id + '\')">' + ivEtiquettes(x, tout) + '<div class="pl-d"><span>' + ivDates(x) + (x.etape ? " · " + tEsc(x.etape) : "") + '</span>' + ivJalon(x) + '</div></button>').join("") +
+        return '<div class="pl-c' + (v.some(x => x.urgence_id && x.date_fin >= auj) ? " urgent" : v[0].sechage_avant && v[0].date_debut > auj ? " seche" : "") + '"><h3>' + tEsc(v[0].chantier) + (v.some(x => ivTouche(x, auj, auj)) ? "<small>En cours</small>" : "") + '</h3>' +
+            vus.map(x => '<button type="button" class="pl-l" onclick="' + (x.urgence_id ? "urSuivi('" + x.urgence_id : "ivForm('" + x.id) + '\')">' + ivEtiquettes(x, tout) + '<div class="pl-d"><span>' + ivDates(x) + (x.etape ? " · " + tEsc(x.etape) : "") + '</span>' + ivJalon(x) + '</div></button>').join("") +
             (vus.length < v.length ? '<button type="button" class="pl-plus" onclick="ivOuverts.add(\'' + pid + '\');agRendre()">Voir les ' + (v.length - max) + ' autres périodes</button>' : "") + '</div>';
     }).join("") + '</div>';
 }

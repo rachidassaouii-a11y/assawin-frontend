@@ -70,7 +70,7 @@ const social = document.getElementById("oauth-zone"); if (social) social.remove(
 let jetonPush = null, profil = null;   // en-tête d'identification du profil ouvert
 const lierTelephone = () => { if (jetonPush && profil) api(profil["X-Ouvrier-Token"] ? "/ouvrier" : "/", { jeton: jetonPush, plateforme: Capacitor.getPlatform() }, profil).catch(() => {}); };
 const oublierTelephone = () => { profil = null; return jetonPush ? api("/oublier", { jeton: jetonPush, plateforme: Capacitor.getPlatform() }).catch(() => {}) : Promise.resolve(); };
-const ouvrirVue = v => { if (v && !ouvJeton && token) try { showView(v); } catch (e) {} };
+const ouvrirVue = v => { try { if (ouvJeton) { ouvCharger(); window.scrollTo(0, 0); } else if (v && token) showView(v === "urgence" ? "home" : v); } catch (e) {} };
 async function autoriser() {
     let p = await LocalNotifications.checkPermissions(); if (/^prompt/.test(p.display)) p = await LocalNotifications.requestPermissions();
     return p.display === "granted";
@@ -78,11 +78,12 @@ async function autoriser() {
 async function notifications(entete) {
     profil = entete; lierTelephone();
     if (!(await autoriser().catch(() => false))) return;
-    if (ANDROID) for (const c of [{ id: "alertes", name: "Alertes, briefings et messages", importance: 4 }, { id: "pointage", name: "Rappels de pointage", importance: 4 }]) await LocalNotifications.createChannel(Object.assign({ visibility: 1, vibration: true }, c)).catch(() => {});
+    if (ANDROID) for (const c of [{ id: "urgences", name: "Interventions urgentes", importance: 5 }, { id: "alertes", name: "Alertes, briefings et messages", importance: 4 }, { id: "pointage", name: "Rappels de pointage", importance: 4 }]) await LocalNotifications.createChannel(Object.assign({ visibility: 1, vibration: true }, c)).catch(() => {});
     if (CONF.push && ANDROID && !jetonPush) PushNotifications.register().catch(() => {});
     if (entete["X-Ouvrier-Token"]) rappels(ptD);
 }
 PushNotifications.addListener("registration", t => { jetonPush = t.value; lierTelephone(); });
+PushNotifications.addListener("pushNotificationReceived", () => { try { if (ouvJeton) ouvCharger(); else if (typeof urCharger === "function") urCharger(); } catch (e) {} });   // application ouverte : l'écran se met à jour tout de suite
 PushNotifications.addListener("pushNotificationActionPerformed", a => ouvrirVue(a.notification.data && a.notification.data.vue));
 envelopper("apresConnexion", f => (j, v) => { f(j, v); notifications({ Authorization: "Bearer " + j }); });
 envelopper("ouvDemarrer", f => j => { f(j); notifications({ "X-Ouvrier-Token": j }); });

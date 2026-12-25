@@ -1615,6 +1615,17 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
 .team-module .corps-tuile { position:relative; display:flex; align-items:center; gap:7px; min-width:0; min-height:46px; padding:0 8px 0 11px; border:1px solid #2E3C42; border-left:3px solid #1A73E8; border-radius:8px; background:#182227; color:#F3F6F6; font:inherit; font-size:.86rem; font-weight:500; letter-spacing:-.01em; text-align:left; cursor:pointer; } .team-module .corps-tuile.long { font-size:.77rem; letter-spacing:-.02em; gap:6px; padding:0 7px 0 9px; } .corps-tuile.gros { border-left-color:#3DD3A8; } .corps-tuile.fini { border-left-color:#94A3B8; }
 .corps-tuile .ic-t { color:#B4C1C6; stroke-width:1.5; } .corps-tuile span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .corps-tuile b { flex:none; min-width:12px; text-align:right; font-weight:600; font-variant-numeric:tabular-nums; } .corps-tuile.vide0 b { color:#94A3B8; font-weight:500; }
 [data-terrain="clair"] .team-module .corps-tuile { background:#FFFFFF; border-color:var(--c4-trait); border-left-color:#1A73E8; color:var(--c4-txt); } [data-terrain="clair"] .team-module .corps-tuile.gros { border-left-color:#0A8F63; } [data-terrain="clair"] .team-module .corps-tuile.fini { border-left-color:#7C8B99; } [data-terrain="clair"] .corps-tuile .ic-t, [data-terrain="clair"] .corps-tuile.vide0 b { color:var(--c4-txt2); }
+/* Intervention rapide */
+.ur-go { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 14px; border:0; border-radius:10px; background:#DC2626; color:#FFFFFF; font-family:inherit; font-size:.95rem; font-weight:600; letter-spacing:0; white-space:nowrap; cursor:pointer; } #view-home .ur-go { width:100%; min-height:48px; margin:0 0 12px; border-radius:12px; font-size:1rem; }
+.pl-act { display:flex; gap:8px; } @media (max-width:399px) { .pl-act .ur-go { padding:0 10px; font-size:.88rem; gap:6px; } .pl-act .pl-sync { padding:0 12px; } .pl-act .pl-sync span { display:none; } }
+#ur-cours { display:flex; flex-direction:column; gap:8px; } #ur-cours:not(:empty) { margin-bottom:12px; } .ur-ligne { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:58px; padding:9px 12px; border:1px solid var(--c4-trait); border-left:3px solid #DC2626; border-radius:10px; background:var(--c4-surf); color:var(--c4-txt); font:inherit; text-align:left; cursor:pointer; } .ur-ligne small { display:block; margin-top:2px; font-size:.88rem; color:var(--c4-txt2); }
+.pl-u { flex:none; padding:4px 9px; border-radius:7px; background:#DC2626!important; color:#FFFFFF!important; font-size:.82rem; font-weight:600; white-space:nowrap; } .pl-c.urgent::before { background:#DC2626; opacity:1; }
+.ur-form { border-left:3px solid #DC2626; border-radius:12px; background:var(--c4-surf); padding:14px; } .ur-adr { display:flex; align-items:center; gap:6px; font-size:.92rem; color:var(--c4-txt2); } .ur-adr:empty { display:none; } .ur-t { display:block; margin-bottom:6px; font-size:.92rem; font-weight:600; color:var(--c4-txt2); } .ur-delais { display:grid; grid-template-columns:1fr 1fr 1.25fr; gap:6px; } .ur-delais button { min-height:46px; padding:0 4px; border:1px solid var(--c4-trait2); border-radius:10px; background:transparent; color:var(--c4-txt); font:inherit; font-size:.92rem; white-space:nowrap; cursor:pointer; } .ur-delais button[aria-pressed=true] { background:#DC2626; border-color:#DC2626; color:#FFFFFF; font-weight:600; }
+.team-module .ur-rouge { display:flex; align-items:center; justify-content:center; gap:9px; width:100%; background:#DC2626; color:#FFFFFF; } .ur-rouge:disabled { opacity:.45; }
+.ur-carte { border:1px solid var(--c4-trait); border-left:3px solid #DC2626; border-radius:12px; background:var(--c4-surf); padding:14px; } .ur-carte p { margin:10px 0; line-height:1.45; white-space:pre-line; } .ur-carte small { color:var(--c4-txt2); font-size:.88rem; } .ur-carte .ur-adr { margin-top:4px; } .ur-h { margin:16px 0 4px; font-size:1.05rem; } #ur-suivi { display:flex; flex-direction:column; gap:4px; } #ur-suivi .iv-suppr { margin-top:16px; } #ur-suivi .hint-line { margin-top:10px; }
+.ur-rep { display:flex; align-items:center; gap:10px; min-height:50px; border-bottom:1px solid var(--c4-trait); color:var(--c4-txt2); } .ur-rep b { flex:1; color:var(--c4-txt); font-weight:600; } .ur-rep.oui, .ur-rep.oui span { color:var(--c4-ok); } .ur-rep.non { color:var(--c4-alerte); }
+#ouv-urgences { display:flex; flex-direction:column; gap:10px; margin-bottom:14px; } .ur-ban { padding:14px; border-radius:14px; background:#B91C1C; color:#FFFFFF; } .team-module .ur-ban:not(.repondu) h3, .team-module .ur-ban:not(.repondu) small, .team-module .ur-ban:not(.repondu) b, .team-module .ur-ban:not(.repondu) p { color:#FFFFFF; } .ur-ban.repondu { background:var(--c4-surf); color:var(--c4-txt); border:1px solid var(--c4-trait); border-left:3px solid #DC2626; } .ur-ban .pt-tete b { display:flex; align-items:center; gap:8px; font-size:1.02rem; } .ur-ban h3 { margin:8px 0 4px; font-size:1.25rem; line-height:1.25; } .ur-ban a { display:flex; align-items:center; gap:6px; min-height:36px; color:inherit; text-decoration:underline; } .ur-ban p { margin:4px 0 10px; font-size:1.02rem; line-height:1.45; white-space:pre-line; overflow-wrap:anywhere; } .ur-ban small { display:block; margin-bottom:10px; font-size:.92rem; }
+.ur-deux { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .ur-ban .ur-deux button { min-width:0; padding:0 4px; gap:6px; } @media (max-width:359px) { .ur-ban .ur-deux button { font-size:.95rem; } } .ur-ban button { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:54px; padding:0 8px; border:0; border-radius:11px; font:inherit; font-size:1.02rem; font-weight:700; cursor:pointer; } .ur-ban .oui { background:#FFFFFF; color:#0B6B3A; } .ur-ban .non { background:transparent; border:1.5px solid rgba(255,255,255,.75); color:#FFFFFF; } .ur-ban .ur-pt { background:#DC2626; color:#FFFFFF; } .ur-ban .ur-txt { min-height:44px; margin-top:4px; background:transparent; color:var(--c4-em-txt); font-size:.95rem; font-weight:600; } .ur-ban button:disabled { opacity:.6; }
 /* Pointage */
 .team-module .pt, .pt { display:flex; flex-direction:column; gap:12px; } #ouv-pointage { margin-bottom:12px; } .pt button { font-family:inherit; } .pt-tete { display:flex; align-items:center; justify-content:space-between; gap:10px; } .pt-tete h3 { margin:0; font-size:1.25rem; font-weight:700; } .team-card .pt-tete h3 { font-size:1.05rem; }
 .pt-badge, .pt-st { flex:none; padding:5px 11px; border-radius:8px; font-size:.86rem; font-weight:600; background:var(--c4-ok-voile); color:var(--c4-ok); } .pt-st { padding:4px 9px; background:var(--c4-surf2); color:var(--c4-txt2); } .pt-st.ok { background:var(--c4-ok-voile); color:var(--c4-ok); } .pt-badge.moyen, .pt-st.moyen { background:rgba(240,190,90,.16); color:var(--c4-moyen); } .pt-badge.ko, .pt-st.ko { background:var(--c4-alerte-voile); color:var(--c4-alerte); }
@@ -1662,6 +1673,7 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
     <div class="login-brand"><img class="assawin-mark" src="assawin-logo.png?v=3" alt="Assawin"><div class="wordmark">Assawin</div></div>
     <div id="ouv-entete" class="card" style="padding:14px;margin-bottom:10px"><div class="row-title" id="ouv-bonjour">Chargement…</div><div class="row-sub" id="ouv-sous"></div></div>
     <div id="ouv-erreur" class="card" style="display:none;padding:14px;color:var(--c4-alerte)"></div>
+    <div id="ouv-urgences" style="display:none"></div>
     <div class="pt" id="ouv-pointage" style="display:none"></div>
     <div id="ouv-bandeau"></div>
     <div id="ouv-alertes"></div>
@@ -1767,6 +1779,9 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
             <button class="hm-act" onclick="ouvrirCreationRapide()"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>Nouveau Projet</button>
             <button type="button" class="ar-glasses-btn etat-repos" style="touch-action:manipulation;-webkit-touch-callout:none;user-select:none" id="btn-quick-lunettes-ar" aria-label="Lunettes AR" onclick="ouvrirModeLunettesAR()"></button>
         </div>
+
+        <button type="button" class="ur-go" onclick="urOuvrir()"><svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17v-6a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21h4M3 8a8 8 0 0 1 2.500-4M21 8a8 8 0 0 0-2.500-4"/></svg>Intervention rapide</button>
+        <div id="ur-cours" aria-live="polite"></div>
 
         <div class="hm-card ins" id="insight"></div>
         <div class="hm-card sf" id="suivi-fin"></div>
@@ -1881,7 +1896,7 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
     <!-- ============ ACHATS ============ -->
 
     <section class="view ag" id="view-planning">
-        <div class="view-title">Planning<button type="button" class="pl-sync" onclick="agSyncOuvrir()" aria-label="Synchroniser mon calendrier"><svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4L20 15M20 20v-5h-5"/></svg>Sync</button></div>
+        <div class="view-title">Planning<span class="pl-act"><button type="button" class="ur-go" onclick="urOuvrir()"><svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17v-6a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21h4M3 8a8 8 0 0 1 2.500-4M21 8a8 8 0 0 0-2.500-4"/></svg>Intervention rapide</button><button type="button" class="pl-sync" onclick="agSyncOuvrir()" aria-label="Synchroniser mon calendrier"><svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4L20 15M20 20v-5h-5"/></svg><span>Sync</span></button></span></div>
         <div class="pl-seg" role="group" aria-label="Afficher">
             <button type="button" class="ag-filtre on" data-f="all" aria-pressed="true" onclick="agFiltre('all')">Tout</button>
             <button type="button" class="ag-filtre" data-f="private" aria-pressed="false" onclick="agFiltre('private')"><svg class="ic-t" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Privé</button>
@@ -4450,7 +4465,7 @@ async function ouvCharger() {
         $("ouv-acces-ok").style.display = d.membre.a_un_acces ? "" : "none"; $("ouv-acces-ok").textContent = "Accès actif : " + (d.membre.email || "");
         $("ouv-sous").textContent = [d.membre.role || (d.peut_modifier_planning ? "Direction" : "Équipe"), d.entreprise].filter(Boolean).join(" · ");
         $("ouv-messages").innerHTML = d.messages.length ? d.messages.map(m => '<div class="dm-item"><div class="item-top"><strong>' + tEsc(fmt(m.created_at)) + '</strong><span class="status-badge ' + (m.fait ? "done" : "") + '">' + (m.fait ? "Fait" : m.lu ? "Lu" : "Nouveau") + '</span></div><div>' + tEsc(m.texte) + '</div><div class="actions-row">' + (m.lu ? "" : '<button type="button" class="chip-btn" onclick="ouvAct(\'' + m.id + '\',\'lu\')">Marquer lu</button>') + '<button type="button" class="' + (m.fait ? "chip-btn" : "btn-primary") + '" onclick="ouvAct(\'' + m.id + '\',\'fait\')">' + (m.fait ? "Annuler « Fait »" : "C\'est fait") + '</button></div></div>').join("") : '<div class="vide">Aucun message.</div>';
-        ouvAlertesRendre(d); window._ouvDonnees = d; msgOuvrier(d);
+        ouvAlertesRendre(d); window._ouvDonnees = d; msgOuvrier(d); if (typeof urOuvRendre === "function") urOuvRendre(d.urgences);
         const dir = !!d.peut_modifier_planning;
         if (dir) ouvAgenda(ouvJeton);
         $("ouv-plan-form").style.display = dir ? "flex" : "none"; $("ouv-plan-ro").style.display = dir ? "none" : ""; $("ouv-plan-titre").textContent = dir ? "Planning de l'équipe (direction)" : "Mon planning";
@@ -7128,13 +7143,14 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=52"></script>
-<script src="checking.js?v=52"></script>
-<script src="depenses.js?v=52"></script>
-<script src="lignes.js?v=52"></script>
-<script src="interventions.js?v=52"></script>
-<script src="budget.js?v=52"></script>
-<script src="delais.js?v=52"></script>
-<script src="pointage.js?v=52"></script>
+<script src="laser.js?v=53"></script>
+<script src="checking.js?v=53"></script>
+<script src="depenses.js?v=53"></script>
+<script src="lignes.js?v=53"></script>
+<script src="interventions.js?v=53"></script>
+<script src="budget.js?v=53"></script>
+<script src="delais.js?v=53"></script>
+<script src="pointage.js?v=53"></script>
+<script src="urgence.js?v=53"></script>
 </body>
 </html>
