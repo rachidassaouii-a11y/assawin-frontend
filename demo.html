@@ -74,10 +74,24 @@
     if (p === "/valider-equipe") { var nb = 0, reste = 0; S.dep.forEach(function (d) { if (d.jour === b.jour && d.equipe === b.equipe && d.statut === "attente") { if (valider(d, {}).__st) reste++; else nb++; } }); return { nb: nb, reste: reste }; }
     x = p.match(/^\/([\w-]+)(\/\w+)?$/); var d = S.dep.find(function (z) { return z.id === x[1]; }); if (x[2] === "/photo") return { justificatif: d.justificatif }; if (x[2] === "/rembourse") { d.rembourse = !d.rembourse; AC.achats.forEach(function (a) { if (a.id === d.achat_id) a.statut = d.rembourse ? "PAYEE" : "A_PAYER"; }); return {}; } if (x[2] === "/visa") { if (b.statut === "validee") return valider(d, b); decompter(d); d.statut = b.statut; d.motif = b.motif; return {}; } decompter(d); S.dep = S.dep.filter(function (z) { return z !== d; }); return null;
   }
+  /* Planning des équipes : périodes fictives, calées sur aujourd'hui */
+  var IVC = [["maconnerie", "Maçonnerie / Gros œuvre"], ["terrassement", "Terrassement / VRD"], ["charpente", "Charpente / Couverture / Zinguerie"], ["etancheite", "Étanchéité"], ["facade", "Façadier / Ravalement"], ["electricite", "Électricité"], ["plomberie", "Plomberie / Chauffage"], ["platrerie", "Plâtrerie / Isolation"], ["menuiserie", "Menuiserie / Finitions"], ["carrelage", "Carrelage / Revêtements"], ["peinture", "Peinture / Finitions"], ["agencement", "Agencement"], ["paysage", "Paysagiste"], ["piscine", "Pisciniste"], ["conducteur", "Conducteur de travaux"]];
+  var IVA = ["14 rue des Tilleuls, 39100 Dole", "3 place Fictive, 39100 Dole", "8 chemin Modèle, 39100 Dole"], IV = [];
+  function ivVu(m, d) { return m.niveau === "direction" || ivVise(m, d); }
+  function ivDit(x, tout) { var k = x.dest.split(":"), m = k[0] === "membre" && M.find(function (z) { return z.id === k[1]; }), i = PJ.findIndex(function (z) { return z.id === x.projet_id; }), c = IVC.find(function (z) { return z[0] === k[1]; });
+    var o = Object.assign({}, x, { chantier: PJ[i].nom, adresse: IVA[i % 3], equipe: m ? m.nom : k[0] === "equipe" ? "Équipe " + k[1] : k[0] === "tous" ? "Toute l'équipe" : c ? c[1] : k[1], couleur: m ? (/chef/i.test(m.role) ? "chef" : m.corps) : k[0] === "equipe" ? x.dest : k[1] || "tous" }); if (tout) o.visible_par = M.filter(function (z) { return ivVise(z, x.dest); }).map(function (z) { return z.nom; }); return o; }
+  function ivTri(f) { return IV.filter(f).sort(function (a, b) { return a.date_debut < b.date_debut ? -1 : a.date_debut > b.date_debut ? 1 : 0; }); }
+  function interventions(p, me, b, q) {
+    var x = p.replace("/", ""), v = IV.find(function (z) { return z.id === x; });
+    if (me === "GET") { var d = (q.match(/debut=([\d-]+)/) || [])[1]; return { interventions: ivTri(function (z) { return z.date_fin >= d; }).map(function (z) { return ivDit(z, true); }), chantiers: PJ.map(function (z, i) { return { id: z.id, nom: z.nom, adresse: IVA[i % 3] }; }), corps: IVC, membres: M }; }
+    if (me === "DELETE") { IV = IV.filter(function (z) { return z !== v; }); return null; }
+    if (v) Object.assign(v, b); else IV.push(v = Object.assign({ id: id() }, b)); return ivDit(v);
+  }
   window.essaiRepond = function (p, me, o, q) {
     var b = o && o.body ? JSON.parse(o.body) : null, m = o && o.headers && tok(o.headers["X-Ouvrier-Token"]), x;
     if (x = p.match(/^\/api\/v1\/checking(?:\/ouvrier)?(.*)$/)) return checking(x[1], me, b, m);
     if (x = p.match(/^\/api\/v1\/depenses(?:\/ouvrier)?(.*)$/)) return depenses(x[1], me, b, m, q);
+    if (x = p.match(/^\/api\/v1\/interventions(.*)$/)) return interventions(x[1], me, b, q);
     if ((x = p.match(/^\/api\/v1\/achats\/([\w-]*)$/)) && x[1] !== "scan") return achat("/" + x[1], me, b);
     if ((x = p.match(/^\/api\/v1\/projets\/([\w-]+)\/budget$/)) && me === "PUT") { var pr = D["/api/v1/projets/"].find(function (z) { return z.id_projet === x[1]; }), de = D["/api/v1/projets/" + x[1] + "/detail"]; pr.budget_initial_ht = b.budget_initial_ht; if (de) de.budget_initial_ht = b.budget_initial_ht; return pr; }
     if (p === "/api/v1/articles/lot") { var AR = D["/api/v1/articles/"].articles, bl = { crees: 0, modifies: 0, ignores: 0 }; b.articles.forEach(function (a) { var v = AR.find(function (z) { return laCle(z.designation, z.unite) === laCle(a.designation, a.unite); }); if (!v) { AR.push(Object.assign({ id: id(), description: null, marge_pct: a.prix_vente_ht && a.prix_revient_ht !== null ? Math.round((a.prix_vente_ht - a.prix_revient_ht) / a.prix_vente_ht * 1000) / 10 : null }, a)); bl.crees++; } else if (b.maj_existants) { Object.keys(a).forEach(function (k) { if (a[k] !== null && a[k] !== "" && k !== "designation") v[k] = a[k]; }); bl.modifies++; } else bl.ignores++; }); AR.sort(function (y, z) { return y.designation.localeCompare(z.designation); }); return bl; }
@@ -86,12 +100,18 @@
       var li = function (nom, des, q, pu, db) { var ht = q * pu, tv = ht / 10; return { nom_lot: nom, total_ht: ht, total_tva: tv, total_ttc: ht + tv, lignes: [{ designation: des, unite: "m²", quantite: q, prix_unitaire_ht: pu, debourse_sec_unitaire: db, taux_tva: 10, total_ht: ht, total_tva: tv, total_ttc: ht + tv }] }; };
       return { id_devis: dv.id_devis, numero_devis: dv.numero_devis, numero_facture: dv.numero_facture, entreprise_id: null, reference: dv.reference, statut: ds.statut || dv.statut, date: ds.date || null, acompte_pct: 30, client: { nom: ds.client || "Client exemple", adresse: null, telephone: null, email: null, type_client: "particulier", siret: null }, date_facture: null, categorie_operation: "SERVICES", autoliquidation: false, id_projet: dv.id_projet, chantier: { nom: ds.projet || null, adresse: null }, lignes_detaillees: true, lots: [li("LOT 01 Maçonnerie", "Mur en agglomérés de 20 cm", 40, 85, 52), li("LOT 02 Peinture", "Peinture murs et plafonds, 2 couches", 120, 28, 15)], tva: [{ taux: 10, base_ht: 6760, montant_tva: 676 }], total_ht: 6760, total_tva: 676, total_ttc: 7436, acompte_montant: 2230.8 };
     }
+    if (p === "/api/v1/equipe/alertes" && me === "POST") {   /* envoi fictif : l'historique se remplit, personne n'est prévenu */
+      var k = b.dest.split(":"), v2 = b.dest.slice(k[0].length + 1), ci = M.filter(function (z) { return k[0] === "membres" ? v2.split(",").indexOf(z.id) >= 0 : ivVise(z, b.dest) && (k[0] !== "corps" || z.corps === v2); }), eqn = AL_EQUIPES.find(function (z) { return z[0] === v2; });
+      if (!ci.length) return { __st: 422, detail: "Aucun destinataire dans cette destination." };
+      D["/api/v1/equipe/alertes/envoyees"].alertes.unshift({ id: id(), type: b.kind, sens: "patron", texte: [(AL_MOTIFS.find(function (z) { return z[0] === b.motif; }) || [])[1], b.texte].filter(Boolean).join(" — "), chantier: b.chantier, dest: k[0] === "corps" ? eqn ? eqn[1] : "Équipe " + v2 : k[0] === "tous" ? "Toute l'équipe" : ci.map(function (z) { return z.nom; }).join(", "), auteur: "Direction", created_at: now(), lu_patron: false, nb: ci.length, vu_par: [], en_attente: ci.map(function (z) { return z.nom; }) }); return { id: "x", nb: ci.length };
+    }
     if (p === "/api/v1/equipe/alertes/en_attente") return { alertes: S.al.filter(function (a) { return !a.vuDir; }) };
     if (x = p.match(/^\/api\/v1\/equipe\/messages\/(essai-\d+)\/lu$/)) { S.al.forEach(function (a) { if (a.id === x[1]) a.vuDir = true; }); return {}; }
     if (x = p.match(/^\/api\/v1\/equipe\/ouvrier\/messages\/(essai-\d+)\/fait$/)) { S.al.forEach(function (a) { if (a.id === x[1]) a.vuResp = true; }); return {}; }
-    if (p === "/api/v1/equipe/ouvrier/moi") return { membre: { nom: m.nom, role: m.role, corps: m.corps, a_un_acces: true, email: "" }, entreprise: "Bâti Exemple", messages: m.id === S.reg.responsable_id ? S.al.filter(function (a) { return a.auteur !== m.nom; }).map(function (a) { return { id: a.id, texte: a.texte, created_at: a.created_at, lu: a.vuResp, fait: a.vuResp, type: "alerte", chantier: a.chantier, auteur: a.auteur }; }) : [], mes_messages: [], creneaux: [], niveau: "lecture", peut_modifier_planning: false, mes_alertes: S.al.filter(function (a) { return a.auteur === m.nom; }).map(function (a) { return { id: a.id, type: "alerte", texte: a.texte, chantier: a.chantier, created_at: a.created_at, vu_par: (a.vuResp ? [resp.nom] : []).concat(a.vuDir ? ["Direction"] : []), en_attente: a.vuResp ? [] : [resp.nom] }; }), nb_non_lus: 0, nb_a_confirmer: 0, membres_dest: [] };
+    if (p === "/api/v1/equipe/ouvrier/moi") return { membre: { nom: m.nom, role: m.role, corps: m.corps, a_un_acces: true, email: "" }, entreprise: "Bâti Exemple", messages: m.id === S.reg.responsable_id ? S.al.filter(function (a) { return a.auteur !== m.nom; }).map(function (a) { return { id: a.id, texte: a.texte, created_at: a.created_at, lu: a.vuResp, fait: a.vuResp, type: "alerte", chantier: a.chantier, auteur: a.auteur }; }) : [], mes_messages: [], creneaux: [], interventions: ivTri(function (z) { return z.date_fin >= jour() && ivVu(m, z.dest); }).map(function (z) { return ivDit(z); }), niveau: "lecture", peut_modifier_planning: false, mes_alertes: S.al.filter(function (a) { return a.auteur === m.nom; }).map(function (a) { return { id: a.id, type: "alerte", texte: a.texte, chantier: a.chantier, created_at: a.created_at, vu_par: (a.vuResp ? [resp.nom] : []).concat(a.vuDir ? ["Direction"] : []), en_attente: a.vuResp ? [] : [resp.nom] }; }), nb_non_lus: 0, nb_a_confirmer: 0, membres_dest: [] };
     return undefined;
   };
+  [[2, "equipe:1", -2, 9, "Accès par la cour, clés à l'agence."], [1, "corps:terrassement", 0, 4, null], [0, "corps:electricite", 6, 17, "Passage des gaines avant fermeture des cloisons."], [2, "corps:peinture", 14, 27, null]].forEach(function (z) { IV.push({ id: id(), projet_id: PJ[z[0]].id, dest: z[1], date_debut: jour(z[2]), date_fin: jour(z[3]), note: z[4] }); });
   /* quelques lignes déjà saisies, pour voir un écran rempli */
   S.dep.push({ id: id(), membre_id: sam.id, auteur: sam.nom, equipe: "Équipe 1", jour: jour(), categorie: "Fournitures", montant_ttc: 38.9, paiement: "avance", chantier: "Extension Exemple", note: "Visserie", statut: "attente", motif: null },
     { id: id(), membre_id: alex.id, auteur: alex.nom, equipe: "Équipe 1", jour: jour(-1), categorie: "Repas", montant_ttc: 46, paiement: "societe", chantier: "extension", note: "3 couverts", statut: "attente", motif: null });
@@ -101,9 +121,9 @@
   window.fetch=function(u,o){var p=String(u&&u.url||u).replace(/^https?:\/\/[^/]+/,"").split("?")[0],m=(o&&o.method||"GET").toUpperCase(),q=(String(u&&u.url||u).split("?")[1]||""),z=window.essaiRepond(p,m,o,q);if(z!==undefined)return rep(z,z&&z.__st||200);return m==="GET"&&p in D?rep(D[p],200):rep({detail:"Démonstration : aucun enregistrement."},400)};
 })();
 </script>
-<link rel="icon" href="favicon.ico?v=2" sizes="48x48">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
+<link rel="icon" href="favicon.ico?v=3" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
 <meta name="theme-color" content="#10171B">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
@@ -1675,6 +1695,23 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
 .dp-cat { grid-template-columns:1fr 1fr; margin:0; } .dp-cat button[aria-pressed=true] { background:var(--c4-act); border-color:var(--c4-act); }
 .team-module .dp-photo { position:relative; display:grid; place-items:center; min-height:50px; font-size:1rem; overflow:hidden; } .dp-photo input { position:absolute; inset:0; opacity:0; cursor:pointer; } #dp-apercu { width:100%; max-height:320px; object-fit:contain; border-radius:12px; }
 .dp-compte { color:var(--c4-ok)!important; } .dp-db { display:flex; flex-direction:column; gap:8px; } .dp-db button { min-height:56px; padding:10px 12px; text-align:left; border-radius:12px; border:1px solid var(--c4-trait2); background:transparent; color:var(--c4-txt); font:inherit; font-size:1rem; cursor:pointer; } .dp-db button small { display:block; margin-top:3px; font-size:.88rem; color:inherit; } .dp-db button[aria-pressed=true] { background:var(--c4-act); border-color:var(--c4-act); color:#FFFFFF; }
+/* Optimiser au budget, lignes en option */
+.ob-row { flex-wrap:wrap; } .ob-row input { flex:1 1 120px; min-height:46px; font-size:1rem; } .ob-base { display:flex; border:1px solid var(--c4-trait2); border-radius:12px; overflow:hidden; } .ob-base button { min-width:52px; min-height:46px; border:0; background:transparent; color:var(--c4-txt2); font:inherit; font-weight:700; cursor:pointer; } .ob-base button.on { background:var(--c4-em); color:#FFFFFF; }
+.ob-go { flex:1 1 210px; min-height:48px; border:0; border-radius:12px; background:var(--c4-act); color:var(--c4-act-txt); font:inherit; font-size:1rem; font-weight:700; cursor:pointer; }
+#ob-vue { display:flex; flex-direction:column; gap:14px; } #ob-vue .iv-dr { min-width:0; } #ob-vue .iv-dr small, #ob-vue .ck-dt > span:first-child small { display:block; font-weight:400; } .ob-res .ck-dt:first-child { border-top:0; } .ob-gros { font-size:1.12rem; } .ob-ok { color:var(--c4-ok); } .ob-ko { color:var(--c4-alerte); } .ob-non { min-height:50px; font-size:1rem!important; padding:0 16px!important; border:1px solid var(--c4-trait2); }
+.ob-poste { display:flex; align-items:center; gap:12px; min-height:56px; margin:0; padding:8px 0; border-top:1px solid var(--c4-trait); color:var(--c4-txt); font-size:1rem; cursor:pointer; } .ob-poste input, .opt-ligne input { width:22px!important; height:22px!important; margin:0; flex:none; accent-color:var(--c4-act); } .ob-poste span { flex:1; } .ob-poste small { display:block; color:var(--c4-txt2); font-size:.88rem; } .ob-poste > b { white-space:nowrap; }
+.opt-ligne { text-transform:none!important; letter-spacing:0!important; display:flex!important; align-items:center; gap:10px; min-height:44px; margin:8px 0 0; font-size:.95rem; color:var(--c4-txt); cursor:pointer; } .ligne-block.en-option { border-style:dashed; border-color:var(--c4-em-txt); }
+/* Planning des équipes par chantier */
+.ag-filtres { flex-wrap:wrap; } .ag-filtre[data-f="equipes"] { flex:1 1 100%; min-height:44px; color:var(--c4-txt); } .ag-filtre.on[data-f="equipes"] { background:var(--c4-em); border-color:var(--c4-em); color:#FFFFFF; }
+#view-planning:not(.iv) .iv-barre, #view-planning.iv .ag-barre:not(.iv-barre) { display:none; } .iv-barre .ag-nouveau { min-height:48px; }
+#view-planning.iv #ag-jourtitre { align-items:center; text-transform:none; } #view-planning.iv #ag-jourtitre > div::first-letter { text-transform:uppercase; } .iv-liste .ag-jourtitre { text-transform:none; margin-top:10px; }
+.iv-liste { display:flex; flex-direction:column; gap:10px; } .iv-carte { border-left-width:6px; } .team-card .iv-carte { cursor:default; }
+.ag-l1 .iv-dates { font-size:.95rem; color:var(--c4-txt); } .iv-carte .ag-l1 { align-items:baseline; } .iv-carte .ag-l1 span { white-space:nowrap; font-size:.85rem; }
+.iv-eq { display:flex; align-items:center; gap:8px; font-size:.95rem; font-weight:600; color:var(--c4-txt); margin:6px 0 4px; } .iv-eq i { width:12px; height:12px; border-radius:50%; background:var(--c); flex:none; }
+.iv-adr { font-size:.9rem; color:var(--c4-txt2); line-height:1.4; } .iv-note { font-size:.92rem; line-height:1.45; margin-top:6px; padding-top:6px; border-top:1px solid var(--c4-trait2); white-space:pre-line; overflow-wrap:anywhere; }
+.team-module .iv-iti, .iv-iti { display:inline-grid; place-items:center; min-height:44px; margin-top:10px; padding:0 16px; text-decoration:none; font-size:.95rem; font-weight:600; border-radius:12px; border:1px solid var(--c4-em-txt)!important; background:transparent; color:var(--c4-em-txt)!important; }
+.iv-deux { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .iv-deux label { min-width:0; } .iv-dr { text-align:right; font-weight:600; } #iv-bilan:empty { display:none; } #iv-bilan { display:flex; flex-direction:column; gap:10px; } #iv-bilan .ck-dt:first-child { border-top:0; }
+.team-module .iv-suppr { min-height:48px; color:var(--c4-alerte); border:1px solid var(--c4-alerte); background:transparent; font-size:1rem; }
 .dp-avant summary { min-height:44px; display:flex; align-items:center; font-weight:600; color:var(--c4-em-txt); cursor:pointer; } .dp-avant .dm-item { margin-top:8px; }
 </style>
 <script>try { if (localStorage.getItem('assawin_terrain') === 'clair') document.documentElement.dataset.terrain = 'clair'; } catch (e) {}</script>
@@ -1696,7 +1733,7 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
 </header>
 
 <section id="ouvrier-app" class="team-module" style="display:none;position:relative;z-index:2;max-width:560px;margin:0 auto;padding:14px 14px 40px">
-    <div class="login-brand"><img class="assawin-mark" src="assawin-logo.png?v=2" alt="Assawin"><div class="wordmark">Assawin</div></div>
+    <div class="login-brand"><img class="assawin-mark" src="assawin-logo.png?v=3" alt="Assawin"><div class="wordmark">Assawin</div></div>
     <div id="ouv-entete" class="card" style="padding:14px;margin-bottom:10px"><div class="row-title" id="ouv-bonjour">Chargement…</div><div class="row-sub" id="ouv-sous"></div></div>
     <div id="ouv-erreur" class="card" style="display:none;padding:14px;color:var(--c4-alerte)"></div>
     <div id="ouv-bandeau"></div>
@@ -1734,7 +1771,7 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
         <div id="notif-list"><p style="color:var(--text-muted); font-size:0.85rem;">Chargement...</p></div>
     </div>
 
-    <div class="login-brand" id="login-brand"><img class="assawin-mark" src="assawin-logo.png?v=2" alt="Assawin"><div class="wordmark">Assawin</div></div>
+    <div class="login-brand" id="login-brand"><img class="assawin-mark" src="assawin-logo.png?v=3" alt="Assawin"><div class="wordmark">Assawin</div></div>
     <div id="login-hello"><h1>Bienvenue</h1><p>Connectez-vous à votre espace</p></div>
     <div class="card form-card" id="login-section" style="display:block; max-width:390px; margin:14px auto 0;">
 <div class="input-group"><span class="input-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><div class="input-content"><label for="login-email">E-mail</label><input type="email" id="login-email" placeholder="nom.prenom@email.com" autocomplete="username" /></div></div>
@@ -1889,8 +1926,8 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
                 <div class="gb-t" style="margin-top:12px">Gamme des articles catalogue</div>
                 <div class="gb-chips" id="gamme-chips"><button type="button" data-g="eco" onclick="choisirGamme('eco')">Éco</button><button type="button" data-g="standard" class="on" onclick="choisirGamme('standard')">Standard</button><button type="button" data-g="premium" onclick="choisirGamme('premium')">Premium</button></div>
                 <div class="gb-t" style="margin-top:12px">Budget du client</div>
-                <div class="gb-row"><input type="number" inputmode="decimal" id="budget-cible" placeholder="Budget cible HT (€)" /><button type="button" class="mini-btn" onclick="ajusterDevisAuBudgetClient()">Ajuster au budget</button></div>
-                <div class="hint-line">Les lignes verrouillées (cadenas) et les prix saisis à la main ne bougent pas avec la gamme ; le déboursé sec n'est jamais modifié.</div>
+                <div class="gb-row ob-row"><input type="number" inputmode="decimal" id="budget-cible" placeholder="Montant (€)" aria-label="Budget du client en euros" /><div class="ob-base" id="budget-base" role="group" aria-label="Budget TTC ou HT"><button type="button" data-b="ttc" class="on" aria-pressed="true" onclick="obBaseChoisir('ttc')">TTC</button><button type="button" data-b="ht" aria-pressed="false" onclick="obBaseChoisir('ht')">HT</button></div><button type="button" class="ob-go" onclick="optimiserAuBudget()">🎯 Optimiser au budget</button></div>
+                <div class="hint-line" style="margin-top:8px">Les lignes verrouillées (cadenas) et les déboursés secs ne changent jamais. Vous voyez le résultat avant de l'appliquer.</div>
             </div>
             <label style="margin-top:6px">Interventions</label>
             <div id="lignes-container"></div>
@@ -1927,6 +1964,7 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
                 <button type="button" class="ag-filtre on" data-f="all" onclick="agFiltre('all')">Tout</button>
                 <button type="button" class="ag-filtre" data-f="private" onclick="agFiltre('private')">Privé 🔒</button>
                 <button type="button" class="ag-filtre" data-f="direction" onclick="agFiltre('direction')">Direction 👔</button>
+                <button type="button" class="ag-filtre" data-f="equipes" onclick="agFiltre('equipes')">👷 Équipes &amp; Chantiers</button>
             </div>
             <div class="ag-semaine" id="ag-semaine"></div>
             <div class="ag-jourtitre" id="ag-jourtitre"></div>
@@ -1941,6 +1979,7 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
             </div>
             <button type="button" class="ag-ic" title="Exporter vers le calendrier du téléphone (.ics)" aria-label="Exporter en .ics" onclick="agExporter()">⤓</button>
         </div>
+        <div class="ag-barre iv-barre"><button type="button" class="ag-nouveau" onclick="ivForm()">+ Programmer une équipe</button></div>
     </section>
     <section class="view" id="view-achats">
         <div class="view-title">Achats <span class="link" onclick="toggleAchatForm()">+ Nouveau</span></div>
@@ -3128,6 +3167,7 @@ function addLigne(lotInitial) {
         <div class="result-line"><span>Prix unitaire HT</span><span data-out="prix-unitaire">0,00 €</span></div>
         <div class="result-line"><span>Marge unitaire</span><span data-out="marge-unitaire">—</span></div>
         <div class="result-line total"><span>Total ligne HT</span><span data-out="total-ligne">0,00 €</span></div>
+        <label class="opt-ligne"><input type="checkbox" data-field="en_option" onchange="ligneOption(${id})"><span>Proposer en option (hors total)</span></label>
         <button type="button" class="mini-btn sep-btn" onclick="separerFourniturePose(${id})">Séparer fourniture / pose</button>
         <button type="button" class="btn-remove" onclick="removeLigne(${id})">Retirer cette intervention</button>
     `;
@@ -3289,34 +3329,11 @@ function basculerVerrou(id) {
     const v = b.dataset.prixVerrouille === "1"; if (v) delete b.dataset.prixVerrouille; else b.dataset.prixVerrouille = "1";
     btn.textContent = v ? "🔓" : "🔒"; btn.classList.toggle('locked', !v); btn.title = v ? "Verrouiller le prix" : "Prix verrouillé (cliquer pour déverrouiller)";
 }
-/* Budget client : recalcule proportionnellement les prix unitaires des lignes non verrouillées ; le déboursé sec n'est jamais modifié */
+/* Prix unitaire d'une ligne, quel que soit son mode de saisie (sert à « Optimiser au budget », budget.js) */
 function prixUnitaireLigne(b) {
     const get = f => parseFloat(b.querySelector('[data-field="' + f + '"]').value) || 0;
     if (b.dataset.mode === 'inverse') { const m = get('marge_slider'); return m < 100 ? get('debourse_sec_unitaire') / (1 - m / 100) : get('debourse_sec_unitaire'); }
     return get('prix_manuel');
-}
-function ajusterDevisAuBudgetClient() {
-    const cible = parseFrNumber(document.getElementById('budget-cible').value);
-    if (!cible || cible <= 0) { toast("Saisissez un budget cible HT."); return; }
-    let totalFixe = 0, actuel = 0; const aj = [];
-    document.querySelectorAll('#lignes-container .ligne-block').forEach(b => {
-        const qte = parseFloat(b.querySelector('[data-field="quantite"]').value) || 1, pu = prixUnitaireLigne(b);
-        if (b.dataset.prixVerrouille === "1" || pu <= 0) totalFixe += round2(qte * pu); else { aj.push({ b, qte, pu }); actuel += qte * pu; }
-    });
-    if (!aj.length) { toast("Aucune ligne ajustable (verrouillées ou sans prix)."); return; }
-    const restant = cible - totalFixe;
-    if (restant <= 0) { toast("Budget cible trop bas : les lignes verrouillées le dépassent déjà (" + eur(round2(totalFixe)) + ")."); return; }
-    const ratio = restant / actuel; let sousDebourse = 0;
-    aj.forEach(({ b, pu }) => {
-        const id = +b.id.replace("ligne-", ""), nouveau = round2(pu * ratio), deb = b.dataset.mode === 'inverse' ? b.querySelector('[data-field="debourse_sec_unitaire"]').value : b.querySelector('[data-field="debourse_sec_unitaire_direct"]').value;
-        b.querySelector('[data-field="debourse_sec_unitaire_direct"]').value = deb;      // le déboursé est reporté tel quel
-        b.querySelector('[data-field="prix_manuel"]').value = nouveau; b.dataset.prixSaisi = "1";
-        setMode(id, 'direct'); recalc(id);
-        if (parseFloat(deb) > nouveau) sousDebourse++;
-    });
-    majRecapDevis();
-    const total = round2(grouperParLot(collectLignes()).reduce((t, l) => t + l.lignes.reduce((x, y) => x + round2(y.quantite * y.prix_unitaire_ht), 0), 0));
-    toast("Prix ajustés : total " + eur(total) + " HT pour un budget de " + eur(round2(cible)) + (sousDebourse ? " · attention : " + sousDebourse + " ligne(s) sous le déboursé" : ""));
 }
 function setMode(id, mode) {
     const block = document.getElementById('ligne-' + id);
@@ -3362,6 +3379,7 @@ function corrigerPrixTotal(id) {
     const q = parseFloat(b.querySelector('[data-field="quantite"]').value) || 1, pi = b.querySelector('[data-field="prix_manuel"]');
     pi.value = Math.round((parseFloat(pi.value) || 0) / q * 100) / 100; recalc(id);
 }
+function ligneOption(id) { const b = document.getElementById('ligne-' + id); b.classList.toggle('en-option', b.querySelector('[data-field="en_option"]').checked); majRecapDevis(); }
 function removeLigne(id) { const el = document.getElementById('ligne-' + id); if (el) el.remove(); majRecapDevis(); }
 function collectLignes() {
     const blocks = document.querySelectorAll('.ligne-block');
@@ -3380,10 +3398,11 @@ function collectLignes() {
             prix_unitaire_ht = parseFloat(get('prix_manuel')) || 0;
             debourse_sec_unitaire = parseFloat(get('debourse_sec_unitaire_direct')) || 0;
         }
-        lignes.push({ lot: lotDuBloc(block), designation: get('designation') || '(sans nom)', unite: get('unite'), quantite, prix_unitaire_ht: Math.round(prix_unitaire_ht*100)/100, debourse_sec_unitaire, taux_tva });
+        lignes.push({ lot: lotDuBloc(block), designation: get('designation') || '(sans nom)', unite: get('unite'), quantite, prix_unitaire_ht: Math.round(prix_unitaire_ht*100)/100, debourse_sec_unitaire, taux_tva, en_option: block.querySelector('[data-field="en_option"]').checked });
     });
     return lignes;
 }
+const lignesHorsOption = () => collectLignes().filter(l => !l.en_option);   // tout ce qui calcule un total passe par ici
 
 // Nouveau devis (variante / 2e devis) pour un client : formulaire vierge, même projet ;
 // le n° DEV-xxxx-NN suivant est attribué par l'API à l'enregistrement.
@@ -3438,7 +3457,7 @@ function grouperParLot(lignes) {
 }
 function majRecapDevis() {
     const el = document.getElementById('devis-recap'); if (!el) return;
-    const lots = grouperParLot(collectLignes());
+    const lots = grouperParLot(lignesHorsOption()), opts = collectLignes().filter(l => l.en_option);
     let html = '<div class="recap-t">Récapitulatif par lot <small>(calcul en direct)</small></div>', tHT = 0, tTVA = 0; const taux = {};
     lots.forEach(lot => {
         let ht = 0;
@@ -3447,7 +3466,8 @@ function majRecapDevis() {
     });
     Object.keys(taux).sort((a, b) => a - b).forEach(t => { html += '<div class="recap-row sub"><span>TVA ' + String(t).replace(".", ",") + ' % sur ' + eur(round2(taux[t].base)) + '</span><b>' + eur(round2(taux[t].tva)) + '</b></div>'; });
     html += '<div class="recap-row tot"><span>Total HT</span><b>' + eur(round2(tHT)) + '</b></div>' +
-            '<div class="recap-row tot"><span>Total TTC</span><b>' + eur(round2(round2(tHT) + round2(tTVA))) + '</b></div>';
+            '<div class="recap-row tot"><span>Total TTC</span><b>' + eur(round2(round2(tHT) + round2(tTVA))) + '</b></div>' +
+            (opts.length ? '<div class="recap-row sub"><span>Options proposées, hors total (HT)</span><b>' + eur(round2(opts.reduce((s, l) => s + round2(l.quantite * l.prix_unitaire_ht), 0))) + '</b></div>' : '');
     el.innerHTML = html;
     const bar = document.getElementById('devis-barre');
     if (bar) { const nb = lots.reduce((n, l) => n + l.lignes.filter(x => x.designation && x.designation !== '(sans nom)').length, 0); bar.style.display = nb ? 'flex' : 'none';
@@ -3473,6 +3493,7 @@ async function enregistrerDevis() {
     const btnPdf = document.getElementById('btn-pdf');
     if (!id_projet || !titre) { statusDiv.textContent = "Projet et titre obligatoires."; return; }
     if (lignes.length === 0 || !lignes.some(l => l.designation && l.designation !== '(sans nom)')) { statusDiv.textContent = "Ajoute au moins une intervention avec une désignation."; return; }
+    if (lignes.every(l => l.en_option)) { statusDiv.textContent = "Toutes les lignes sont en option : gardez au moins une ligne dans le total."; return; }
     // lignes dictées dont le prix n'a pas été saisi : on ne crée pas un devis à 0 €
     const vide = bk => bk.dataset.mode === 'direct' && !(parseFloat(bk.querySelector('[data-field="prix_manuel"]').value) > 0);
     const parties = Array.from(document.querySelectorAll('#lignes-container .ligne-block[data-split]')), paires = {};
@@ -4116,9 +4137,10 @@ function rendreDevisFact() {
             lot.lignes.map(x => '<div class="df-lg"><span>' + esc(x.designation) + '</span><span>' + nbPdf(x.quantite) + ' ' + esc(x.unite) + ' × ' + eur(x.prix_unitaire_ht) + '</span></div>').join("") + '</div></div>';
     }).join("") || '<p class="hint-line">Ce devis n\'a pas de lignes détaillées (devis historique).</p>';
     document.getElementById('devfact-body').innerHTML =
-        '<div class="df-head"><img src="icon-192.png?v=2" alt="Assawin"><h2>Devis &amp; Facturation</h2><div class="df-sous">Détails du Projet</div>' +
+        '<div class="df-head"><img src="icon-192.png?v=3" alt="Assawin"><h2>Devis &amp; Facturation</h2><div class="df-sous">Détails du Projet</div>' +
         '<div class="df-ref">' + esc([d.chantier && d.chantier.nom, d.numero_facture ? "Facture " + d.numero_facture : (d.numero_devis ? "Devis " + d.numero_devis : "")].filter(Boolean).join(" · ")) + '</div></div>' +
         '<div class="df-card"><div class="df-ct">&#128161; Lots de Travaux</div>' + lots + '</div>' +
+        ((d.options || []).length ? '<div class="df-card"><div class="df-ct">Options proposées (hors total)</div>' + d.options.map(o => o.lignes.map(x => '<div class="df-lg"><span>' + esc(x.designation) + '</span><span>' + eur(x.total_ht) + ' HT</span></div>').join("")).join("") + '</div>' : '') +
         '<div class="df-ind">Indicateur de marge en direct</div>' + anneauFacturation(seg, taux) +
         '<div class="sv-legende df-leg"><span><i style="background:' + SV.termine + '"></i>Terminé</span><span><i style="background:' + SV.en_cours + '"></i>En cours</span><span><i style="background:' + SV.retard + '"></i>Non entamé / retard</span></div>' +
         (seg ? '<div class="hint-line" style="text-align:center">Avancement des travaux : ' + Math.round(pret.avancement_pct) + ' %</div>' : '<div class="hint-line" style="text-align:center">Avancement des travaux : disponible une fois le devis signé et les lots suivis.</div>') +
@@ -4489,7 +4511,8 @@ async function ouvCharger() {
         if (dir) ouvAgenda(ouvJeton);
         $("ouv-plan-form").style.display = dir ? "flex" : "none"; $("ouv-plan-ro").style.display = dir ? "none" : ""; $("ouv-plan-titre").textContent = dir ? "Planning de l'équipe (direction)" : "Mon planning";
         if (dir) { const v = $("ouv-plan-dest").value; $("ouv-plan-dest").innerHTML = '<option value="tous">Toute l\'équipe</option>' + d.membres_dest.map(x => '<option value="membre:' + tEsc(x.id) + '">' + tEsc(x.nom) + '</option>').join(""); if (v) $("ouv-plan-dest").value = v; }
-        $("ouv-planning").innerHTML = dir ? (d.creneaux.length ? d.creneaux.map(c => '<div class="schedule-item"><div class="item-top"><strong>' + tEsc(c.label) + '</strong><small>' + tEsc(eqLibDest(c.who || "")) + '</small></div>' + (c.note ? '<div>' + tEsc(c.note) + '</div>' : '') + (c.proposition ? '<div class="hint-line">Proposition de ' + tEsc(c.proposition_par || "un membre") + ' : ' + tEsc(c.proposition) + '</div><div class="actions-row"><button type="button" class="chip-btn" onclick="ouvPlanAct(\'' + c.id + '\',\'accepter\')">Accepter</button><button type="button" class="chip-btn" onclick="ouvPlanAct(\'' + c.id + '\',\'refuser\')">Refuser</button></div>' : '') + '<div class="actions-row"><button type="button" class="chip-btn" onclick="ouvPlanSuppr(\'' + c.id + '\')">Supprimer</button></div></div>').join("") : '<div class="vide">Aucun créneau pour le moment.</div>') : d.creneaux.length ? d.creneaux.map(c => '<div class="schedule-item"><div class="item-top"><strong>' + tEsc(c.label) + '</strong>' + (c.proposition ? '<span class="status-badge">Proposition envoyée</span>' : '') + '</div>' + (c.note ? '<div>' + tEsc(c.note) + '</div>' : '') + (c.proposition ? '<small>Votre proposition : ' + tEsc(c.proposition) + '</small>' : '') + '<div class="actions-row"><input type="text" id="prop-' + c.id + '" placeholder="Proposer un autre horaire…" style="flex:1" /><button type="button" class="chip-btn" onclick="ouvPropose(\'' + c.id + '\')">Proposer</button></div></div>').join("") : '<div class="vide">Aucun créneau pour le moment.</div>';
+        const iv = typeof ivOuvHtml === "function" ? ivOuvHtml(d.interventions) : "";
+        $("ouv-planning").innerHTML = iv + (dir ? (d.creneaux.length ? d.creneaux.map(c => '<div class="schedule-item"><div class="item-top"><strong>' + tEsc(c.label) + '</strong><small>' + tEsc(eqLibDest(c.who || "")) + '</small></div>' + (c.note ? '<div>' + tEsc(c.note) + '</div>' : '') + (c.proposition ? '<div class="hint-line">Proposition de ' + tEsc(c.proposition_par || "un membre") + ' : ' + tEsc(c.proposition) + '</div><div class="actions-row"><button type="button" class="chip-btn" onclick="ouvPlanAct(\'' + c.id + '\',\'accepter\')">Accepter</button><button type="button" class="chip-btn" onclick="ouvPlanAct(\'' + c.id + '\',\'refuser\')">Refuser</button></div>' : '') + '<div class="actions-row"><button type="button" class="chip-btn" onclick="ouvPlanSuppr(\'' + c.id + '\')">Supprimer</button></div></div>').join("") : (iv ? "" : '<div class="vide">Aucun créneau pour le moment.</div>')) : d.creneaux.length ? d.creneaux.map(c => '<div class="schedule-item"><div class="item-top"><strong>' + tEsc(c.label) + '</strong>' + (c.proposition ? '<span class="status-badge">Proposition envoyée</span>' : '') + '</div>' + (c.note ? '<div>' + tEsc(c.note) + '</div>' : '') + (c.proposition ? '<small>Votre proposition : ' + tEsc(c.proposition) + '</small>' : '') + '<div class="actions-row"><input type="text" id="prop-' + c.id + '" placeholder="Proposer un autre horaire…" style="flex:1" /><button type="button" class="chip-btn" onclick="ouvPropose(\'' + c.id + '\')">Proposer</button></div></div>').join("") : iv ? "" : '<div class="vide">Aucun créneau pour le moment.</div>');
         $("ouv-envoyes").innerHTML = d.mes_messages.length ? "Derniers envoyés : " + d.mes_messages.slice(0, 3).map(m => tEsc(m.texte)).join(" · ") : "";
     } catch (e) {
         clearInterval(ouvTimer); $("ouv-bonjour").textContent = "Lien non valide"; const er = $("ouv-erreur"); er.style.display = "block"; er.textContent = e.message;
@@ -5487,7 +5510,7 @@ function dire(texte) {
 function hudBadge(on) { const b = document.getElementById('hud-ai-badge'); if (b) b.classList.toggle('speaking', !!on); }
 function hudTotauxVoix() {
     let ht = 0, tva = 0;
-    grouperParLot(collectLignes()).forEach(lot => lot.lignes.forEach(l => { const h = round2(l.quantite * l.prix_unitaire_ht); ht += h; tva += round2(h * l.taux_tva / 100); }));
+    grouperParLot(lignesHorsOption()).forEach(lot => lot.lignes.forEach(l => { const h = round2(l.quantite * l.prix_unitaire_ht); ht += h; tva += round2(h * l.taux_tva / 100); }));
     ht = round2(ht); const ttc = round2(ht + round2(tva));
     return ht > 0 ? " Total du devis : " + hudFmt(ht) + " euros hors taxes, " + hudFmt(ttc) + " euros toutes taxes comprises. Ligne suivante ?" : "";
 }
@@ -5504,7 +5527,7 @@ function majHud(id) {
         prix.style.color = pu > 0 ? "" : "#E8B93A";
     }
     let ht = 0, tva = 0; const taux = new Set();
-    grouperParLot(collectLignes()).forEach(lot => lot.lignes.forEach(l => { const h = round2(l.quantite * l.prix_unitaire_ht); ht += h; tva += round2(h * l.taux_tva / 100); if (h > 0) taux.add(l.taux_tva); }));
+    grouperParLot(lignesHorsOption()).forEach(lot => lot.lignes.forEach(l => { const h = round2(l.quantite * l.prix_unitaire_ht); ht += h; tva += round2(h * l.taux_tva / 100); if (h > 0) taux.add(l.taux_tva); }));
     document.getElementById('hud-total-devis').textContent = eur(round2(ht)) + " HT · " + eur(round2(round2(ht) + round2(tva))) + " TTC" + (taux.size === 1 ? " (TVA " + String([...taux][0]).replace(".", ",") + " %)" : taux.size > 1 ? " (TVA mixte)" : "");
 }
 async function ouvrirModeLunettesAR() {
@@ -5683,13 +5706,15 @@ async function chargerDevisPourModification(id_devis) {
     document.getElementById('devis-acompte').value = det.acompte_pct;
     document.getElementById('lignes-container').innerHTML = "";
     if (det && det.lignes_detaillees) {
-        det.lots.forEach(lot => lot.lignes.forEach(l => {
+        const ouvre = option => lot => lot.lignes.forEach(l => {
             addLigne(lot.nom_lot); setMode(ligneCounter, 'direct');
             const b = document.getElementById('ligne-' + ligneCounter), set = (f, v) => { b.querySelector('[data-field="' + f + '"]').value = v; };
             set('designation', l.designation); set('unite', l.unite); set('quantite', l.quantite);
             set('prix_manuel', l.prix_unitaire_ht); set('debourse_sec_unitaire_direct', l.debourse_sec_unitaire); set('taux_tva', l.taux_tva);
+            if (option) { b.querySelector('[data-field="en_option"]').checked = true; ligneOption(ligneCounter); }
             recalc(ligneCounter);
-        }));
+        });
+        det.lots.forEach(ouvre(false)); (det.options || []).forEach(ouvre(true));
         document.getElementById('devis-status').textContent = "Modification : ajuste puis enregistre.";
     } else {
         // devis historique : seules les totaux ont été conservés, pas le détail des lignes
@@ -6148,6 +6173,7 @@ async function voirDevisDetail(id) {
             lot.lignes.forEach(l => { h += '<div class="row-item"><div class="row-main"><div class="row-title">' + esc(l.designation) + '</div><div class="row-sub">' + nbPdf(l.quantite) + ' ' + esc(l.unite) + ' × ' + eur(l.prix_unitaire_ht) + ' · TVA ' + nbPdf(l.taux_tva) + ' %</div></div><div class="row-amount">' + eur(l.total_ht) + '</div></div>'; });
             h += '<div class="lot-tot"><span>Sous-total HT</span><span>' + eur(lot.total_ht) + '</span></div>';
         });
+        if ((d.options || []).length) { h += '<div class="lot-titre" style="color:var(--c4-txt)">Options proposées (hors total)</div>'; d.options.forEach(o => o.lignes.forEach(l => { h += '<div class="lot-tot" style="font-weight:500"><span>' + esc(l.designation) + '</span><span>' + eur(l.total_ht) + ' HT</span></div>'; })); }
         h += '<div class="lot-titre" style="color:var(--c4-txt)">Récapitulatif</div>';
         d.tva.forEach(x => { h += '<div class="result-line"><span>TVA ' + nbPdf(x.taux) + ' % sur ' + eur(x.base_ht) + '</span><span>' + eur(x.montant_tva) + '</span></div>'; });
         h += '<div class="result-line"><span>Total HT</span><span>' + eur(d.total_ht) + '</span></div><div class="result-line"><span>Total TVA</span><span>' + eur(d.total_tva) + '</span></div><div class="result-line total"><span>Total TTC</span><span>' + eur(d.total_ttc) + '</span></div>' +
@@ -6300,6 +6326,22 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
     });
     y += 3;
 
+    /* --- Options proposées, hors total (devis uniquement) --- */
+    const ops = facture ? [] : (det.options || []).reduce((s, o) => s.concat(o.lignes), []);
+    if (ops.length) {
+        doc.setFont("helvetica", "normal"); fs(8); const lo = ops.map(l => ({ l, t: doc.splitTextToSize(l.designation, col[0].w - 3) })), hOp = r => r.t.length * lh + 1.8;
+        const tete = () => { doc.setFont("helvetica", "bold"); fs(9); doc.setTextColor(...RED); doc.text("OPTIONS PROPOSÉES – NON COMPRISES DANS LE TOTAL", M + 1.5, y + 4.3); doc.setDrawColor(...RED); doc.setLineWidth(0.3); doc.line(M, y + 6, W - M, y + 6); y += 6.2; entete(); };
+        if (y + 12 + lo.reduce((s, r) => s + hOp(r), 0) > BAS && y > BAS / 2 || y + 12 + hOp(lo[0]) > BAS) nouvellePage();
+        tete();
+        lo.forEach(r => {
+            const h = hOp(r), l = r.l; if (y + h > BAS - 4) { nouvellePage(); tete(); }
+            doc.setFont("helvetica", "normal"); fs(8); doc.setTextColor(...TXT); r.t.forEach((ln, i) => doc.text(ln, cx[0] + 1.5, y + 3 * k + i * lh)); const yy = y + 3 * k;
+            tx(nbPdf(l.quantite), 1, yy); tx(l.unite, 2, yy); tx(mPdf(l.prix_unitaire_ht), 3, yy); tx(mPdf(l.total_ht), 4, yy); tx(nbPdf(l.taux_tva) + " %", 5, yy); tx(mPdf(l.total_ttc), 6, yy);
+            y += h; doc.setDrawColor(225); doc.setLineWidth(0.15); doc.line(M, y, W - M, y);
+        });
+        y += 5;
+    }
+
     /* --- Conditions + attestation TVA 10 % --- */
     const a10 = det.tva.some(t => t.taux === 10);
     const catLib = { SERVICES: "Prestation de services", BIENS: "Livraison de biens", MIXTE: "Livraison de biens et prestation de services" };
@@ -6412,7 +6454,16 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerPartag
 const AL_BRIEFS = ["Briefing Matin — 06h00", "Briefing Matin — 07h00", "Briefing Matin — 08h00", "Débriefing Soir — 16h00"];
 const AL_MOTIFS = [["materiaux", "Manque de matériaux"], ["securite", "Problème technique / sécurité"], ["retard", "Retard / Imprévu"], ["client", "Urgence client"]];
 let alCtx = null, alMotif = "", alRecog = null;
-function alOpts(arr) { return arr.map(x => '<option value="' + tEsc(x.v) + '">' + tEsc(x.l) + '</option>').join(""); }
+function alOpts(arr) {   // les entrées qui se suivent avec le même `g` forment un groupe du menu
+    let g = null; const fin = () => g ? '</optgroup>' : '';
+    return arr.map(x => { const o = (x.g || null) !== g ? fin() + (x.g ? '<optgroup label="' + tEsc(x.g) + '">' : '') : ''; g = x.g || null; return o + '<option value="' + tEsc(x.v) + '"' + (x.nb === undefined ? '' : ' data-nb="' + x.nb + '"') + '>' + tEsc(x.l) + '</option>'; }).join("") + fin();
+}
+const AL_EQUIPES = [["maconnerie", "Équipe Maçons"], ["terrassement", "Équipe Terrassiers"], ["vrd", "Équipe VRD"], ["charpente", "Équipe Charpentiers / Couvreurs"], ["etancheite", "Équipe Étancheurs"], ["facade", "Équipe Façadiers"], ["electricite", "Équipe Électriciens"], ["plomberie", "Équipe Plombiers"], ["isolation", "Équipe Isolation"], ["platrerie", "Équipe Plaquistes"], ["menuiserie", "Équipe Menuisiers"], ["carrelage", "Équipe Carreleurs"], ["peinture", "Équipe Peintres"], ["agencement", "Équipe Agenceurs"], ["paysage", "Équipe Paysagistes"], ["piscine", "Équipe Piscinistes"], ["conducteur", "Conducteurs de travaux"], ["commercial", "Équipe commerciale"]];
+function alDests(ms) {   // toute l'équipe, puis une équipe par corps de métier (avec son effectif), puis chaque salarié
+    const libres = [...new Set(ms.map(m => m.corps).filter(c => c && !teamConnu(c)))].map(c => [c, "Équipe " + c]);
+    return [{ v: "tous", l: "Toute l'équipe" }].concat(AL_EQUIPES.concat(libres).map(([c, l]) => { const nb = ms.filter(m => m.corps === c).length; return { v: "corps:" + c, l: l + " (" + nb + ")", nb, g: "Équipes par corps de métier" }; }),
+        ms.map(m => ({ v: "membre:" + m.id, l: m.nom + (m.role ? " (" + m.role + ")" : ""), tel: m.tel, g: "Salariés" })));
+}
 function alRender(ctx) {
     alCtx = ctx; alMotif = "";
     const sel = (ctx.dests ? '<label class="hint-line" style="margin:0">Qui convoquer ?</label><select id="al-dest" onchange="alChoixAff()">' + alOpts(ctx.dests) + (ctx.dests.length > 2 ? '<option value="choix">👥 Choisir les personnes…</option>' : '') + '</select>' +
@@ -6430,7 +6481,8 @@ function alRender(ctx) {
         '<div id="al-partage"></div></div>';
 }
 let alDemain = false;
-function alCheckDest() { const d = document.getElementById('al-dest'); if (d && d.value === "choix" && !alChoisis().length) { toast("Cochez au moins une personne à convoquer."); return false; } return true; }
+function alCheckDest() { const d = document.getElementById('al-dest'); if (d && d.value === "choix" && !alChoisis().length) { toast("Cochez au moins une personne à convoquer."); return false; } return !alEquipeVide(); }
+function alEquipeVide() { const d = document.getElementById('al-dest'), o = d && d.selectedOptions[0]; if (!o || o.dataset.nb !== "0") return false; toast("Aucun salarié rattaché à « " + o.textContent.replace(/ \(0\)$/, "") + " » : choisissez son corps d'état dans Équipe."); return true; }
 function alChoixAff() { const d = document.getElementById('al-dest'), c = document.getElementById('al-choix'); if (c) c.style.display = d && d.value === "choix" ? "block" : "none"; }
 function alChoixTous(v) { document.querySelectorAll('#al-choix input').forEach(i => i.checked = v); }
 function alChoisis() { return Array.from(document.querySelectorAll('#al-choix input:checked')).map(i => i.value); }
@@ -6443,7 +6495,7 @@ function alPartage(texte, urgent) {
 }
 async function alEnvoyer(kind, texte, motif) {
     const payload = { kind, texte, motif: motif || null, chantier: alChantier() || null };
-    if (alCtx.dests) { if (alDest() === "membres:") { toast("Cochez au moins une personne à convoquer."); return; } payload.dest = alDest(); }
+    if (alCtx.dests) { if (alDest() === "membres:") { toast("Cochez au moins une personne à convoquer."); return; } if (alEquipeVide()) return; payload.dest = alDest(); }
     try {
         const r = await alCtx.send(payload);
         toast((kind === "alerte" ? "Alerte" : "Convocation") + " envoyée à " + r.nb + " personne" + (r.nb > 1 ? "s" : ""));
@@ -6463,7 +6515,7 @@ document.addEventListener('click', e => {
         const d = document.getElementById('al-dest'), lib = d && d.value === "choix" ? alChoisis().length + " personne(s) choisie(s)" : d ? d.selectedOptions[0].textContent : "l'équipe";
         if (confirm("Envoyer « " + txt + " » à " + lib + " ?")) alEnvoyer("briefing", txt);
     }
-    else if (t.dataset.brief) { const d = document.getElementById('al-dest'), lib = d && d.value === "choix" ? alChoisis().length + " personne(s) choisie(s)" : d ? d.selectedOptions[0].textContent : "l'équipe"; if (d && d.value === "choix" && !alChoisis().length) { toast("Cochez au moins une personne à convoquer."); return; } if (confirm("Envoyer « " + t.dataset.brief + " » à " + lib + " ?")) alEnvoyer("briefing", t.dataset.brief); }
+    else if (t.dataset.brief) { const d = document.getElementById('al-dest'), lib = d && d.value === "choix" ? alChoisis().length + " personne(s) choisie(s)" : d ? d.selectedOptions[0].textContent : "l'équipe"; if (!alCheckDest()) return; if (confirm("Envoyer « " + t.dataset.brief + " » à " + lib + " ?")) alEnvoyer("briefing", t.dataset.brief); }
     else if (t.dataset.urgent) document.getElementById('al-form').classList.toggle('open');
     else if (t.dataset.motif) { alMotif = alMotif === t.dataset.motif ? "" : t.dataset.motif; document.querySelectorAll('[data-motif]').forEach(b => b.classList.toggle('on', b.dataset.motif === alMotif)); }
     else if (t.dataset.envoyerAlerte) { const tx = document.getElementById('al-texte').value.trim(); if (!alMotif && !tx) { toast("Choisissez un motif ou décrivez l'urgence."); return; } alEnvoyer("alerte", tx, alMotif); }
@@ -6493,7 +6545,7 @@ async function alertesOuvrir() {
         await equipeCharger();
         let chantiers = [];
         try { const r = await fetch(API_URL + "/api/v1/projets/", { headers: authHeaders() }); if (r.ok) chantiers = (await r.json()).filter(p => (p.statut || "EN_COURS") !== "ARCHIVE").map(p => ({ v: p.nom_projet || p.nom, l: p.nom_projet || p.nom })); } catch (e) {}
-        const dests = [{ v: "tous", l: "Toute l'équipe" }].concat((teamState.membres || []).map(m => ({ v: "membre:" + m.id, l: m.nom + (m.role ? " (" + m.role + ")" : ""), tel: m.tel })));
+        const dests = alDests(teamState.membres || []);
         const tmp = document.getElementById('alertes-module');
         alRender({ cible: "alertes-module", canBrief: true, dests, chantiers, send: p => eqApi("/alertes", "POST", p), after: () => { alListeBoss(); alBandeauCharger(); } });
         tmp.querySelectorAll('#al-dest option').forEach((o, i) => { if (dests[i] && dests[i].tel) o.dataset.tel = dests[i].tel; });
@@ -6544,7 +6596,7 @@ function msgFlash(html, ouvrir) {
 }
 async function msgNotifSysteme(titre, corps) {
     if (!("Notification" in window) || Notification.permission !== "granted") return;
-    const o = { body: corps, tag: "assawin-msg", renotify: true, icon: "icon-192.png?v=2", badge: "assawin-favicon.png?v=2", vibrate: [120, 60, 120] };
+    const o = { body: corps, tag: "assawin-msg", renotify: true, icon: "icon-192.png?v=3", badge: "assawin-favicon.png?v=3", vibrate: [120, 60, 120] };
     try { const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (r) { await r.showNotification(titre, o); return; } } catch (e) {}
     try { new Notification(titre, o); } catch (e) {}
 }
@@ -6608,7 +6660,7 @@ function ouvAlertesRendre(d) {
     const cle = d.peut_modifier_planning ? "dir" : "lec";
     if (document.getElementById('ouv-alertes').dataset.cle !== cle) {
         document.getElementById('ouv-alertes').dataset.cle = cle;
-        alRender({ cible: "ouv-alertes", canBrief: !!d.peut_modifier_planning, dests: d.peut_modifier_planning ? [{ v: "tous", l: "Toute l'équipe" }].concat(d.membres_dest.map(x => ({ v: "membre:" + x.id, l: x.nom }))) : null, chantiers: null,
+        alRender({ cible: "ouv-alertes", canBrief: !!d.peut_modifier_planning, dests: d.peut_modifier_planning ? alDests(d.membres_dest) : null, chantiers: null,
             send: p => eqApi("/ouvrier/alertes", "POST", p, ouvJeton), after: ouvCharger });
     }
     document.getElementById('ouv-alertes-liste-w').style.display = d.mes_alertes.length ? "" : "none";
@@ -6666,33 +6718,35 @@ async function agCharger() {
         const d = await agApi("/?debut=" + agISO(debut) + "&fin=" + agISO(fin));
         agEtat.rdv = d.rdv || []; agEtat.direction = d.direction || []; agEtat.sources = d.sources || []; agEtat.charge = true;
     } catch (e) { toast(e.message); }
+    try { await ivCharger(); } catch (e) { if (ivMode()) toast(e.message); }
     agRendre();
 }
-function agAujourdhui(silencieux) { const n = new Date(); agEtat.lundi = agLundi(n); agEtat.jour = new Date(n.getFullYear(), n.getMonth(), n.getDate()); if (!silencieux) agCharger(); }
-function agSemaine(n) { agEtat.lundi.setDate(agEtat.lundi.getDate() + 7 * n); agEtat.jour = new Date(agEtat.lundi); agCharger(); }
-function agFiltre(f) { agEtat.filtre = f; document.querySelectorAll(".ag-filtre").forEach(b => b.classList.toggle("on", b.dataset.f === f)); agRendre(); }
-function agChoisirJour(iso) { const p = iso.split("-"); agEtat.jour = new Date(+p[0], +p[1] - 1, +p[2]); agRendre(); }
+function agAujourdhui(silencieux) { const n = new Date(); ivJour = null; agEtat.lundi = agLundi(n); agEtat.jour = new Date(n.getFullYear(), n.getMonth(), n.getDate()); if (!silencieux) agCharger(); }
+function agSemaine(n) { ivJour = null; agEtat.lundi.setDate(agEtat.lundi.getDate() + 7 * n); agEtat.jour = new Date(agEtat.lundi); agCharger(); }
+function agFiltre(f) { agEtat.filtre = f; ivJour = null; agEl("view-planning").classList.toggle("iv", f === "equipes"); document.querySelectorAll(".ag-filtre").forEach(b => b.classList.toggle("on", b.dataset.f === f)); agRendre(); }
+function agChoisirJour(iso) { const p = iso.split("-"); ivJour = ivMode() && ivJour !== iso ? iso : null; agEtat.jour = new Date(+p[0], +p[1] - 1, +p[2]); agRendre(); }
 function agRendre() {
     const lundi = agEtat.lundi, jours = [];
     for (let i = 0; i < 7; i++) { const d = new Date(lundi); d.setDate(d.getDate() + i); jours.push(d); }
-    const dim = jours[6], avecDim = agDuJour(dim).length > 0 || +dim === +agEtat.jour, aff = avecDim ? jours : jours.slice(0, 6);
+    const dim = jours[6], avecDim = agDuJour(dim).length > 0 || ivDuJour(agISO(dim)).length > 0 || +dim === +agEtat.jour, aff = avecDim ? jours : jours.slice(0, 6);
     const auj = agISO(new Date());
     agEl("ag-mois").textContent = (agEtat.jour || lundi).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
     const sem = agEl("ag-semaine"); sem.style.gridTemplateColumns = "repeat(" + aff.length + ",1fr)";
     sem.innerHTML = aff.map(d => {
         const l = agDuJour(d), cats = new Set(l.map(agCat));
-        const pts = (cats.has("private") ? '<i class="p"></i>' : "") + (cats.has("direction") ? '<i class="d"></i>' : "") + (cats.has("chantier") ? '<i class="c"></i>' : "");
-        return '<div class="ag-jour' + (agISO(d) === auj ? " auj" : "") + (+d === +agEtat.jour ? " sel" : "") + '" onclick="agChoisirJour(\'' + agISO(d) + '\')"><small>' + AG_JOURS[d.getDay()] + '</small><b>' + d.getDate() + '</b><div class="ag-points">' + pts + '</div></div>';
+        const pts = (cats.has("private") ? '<i class="p"></i>' : "") + (cats.has("direction") ? '<i class="d"></i>' : "") + (cats.has("chantier") ? '<i class="c"></i>' : "") + ivPoints(agISO(d));
+        return '<div class="ag-jour' + (agISO(d) === auj ? " auj" : "") + ((ivMode() ? agISO(d) === ivJour : +d === +agEtat.jour) ? " sel" : "") + '" onclick="agChoisirJour(\'' + agISO(d) + '\')"><small>' + AG_JOURS[d.getDay()] + '</small><b>' + d.getDate() + '</b><div class="ag-points">' + pts + '</div></div>';
     }).join("");
-    const jour = agEtat.jour, liste = agDuJour(jour).sort((a, b) => new Date(a.debut) - new Date(b.debut));
-    agEl("ag-jourtitre").innerHTML = jour.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + '<span>' + (liste.length ? liste.length + " rendez-vous" : "") + '</span>';
+    if (ivMode()) { ivRendre(); return; }
+    const jour = agEtat.jour, equipes = ivDuJour(agISO(jour)), liste = agDuJour(jour).sort((a, b) => new Date(a.debut) - new Date(b.debut));
+    agEl("ag-jourtitre").innerHTML = jour.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + '<span>' + [liste.length ? liste.length + " rendez-vous" : "", equipes.length ? ckS(equipes.length, "équipe") : ""].filter(Boolean).join(" · ") + '</span>';
     const moi = { isOwner: true, isDirection: true, nom: agMoi(), direction: agEtat.direction };
     const journee = liste.filter(r => r.journee || new Date(r.debut) < new Date(jour.getFullYear(), jour.getMonth(), jour.getDate()));
     const horaires = liste.filter(r => !journee.includes(r));
     let h0 = 7, h1 = 19;
     horaires.forEach(r => { const d = new Date(r.debut); h0 = Math.min(h0, d.getHours()); h1 = Math.max(h1, d.getHours()); });
     const maintenant = new Date(), estAuj = agISO(jour) === auj;
-    let html = journee.length ? '<div class="ag-h"><em>Jour</em><div>' + journee.map(r => renderAgendaCard(r, moi)).join("") + '</div></div>' : "";
+    let html = journee.length || equipes.length ? '<div class="ag-h"><em>Jour</em><div>' + equipes.map(x => ivCarte(x)).join("") + journee.map(r => renderAgendaCard(r, moi)).join("") + '</div></div>' : "";
     for (let h = h0; h <= h1; h++) {
         const ici = horaires.filter(r => new Date(r.debut).getHours() === h);
         html += '<div class="ag-h' + (estAuj && maintenant.getHours() === h ? " ag-maint" : "") + '"><em>' + h + ':00</em><div>' + ici.map(r => renderAgendaCard(r, moi)).join("") + '</div></div>';
@@ -7130,14 +7184,16 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=48"></script>
+<script src="laser.js?v=49"></script>
 <script>
 msgDemanderPermission=function(){}; msgPoller=function(){}; proposerBiometrie=function(){};
 apresConnexion("demo",false);
 (function(){var d=document.createElement("div");d.textContent="Démonstration : données fictives, rien n'est enregistré.";d.style.cssText="margin:0 0 12px;padding:10px 12px;border:1px dashed var(--c4-or);border-radius:12px;color:var(--c4-or);font-size:.92rem;font-weight:600";var h=document.getElementById("view-home");h.insertBefore(d,h.firstChild)})();
 </script>
-<script src="checking.js?v=48"></script>
-<script src="depenses.js?v=48"></script>
-<script src="lignes.js?v=48"></script>
+<script src="checking.js?v=49"></script>
+<script src="depenses.js?v=49"></script>
+<script src="lignes.js?v=49"></script>
+<script src="interventions.js?v=49"></script>
+<script src="budget.js?v=49"></script>
 </body>
 </html>
