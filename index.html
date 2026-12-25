@@ -1392,6 +1392,9 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 .bottom-nav-bar .nav-plus { min-width: 0; flex: none; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
 #mdp-modal input{box-sizing:border-box;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:16px}
 #mdp-modal input:focus{outline:none;border-color:#34D399}
+#view-articles { padding-bottom:96px; }   /* le bouton « + » ne masque pas le dernier article */
+.art-averifier { display:inline-block; margin-left:4px; padding:1px 7px; border-radius:999px; border:1px solid rgba(232,185,58,.55); color:#E8B93A; font-size:11px; font-weight:700; white-space:nowrap; vertical-align:middle; }
+#art-recherche { width:100%; height:46px; margin-bottom:10px; padding:0 14px; border-radius:14px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:inherit; font-size:16px; box-sizing:border-box; }
 </style>
 </head>
 <body>
@@ -1762,7 +1765,9 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
             <button class="btn btn-danger" id="btn-del-article" onclick="deleteArticle()" style="margin-top:6px; display:none">Supprimer</button>
             <div id="article-status" style="text-align:center; color:var(--text-muted); font-size:.85rem; margin-top:6px;"></div>
         </div>
-        <div class="card" style="padding:12px"><div class="row-sub" style="margin-bottom:8px">Catalogue revêtements 2026 : 10 articles en 3 gammes (Éco / Standard / Premium), TVA 10 %, à valider.</div><button class="btn btn-secondary" onclick="importerCatalogueRevetements()">Ajouter les revêtements au catalogue</button><div id="catalogue-status" style="text-align:center; color:var(--text-muted); font-size:.8rem; margin-top:6px"></div></div>
+        <input type="text" id="art-recherche" placeholder="Rechercher un article…" autocomplete="off" oninput="filtrerArticles()" />
+        <div class="chips" id="art-filtres"></div>
+        <div class="card" id="catalogue-card" style="padding:12px;display:none"><div class="row-sub" style="margin-bottom:8px">Catalogue revêtements 2026 : 10 articles en 3 gammes (Éco / Standard / Premium), TVA 10 % (20 % en neuf / extension), à valider.</div><button class="btn btn-secondary" onclick="importerCatalogueRevetements()">Ajouter les revêtements au catalogue</button><div id="catalogue-status" style="text-align:center; color:var(--text-muted); font-size:.8rem; margin-top:6px"></div></div>
         <div id="articles-list"><p style="color:var(--text-muted); font-size:.85rem;">Chargement...</p></div>
     </section>
 
@@ -2840,6 +2845,7 @@ function appliquerPrixCatalogue(id) {
     pi.value = art.prix_vente_ht; pi.style.borderColor = ""; b.dataset.prixCatalogue = "1";
     if (art.prix_revient_ht != null) de.value = art.prix_revient_ht;
     if (art.tva_pct != null) tva.value = art.tva_pct;
+    delete b.dataset.tvaNeuf; tvaRevetement(b, art.designation);
     hint = document.createElement('div'); hint.className = 'cat-hint'; hint.textContent = "Prix du catalogue « " + art.designation + " » : " + formatMoney(art.prix_vente_ht) + " / " + art.unite + " : à valider.";
     pi.insertAdjacentElement('afterend', hint);
     pi.addEventListener('input', () => { delete b.dataset.prixCatalogue; const h = b.querySelector('.cat-hint'); if (h) h.remove(); }, { once: true });
@@ -2901,6 +2907,14 @@ async function importerCatalogueRevetements() {
     await loadArticles();
     st.textContent = ajoutes + " article(s) ajouté(s), " + presents + " déjà présent(s) (prix conservés)" + (erreurs ? ", " + erreurs + " en erreur" : "") + ". Tous à valider.";
 }
+/* TVA des 10 revêtements : 20 % en neuf / extension ; retour à 10 % en rénovation seulement pour les lignes basculées automatiquement */
+function tvaRevetement(b, designationArticle) {
+    const des = normalizeForMatch(designationArticle || b.querySelector('[data-field="designation"]').value).replace(/^(fourniture|pose)\s*:\s*/, "");
+    if (b.dataset.catalogue === undefined && !CATALOGUE_REVETEMENTS_2026.some(c => des.startsWith(normalizeForMatch(c.designation)))) return;
+    const t = b.querySelector('[data-field="taux_tva"]');
+    if (typeChantier === "neuf" && +t.value === 10) { t.value = 20; b.dataset.tvaNeuf = "1"; }
+    else if (typeChantier === "renovation" && b.dataset.tvaNeuf === "1") { if (+t.value === 20) t.value = 10; delete b.dataset.tvaNeuf; }
+}
 /* Ligne de devis liée à un article catalogue : prix selon la gamme du devis */
 function choisirArticleCatalogue(id, idx) {
     const b = document.getElementById('ligne-' + id); if (!b) return;
@@ -2908,8 +2922,8 @@ function choisirArticleCatalogue(id, idx) {
     if (idx === "") { delete b.dataset.catalogue; delete b.dataset.prixCat; return; }
     const a = CATALOGUE_REVETEMENTS_2026[+idx], set = (f, v) => { b.querySelector('[data-field="' + f + '"]').value = v; };
     if (!b.querySelector('[data-field="designation"]').value.trim()) set('designation', a.designation);   // les mots dictés sont conservés
-    set('unite', a.unite); set('taux_tva', a.taux_tva); fixerLot(b, lotCatalogue(a));
-    b.dataset.catalogue = String(idx); appliquerGammeLigne(b, true); majRecapDevis();
+    set('unite', a.unite); set('taux_tva', a.taux_tva); delete b.dataset.tvaNeuf; fixerLot(b, lotCatalogue(a));
+    b.dataset.catalogue = String(idx); tvaRevetement(b); appliquerGammeLigne(b, true); majRecapDevis();
 }
 function appliquerGammeLigne(b, avecMessage) {
     const a = CATALOGUE_REVETEMENTS_2026[+b.dataset.catalogue]; if (!a) return false;
@@ -2931,6 +2945,7 @@ function choisirTypeChantier(t) {
     document.querySelectorAll('#lignes-container .ligne-block').forEach(b => {   // seules les lignes de ragréage restées sur le lot par défaut changent ; un lot choisi à la main est conservé
         if (/ragr[ée]age/i.test(b.querySelector('[data-field="designation"]').value) && lotDuBloc(b) === lotRagreage(ancien) && lotRagreage(ancien) !== lotRagreage(t)) { fixerLot(b, lotRagreage(t)); n++; }
     });
+    document.querySelectorAll('#lignes-container .ligne-block').forEach(b => { tvaRevetement(b); recalc(+b.id.replace("ligne-", "")); });
     majRecapDevis(); toast((t === "neuf" ? "Neuf / extension" : "Rénovation") + (n ? " : " + n + " ligne(s) de ragréage reclassée(s)" : ""));
 }
 function choisirGamme(g) {
@@ -4431,9 +4446,45 @@ async function loadArticles() {
         articlesCache = d.articles;
         const u = document.getElementById('art-unite'); if (!u.options.length) u.innerHTML = d.unites.map(x => '<option>' + esc(x) + '</option>').join("");
         document.getElementById('articles-list').innerHTML = d.articles.length ? '<div class="card menu-list">' + d.articles.map(a =>
-            '<div class="row-item" onclick="editArticle(\'' + a.id + '\')"><div class="row-main"><div class="row-title">' + esc(a.designation) + '</div><div class="row-sub">' + esc([a.categorie, "TVA " + a.tva_pct + " %", a.marge_pct !== null ? "marge " + a.marge_pct + " %" : null, a.note].filter(Boolean).join(" · ")) + '</div></div><div class="row-amount">' + (a.prix_vente_ht === null ? "Prix à saisir" : eur(a.prix_vente_ht) + " / " + esc(a.unite)) + '</div></div>').join("") + '</div>'
+            '<div class="row-item" onclick="editArticle(\'' + a.id + '\')"><div class="row-main"><div class="row-title">' + esc(a.designation) + (/hypoth[èe]se/i.test(a.note || "") ? ' <span class="art-averifier">À vérifier</span>' : '') + '</div><div class="row-sub">' + esc([a.categorie, "TVA " + a.tva_pct + " %", a.marge_pct !== null ? "marge " + a.marge_pct + " %" : null, notePublique(a.note)].filter(Boolean).join(" · ")) + '</div></div><div class="row-amount">' + (a.prix_vente_ht === null ? "Prix à saisir" : eur(a.prix_vente_ht) + " / " + esc(a.unite)) + '</div></div>').join("") + '</div>'
             : "<p style='color:var(--text-muted);font-size:.85rem'>Aucun article.</p>";
+        const manquants = CATALOGUE_REVETEMENTS_2026.some(c => !d.articles.some(x => normalizeForMatch(x.designation) === normalizeForMatch(c.designation)));
+        document.getElementById('catalogue-card').style.display = manquants ? "" : "none";
+        filtrerArticles();
     } catch (e) {}
+}
+/* Affichage sur chantier : les mentions internes (origine du prix, nom de client) sont masquées ; la note enregistrée n'est pas modifiée */
+function notePublique(note) {
+    return String(note || "").split(/\s+[–-]\s+/).filter(x => !/^\s*(prix (du )?devis|grille sts|prix hypoth[èe]se|prix fix[ée] par|demande )/i.test(x)).join(" – ");
+}
+const FILTRES_ARTICLES = [["tout", "Tout"], ["go", "Gros œuvre"], ["platre", "Plâtrerie"], ["sols", "Sols & Revêtements"], ["peinture", "Peinture"], ["elec", "Électricité"], ["plomb", "Plomberie"], ["autres", "Autres"]];
+let filtreArticles = "tout";
+function familleArticle(a) {
+    const regles = [["go", /gros|terrass|talonnette|escalier|preparation|macon|fondation|demolition/], ["peinture", /peint/], ["platre", /platr|placo|ba13|isol|cloison|doublage|faux.plafond/],
+        ["sols", /\bsols?\b|revet|carrel|parquet|ragreage|faience|plinthe/], ["elec", /electri|\bvmc\b|chauffage|\bprise|interrupteur|point lumineux|consuel|radiateur|\bclim/], ["plomb", /plomb|sanitaire|\bwc\b|douche|chauffe.eau|ballon|lavabo|evier/]];
+    // la catégorie décide ; la désignation ne sert que si la catégorie ne dit rien (Divers, Matériel, vide)
+    for (const texte of [a.categorie, a.designation]) { const t = normalizeForMatch(texte || ""), r = regles.find(x => x[1].test(t)); if (r) return r[0]; }
+    return "autres";
+}
+function filtrerArticles(f) {
+    if (f) filtreArticles = f;
+    const mots = normalizeForMatch(document.getElementById('art-recherche').value).split(/\s+/).filter(Boolean);
+    const lignes = document.querySelectorAll('#articles-list .row-item'), familles = articlesCache.map(familleArticle);
+    let visibles = 0;
+    articlesCache.forEach((a, i) => {
+        const texte = normalizeForMatch([a.designation, a.categorie, notePublique(a.note)].join(" "));
+        const ok = (filtreArticles === "tout" || familles[i] === filtreArticles) && mots.every(m => texte.includes(m));
+        if (lignes[i]) lignes[i].style.display = ok ? "" : "none";
+        if (ok) visibles++;
+    });
+    const zone = document.getElementById('art-filtres'); zone.textContent = "";
+    FILTRES_ARTICLES.filter(([k]) => k !== "autres" || familles.includes("autres")).forEach(([k, lib]) => {
+        const b = document.createElement('button'); b.type = "button"; b.className = "chip" + (k === filtreArticles ? " active" : ""); b.textContent = lib; b.onclick = () => filtrerArticles(k); zone.appendChild(b);
+    });
+    const carte = document.querySelector('#articles-list .menu-list'); if (carte) carte.style.display = visibles ? "" : "none";
+    let vide = document.getElementById('art-vide');
+    if (!vide) { vide = document.createElement('p'); vide.id = 'art-vide'; vide.className = 'hint-line'; zone.parentNode.insertBefore(vide, document.getElementById('articles-list')); }
+    vide.textContent = !visibles && articlesCache.length ? "Aucun article trouvé." : "";
 }
 function toggleArticleForm(force) {
     const f = document.getElementById('article-form'), open = force === undefined ? f.style.display !== "block" : force;
@@ -4922,6 +4973,7 @@ function creerLigneDictee(item) {
         const de = b.querySelector('[data-field="debourse_sec_unitaire_direct"]'), tv = b.querySelector('[data-field="taux_tva"]');
         if (artLib.prix_revient_ht != null && de) de.value = artLib.prix_revient_ht;
         if (artLib.tva_pct != null && tv) tv.value = artLib.tva_pct;
+        tvaRevetement(b, artLib.designation);
         const h = document.createElement('div'); h.className = 'cat-hint'; h.textContent = "Prix de la bibliothèque « " + artLib.designation + " » : " + formatMoney(artLib.prix_vente_ht) + " / " + artLib.unite + " : à valider.";
         prixInput.insertAdjacentElement('afterend', h);
         prixInput.addEventListener('input', () => { delete b.dataset.prixCatalogue; h.remove(); }, { once: true });
