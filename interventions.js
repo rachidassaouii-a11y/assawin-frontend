@@ -33,18 +33,18 @@ function ivChantiers(l) {
         const vus = v.length > max + 1 && !ivOuverts.has(pid) ? v.slice(0, max) : v;
         return '<div class="pl-c' + (v.some(x => x.urgence_id && x.date_fin >= auj) ? " urgent" : v[0].sechage_avant && v[0].date_debut > auj ? " seche" : "") + '"><h3>' + tEsc(v[0].chantier) + (v.some(x => ivTouche(x, auj, auj)) ? "<small>En cours</small>" : "") + '</h3>' +
             vus.map(x => '<button type="button" class="pl-l" onclick="' + (x.urgence_id ? "urSuivi('" + x.urgence_id : "ivForm('" + x.id) + '\')">' + ivEtiquettes(x, tout) + '<div class="pl-d"><span>' + ivDates(x) + (x.etape ? " · " + tEsc(x.etape) : "") + '</span>' + ivJalon(x) + '</div></button>').join("") +
-            (vus.length < v.length ? '<button type="button" class="pl-plus" onclick="ivOuverts.add(\'' + pid + '\');agRendre()">Voir les ' + (v.length - max) + ' autres périodes</button>' : "") + '</div>';
+            (vus.length < v.length ? '<button type="button" class="pl-plus" onclick="ivOuverts.add(\'' + pid + '\');agRendre()">Voir les ' + (v.length - max) + ' autres périodes</button>' : "") + apDe(pid).map(apLigne).join("") + '</div>';
     }).join("") + '</div>';
 }
 function ivEtat(x) {
     const auj = agISO(new Date()), n = ivNbJours(auj, x.date_debut) - 1;
     return x.date_fin < auj ? "Terminée" : n <= 0 ? "En cours" : n === 1 ? "Demain" : "Dans " + n + " jours";
 }
-function ivCarte(x) {   // salarié, dans « Mon planning »
+function ivCarte(x, vus) {   // salarié, dans « Mon planning »
     return '<div class="ag-carte iv-carte" style="--c:var(--c4-em)"><div class="ag-l1"><b class="iv-dates">' + ivPeriode(x.date_debut, x.date_fin) + '</b><span>' + ivEtat(x) + '</span></div>' +
         '<div class="ag-titre">' + tEsc(x.chantier) + '</div>' + ivEtiquettes(x) + '<div class="iv-adr">' + (x.etape ? tEsc(x.etape) + "<br>" : "") + (x.adresse ? tEsc(x.adresse) : "Adresse du chantier non renseignée") + '</div>' +
         (x.jalon ? '<div class="pl-d">' + ivJalon(x) + '</div>' : "") + (x.note ? '<div class="iv-note">' + tEsc(x.note) + '</div>' : "") +
-        (x.adresse ? '<a class="chip-btn iv-iti" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(x.adresse) + '">Itinéraire</a>' : "") + '</div>';
+        (x.adresse ? '<a class="chip-btn iv-iti" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(x.adresse) + '">Itinéraire</a>' : "") + apPour(x, vus) + '</div>';
 }
 
 /* ---------- Direction : onglet Planning ---------- */
@@ -59,11 +59,12 @@ async function ivCharger() {
     ivD = await ivApi("?debut=" + agISO(debut));
 }
 function ivDuJour(iso) { return ivD && (ivMode() || agEtat.filtre === "all") ? ivD.interventions.filter(x => ivTouche(x, iso, iso)) : []; }
-const ivPoints = iso => ivDuJour(iso).length ? '<i style="background:var(--c4-em-vif)"></i>' : "";
+const ivPoints = iso => ivDuJour(iso).length || (ivMode() || agEtat.filtre === "all") && apDuJour(iso).length ? '<i style="background:var(--c4-em-vif)"></i>' : "";
 function ivRendre() {   // la semaine affichée et la suite ; un jour touché dans le semainier ne garde que ce jour
     const a = agISO(agEtat.lundi), l = ivD ? ivD.interventions.filter(x => ivJour ? ivTouche(x, ivJour, ivJour) : x.date_fin >= a) : [];
     agEl("ag-jourtitre").innerHTML = ivJour ? '<div>' + ivD0(ivJour).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + '</div><button type="button" class="ag-bascule" onclick="ivVoirTout()">Voir tout</button>' : "";
-    agEl("ag-frise").innerHTML = l.length ? ivChantiers(l) : '<div class="ag-vide">' + (ivD ? "Aucune équipe programmée" + (ivJour ? " ce jour-là." : ". Touchez « + Programmer » pour placer la première.") : "Chargement…") + '</div>';
+    const seuls = ivD ? apSeuls(new Set(l.map(x => x.projet_id || "u-" + x.urgence_id)), ivJour) : "";
+    agEl("ag-frise").innerHTML = l.length || seuls ? (l.length ? ivChantiers(l) : "") + (seuls ? '<div class="iv-liste ap-seuls">' + seuls + '</div>' : "") : '<div class="ag-vide">' + (ivD ? "Aucune équipe programmée" + (ivJour ? " ce jour-là." : ". Touchez « + Programmer » pour placer la première.") : "Chargement…") + '</div>';
 }
 function ivVoirTout() { ivJour = null; agRendre(); }
 
@@ -125,5 +126,5 @@ function ivSupprimer() {
 }
 
 /* ---------- Salarié : « Mon planning » (lien personnel) ---------- */
-const ivOuvHtml = l => l && l.length ? '<div class="iv-liste">' + l.map(ivCarte).join("") + '</div>' : "";
+const ivOuvHtml = l => l && l.length ? '<div class="iv-liste">' + (vus => l.map(x => ivCarte(x, vus)).join(""))(new Set()) + '</div>' : "";
 if (window._ouvDonnees) ouvCharger();   // les données étaient arrivées avant ce script

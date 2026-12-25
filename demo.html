@@ -131,10 +131,21 @@
   }
   /* Interventions rapides : les salariés fictifs répondent tout seuls au bout de quelques secondes */
   var UR = [], URL2 = { immediat: "Immédiate", jour: "Aujourd'hui", demain: "Demain 07h00" };
-  function urDit(u) { var r = { oui: 0, non: 2 }; return Object.assign({}, u, { reponses: u.reponses.slice().sort(function (a, b) { return (a.reponse in r ? r[a.reponse] : 1) - (b.reponse in r ? r[b.reponse] : 1); }) }); }
+  /* Matériel à recevoir : deux exemples, dont un en retard sur la date butoir */
+  var AP = null;
+  function apDepart() { if (AP) return; AP = []; var a = function (p, o) { AP.push(Object.assign({ id: id(), projet_id: PJ[p].id, urgence_id: null, origine: "fournisseur", fournisseur: null, mode: "livraison", adresse: null, horaires: null, butoir: null, commande_le: null, commande_ref: null, dispo_le: null, recu: false, recu_par: null }, o)); };
+    a(0, { materiaux: "Gaines et boîtes d'encastrement", fournisseur: "Comptoir Exemple", mode: "retrait", adresse: "12 rue Modèle, 39000 Exempleville", horaires: "Ouvre à 07h00", butoir: jour(3) + "T08:00", commande_le: jour(-1), commande_ref: "CD-4831", dispo_le: jour(2) + "T07:30" });
+    a(1, { materiaux: "Colle et joints pour carrelage 60 × 60", fournisseur: "Négoce Exemple", butoir: jour(4) + "T08:00", commande_le: jour(-2), commande_ref: "BC-207", dispo_le: jour(6) + "T10:00" }); }
+  function apDit(a) { var i = PJ.findIndex(function (z) { return z.id === a.projet_id; }), u = UR.find(function (z) { return z.id === a.urgence_id; }), n = a.butoir && a.dispo_le ? (new Date(a.dispo_le) - new Date(a.butoir)) / 36e5 : 0; return Object.assign({}, a, { adresse_propre: a.adresse, adresse: a.adresse || (a.mode === "livraison" ? i >= 0 ? IVA[i % 3] : u && u.adresse : null), chantier: i >= 0 ? PJ[i].nom : u ? u.lieu : null, alerte: a.recu ? null : n > 0 ? "Prêt " + (n >= 24 ? Math.floor(n / 24) + " j" : Math.max(1, Math.round(n)) + " h") + " après la date butoir" : a.butoir && new Date(a.butoir) < new Date() ? "Date butoir dépassée" : null }); }
+  function apAjoute(b, p, u) { var a = Object.assign({ id: id(), recu: false, recu_par: null }, b, { projet_id: p || null, urgence_id: u || null }); AP.push(a); return a; }
+  function appros(p, me, b, m, q) { apDepart(); var x, pid = (q.match(/projet_id=([\w-]+)/) || [])[1], de = function (i) { return AP.find(function (z) { return z.id === i; }); };
+    if (p === "/") { if (me === "POST") return apDit(apAjoute(b, b.projet_id)); return { appros: AP.filter(function (a) { var u = UR.find(function (z) { return z.id === a.urgence_id; }); return (pid ? a.projet_id === pid : !a.recu) && !(u && u.statut === "annulee"); }).map(apDit), points: AP.filter(function (a) { return a.mode === "retrait"; }).map(function (a) { return { origine: a.origine, nom: a.fournisseur, adresse: a.adresse, horaires: a.horaires }; }), depot: "1 rue Fictive, 39000 Exempleville" }; }
+    if (x = p.match(/^(?:\/ouvrier)?\/([\w-]+)\/recu$/)) { var a = de(x[1]); a.recu = b.recu; a.recu_par = b.recu ? m ? m.nom : "Direction" : null; return m ? { appros: [] } : apDit(a); }
+    x = p.slice(1); if (me === "DELETE") { AP = AP.filter(function (z) { return z.id !== x; }); return {}; } var k = de(x), g = k.projet_id; Object.assign(k, b); k.projet_id = g; return apDit(k); }
+  function urDit(u) { var r = { oui: 0, non: 2 }; apDepart(); return Object.assign({}, u, { materiel: AP.filter(function (a) { return a.urgence_id === u.id; }).map(apDit),  reponses: u.reponses.slice().sort(function (a, b) { return (a.reponse in r ? r[a.reponse] : 1) - (b.reponse in r ? r[b.reponse] : 1); }) }); }
   function urRep(u, m, v) { var r = u.reponses.find(function (z) { return z.membre_id === m.id; }); r.vu = true; r.reponse = v; r.minutes = Math.floor((Date.now() - new Date(u.created_at)) / 6e4); IV = IV.filter(function (z) { return !(z.urgence_id === u.id && z.dest === "membre:" + m.id); }); if (v === "oui") IV.push({ id: id(), projet_id: u.projet_id || "", dest: "membre:" + m.id, date_debut: u.jour, date_fin: u.jour, note: u.consigne, etape: "Intervention rapide", urgence_id: u.id, lieu: u.lieu, lieu_adresse: u.adresse }); }
-  function urDe(m) { return UR.filter(function (u) { return u.statut !== "annulee" && u.reponses.some(function (r) { return r.membre_id === m.id && (u.statut === "ouverte" || r.reponse === "oui"); }); }).map(function (u) { return { id: u.id, lieu: u.lieu, adresse: u.adresse, delai: u.delai, delai_libelle: u.delai_libelle, consigne: u.consigne, created_at: u.created_at, statut: u.statut, jour: u.jour, reponse: u.reponses.find(function (r) { return r.membre_id === m.id; }).reponse, autres: u.reponses.filter(function (r) { return r.reponse === "oui" && r.membre_id !== m.id; }).map(function (r) { return r.nom; }), pointee: !!PT && PT.some(function (z) { return z.urgence_id === u.id && z.membre_id === m.id; }) }; }); }
-  function urCree(b, auto) { var pj = PJ.findIndex(function (z) { return z.id === b.projet_id; }), cl = (D["/api/v1/clients/"] || []).find(function (z) { return z.id === b.client_id; }), vis = M.filter(function (m) { return ivVise(m, b.dest); }), eq = AL_EQUIPES.find(function (z) { return "corps:" + z[0] === b.dest; }), u = { id: id(), projet_id: pj >= 0 ? b.projet_id : null, lieu: pj >= 0 ? PJ[pj].nom : cl ? cl.nom : b.adresse, adresse: pj >= 0 ? IVA[pj % 3] : cl ? cl.adresse || b.adresse : b.adresse, dest: b.dest, equipe: eq ? eq[1] : /^equipe:/.test(b.dest) ? "Équipe " + b.dest.slice(7) : b.dest === "tous" ? "Toute l'équipe" : vis[0] ? vis[0].nom : "", delai: b.delai, delai_libelle: URL2[b.delai], jour: jour(b.delai === "demain" ? 1 : 0), consigne: b.consigne, statut: "ouverte", created_at: now(), reponses: vis.map(function (m) { return { membre_id: m.id, nom: m.nom, reponse: null, vu: false, repondu_le: null, minutes: null }; }) }; UR.unshift(u);
+  function urDe(m) { return UR.filter(function (u) { return u.statut !== "annulee" && u.reponses.some(function (r) { return r.membre_id === m.id && (u.statut === "ouverte" || r.reponse === "oui"); }); }).map(function (u) { return { materiel: urDit(u).materiel, id: u.id, lieu: u.lieu, adresse: u.adresse, delai: u.delai, delai_libelle: u.delai_libelle, consigne: u.consigne, created_at: u.created_at, statut: u.statut, jour: u.jour, reponse: u.reponses.find(function (r) { return r.membre_id === m.id; }).reponse, autres: u.reponses.filter(function (r) { return r.reponse === "oui" && r.membre_id !== m.id; }).map(function (r) { return r.nom; }), pointee: !!PT && PT.some(function (z) { return z.urgence_id === u.id && z.membre_id === m.id; }) }; }); }
+  function urCree(b, auto) { var pj = PJ.findIndex(function (z) { return z.id === b.projet_id; }), cl = (D["/api/v1/clients/"] || []).find(function (z) { return z.id === b.client_id; }), vis = M.filter(function (m) { return ivVise(m, b.dest); }), eq = AL_EQUIPES.find(function (z) { return "corps:" + z[0] === b.dest; }), u = { id: id(), projet_id: pj >= 0 ? b.projet_id : null, lieu: pj >= 0 ? PJ[pj].nom : cl ? cl.nom : b.adresse, adresse: pj >= 0 ? IVA[pj % 3] : cl ? cl.adresse || b.adresse : b.adresse, dest: b.dest, equipe: eq ? eq[1] : /^equipe:/.test(b.dest) ? "Équipe " + b.dest.slice(7) : b.dest === "tous" ? "Toute l'équipe" : vis[0] ? vis[0].nom : "", delai: b.delai, delai_libelle: URL2[b.delai], jour: jour(b.delai === "demain" ? 1 : 0), consigne: b.consigne, statut: "ouverte", created_at: now(), reponses: vis.map(function (m) { return { membre_id: m.id, nom: m.nom, reponse: null, vu: false, repondu_le: null, minutes: null }; }) }; UR.unshift(u); if (b.materiel) { apDepart(); apAjoute(b.materiel, u.projet_id, u.id); }
     if (auto) vis.forEach(function (m, i) { setTimeout(function () { var r = u.reponses.find(function (z) { return z.membre_id === m.id; }); if (u.statut === "ouverte" && !r.reponse) { r.vu = true; if (i < 2) urRep(u, m, i ? "non" : "oui"); } }, 4000 + i * 4000); }); return u; }
   function urgences(p, me, b, m) { var x;
     if (p === "/choix") return { chantiers: PJ.map(function (z, i) { return { id: z.id, nom: z.nom, adresse: IVA[i % 3] }; }), clients: (D["/api/v1/clients/"] || []).map(function (c) { return { id: c.id, nom: c.nom, adresse: c.adresse }; }), corps: AL_EQUIPES.filter(function (z) { return z[0] !== "commercial"; }), membres: M.map(function (z) { return { id: z.id, nom: z.nom, role: z.role, corps: z.corps, equipe: z.equipe, absent: false, absent_demain: false }; }) };
@@ -146,6 +157,8 @@
     var b = o && o.body ? JSON.parse(o.body) : null, m = o && o.headers && tok(o.headers["X-Ouvrier-Token"]), x;
     if (x = p.match(/^\/api\/v1\/checking(?:\/ouvrier)?(.*)$/)) return checking(x[1], me, b, m);
     if (x = p.match(/^\/api\/v1\/depenses(?:\/ouvrier)?(.*)$/)) return depenses(x[1], me, b, m, q);
+    if (x = p.match(/^\/api\/v1\/notifications\/([\w-]+)\/lu$/)) { D["/api/v1/notifications/"].forEach(function (n) { if (n.id === x[1]) n.lu = "oui"; }); return {}; }
+    if (x = p.match(/^\/api\/v1\/appros(.*)$/)) return appros(x[1], me, b, m, q);
     if (x = p.match(/^\/api\/v1\/urgences(.*)$/)) { ivDepart(); return urgences(x[1], me, b, m); }
     if (x = p.match(/^\/api\/v1\/pointages(.*)$/)) return pointages(x[1], me, b, m, q);
     if (x = p.match(/^\/api\/v1\/equipe\/membres\/([\w-]+)$/)) if (me === "PUT") return Object.assign(M.find(function (z) { return z.id === x[1]; }), b);
@@ -168,7 +181,7 @@
     if (x = p.match(/^\/api\/v1\/equipe\/messages\/(essai-\d+)\/lu$/)) { S.al.forEach(function (a) { if (a.id === x[1]) a.vuDir = true; }); return {}; }
     if (x = p.match(/^\/api\/v1\/equipe\/ouvrier\/messages\/(essai-\d+)\/fait$/)) { S.al.forEach(function (a) { if (a.id === x[1]) a.vuResp = true; }); return {}; }
     if (p === "/api/v1/equipe/ouvrier/moi") ivDepart();
-    if (p === "/api/v1/equipe/ouvrier/moi") return { membre: { nom: m.nom, role: m.role, corps: m.corps, corps_code: m.corps, tel: m.tel, a_un_acces: true, email: "" }, entreprise: "Bâti Exemple", messages: m.id === S.reg.responsable_id ? S.al.filter(function (a) { return a.auteur !== m.nom; }).map(function (a) { return { id: a.id, texte: a.texte, created_at: a.created_at, lu: a.vuResp, fait: a.vuResp, type: "alerte", chantier: a.chantier, auteur: a.auteur }; }) : [], mes_messages: [], creneaux: [], interventions: ivTri(function (z) { return z.date_fin >= jour() && ivVu(m, z.dest); }).map(function (z) { return ivDit(z); }), urgences: urDe(m), niveau: "lecture", peut_modifier_planning: false, mes_alertes: S.al.filter(function (a) { return a.auteur === m.nom; }).map(function (a) { return { id: a.id, type: "alerte", texte: a.texte, chantier: a.chantier, created_at: a.created_at, vu_par: (a.vuResp ? [resp.nom] : []).concat(a.vuDir ? ["Direction"] : []), en_attente: a.vuResp ? [] : [resp.nom] }; }), nb_non_lus: 0, nb_a_confirmer: 0, membres_dest: [] };
+    if (p === "/api/v1/equipe/ouvrier/moi") return { membre: { nom: m.nom, role: m.role, corps: m.corps, corps_code: m.corps, tel: m.tel, a_un_acces: true, email: "" }, entreprise: "Bâti Exemple", messages: m.id === S.reg.responsable_id ? S.al.filter(function (a) { return a.auteur !== m.nom; }).map(function (a) { return { id: a.id, texte: a.texte, created_at: a.created_at, lu: a.vuResp, fait: a.vuResp, type: "alerte", chantier: a.chantier, auteur: a.auteur }; }) : [], mes_messages: [], creneaux: [], interventions: ivTri(function (z) { return z.date_fin >= jour() && ivVu(m, z.dest); }).map(function (z) { return ivDit(z); }), urgences: urDe(m), appros: (apDepart(), AP.filter(function (a) { return IV.some(function (z) { return ivVu(m, z.dest) && z.date_fin >= jour() && (a.urgence_id ? z.urgence_id === a.urgence_id : z.projet_id === a.projet_id); }); }).map(apDit)), niveau: "lecture", peut_modifier_planning: false, mes_alertes: S.al.filter(function (a) { return a.auteur === m.nom; }).map(function (a) { return { id: a.id, type: "alerte", texte: a.texte, chantier: a.chantier, created_at: a.created_at, vu_par: (a.vuResp ? [resp.nom] : []).concat(a.vuDir ? ["Direction"] : []), en_attente: a.vuResp ? [] : [resp.nom] }; }), nb_non_lus: 0, nb_a_confirmer: 0, membres_dest: [] };
     return undefined;
   };
   function ivDepart() { if (ivPret || typeof dlFin !== "function") return; ivPret = true; IVC = AL_EQUIPES.filter(function (z) { return z[0] !== "commercial"; });
@@ -1793,9 +1806,35 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
 .team-module .corps-tuile { position:relative; display:flex; align-items:center; gap:7px; min-width:0; min-height:46px; padding:0 8px 0 11px; border:1px solid #2E3C42; border-left:3px solid #1A73E8; border-radius:8px; background:#182227; color:#F3F6F6; font:inherit; font-size:.86rem; font-weight:500; letter-spacing:-.01em; text-align:left; cursor:pointer; } .team-module .corps-tuile.long { font-size:.77rem; letter-spacing:-.02em; gap:6px; padding:0 7px 0 9px; } .corps-tuile.gros { border-left-color:#3DD3A8; } .corps-tuile.fini { border-left-color:#94A3B8; }
 .corps-tuile .ic-t { color:#B4C1C6; stroke-width:1.5; } .corps-tuile span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .corps-tuile b { flex:none; min-width:12px; text-align:right; font-weight:600; font-variant-numeric:tabular-nums; } .corps-tuile.vide0 b { color:#94A3B8; font-weight:500; }
 [data-terrain="clair"] .team-module .corps-tuile { background:#FFFFFF; border-color:var(--c4-trait); border-left-color:#1A73E8; color:var(--c4-txt); } [data-terrain="clair"] .team-module .corps-tuile.gros { border-left-color:#0A8F63; } [data-terrain="clair"] .team-module .corps-tuile.fini { border-left-color:#7C8B99; } [data-terrain="clair"] .corps-tuile .ic-t, [data-terrain="clair"] .corps-tuile.vide0 b { color:var(--c4-txt2); }
+/* Accueil compact */
+#ac-pilule { position:relative; align-items:center; gap:7px; width:100%; height:36px; margin:0 0 10px; padding:0 8px 0 12px; border:1px solid #DC2626; border-radius:18px; background:#2A1619; color:#F3F6F6; font:inherit; font-size:.9rem; text-align:left; cursor:pointer; } #ac-pilule:not([style*="none"]) { display:flex; } #ac-pilule::after { content:""; position:absolute; inset:-5px 0; }
+#ac-pilule i { flex:none; width:9px; height:9px; border-radius:50%; background:#EF4444; } #ac-pilule b { flex:none; font-weight:600; } #ac-pilule span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#D5C3C5; } #ac-pilule svg { flex:none; } [data-terrain="clair"] #ac-pilule { background:#FDECEC; color:#10171B; } [data-terrain="clair"] #ac-pilule span { color:#5B3035; }
+.ac-cmd { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; } #view-home .ac-cmd .ur-go { min-width:0; min-height:42px; height:42px; margin:0; padding:0 6px; border-radius:10px; font-size:.93rem; } #view-home .ac-cmd .ur-go.bleu { background:#1A73E8; }
+body #view-home .hm-card { border-radius:14px; margin-bottom:12px; } body #view-home .sf.on { padding:0; } .sf-tete { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 12px 9px 14px; } .sf .sf-tete h3 { flex:none; margin:0; font-size:1.05rem; } body #view-home .sf .sf-tete select { flex:0 1 auto; width:auto; min-width:0; max-width:55%; min-height:44px; margin:0; padding:0 10px; border-radius:10px; font-size:.93rem; text-overflow:ellipsis; } .sf .sf-vide { margin:0; padding:0 14px 14px; }
+.sf-kpi { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--c4-trait); border-bottom:1px solid var(--c4-trait); } .sf-kpi > div { padding:10px 14px 11px; } .sf-kpi > div + div { border-left:1px solid var(--c4-trait); } .sf-kpi small { display:block; font-size:.85rem; color:var(--c4-txt2); } .sf-kpi b { display:block; margin-top:1px; font-size:1.5rem; font-weight:700; letter-spacing:-.02em; white-space:nowrap; font-variant-numeric:tabular-nums; color:var(--c4-txt); } .sf-kpi .ok b { color:var(--c4-ok); } .sf-kpi .ko b { color:var(--c4-alerte); }
+.sf-plus summary, #ac-plus > summary { display:flex; align-items:center; justify-content:space-between; min-height:44px; padding:0 14px; color:var(--c4-txt2); font-size:.95rem; cursor:pointer; list-style:none; } .sf-plus summary::-webkit-details-marker, #ac-plus > summary::-webkit-details-marker { display:none; } .sf-plus summary svg, #ac-plus > summary svg { transition:transform .2s; } .sf-plus[open] summary svg, #ac-plus[open] > summary svg { transform:rotate(180deg); } .sf-plus > div { padding:0 14px 14px; }
+.ac-dock { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-bottom:12px; } body #view-home .ac-dock .hm-act { min-width:0; min-height:82px; padding:10px 2px 8px; gap:7px; border-radius:12px; font-size:.84rem; line-height:1.2; font-weight:500; } body #view-home .ac-dock svg { width:24px; height:24px; } body #view-home .ar-dock.etat-actif { border-color:var(--c4-em-vif); } .ar-dock { touch-action:manipulation; -webkit-touch-callout:none; user-select:none; }
+#ac-site { position:relative; display:block; width:100%; margin:0 0 12px; padding:11px 36px 12px 14px; border:1px solid var(--c4-trait); border-radius:14px; background:var(--c4-surf); color:var(--c4-txt); font:inherit; text-align:left; cursor:pointer; } #ac-site:empty { display:none; } #ac-site > svg { position:absolute; right:12px; top:50%; margin-top:-9px; color:var(--c4-txt2); } .ac-st { display:flex; align-items:center; gap:8px; font-weight:600; } .ac-st i { width:9px; height:9px; border-radius:50%; background:var(--c4-trait2); } .ac-st i.on { background:#34C77B; } .ac-sd { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-top:3px; font-size:.92rem; line-height:1.4; color:var(--c4-txt2); } .ac-sd b { font-weight:600; color:var(--c4-txt); }
+#ac-plus > summary { color:var(--c4-txt); font-weight:600; } #ac-plus > .hm-titre { margin:14px 14px 8px; font-size:1.1rem; } #ac-plus > #home-chantiers { padding:0 10px 10px; } #ac-plus .hm-fin { border-top:1px solid var(--c4-trait)!important; } body #view-home #ac-plus .ins.on { margin:0 10px 12px; }
+.ac-l { display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--c4-trait); } .ac-lc { flex:1; min-width:0; display:flex; align-items:center; gap:12px; min-height:60px; padding:9px 0; border:0; background:transparent; color:var(--c4-txt); font:inherit; text-align:left; } button.ac-lc { cursor:pointer; } .ac-lc .ic-t { flex:none; color:var(--c4-alerte); } .ac-lc .ic-t:last-child { color:var(--c4-txt2); } .ac-lc span { flex:1; min-width:0; } .ac-lc b { display:block; font-weight:600; } .ac-lc small { display:block; margin-top:1px; font-size:.9rem; color:var(--c4-txt2); overflow-wrap:anywhere; } .ac-vu { flex:none; min-width:56px; min-height:44px; border:1px solid var(--c4-trait2); border-radius:10px; background:transparent; color:var(--c4-txt); font:inherit; font-weight:600; cursor:pointer; }
+@media (max-width:359px) { #view-home .ac-cmd .ur-go { font-size:.82rem; gap:4px; } body #view-home .ac-dock .hm-act { font-size:.78rem; } .ac-dock { gap:6px; } .ck-champs .ap-seg button { font-size:.84rem; letter-spacing:-.01em; } .ap-rang span { flex-basis:70px; } .sf-kpi b { font-size:1.3rem; } }
+/* Approvisionnement et logistique */
+.ap-carte { margin:10px 0 0; padding:12px; border:1px solid var(--c4-trait); border-left:3px solid var(--c4-em); border-radius:12px; background:var(--c4-surf); color:var(--c4-txt); } .ap-carte.alerte { border-left-color:#DC2626; } .ap-carte.recu { border-left-color:var(--c4-ok); } .ap-h { display:flex; align-items:center; gap:8px; } .ap-h b { font-size:1rem; font-weight:700; } .ap-h .ic-t { flex:none; color:var(--c4-em-txt); } .ap-ok { margin-left:auto; color:var(--c4-ok); font-size:.88rem; font-weight:600; text-align:right; }
+.ap-carte p, .ur-ban .ap-carte p { margin:8px 0 0; line-height:1.4; white-space:pre-line; overflow-wrap:anywhere; } .ap-carte p span { color:var(--c4-txt2); } .ap-lieu { display:flex; align-items:center; gap:10px; margin-top:10px; padding:10px; border-radius:10px; background:var(--c4-surf2); font-size:.92rem; line-height:1.4; } .ap-lieu > div { flex:1; min-width:0; overflow-wrap:anywhere; } .ap-lieu b, .ap-lieu small { display:block; } .ap-lieu small { margin-top:2px; font-size:.88rem; color:var(--c4-txt2); }
+.ap-lieu a { flex:none; display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:0 13px; border-radius:10px; background:var(--c4-act); color:#FFFFFF; font-weight:600; text-decoration:none; }
+.ap-dates { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:12px; } .ap-dates > div { min-width:0; padding:0 6px; } .ap-dates > div:first-child { padding-left:0; } .ap-dates > div + div { border-left:1px solid var(--c4-trait); } .ap-dates small, .ap-dates span { display:block; font-size:.8rem; color:var(--c4-txt2); } .ap-dates b { display:block; margin:2px 0; font-size:.98rem; font-weight:700; white-space:nowrap; } .ap-carte { container-type:inline-size; } @container (max-width:275px) { .ap-dates { grid-template-columns:1fr; gap:6px; } .ap-dates > div { display:flex; align-items:baseline; gap:8px; padding:0; } .ap-dates > div + div { border-left:0; } .ap-dates small { flex:1; } .ap-dates b { margin:0; } } .ur-ban .ap-res + a, .ur-ban .ap-res + .ur-deux { margin-bottom:12px; }
+.ap-dates .ok b, .ap-dates .ok span { color:var(--c4-ok); } .ap-dates .ko b, .ap-dates .ko span { color:var(--c4-alerte); }
+.ap-al { margin-top:10px; padding:8px 11px; border-radius:9px; background:#DC2626; color:#FFFFFF; font-size:.92rem; font-weight:600; } .ap-act { display:flex; gap:8px; margin-top:12px; } .ap-act button { flex:1; min-height:44px; padding:0 8px; border:1px solid var(--c4-trait2); border-radius:10px; background:transparent; color:var(--c4-txt); font:inherit; font-size:.92rem; font-weight:600; cursor:pointer; }
+.ap-dates.deux { grid-template-columns:1fr 1fr; } .ap-seg { display:grid; grid-template-columns:1fr 1fr; gap:3px; padding:3px; border:1px solid var(--c4-trait2); border-radius:12px; } .ap-seg button { display:flex; align-items:center; justify-content:center; gap:7px; min-width:0; min-height:44px; padding:0 4px; border:0; border-radius:9px; background:transparent; color:var(--c4-txt2); font:inherit; font-size:.92rem; font-weight:600; white-space:nowrap; cursor:pointer; } .ap-seg button[aria-pressed=true] { background:var(--c4-act); color:#FFFFFF; }
+.ur-form .ur-sec + .ur-sec { border-top:1px solid var(--c4-trait); padding-top:14px; } .ur-sec { display:flex; flex-direction:column; gap:12px; } .team-module .ur-sec h3 { margin:0; font-size:.86rem; font-weight:600; color:var(--c4-em-txt); } .ur-sec .hint-line { margin:0; } .ur-sec .hint-line:empty { display:none; }
+#ap-suite { display:flex; flex-direction:column; gap:12px; } .ap-adr { display:flex; align-items:flex-end; gap:8px; } .ap-adr label { flex:1; min-width:0; } .ap-adr a { flex:none; display:inline-flex; align-items:center; gap:5px; min-height:48px; padding:0 14px; border-radius:12px; background:var(--c4-act); color:#FFFFFF; font-weight:600; text-decoration:none; } .ap-adr a.off { opacity:.4; pointer-events:none; }
+.ck-champs .ap-rang { flex-direction:row; align-items:center; gap:10px; } .ap-rang span { flex:0 0 84px; } .team-module .ck-champs .ap-rang input { flex:1; width:auto; min-width:0; } .ap-plusinfo summary { min-height:44px; display:flex; align-items:center; color:var(--c4-em-txt); font-weight:600; cursor:pointer; } .ap-plusinfo[open] { display:flex; flex-direction:column; } .ap-plusinfo > label, .ap-plusinfo > div { margin-bottom:12px; } .iv-deux > label { min-width:0; }
+.ap-l { display:flex; align-items:flex-start; gap:9px; width:100%; min-height:48px; padding:10px 0; border:0; border-top:1px solid var(--c4-trait); background:transparent; color:var(--c4-txt); font:inherit; text-align:left; cursor:pointer; } .ap-l .ic-t { flex:none; margin-top:2px; color:var(--c4-em-txt); } .ap-l span { flex:1; min-width:0; } .ap-l b { display:block; font-size:.95rem; font-weight:600; } .ap-l small { display:block; margin-top:1px; font-size:.88rem; color:var(--c4-txt2); overflow-wrap:anywhere; } .ap-l em { display:block; margin-top:3px; color:var(--c4-alerte); font-size:.88rem; font-style:normal; font-weight:600; } .ap-l.alerte .ic-t { color:var(--c4-alerte); } .pl-c h3 + .ap-l { margin-top:8px; }
+.iv-liste + .ap-seuls { margin-top:10px; } .ap-recus summary { min-height:44px; display:flex; align-items:center; margin-top:6px; color:var(--c4-em-txt); font-weight:600; cursor:pointer; } #ap-chantier .ap-nouveau { margin:12px 0 0; } .ap-res { display:flex; gap:8px; margin:0 0 6px; line-height:1.4; } .ap-res .ic-t { flex:none; margin-top:2px; } .iv-carte .ap-carte { background:var(--c4-fond); }
 /* Intervention rapide */
 .ur-go { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 14px; border:0; border-radius:10px; background:#DC2626; color:#FFFFFF; font-family:inherit; font-size:.95rem; font-weight:600; letter-spacing:0; white-space:nowrap; cursor:pointer; } #view-home .ur-go { width:100%; min-height:48px; margin:0 0 12px; border-radius:12px; font-size:1rem; }
 .pl-act { display:flex; gap:8px; } @media (max-width:399px) { .pl-act .ur-go { padding:0 10px; font-size:.88rem; gap:6px; } .pl-act .pl-sync { padding:0 12px; } .pl-act .pl-sync span { display:none; } }
+@media (max-width:359px) { .pl-act { gap:6px; } .pl-act .ur-go { padding:0 8px; font-size:.82rem; } .pl-act .ur-go svg { display:none; } .pl-act .pl-sync { padding:0 9px; } #view-planning .ag-nav button { width:38px; } #view-planning .ag-nav .ag-auj { width:auto; } }
 #ur-cours { display:flex; flex-direction:column; gap:8px; } #ur-cours:not(:empty) { margin-bottom:12px; } .ur-ligne { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:58px; padding:9px 12px; border:1px solid var(--c4-trait); border-left:3px solid #DC2626; border-radius:10px; background:var(--c4-surf); color:var(--c4-txt); font:inherit; text-align:left; cursor:pointer; } .ur-ligne small { display:block; margin-top:2px; font-size:.88rem; color:var(--c4-txt2); }
 .pl-u { flex:none; padding:4px 9px; border-radius:7px; background:#DC2626!important; color:#FFFFFF!important; font-size:.82rem; font-weight:600; white-space:nowrap; } .pl-c.urgent::before { background:#DC2626; opacity:1; }
 .ur-form { border-left:3px solid #DC2626; border-radius:12px; background:var(--c4-surf); padding:14px; } .ur-adr { display:flex; align-items:center; gap:6px; font-size:.92rem; color:var(--c4-txt2); } .ur-adr:empty { display:none; } .ur-t { display:block; margin-bottom:6px; font-size:.92rem; font-weight:600; color:var(--c4-txt2); } .ur-delais { display:grid; grid-template-columns:1fr 1fr 1.25fr; gap:6px; } .ur-delais button { min-height:46px; padding:0 4px; border:1px solid var(--c4-trait2); border-radius:10px; background:transparent; color:var(--c4-txt); font:inherit; font-size:.92rem; white-space:nowrap; cursor:pointer; } .ur-delais button[aria-pressed=true] { background:#DC2626; border-color:#DC2626; color:#FFFFFF; font-weight:600; }
@@ -1934,38 +1973,19 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
 
     <!-- ============ ACCUEIL ============ -->
     <section class="view active" id="view-home">
-        <div id="welcome-user-banner" style="padding:4px 4px 12px 4px">
-            <div id="welcome-user-title" style="font-size:20px;font-weight:700;color:var(--c4-txt);letter-spacing:-0.02em">Bonjour 👋</div>
-            <div id="welcome-user-sub" style="font-size:12px;color:var(--c4-txt2);margin-top:2px">Direction</div>
+        <div id="welcome-user-banner" style="display:none"><div id="welcome-user-title"></div><div id="welcome-user-sub"></div></div>
+        <button type="button" id="ac-pilule" style="display:none" aria-live="polite" onclick="acOuvrir()"></button>
+        <div class="ac-cmd">
+            <button type="button" class="ur-go" onclick="urOuvrir()"><svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 19.500h18zM12 10v4.500M12 17v.2"/></svg>Intervention rapide</button>
+            <button type="button" class="ur-go bleu" id="btn-alertes" onclick="showView('alertes')"><svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l9 4.500v-13L7 10zM7 14l1.500 5.500H11L9.700 15.300M19 9.500a4 4 0 0 1 0 5"/></svg>Briefing Équipe</button>
         </div>
-        <div class="glass annonce" id="annonce" style="display:none"></div>
-        <div id="alerte-banner"></div>
-
-        <div class="hm-card hm-fin">
-            <div class="hm-fin-top">
-                <div class="hm-num tap" onclick="openDetail('ca')"><span>CA Total</span><b id="ca">—</b></div>
-                <div class="hm-num tap" style="text-align:right" onclick="openDetail('marge')"><span>Marge Brute</span><b id="marge">—</b></div>
-            </div>
-            <div class="hm-gauge" id="gauge" onclick="openDetail('taux')"></div>
-            <div class="hm-hint" id="marge-hint">Voir le détail</div>
-            <div class="alert-banner" id="retard-banner" onclick="openDetail('retards')"><span class="dot">!</span><span id="retard-text"></span></div>
-        </div>
-
-        <div class="hm-acts">
-            <button class="hm-act" id="tile-vocal" onclick="voiceDevis()"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Devis Vocal</button>
-            <button class="hm-act" onclick="scanFacture()"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>Scan Facture</button>
-            <button class="hm-act" onclick="ouvrirCreationRapide()"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>Nouveau Projet</button>
-            <button type="button" class="ar-glasses-btn etat-repos" style="touch-action:manipulation;-webkit-touch-callout:none;user-select:none" id="btn-quick-lunettes-ar" aria-label="Lunettes AR" onclick="ouvrirModeLunettesAR()"></button>
-        </div>
-
-        <button type="button" class="ur-go" onclick="urOuvrir()"><svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17v-6a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21h4M3 8a8 8 0 0 1 2.500-4M21 8a8 8 0 0 0-2.500-4"/></svg>Intervention rapide</button>
-        <div id="ur-cours" aria-live="polite"></div>
-
-        <div class="hm-card ins" id="insight"></div>
         <div class="hm-card sf" id="suivi-fin"></div>
-
-        <button type="button" class="al-quick" id="btn-alertes" onclick="showView('alertes')"><span>🔔</span> Alertes &amp; Briefings Équipe <b id="al-badge"></b></button>
-
+        <div class="ac-dock">
+            <button class="hm-act" id="tile-vocal" onclick="voiceDevis()"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Devis<br>Vocal</button>
+            <button class="hm-act" onclick="scanFacture()"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>Scan<br>Facture</button>
+            <button class="hm-act" onclick="acPointages()"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.500" r="7.500"/><path d="M12 9.500v4M9.500 3h5M12 3v3"/></svg>Pointage<br>07h</button>
+            <button type="button" class="hm-act ar-dock etat-repos" id="btn-quick-lunettes-ar" onclick="ouvrirModeLunettesAR()"><svg viewBox="0 0 24 24"><circle cx="6.500" cy="14.500" r="3.500"/><circle cx="17.500" cy="14.500" r="3.500"/><path d="M10 14a2 2 0 0 1 4 0M3 14l2-7.500h2M21 14l-2-7.500h-2"/></svg>Lunettes<br>AR</button>
+        </div>
         <div class="hm-mic" id="mic-banner" style="display:none">
             <span>&#127908; Micro non autorisé. Continuez autrement :</span>
             <button class="mini-btn" onclick="ouvrirDevisManuel()">Saisie manuelle</button>
@@ -1993,9 +2013,23 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
             <div id="voice-parse-preview" style="margin-top:8px; font-size:12px; line-height:1.5; color:var(--c4-txt2);"></div>
         </div>
 
+        <button type="button" id="ac-site" onclick="acPointages()"></button>
+        <div class="glass annonce" id="annonce" style="display:none"></div>
         <div id="demo-banner-home"></div>
+        <details class="hm-card" id="ac-plus"><summary>Vue d'ensemble et chantiers<svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg></summary>
+        <div class="hm-fin">
+            <div class="hm-fin-top">
+                <div class="hm-num tap" onclick="openDetail('ca')"><span>CA Total</span><b id="ca">—</b></div>
+                <div class="hm-num tap" style="text-align:right" onclick="openDetail('marge')"><span>Marge Brute</span><b id="marge">—</b></div>
+            </div>
+            <div class="hm-gauge" id="gauge" onclick="openDetail('taux')"></div>
+            <div class="hm-hint" id="marge-hint">Voir le détail</div>
+            <div class="alert-banner" id="retard-banner" onclick="openDetail('retards')"><span class="dot">!</span><span id="retard-text"></span></div>
+        </div>
+        <div class="hm-card ins" id="insight"></div>
         <div class="hm-titre hm-titre-row"><span>Chantiers en cours</span><a onclick="showView('devis')">Devis &amp; factures &rsaquo;</a></div>
         <div id="home-chantiers"><p style="color:var(--text-muted); font-size:.85rem">Chargement...</p></div>
+        </details>
 
         <div id="status-actif" style="display:none"><span id="status-actif-txt"></span><span id="status-time"></span></div>
         <div id="chantier-actif" style="display:none"></div>
@@ -2711,6 +2745,7 @@ async function toggleDevisForm() {
     }
 }
 function toggleNotifs() {
+    if (typeof ouvJeton === "undefined" || !ouvJeton) { acOuvrir(); return; }
     const panel = document.getElementById('notif-panel');
     const willShow = panel.style.display !== "block";
     panel.style.display = willShow ? "block" : "none";
@@ -4185,7 +4220,7 @@ function rendreSuivi() {
         '<div class="sv-head"><div><div class="sv-nom">' + esc(d.nom) + '</div><div class="row-sub">' + esc(d.adresse || "Adresse non renseignée") + '</div></div>' + anneauAvancement(d, 72) + '</div>' +
         '<div class="sv-legende"><span><i style="background:' + SV.termine + '"></i>Terminé</span><span><i style="background:' + SV.en_cours + '"></i>En cours</span><span><i style="background:' + SV.retard + '"></i>Retard / à faire</span></div>' +
         '<div class="sv-card"><div class="sv-t">Maîtrise des lots</div>' + lots + '</div>' +
-        '<div class="sv-card"><div class="sv-t">Suivi budgétaire</div><div class="jauge-wrap">' + jaugeMarge(b.taux_marque_pct) + '</div>' +
+        apSection(d) + '<div class="sv-card"><div class="sv-t">Suivi budgétaire</div><div class="jauge-wrap">' + jaugeMarge(b.taux_marque_pct) + '</div>' +
         '<div class="bud-row"><div><small>CA total</small><b>' + eur(b.ca_total) + '</b></div><div style="text-align:right"><small>Coûts</small><b>' + (b.couts === null ? "—" : eur(b.couts)) + '</b></div></div>' +
         (b.couts === null && b.ca_total > 0 ? '<div class="hint-line">Coûts à renseigner (déboursés du devis ou achats rattachés au chantier).</div>' : '') + '</div>' +
         '<div class="sv-card"><div class="sv-t">Planning d\'avancement</div>' +
@@ -4196,6 +4231,7 @@ function rendreSuivi() {
         (estDemo(d.id_projet) ? '<div class="hint-line">Mode démo : données fictives, facturation et documents désactivés.</div>' : (
         '<div class="actif-btns sv-actions"><button class="abtn wa" onclick="relancerChantier(\'wa\')"><span class="a-ico">&#128172;</span>WhatsApp</button><button class="abtn sign" onclick="signerChantier()"><span class="a-ico">&#9997;&#65039;</span>Signer sur écran</button><button class="abtn fac" onclick="facturerChantier()"><span class="a-ico">&#129534;</span>Facturer</button></div>' +
         '<button class="btn btn-secondary" onclick="openProjetModal(\'' + d.id_projet + '\',\'' + esc(d.nom).replace(/'/g, "") + '\')">Devis, photos et comptes rendus</button>'));
+    if (!estDemo(d.id_projet)) apChantier(d.id_projet);
 }
 function editerAvancement(lotEnc) {
     const nomLot = decodeURIComponent(lotEnc), l = suiviCourant.lots.find(x => x.nom_lot === nomLot); if (!l) return;
@@ -4745,7 +4781,7 @@ function showView(name) {
     document.getElementById('view-' + name).classList.add('active');
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (name === 'devfact' ? 'devis' : name === 'suivi' ? 'chantiers' : name === 'articles' || name === 'admin' || name === 'equipe' || name === 'checking' || name === 'depenses' ? 'entreprise' : name === 'alertes' ? 'home' : name)));
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (name === 'home') { window._cibleId = null; loadDashboard(); }
+    if (name === 'home') { window._cibleId = null; loadDashboard(); if (typeof acCharger === "function") acCharger(); }
     if (name === 'chantiers') loadProjectsDetail();
     if (name === 'devis') loadDevisList();
     if (name === 'entreprise') { loadCompany(); loadClients(); verifierImportPdf(); verifierAdmin(); }
@@ -4809,7 +4845,7 @@ function insightSimuler() {
 /* ---------- Suivi financier par chantier ----------
    CA prévisionnel = devis signés ou facturés ; coûts prévisionnels = déboursés de ces devis ; dépenses engagées = achats HT rattachés au chantier (notes de frais validées comprises).
    Marge réelle à ce jour = devis signés HT moins dépenses engagées ; inconnue tant qu'aucune dépense n'est enregistrée. */
-let sfAchats = null, sfMo = {}, sfChoix = null;
+let sfAchats = null, sfMo = {}, sfChoix = null, sfOuvert = false;
 function sfCalcul(ca, couts, dep) {
     const c = x => Math.round(x * 100) / 100, complet = ca > 0 && couts !== null;
     return { resultat: complet ? c(ca - couts) : null, marge: complet ? c((ca - couts) / ca * 100) : null, reste: couts !== null && dep !== null ? c(couts - dep) : null,
@@ -4824,17 +4860,20 @@ function sfDonnees(x) {
 }
 function sfRendre() {
     const el = document.getElementById('suivi-fin'), l = homeSuivi.filter(x => (x.statut || "EN_COURS") === "EN_COURS");
-    el.classList.toggle('on', l.length > 0); if (!l.length) { el.innerHTML = ""; return; }
+    el.classList.add('on'); if (!l.length) { el.innerHTML = '<div class="sf-tete"><h3>Suivi financier</h3><button type="button" class="mini-btn" onclick="ouvrirCreationRapide()">Nouveau projet</button></div><p class="sf-vide">Aucun chantier en cours.</p>'; return; }
     const x = l.find(y => y.id_projet === sfChoix) || l.find(y => y.budget.ca_total > 0) || l[0], d = sfDonnees(x); sfChoix = x.id_projet;
     const ligne = (t, v, cl) => '<div class="sf-l ' + (cl || "") + '"><span>' + t + '</span><b>' + v + '</b></div>', m = v => v === null ? "—" : eur(v), signe = v => v === null ? "" : v < 0 ? " ko" : " ok";
-    el.innerHTML = '<h3>Suivi financier</h3><select id="sf-choix" aria-label="Chantier" onchange="sfChoix=this.value;sfRendre()">' + l.map(y => '<option value="' + esc(y.id_projet) + '"' + (y === x ? " selected" : "") + '>' + esc(y.nom) + '</option>').join("") + '</select>' +
+    const pct = v => v.toFixed(1).replace(".", ",") + " %", rond = v => Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f") + "\u00a0€";
+    el.innerHTML = '<div class="sf-tete"><h3>Suivi financier</h3><select id="sf-choix" aria-label="Chantier" onchange="sfChoix=this.value;sfRendre()">' + l.map(y => '<option value="' + esc(y.id_projet) + '"' + (y === x ? " selected" : "") + '>' + esc(y.nom) + '</option>').join("") + '</select></div>' +
+        '<div class="sf-kpi"><div><small>CA prévisionnel</small><b>' + (d.ca > 0 ? rond(d.ca) : "—") + '</b></div><div class="' + signe(d.reelle) + '"><small>Marge réelle</small><b>' + (d.tauxReel === null ? "—" : pct(d.tauxReel)) + '</b></div></div>' +
+        '<details class="sf-plus"' + (sfOuvert ? " open" : "") + ' ontoggle="sfOuvert=this.open"><summary>Détails et reste à engager<svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg></summary><div>' +
         ligne("CA prévisionnel HT", eur(d.ca)) + ligne("Coûts prévisionnels HT", m(d.couts)) + ligne("Dépenses engagées HT", m(d.dep)) + (d.mo ? ligne("Main-d'œuvre pointée", eur(d.mo)) : "") +
         ligne("Résultat prévisionnel", m(d.resultat), "fort" + signe(d.resultat)) + ligne("Marge brute prévisionnelle", d.marge === null ? "—" : d.marge.toFixed(1).replace(".", ",") + " %", "fort" + signe(d.marge)) +
         ligne("Marge réelle à ce jour", d.reelle === null ? "—" : eur(d.reelle) + " · " + d.tauxReel.toFixed(1).replace(".", ",") + " %", "fort" + signe(d.reelle)) +
         (d.reste !== null && d.reste < 0 ? ligne("Dépassement du budget", eur(-d.reste), "fort ko") : ligne("Reste à engager", m(d.reste), "fort")) +
         (d.sansDevis ? '<p>Aucun devis signé sur ce chantier : le prévisionnel se remplira à la signature.</p>' : d.manque ? '<p>Coût manquant sur ' + d.manque + (d.manque > 1 ? " lots" : " lot") + ' : complétez les déboursés du devis pour obtenir le résultat.</p>' : "") +
         (d.ca > 0 && d.dep !== null ? '<p>' + (d.reelle === null ? "Marge réelle : elle s'affichera dès le premier achat ou la première note de frais validée." : "Marge réelle : devis signés HT moins achats" + (d.mo ? ", notes de frais validées et main-d'œuvre pointée" : " et notes de frais validées") + ". Elle baisse à chaque dépense ajoutée.") + '</p>' : "") +
-        (d.dep === null ? '<p>Achats indisponibles pour le moment.</p>' : "");
+        (d.dep === null ? '<p>Achats indisponibles pour le moment.</p>' : "") + '</div></details>';
 }
 async function sfCharger() {
     if (!demoOn) try { const r = await fetch(API_URL + "/api/v1/achats/", { headers: authHeaders() }); sfAchats = r.ok ? (await r.json()).achats || [] : null; } catch (e) { sfAchats = null; }
@@ -4882,7 +4921,7 @@ async function loadDashboard() {
             } else b.style.display = "none";
         }
         if (r2.ok) { dashDetails = await r2.json(); }
-        insightMaj();
+        insightMaj(); if (typeof acMaj === "function") acMaj();
         chargerSuiviAccueil();
     } catch (err) {}
 }
@@ -5778,7 +5817,7 @@ function hudBasculerVoix() { hudVoix = !hudVoix; document.getElementById('hud-bt
     b.addEventListener('contextmenu', e => e.preventDefault());
     b.addEventListener('click', e => { if (long) { e.stopImmediatePropagation(); e.preventDefault(); long = false; } }, true);
 })();
-function arBtnEtat(e) { const b = document.getElementById('btn-quick-lunettes-ar'); if (b) b.className = 'ar-glasses-btn etat-' + e; }
+function arBtnEtat(e) { const b = document.getElementById('btn-quick-lunettes-ar'); if (b) b.className = 'hm-act ar-dock etat-' + e; }
 function fermerModeLunettesAR(versDevis) {
     arBtnEtat('repos'); if (hudActif) navRetirerCouche();
     hudActif = false; const r = hudRecog; hudRecog = null; try { r && r.stop(); } catch (e) {}
@@ -5887,7 +5926,7 @@ async function loadNotifications() {
             listDiv.innerHTML = data.map(n => '<div class="notif-item">' + n.message + '<div class="notif-date">' + new Date(n.created_at).toLocaleString('fr-FR') + '</div></div>').join('');
         }
         const nonLues = data.filter(n => n.lu === 'non').length, bd = document.getElementById('bell-dot');
-        _nbNotif = nonLues; majPastilles();
+        _nbNotif = nonLues; window._notifNonLues = data.filter(n => n.lu === 'non').map(n => n.id); majPastilles();
     } catch (err) {}
 }
 
@@ -6610,7 +6649,7 @@ function alRender(ctx) {
         (ctx.canBrief ? '<div class="hint-line" style="margin:0 0 6px">Convocation en 1 clic (direction)</div><div class="al-grid">' + AL_BRIEFS.map(b => '<button type="button" class="al-chip" data-brief="' + tEsc(b) + '">' + tEsc(b) + '</button>').join("") + '</div>' +
             '<div class="hint-line" style="margin:8px 0 6px">Changer l\'heure en 1 clic <button type="button" class="chip-btn" id="al-jour-btn" data-jour="1" style="margin-left:6px">Aujourd\'hui</button></div><div class="al-grid h">' + ["06h00","06h30","07h00","07h30","08h00","08h30","12h00","16h00","16h30","17h00"].map(h => '<button type="button" class="al-chip" data-heure="' + h + '">' + h + '</button>').join("") + '</div>' +
             '<div class="al-heure" style="margin-top:8px"><input type="time" id="al-h-time" value="07:45"><button type="button" class="al-chip" data-brief-custom="1">Autre heure → Convoquer</button></div>' : '') +
-        '<button type="button" class="al-urgent" data-urgent="1">🚨 Alerte Urgente</button>' +
+        (ctx.cible === "alertes-module" ? '<button type="button" class="al-urgent" onclick="urOuvrir(alDest())">' + urIco(UR_TRI, 20) + 'Intervention rapide</button>' : '<button type="button" class="al-urgent" data-urgent="1">' + urIco(UR_TRI, 20) + 'Alerte urgente</button>') +
         '<div class="al-form" id="al-form"><div class="al-grid">' + AL_MOTIFS.map(m => '<button type="button" class="al-chip rouge" data-motif="' + m[0] + '">' + m[1] + '</button>').join("") + '</div>' +
         '<textarea id="al-texte" placeholder="Précisez en quelques mots (facultatif si un motif est choisi)"></textarea>' +
         '<div class="actions-row"><button type="button" class="chip-btn" id="al-mic" data-dicter="1">🎤 Dicter</button><button type="button" class="btn-primary" data-envoyer-alerte="1" style="background:#B4261C;color:#FFFFFF">Envoyer l\'alerte</button></div></div>' +
@@ -6692,18 +6731,14 @@ async function alListeBoss() { try { const d = await eqApi("/alertes/envoyees");
 async function alConfirmerBoss(id) { try { await eqApi("/messages/" + id + "/lu", "POST"); alListeBoss(); alBandeauCharger(); } catch (e) { toast(e.message); } }
 /* bandeau de l'Accueil : alertes des équipes à confirmer */
 async function alBandeauCharger() {
-    const b = document.getElementById('alerte-banner'), badge = document.getElementById('al-badge'); if (!b || typeof token === "undefined" || !token) return;
-    try {
-        const d = await eqApi("/alertes/en_attente");
-        b.innerHTML = d.alertes.map(a => '<div class="al-ban"><span style="font-size:1.3rem">🚨</span><div class="tx"><b>' + tEsc(a.auteur) + '</b> : ' + tEsc(a.texte) + (a.chantier ? '<small>Chantier : ' + tEsc(a.chantier) + '</small>' : '') + '</div><button type="button" onclick="alConfirmerBoss(\'' + a.id + '\')">Vu / Confirmer</button></div>').join("");
-        if (badge) { badge.textContent = d.alertes.length; badge.classList.toggle('on', d.alertes.length > 0); }
-    } catch (e) {}
+    if (typeof token === "undefined" || !token) return;
+    try { acTer = (await eqApi("/alertes/en_attente")).alertes; acMaj(); } catch (e) {}
 }
 
 /* ---------- Alerte de réception des messages (chat équipe) ---------- */
 function msgLs(cle, val) { try { if (val === undefined) return localStorage.getItem(cle); localStorage.setItem(cle, val); } catch (e) {} return null; }
 function majPastilles() {
-    const bd = document.getElementById('bell-dot'), total = _nbNotif + _nbMsg;
+    const bd = document.getElementById('bell-dot'), total = typeof acNombre === "function" && (typeof ouvJeton === "undefined" || !ouvJeton) ? acNombre() : _nbNotif + _nbMsg;
     if (bd) { bd.textContent = total > 9 ? "9+" : (total || ""); bd.classList.toggle('n', total > 0); bd.style.display = total ? 'flex' : 'none'; }
     document.querySelectorAll('[data-pm]').forEach(e => { e.textContent = _nbMsg > 9 ? "9+" : _nbMsg; e.classList.toggle('on', _nbMsg > 0); });
     const base = document.title.replace(/^\(\d+\)\s*/, ""); document.title = (_nbMsg ? "(" + _nbMsg + ") " : "") + base;
@@ -6883,7 +6918,8 @@ function agRendre() {
     let h0 = 7, h1 = 19;
     horaires.forEach(r => { const d = new Date(r.debut); h0 = Math.min(h0, d.getHours()); h1 = Math.max(h1, d.getHours()); });
     const maintenant = new Date(), estAuj = agISO(jour) === auj;
-    let html = journee.length || equipes.length ? '<div class="ag-h"><em>Jour</em><div>' + (equipes.length ? ivChantiers(equipes) : "") + journee.map(r => renderAgendaCard(r, moi)).join("") + '</div></div>' : "";
+    const seuls = agEtat.filtre === "all" ? apSeuls(new Set(equipes.map(x => x.projet_id || "u-" + x.urgence_id)), agISO(jour)) : "";
+    let html = journee.length || equipes.length || seuls ? '<div class="ag-h"><em>Jour</em><div>' + (equipes.length ? ivChantiers(equipes) : "") + (seuls ? '<div class="iv-liste ap-seuls">' + seuls + '</div>' : "") + journee.map(r => renderAgendaCard(r, moi)).join("") + '</div></div>' : "";
     for (let h = h0; h <= h1; h++) {
         const ici = horaires.filter(r => new Date(r.debut).getHours() === h);
         html += '<div class="ag-h' + (estAuj && maintenant.getHours() === h ? " ag-maint" : "") + '"><em>' + h + ':00</em><div>' + ici.map(r => renderAgendaCard(r, moi)).join("") + '</div></div>';
@@ -7321,19 +7357,21 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=53"></script>
+<script src="laser.js?v=54"></script>
 <script>
 msgDemanderPermission=function(){}; msgPoller=function(){}; proposerBiometrie=function(){};
 apresConnexion("demo",false);
-(function(){var d=document.createElement("div");d.textContent="Démonstration : données fictives, rien n'est enregistré.";d.style.cssText="margin:0 0 12px;padding:10px 12px;border:1px dashed var(--c4-or);border-radius:12px;color:var(--c4-or);font-size:.92rem;font-weight:600";var h=document.getElementById("view-home");h.insertBefore(d,h.firstChild)})();
+(function(){var d=document.createElement("div");d.textContent="Démonstration : données fictives";d.style.cssText="margin:-4px 0 8px;font-size:.82rem;text-align:center;color:var(--c4-txt2)";var h=document.getElementById("view-home");h.insertBefore(d,h.firstChild)})();
 </script>
-<script src="checking.js?v=53"></script>
-<script src="depenses.js?v=53"></script>
-<script src="lignes.js?v=53"></script>
-<script src="interventions.js?v=53"></script>
-<script src="budget.js?v=53"></script>
-<script src="delais.js?v=53"></script>
-<script src="pointage.js?v=53"></script>
-<script src="urgence.js?v=53"></script>
+<script src="checking.js?v=54"></script>
+<script src="depenses.js?v=54"></script>
+<script src="lignes.js?v=54"></script>
+<script src="interventions.js?v=54"></script>
+<script src="budget.js?v=54"></script>
+<script src="delais.js?v=54"></script>
+<script src="pointage.js?v=54"></script>
+<script src="appro.js?v=54"></script>
+<script src="urgence.js?v=54"></script>
+<script src="accueil.js?v=54"></script>
 </body>
 </html>
