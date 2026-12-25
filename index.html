@@ -1573,6 +1573,7 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
 .dp-jour input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; } .dp-jour input::-webkit-calendar-picker-indicator { position:absolute; inset:0; width:100%; height:100%; } .dp-jour label:focus-within { outline:3px solid var(--c4-or); }
 .dp-cat { grid-template-columns:1fr 1fr; margin:0; } .dp-cat button[aria-pressed=true] { background:var(--c4-act); border-color:var(--c4-act); }
 .team-module .dp-photo { position:relative; display:grid; place-items:center; min-height:50px; font-size:1rem; overflow:hidden; } .dp-photo input { position:absolute; inset:0; opacity:0; cursor:pointer; } #dp-apercu { width:100%; max-height:320px; object-fit:contain; border-radius:12px; }
+.dp-compte { color:var(--c4-ok)!important; } .dp-db { display:flex; flex-direction:column; gap:8px; } .dp-db button { min-height:56px; padding:10px 12px; text-align:left; border-radius:12px; border:1px solid var(--c4-trait2); background:transparent; color:var(--c4-txt); font:inherit; font-size:1rem; cursor:pointer; } .dp-db button small { display:block; margin-top:3px; font-size:.88rem; color:inherit; } .dp-db button[aria-pressed=true] { background:var(--c4-act); border-color:var(--c4-act); color:#FFFFFF; }
 .dp-avant summary { min-height:44px; display:flex; align-items:center; font-weight:600; color:var(--c4-em-txt); cursor:pointer; } .dp-avant .dm-item { margin-top:8px; }
 </style>
 <script>try { if (localStorage.getItem('assawin_terrain') === 'clair') document.documentElement.dataset.terrain = 'clair'; } catch (e) {}</script>
@@ -4654,7 +4655,7 @@ async function loadAchats() {
         achatsCache = d.achats;
         document.getElementById('achats-sum').innerHTML = '<div><b>' + eur(d.total_ht) + '</b><span>Total HT</span></div><div><b>' + eur(d.total_ttc) + '</b><span>Total TTC</span></div><div><b style="color:var(--c4-alerte)">' + eur(d.a_payer_ttc) + '</b><span>À payer</span></div>';
         document.getElementById('achats-list').innerHTML = d.achats.length ? '<div class="card menu-list">' + d.achats.map(a =>
-            '<div class="row-item" onclick="editAchat(\'' + a.id + '\')"><div class="row-main"><div class="row-title">' + esc(a.fournisseur) + (a.a_justificatif ? " &#128247;" : "") + '</div><div class="row-sub">' + esc([a.numero, a.projet || "Non rattaché", a.date_facture].filter(Boolean).join(" · ")) + '</div></div><div><div class="row-amount">' + eur(a.montant_ttc) + '</div><div style="text-align:right;margin-top:4px;"><span class="st ' + (a.statut === 'PAYEE' ? 'st-PAYEE' : 'st-RETARD') + '">' + (a.statut === 'PAYEE' ? 'Payée' : 'À payer') + '</span></div></div></div>').join("") + '</div>'
+            '<div class="row-item" onclick="editAchat(\'' + a.id + '\')"><div class="row-main"><div class="row-title">' + (a.note_frais ? "🔒 " : "") + esc(a.fournisseur) + (a.a_justificatif ? " &#128247;" : "") + '</div><div class="row-sub">' + esc([a.numero, a.projet || "Non rattaché", a.date_facture].filter(Boolean).join(" · ")) + '</div></div><div><div class="row-amount">' + eur(a.montant_ttc) + '</div><div style="text-align:right;margin-top:4px;"><span class="st ' + (a.note_frais || a.statut === 'PAYEE' ? 'st-PAYEE' : 'st-RETARD') + '">' + (a.note_frais ? 'Validée — Note de frais' : a.statut === 'PAYEE' ? 'Payée' : 'À payer') + '</span></div></div></div>').join("") + '</div>'
             : "<p style='color:var(--text-muted);font-size:.85rem'>Aucun achat. Touchez « + Nouveau » ou « Scan facture » : un achat rattaché à un chantier alimente la marge.</p>";
         const sel = document.getElementById('ach-projet'), cur = sel.value;
         if (!dashDetails) { const r2 = await fetch(API_URL + "/api/v1/dashboard/details", { headers: authHeaders() }); if (r2.ok) dashDetails = await r2.json(); }
@@ -4715,6 +4716,7 @@ function choisirPhotoAchat(input) {
     r.readAsDataURL(f);
 }
 async function editAchat(id) {
+    const lie = achatsCache.find(x => x.id === id && x.note_frais); if (lie) { dpAchatLie(lie); return; }
     try {
         const r = await fetch(API_URL + "/api/v1/achats/" + id, { headers: authHeaders() });
         const a = await r.json(); if (!r.ok) return;
@@ -4728,16 +4730,20 @@ async function editAchat(id) {
         document.getElementById('achat-form').scrollIntoView({ behavior: 'smooth' });
     } catch (e) {}
 }
-async function saveAchat() {
+async function saveAchat(distinct) {
     const st = document.getElementById('achat-status'), g = i => document.getElementById(i).value;
     const ht = parseFloat(g('ach-ht'));
     if (!g('ach-four').trim()) { st.textContent = "Indiquez le fournisseur."; return; }
     if (isNaN(ht)) { st.textContent = "Indiquez le montant HT."; return; }
     const body = { fournisseur: g('ach-four').trim(), montant_ht: ht, tva_pct: parseFloat(g('ach-tva')), projet_id: g('ach-projet') || null, numero: g('ach-num') || null,
-        description: g('ach-desc') || null, date_facture: g('ach-date') || null, statut: g('ach-statut'), justificatif: achatPhoto };
+        description: g('ach-desc') || null, date_facture: g('ach-date') || null, statut: g('ach-statut'), justificatif: achatPhoto, distinct: distinct === true };
     try {
         const r = await fetch(API_URL + "/api/v1/achats/" + (editingAchatId || ""), { method: editingAchatId ? "PUT" : "POST", headers: authHeaders(), body: JSON.stringify(body) });
         const d = await r.json().catch(() => ({}));
+        if (r.status === 409 && d.detail && d.detail.code === "doublon") {
+            if (confirm(d.detail.message + "\n\nEst-ce une dépense différente ? OK pour l'enregistrer quand même, Annuler pour ne pas compter deux fois.")) return saveAchat(true);
+            st.textContent = "Non enregistré : ce ticket est déjà compté."; return;
+        }
         if (!r.ok) { st.textContent = "Erreur : " + (typeof d.detail === "string" ? d.detail : r.status); return; }
         toggleAchatForm(false); toast("Achat enregistré"); loadAchats(); loadDashboard();
     } catch (e) { st.textContent = "Erreur réseau : " + e.message; }
