@@ -6560,7 +6560,7 @@ function agDicter() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { toast("Dictée indisponible sur ce navigateur : utilisez + Nouveau RDV"); return; }
     const rec = new SR(), b = agEl("ag-micro"); rec.lang = "fr-FR"; rec.interimResults = false; rec.maxAlternatives = 1;
-    b.classList.add("ecoute"); toast("Parlez : « jeudi 14h RDV Coyer au bureau »");
+    b.classList.add("ecoute"); toast("Parlez : « jeudi 14h RDV architecte au bureau »");
     rec.onresult = e => { const txt = e.results[0][0].transcript, a = agAnalyser(txt); agNouveau({ titre: a.titre, date: a.date, heure: a.heure, vis: a.vis, lieu: a.lieu }); toast("« " + txt + " »"); };
     rec.onerror = () => toast("Je n'ai pas compris : réessayez ou utilisez + Nouveau RDV");
     rec.onend = () => b.classList.remove("ecoute");
