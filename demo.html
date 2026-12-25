@@ -4612,11 +4612,13 @@ function insightSimuler() {
 }
 
 /* ---------- Suivi financier par chantier ----------
-   CA prévisionnel = devis signés ou facturés ; coûts prévisionnels = déboursés de ces devis ; dépenses engagées = achats HT rattachés au chantier. */
+   CA prévisionnel = devis signés ou facturés ; coûts prévisionnels = déboursés de ces devis ; dépenses engagées = achats HT rattachés au chantier (notes de frais validées comprises).
+   Marge réelle à ce jour = devis signés HT moins dépenses engagées ; inconnue tant qu'aucune dépense n'est enregistrée. */
 let sfAchats = null, sfChoix = null;
 function sfCalcul(ca, couts, dep) {
     const c = x => Math.round(x * 100) / 100, complet = ca > 0 && couts !== null;
-    return { resultat: complet ? c(ca - couts) : null, marge: complet ? c((ca - couts) / ca * 100) : null, reste: couts !== null && dep !== null ? c(couts - dep) : null };
+    return { resultat: complet ? c(ca - couts) : null, marge: complet ? c((ca - couts) / ca * 100) : null, reste: couts !== null && dep !== null ? c(couts - dep) : null,
+        reelle: ca > 0 && dep > 0 ? c(ca - dep) : null, tauxReel: ca > 0 && dep > 0 ? c((ca - dep) / ca * 100) : null };
 }
 function sfDonnees(x) {
     const lots = x.lots || [], ca = x.budget.ca_total, manque = lots.filter(l => !(l.cout_ht > 0)).length;
@@ -4632,8 +4634,10 @@ function sfRendre() {
     el.innerHTML = '<h3>Suivi financier</h3><select id="sf-choix" aria-label="Chantier" onchange="sfChoix=this.value;sfRendre()">' + l.map(y => '<option value="' + esc(y.id_projet) + '"' + (y === x ? " selected" : "") + '>' + esc(y.nom) + '</option>').join("") + '</select>' +
         ligne("CA prévisionnel HT", eur(d.ca)) + ligne("Coûts prévisionnels HT", m(d.couts)) + ligne("Dépenses engagées HT", m(d.dep)) +
         ligne("Résultat prévisionnel", m(d.resultat), "fort" + signe(d.resultat)) + ligne("Marge brute prévisionnelle", d.marge === null ? "—" : d.marge.toFixed(1).replace(".", ",") + " %", "fort" + signe(d.marge)) +
+        ligne("Marge réelle à ce jour", d.reelle === null ? "—" : eur(d.reelle) + " · " + d.tauxReel.toFixed(1).replace(".", ",") + " %", "fort" + signe(d.reelle)) +
         (d.reste !== null && d.reste < 0 ? ligne("Dépassement du budget", eur(-d.reste), "fort ko") : ligne("Reste à engager", m(d.reste), "fort")) +
         (d.sansDevis ? '<p>Aucun devis signé sur ce chantier : le prévisionnel se remplira à la signature.</p>' : d.manque ? '<p>Coût manquant sur ' + d.manque + (d.manque > 1 ? " lots" : " lot") + ' : complétez les déboursés du devis pour obtenir le résultat.</p>' : "") +
+        (d.ca > 0 && d.dep !== null ? '<p>' + (d.reelle === null ? "Marge réelle : elle s'affichera dès le premier achat ou la première note de frais validée." : "Marge réelle : devis signés HT moins achats et notes de frais validées. Elle baisse à chaque dépense ajoutée.") + '</p>' : "") +
         (d.dep === null ? '<p>Achats indisponibles pour le moment.</p>' : "");
 }
 async function sfCharger() {
