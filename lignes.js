@@ -64,17 +64,20 @@ function lcVoir() {
         r.lignes.length ? '<div class="ck-sec"><h3>' + ckS(r.lignes.length, "ligne") + ", " + ckS(t.lots, "lot") + '</h3><div class="ck-dt"><span>Total HT</span><span class="ck-dr" id="lc-ht">' + eur(t.ht) + '</span></div><div class="ck-dt"><span>TVA</span><span class="ck-dr">' + eur(t.tva) + '</span></div><div class="ck-dt"><span><b>Total TTC</b></span><span class="ck-dr" id="lc-ttc">' + eur(t.ttc) + '</span></div>' +
             (t.sans ? '<div class="ck-dt"><span>' + ckS(t.sans, "ligne") + ' sans déboursé : la marge ne pourra pas être juste.</span></div>' : '') + '</div>' : '';
 }
-function lcRemplir() {
-    if (!lcLignes.length) return;
-    const z = document.getElementById("lignes-container"), existe = collectLignes().filter(l => l.designation !== "(sans nom)");
-    if (existe.length && !confirm("Remplacer " + (existe.length > 1 ? "les " + existe.length + " lignes actuelles" : "la ligne actuelle") + " du formulaire ? Le devis enregistré ne change pas tant que vous n'enregistrez pas.")) return;
-    z.innerHTML = "";
-    lcLignes.forEach(l => {
+function lcPoser(lignes) {   // remplit le formulaire ouvert, sans rien enregistrer
+    document.getElementById("lignes-container").innerHTML = "";
+    lignes.forEach(l => {
         addLigne(l.lot); setMode(ligneCounter, "direct");
         const b = document.getElementById("ligne-" + ligneCounter), set = (f, v) => { b.querySelector('[data-field="' + f + '"]').value = v; };
         set("designation", l.designation); set("unite", l.unite); set("quantite", l.quantite); set("prix_manuel", l.prix); set("debourse_sec_unitaire_direct", l.debourse); set("taux_tva", l.tva);
         b.dataset.prixSaisi = "1"; recalc(ligneCounter);
     });
+}
+function lcRemplir() {
+    if (!lcLignes.length) return;
+    const existe = collectLignes().filter(l => l.designation !== "(sans nom)");
+    if (existe.length && !confirm("Remplacer " + (existe.length > 1 ? "les " + existe.length + " lignes actuelles" : "la ligne actuelle") + " du formulaire ? Le devis enregistré ne change pas tant que vous n'enregistrez pas.")) return;
+    lcPoser(lcLignes);
     const n = lcLignes.length; ckFermer(); toast(ckS(n, "ligne") + " dans le formulaire : relisez puis enregistrez");
 }
 
@@ -169,3 +172,43 @@ function pjEnregistrer() {
         loadProjectsDetail(); if (currentProjetId === p.id) loadModalSynthese(p.id);
     });
 }
+
+/* ---------- Lien d'import ----------
+   #import=<texte compressé> : première ligne « devis|<numéro> » ou « articles », puis les lignes. Tout reste dans l'adresse, après le #,
+   que le navigateur n'envoie jamais au serveur. Le lien prépare l'écran ; seul l'appui sur le bouton d'enregistrement écrit dans le compte. */
+let liImport = null, liAttente = null;
+async function liLire() {
+    const m = /^#import=([\w-]+)$/.exec(location.hash); if (!m) return;
+    try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) {}
+    try {
+        const flux = new Blob([b64uVersBuf(m[1])]).stream().pipeThrough(new DecompressionStream("deflate-raw")), t = await new Response(flux).text(), k = t.indexOf("\n"), tete = t.slice(0, k).split("|"), corps = t.slice(k + 1);
+        const r = tete[0] === "devis" ? lcAnalyser(corps) : tete[0] === "articles" ? laAnalyser(corps) : null;
+        if (!r || r.erreurs.length || !(r.lignes || r.articles).length) throw new Error("contenu");
+        liImport = { devis: tete[0] === "devis" ? tete[1] : null, lignes: r.lignes, texte: corps, nb: (r.lignes || r.articles).length };
+    } catch (e) { toast("Ce lien d'import est incomplet : ouvrez-le à nouveau."); return; }
+    const st = document.querySelector("#login-hello p, #login-hello div:last-child, #login-hello span:last-child") || document.getElementById("auth-status"); if (!token && st) st.textContent = "Import prêt : " + ckS(liImport.nb, liImport.devis ? "ligne" : "article") + ". Connectez-vous pour continuer.";
+    clearInterval(liAttente); liAttente = setInterval(() => { if (token && window._devisCache && dashDetails) { clearInterval(liAttente); liProposer(); } }, 400);
+}
+function liProposer() {
+    const x = liImport; if (!x) return;
+    if (!x.devis) { showView("articles"); loadArticles().then(() => { laOuvrir(); ckEl("la-texte").value = x.texte; laVoir(); }); liImport = null; return; }
+    const d = (dashDetails.devis || []).find(z => z.numero_devis === x.devis), t = lcTotaux(x.lignes), dt = (a, b) => '<div class="ck-dt"><span>' + a + '</span><span class="ck-dr">' + b + '</span></div>';
+    if (!d) { ckModal("Import de lignes", '<div class="ck-alerte">Le devis N° ' + tEsc(x.devis) + " n'existe pas dans ce compte. Rien n'a été modifié.</div>"); liImport = null; return; }
+    x.id = d.id_devis;
+    ckModal("Import de lignes", '<div class="ck-sec"><h3>Devis N° ' + tEsc(d.numero_devis) + '</h3>' + dt("Client", tEsc(d.client || d.projet || "—")) + dt("Lignes reçues", ckS(t.lots, "lot") + ", " + ckS(x.nb, "ligne")) + dt("Total TTC actuel", eur(d.total_ttc)) + dt("<b>Total TTC avec ces lignes</b>", '<span id="li-ttc">' + eur(t.ttc) + '</span>') + '</div><p class="hint-line" style="margin:12px 0 0">Les lignes actuelles du devis seront remplacées. Le statut, la date et le numéro ne changent pas.</p><div id="li-err" aria-live="assertive" style="margin-top:12px"></div>',
+        '<button type="button" class="btn-primary" id="li-ok" onclick="liEnregistrer()">Enregistrer dans le devis</button>');
+}
+function liEnregistrer() {
+    const x = liImport; if (!x || !x.id) return;
+    return ckFaire(async () => { try {
+        ckEl("li-err").innerHTML = '<p class="hint-line" style="margin:0">Enregistrement…</p>';
+        showView("devis"); await chargerDevisPourModification(x.id);
+        if (editingDevisId !== x.id) throw new Error("Le devis ne s'est pas ouvert. Rien n'a été modifié : réessayez.");
+        lcPoser(x.lignes); await createDevis();
+        const st = document.getElementById("devis-status").textContent;
+        if (editingDevisId) throw new Error(st || "L'enregistrement n'a pas abouti : réessayez.");   // le formulaire n'est vidé qu'après la réponse du serveur
+        liImport = null; ckFermer();
+        ckModal("Import de lignes", '<div class="ck-sec"><h3>Devis mis à jour !</h3><div class="ck-dt"><span>N° ' + tEsc(x.devis) + '</span><span class="ck-dr">' + ckS(x.nb, "ligne") + '</span></div></div>', '<button type="button" class="btn-primary" onclick="ckFermer();ouvrirDevisFact(\'' + x.id + '\')">Voir le devis</button>');
+    } catch (e) { const z = ckEl("li-err"); if (z) z.innerHTML = '<div class="ck-alerte">' + tEsc(e.message) + '</div>'; } });
+}
+window.addEventListener("hashchange", liLire); liLire();
