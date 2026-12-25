@@ -1308,9 +1308,6 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 .al-ban.brief{border-color:var(--c4-em-txt);background:var(--c4-em-voile)}
 .al-ban .tx{flex:1}.al-ban small{display:block;color:var(--c4-txt2);margin-top:2px}
 .al-ban button{flex:none;min-height:40px;padding:0 12px;border-radius:12px;border:0;background:var(--c4-surf2);color:var(--c4-txt);font-weight:700;font-size:.8rem;font-family:inherit;cursor:pointer}
-.corps-pastilles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.corps-pastille{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--c);background:rgba(255,255,255,.05);color:var(--neutre-25);font-size:.74rem;font-weight:700;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.corps-pastille i{width:9px;height:9px;border-radius:50%;background:var(--c)}.corps-pastille b{background:var(--c);color:var(--neutre-03);border-radius:9px;padding:0 6px;font-size:.7rem}.corps-pastille:active{transform:scale(.96)}
 .pm{display:none;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:#B4261C;color:#FFFFFF;font-size:.68rem;font-weight:800;line-height:1;font-style:normal;box-shadow:none}
 .pm.on{display:inline-flex}
 .nav-btn[data-view="entreprise"]{position:relative}.nav-btn[data-view="entreprise"] .pm{position:absolute;top:-2px;left:54%;margin:0}
@@ -1499,7 +1496,6 @@ input::placeholder, textarea::placeholder { color:var(--c4-txt2)!important; -web
 body:not(.logged) { background:var(--c4-fond)!important; }
 .anneau .ring-txt small, .dm-item small { opacity:1!important; color:var(--c4-txt2); }
 .team-module .status-badge:not([style*="background"]):not(.done), .ag-bascule, .mini-btn, .chip, .wl-chip, .team-module .chip-btn { border:1px solid var(--c4-trait); }
-.corps-pastille { color:var(--c4-txt)!important; background:var(--c4-surf2)!important; } .corps-pastille b { background:none!important; color:inherit!important; font-size:.85rem; }
 /* Champs et petits boutons : toujours délimités, même dans une carte */
 input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea { background-color:var(--c4-fond)!important; border-color:var(--c4-trait2)!important; }
 .mini-btn, .chip, .doc-chip, .btn-secondary, .ag-bascule, .df-seg button, .btn-small { border-color:var(--c4-trait2); }
@@ -1615,6 +1611,23 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
 #view-devis .devis-card { padding:13px 14px; border-radius:14px; } .dv-sous { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:3px 0 11px; font-size:.85rem; color:var(--c4-txt2); } .dv-sous > :last-child { flex:none; margin:0; } #view-devis .row-actions { gap:6px; margin-top:0; }
 #view-devis .devis-card .mini-btn { min-height:44px; padding:0 8px; border-radius:10px; font-family:inherit; font-weight:600; } .dv-statut { min-height:36px; padding:0 26px 0 10px; border:1px solid var(--c4-trait2); border-radius:9px; background-color:transparent; color:var(--c4-txt); font:inherit; font-size:.88rem; font-weight:600; cursor:pointer; } .dv-statut[data-s=ENVOYE], .dv-statut[data-s=FACTURE] { color:var(--c4-em-txt); border-color:var(--c4-em-txt); } .dv-statut[data-s=SIGNE], .dv-statut[data-s=PAYEE] { color:var(--c4-ok); border-color:var(--c4-ok); } .dv-statut[data-s=RETARD] { color:var(--c4-alerte); border-color:var(--c4-alerte); }
 #view-devis .devis-card .dv-suppr { margin-left:auto; min-width:40px; color:var(--c4-alerte); } .lock-btn { display:grid; place-items:center; color:var(--c4-txt2); } .lock-btn.locked { color:var(--c4-em-txt); } .ob-go .ic-t { margin-right:8px; }
+.team-module .corps-pastilles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:4px -6px; }
+.team-module .corps-tuile { position:relative; display:flex; align-items:center; gap:7px; min-width:0; min-height:46px; padding:0 8px 0 11px; border:1px solid #2E3C42; border-left:3px solid #1A73E8; border-radius:8px; background:#182227; color:#F3F6F6; font:inherit; font-size:.86rem; font-weight:500; letter-spacing:-.01em; text-align:left; cursor:pointer; } .team-module .corps-tuile.long { font-size:.77rem; letter-spacing:-.02em; gap:6px; padding:0 7px 0 9px; } .corps-tuile.gros { border-left-color:#3DD3A8; } .corps-tuile.fini { border-left-color:#94A3B8; }
+.corps-tuile .ic-t { color:#B4C1C6; stroke-width:1.5; } .corps-tuile span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .corps-tuile b { flex:none; min-width:12px; text-align:right; font-weight:600; font-variant-numeric:tabular-nums; } .corps-tuile.vide0 b { color:#94A3B8; font-weight:500; }
+[data-terrain="clair"] .team-module .corps-tuile { background:#FFFFFF; border-color:var(--c4-trait); border-left-color:#1A73E8; color:var(--c4-txt); } [data-terrain="clair"] .team-module .corps-tuile.gros { border-left-color:#0A8F63; } [data-terrain="clair"] .team-module .corps-tuile.fini { border-left-color:#7C8B99; } [data-terrain="clair"] .corps-tuile .ic-t, [data-terrain="clair"] .corps-tuile.vide0 b { color:var(--c4-txt2); }
+/* Pointage */
+.team-module .pt, .pt { display:flex; flex-direction:column; gap:12px; } #ouv-pointage { margin-bottom:12px; } .pt button { font-family:inherit; } .pt-tete { display:flex; align-items:center; justify-content:space-between; gap:10px; } .pt-tete h3 { margin:0; font-size:1.25rem; font-weight:700; } .team-card .pt-tete h3 { font-size:1.05rem; }
+.pt-badge, .pt-st { flex:none; padding:5px 11px; border-radius:8px; font-size:.86rem; font-weight:600; background:var(--c4-ok-voile); color:var(--c4-ok); } .pt-st { padding:4px 9px; background:var(--c4-surf2); color:var(--c4-txt2); } .pt-st.ok { background:var(--c4-ok-voile); color:var(--c4-ok); } .pt-badge.moyen, .pt-st.moyen { background:rgba(240,190,90,.16); color:var(--c4-moyen); } .pt-badge.ko, .pt-st.ko { background:var(--c4-alerte-voile); color:var(--c4-alerte); }
+.pt-carte { border:1px solid var(--c4-trait); border-radius:12px; background:var(--c4-surf); padding:14px; } .pt-haut { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; } .pt-haut b { display:block; font-size:1.02rem; line-height:1.3; color:var(--c4-txt); overflow-wrap:anywhere; } .pt-carte small { display:block; margin-top:3px; font-size:.85rem; color:var(--c4-txt2); } .pt-cpt { flex:none; text-align:right; } .pt-haut .pt-cpt b { font-size:1.6rem; line-height:1.05; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+.pt-frise { list-style:none; margin:14px 0 0; padding:12px 0 0; border-top:1px solid var(--c4-trait); } .pt-frise li { position:relative; display:flex; gap:12px; min-height:40px; font-size:.98rem; color:var(--c4-txt2); } .pt-frise li.fait { color:var(--c4-txt); } .pt-frise li:last-child { min-height:0; } .pt-frise i { flex:none; width:22px; height:22px; border-radius:50%; border:1.5px dashed var(--c4-trait2); display:grid; place-items:center; } .pt-frise .fait i { border:0; background:#1E8E5A; color:#FFFFFF; } .pt-frise li:not(:last-child)::after { content:""; position:absolute; left:10.5px; top:25px; bottom:3px; width:1px; background:var(--c4-trait2); } .pt-frise b { font-variant-numeric:tabular-nums; }
+.pt-lieu { margin-top:12px; font-weight:600; } .pt-note { margin:8px 0 0; font-size:.88rem; line-height:1.45; color:var(--c4-txt2); } .pt-alerte { margin:12px 0 0; padding:10px 12px; border-radius:10px; background:var(--c4-alerte-voile); color:var(--c4-alerte); font-size:.94rem; line-height:1.4; } #pt-dir > .pt-alerte, #ouv-pointage > .pt-alerte { margin:0; } .pt-lien { display:block; min-height:40px; padding:0; border:0; background:none; color:inherit; font-size:.94rem; text-decoration:underline; cursor:pointer; }
+.pt-choix { display:flex; flex-direction:column; gap:6px; font-size:.92rem; font-weight:600; color:var(--c4-txt2); } .team-module .pt-choix select { flex:0 0 auto; width:100%; height:50px; margin:0; padding:0 12px; border:1px solid var(--c4-trait2); border-radius:12px; background-color:var(--c4-surf); color:var(--c4-txt); font:inherit; font-size:1.02rem; font-weight:500; }
+.pt-go, .pt-go2 { display:flex; align-items:center; justify-content:center; gap:9px; width:100%; min-height:54px; border-radius:12px; border:0; background:var(--c4-em); color:#FFFFFF; font-size:1.05rem; font-weight:700; cursor:pointer; } .pt-go2 { min-height:48px; background:transparent; border:1px solid var(--c4-trait2); color:var(--c4-txt); font-size:.98rem; font-weight:600; } .pt-go:disabled { opacity:.6; }
+.pt-sem > div:first-child b { font-variant-numeric:tabular-nums; } .pt-barre { height:6px; margin-top:11px; border-radius:3px; background:var(--c4-surf2); overflow:hidden; } .pt-barre i { display:block; height:100%; border-radius:3px; background:var(--c4-em-vif); } .pt-sem summary { min-height:40px; display:flex; align-items:center; margin-top:4px; color:var(--c4-em-txt); font-size:.92rem; cursor:pointer; } .pt-sem .chip-btn { min-height:44px; margin-top:8px; }
+.pt-nav { gap:0; } .team-module .pt-nav button { width:44px; height:44px; border:0; background:transparent; color:var(--c4-txt2); border-radius:10px; } .team-module .pt-nav .ag-auj { padding:0 2px; font-size:.95rem!important; font-weight:500; } .pt-nav button:disabled { opacity:.3; }
+.pt-nb { display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--c4-trait); border-radius:12px; overflow:hidden; } .pt-nb div { padding:9px 2px; text-align:center; } .pt-nb div + div { border-left:1px solid var(--c4-trait); } .pt-nb b { display:block; font-size:1.25rem; line-height:1.2; font-variant-numeric:tabular-nums; } .pt-nb small { font-size:.8rem; color:var(--c4-txt2); } .pt-nb .ok b { color:var(--c4-ok); } .pt-nb .moyen b { color:var(--c4-moyen); } .pt-nb .ko b { color:var(--c4-alerte); }
+.pt-liste { display:flex; flex-direction:column; } .pt-m { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:58px; padding:8px 0; border:0; background:transparent; color:var(--c4-txt); text-align:left; font-size:1rem; } button.pt-m { cursor:pointer; } .pt-m + .pt-m { border-top:1px solid var(--c4-trait); } .pt-m > span:first-child { min-width:0; } .pt-m b { font-weight:600; } .pt-m small { display:block; margin-top:2px; font-size:.86rem; color:var(--c4-txt2); overflow-wrap:anywhere; } .pt-m em, .ck-dt em { font-style:normal; color:var(--c4-alerte); } .pt-md { flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:3px; } .pt-md > b { font-size:.92rem; font-variant-numeric:tabular-nums; }
+.pt-annule { opacity:.6; } .pt-exp { display:flex; gap:8px; flex:1; } .pt-exp > button { flex:1 1 0; min-width:0; min-height:50px!important; padding:0 6px!important; font-size:.95rem!important; border-radius:12px; } .ck-dt > span small { display:block; font-size:.86rem; font-weight:400; color:var(--c4-txt2); } details.ck-sec summary { min-height:44px; display:flex; align-items:center; font-weight:600; cursor:pointer; }
 /* Planning des équipes par chantier */
 #view-planning:not(.iv) .iv-barre, #view-planning.iv .ag-barre:not(.iv-barre) { display:none; } .iv-barre .ag-nouveau { min-height:48px; }
 #view-planning.iv #ag-jourtitre { align-items:center; text-transform:none; } #view-planning.iv #ag-jourtitre > div::first-letter { text-transform:uppercase; } .iv-liste .ag-jourtitre { text-transform:none; margin-top:10px; }
@@ -1649,6 +1662,7 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
     <div class="login-brand"><img class="assawin-mark" src="assawin-logo.png?v=3" alt="Assawin"><div class="wordmark">Assawin</div></div>
     <div id="ouv-entete" class="card" style="padding:14px;margin-bottom:10px"><div class="row-title" id="ouv-bonjour">Chargement…</div><div class="row-sub" id="ouv-sous"></div></div>
     <div id="ouv-erreur" class="card" style="display:none;padding:14px;color:var(--c4-alerte)"></div>
+    <div class="pt" id="ouv-pointage" style="display:none"></div>
     <div id="ouv-bandeau"></div>
     <div id="ouv-alertes"></div>
     <div class="team-card" id="ouv-alertes-liste-w" style="display:none"><h3>Mes alertes envoyées</h3><div id="al-liste-ouv"></div></div>
@@ -1665,14 +1679,17 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
     <div class="team-card"><h3>Écrire au responsable</h3>
         <form id="ouv-form" class="dm-form"><input type="text" id="ouv-texte" placeholder="Votre message…" required /><button type="submit" class="btn-primary">Envoyer</button></form>
         <div id="ouv-envoyes" class="hint-line" style="margin-top:6px"></div></div>
-    <div class="team-card" id="ouv-acces"><h3>Mon accès</h3>
+    <div class="team-card" id="ouv-acces"><h3>Mes informations et mon accès</h3>
         <div id="ouv-acces-ok" class="hint-line" style="display:none"></div>
-        <form id="ouv-acces-form" class="dm-form" style="flex-direction:column;align-items:stretch;gap:8px" onsubmit="ouvCreerAcces(event)">
-            <div class="hint-line">Facultatif : choisissez un e-mail et un mot de passe pour vous reconnecter sans votre lien. Aucune société à créer, vous restez rattaché à la vôtre.</div>
-            <input type="text" id="ouv-nom" placeholder="Prénom Nom" autocomplete="name" />
-            <input type="email" id="ouv-email" placeholder="E-mail" autocomplete="email" />
-            <input type="password" id="ouv-mdp" placeholder="Mot de passe (8 caractères min.)" autocomplete="new-password" />
-            <button type="submit" class="btn-primary">Créer mon accès</button>
+        <form id="ouv-acces-form" class="ck-champs" onsubmit="ouvCreerAcces(event)">
+            <div class="iv-deux"><label>Prénom<input type="text" id="ouv-prenom" autocomplete="given-name" maxlength="50" required /></label><label>Nom<input type="text" id="ouv-nom" autocomplete="family-name" maxlength="60" required /></label></div>
+            <label>Téléphone<input type="tel" id="ouv-tel" autocomplete="tel" inputmode="tel" maxlength="30" /></label>
+            <label>Corps d'état ou service<select id="ouv-corps"></select></label>
+            <label>Fonction<input type="text" id="ouv-role" maxlength="80" placeholder="Ex. chef d'équipe" /></label>
+            <div id="ouv-acces-mdp" class="ck-champs"><div class="hint-line">Pour vous reconnecter sans votre lien, choisissez un e-mail et un mot de passe (facultatif).</div>
+            <label>E-mail<input type="email" id="ouv-email" autocomplete="email" /></label>
+            <label>Mot de passe, 8 caractères minimum<input type="password" id="ouv-mdp" autocomplete="new-password" /></label></div>
+            <button type="submit" class="btn-primary" style="min-height:48px;font-size:1rem">Enregistrer</button>
             <div id="ouv-acces-st" class="hint-line" style="color:var(--c4-alerte)"></div>
         </form></div>
     <div style="text-align:center;margin-top:14px"><a class="link" onclick="ouvQuitter()" style="font-size:.8rem;cursor:pointer">Quitter ce profil (je suis la direction)</a></div>
@@ -1951,6 +1968,7 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
         <section class="team-module" aria-label="Équipe">
             <header class="team-header"><h2>Équipe</h2><p>Invitations par lien, messages directs et planning partagé</p></header>
             <div class="hint-line" id="equipe-info">Chaque ouvrier reçoit son lien personnel (SMS ou WhatsApp) : il l'ouvre sur son téléphone, sans mot de passe, et voit ses messages et son planning.</div>
+            <div class="team-card pt" id="pt-dir"><h3>Pointage</h3><div class="vide">Chargement…</div></div>
             <div class="team-card">
                 <h3>Inviter un membre <span class="link" id="equipe-refresh" onclick="equipeCharger(true)" style="float:right;font-size:.8rem">Actualiser</span></h3>
                 <form id="invite-form" class="invite-form">
@@ -1960,6 +1978,7 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
                     <input type="email" id="member-email" placeholder="E-mail (facultatif)" />
                     <select id="member-corps" aria-label="Corps d'état"></select>
                     <select id="member-equipe" aria-label="Équipe"></select>
+                    <select id="member-regime" aria-label="Régime horaire" required><option value="">Régime horaire</option><option value="chantier">Personnel de chantier, début 07h00</option><option value="bureau">Bureau, commercial, conducteur, début 08h00</option><option value="aucun">Non soumis au pointage (dirigeant)</option></select>
                     <select id="member-niveau" aria-label="Accès au planning"><option value="lecture">Lecture seule</option><option value="direction">Direction (modifie)</option></select>
                     <button type="submit" class="btn-primary">Ajouter et créer le lien</button>
                 </form>
@@ -2034,6 +2053,7 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
         <span class="back-link" onclick="showView('home')">&lsaquo; Accueil</span>
         <section class="team-module" aria-label="Alertes et briefings">
             <header class="team-header"><h2>Alertes &amp; Briefings Équipe</h2><p>Convocations en 1 clic, alertes urgentes, qui a vu quoi</p></header>
+            <div class="team-card pt" id="pt-alertes" style="display:none"></div>
             <div id="alertes-module"></div>
             <div class="team-card"><h3>Envoyés <span class="link" onclick="alertesOuvrir()" style="float:right;font-size:.8rem">Actualiser</span></h3><div id="al-liste-boss"></div></div>
         </section>
@@ -4231,7 +4251,7 @@ async function enregistrerCreationRapide() {
 
 
 /* ---------- Équipe (v1 : stockage local, sans données d'exemple) ---------- */
-const TEAM_CORPS = [["maconnerie", "Maçon"], ["terrassement", "Terrassier"], ["vrd", "VRD"], ["etancheite", "Étancheur"], ["electricite", "Électricien"], ["plomberie", "Plombier"], ["platrerie", "Plaquiste"], ["isolation", "Isolation"], ["menuiserie", "Menuisier"], ["carrelage", "Carreleur"], ["peinture", "Peintre"], ["facade", "Façadier"], ["agencement", "Agencement"], ["paysage", "Paysagiste"], ["piscine", "Pisciniste"], ["charpente", "Charpentier / Couvreur"]];
+const TEAM_CORPS = [["maconnerie", "Maçon"], ["terrassement", "Terrassier"], ["vrd", "VRD"], ["etancheite", "Étancheur"], ["electricite", "Électricien"], ["plomberie", "Plombier chauffagiste"], ["platrerie", "Plaquiste"], ["isolation", "Isolation"], ["menuiserie", "Menuisier"], ["carrelage", "Carreleur"], ["peinture", "Peintre"], ["facade", "Façadier"], ["agencement", "Agencement"], ["paysage", "Paysagiste"], ["piscine", "Pisciniste"], ["charpente", "Charpentier / Couvreur"]];
 const TEAM_SERVICES = [["direction", "Direction"], ["conducteur", "Conducteur de travaux"], ["bureaux", "Bureaux et secrétariat"], ["commercial", "Service commercial"], ["achats", "Service achats"], ["planning", "Service planning"]];
 const teamOptGroupes = () => '<optgroup label="Corps d\'état">' + TEAM_CORPS.map(c => '<option value="' + c[0] + '">' + tEsc(c[1]) + '</option>').join("") + teamAutres().map(c => '<option value="' + tEsc(c) + '">' + tEsc(c) + '</option>').join("") + '<option value="__autre">Autre désignation…</option></optgroup><optgroup label="Services">' + TEAM_SERVICES.map(c => '<option value="' + c[0] + '">' + tEsc(c[1]) + '</option>').join("") + '</optgroup>';
 const TEAM_NB = 6;
@@ -4269,8 +4289,9 @@ function eqTelIntl(t) { let n = String(t || "").replace(/[^\d+]/g, ""); if (n.st
 function eqTexteInvit(m) { return "Bonjour " + m.nom + ", voici ton lien personnel Assawin pour voir tes messages et ton planning : " + eqLien(m); }
 
 /* ---------- Couleurs par rôle / corps de métier + composition d'équipe au clic ---------- */
-const EQ_COULEURS = { direction: "#F59E0B", conducteur: "#F97316", commercial: "#EC4899", chef: "#EF4444", maconnerie: "#2563EB", terrassement: "#0284C7", charpente: "#D97706", facade: "#EAB308", platrerie: "#10B981", plomberie: "#06B6D4", electricite: "#6366F1", peinture: "#8B5CF6", carrelage: "#8B5CF6", menuiserie: "#8B5CF6", etancheite: "#D97706", agencement: "#8B5CF6", paysage: "#0284C7", piscine: "#0284C7", vrd: "#0284C7", isolation: "#10B981", autres: "#94a3b8" };
-const EQ_FAMILLES = [["conducteur", "Conducteur de travaux", ["conducteur"]], ["commercial", "Équipe commerciale", ["commercial"]], ["terrassement", "Terrassement / VRD", ["terrassement", "vrd", "paysage", "piscine"]], ["maconnerie", "Gros Œuvre & Maçonnerie", ["maconnerie"]], ["charpente", "Charpente, Couverture & Zinguerie", ["charpente", "etancheite"]], ["facade", "Façades & Enduits", ["facade"]], ["platrerie", "Plâtrerie & Isolation", ["platrerie", "isolation"]], ["plomberie", "Plomberie, Chauffage & CVC", ["plomberie"]], ["electricite", "Électricité", ["electricite"]], ["peinture", "Finitions (Peinture, Sols, Menuiseries)", ["peinture", "carrelage", "menuiserie", "agencement"]], ["autres", "Autres corps d'état", []]];
+const EQ_COULEURS = { direction: "#F59E0B", conducteur: "#F97316", commercial: "#EC4899", chef: "#EF4444", maconnerie: "#2563EB", terrassement: "#0284C7", charpente: "#D97706", facade: "#EAB308", platrerie: "#8B5CF6", plomberie: "#06B6D4", electricite: "#6366F1", peinture: "#8B5CF6", carrelage: "#14B8A6", menuiserie: "#A9794D", etancheite: "#D97706", agencement: "#A9794D", paysage: "#0284C7", piscine: "#0284C7", vrd: "#0284C7", isolation: "#10B981", autres: "#94a3b8" };
+const EQ_FAMILLES = [["conducteur", "Conducteur de travaux"], ["commercial", "Équipe commerciale"], ["terrassement", "Terrassier"], ["vrd", "VRD"], ["maconnerie", "Maçon"], ["charpente", "Charpentier / Couvreur"], ["etancheite", "Étancheur"], ["facade", "Façadier"], ["electricite", "Électricien"], ["plomberie", "Plombier chauffagiste"], ["isolation", "Isolation"], ["platrerie", "Plaquiste"], ["peinture", "Peintre"], ["menuiserie", "Menuisier"], ["carrelage", "Carreleur"], ["agencement", "Agenceur"], ["paysage", "Paysagiste"], ["piscine", "Pisciniste"], ["bureaux", "Bureaux et secrétariat"], ["achats", "Service achats"], ["planning", "Service planning"], ["autres", "Autres corps d'état"]].map(x => [x[0], x[1], x[0] === "autres" ? [] : [x[0]]]);   // un métier par pastille
+const EQ_SI_OCCUPE = ["bureaux", "achats", "planning", "autres"];   // affichés seulement s'ils ont quelqu'un
 const eqDansFamille = (f, m) => f[0] === "autres" ? !!m.corps && !teamConnu(m.corps) : f[2].includes(m.corps);
 const eqEstChef = m => /chef/i.test(m.role || "");
 const EQ_ENCADREMENT = ["conducteur", "commercial"];   // gardent leur propre pastille, même avec l'accès Direction
@@ -4278,15 +4299,24 @@ const eqEstDir = m => m.corps === "direction" || (m.niveau === "direction" && !E
 const eqLibDest = v => teamLibCorps(v) || v;   // le serveur renvoie le code brut quand il ne connaît pas encore le libellé
 const eqCouleur = m => eqEstDir(m) ? EQ_COULEURS.direction : eqEstChef(m) ? EQ_COULEURS.chef : (EQ_COULEURS[m.corps] || "#94a3b8");
 function eqCible(m, dest) { if (!dest || dest === "tous") return true; const [k, v] = [dest.split(":")[0], dest.split(":").slice(1).join(":")]; return k === "membre" ? m.id === v : k === "corps" ? (m.corps || "") === v : k === "equipe" ? String(m.equipe || "") === v : false; }
+const EQ_TUILE = {   // icône au trait de chaque métier
+    direction: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.4-3.3 2.6-5 5.5-5s5.100 1.700 5.500 5M15.500 5.200a3 3 0 0 1 0 5.600M17 14.200c2 .6 3.200 2.200 3.500 4.800"/>',
+    conducteur: '<path d="M4 17h16M5.500 17v-2a6.500 6.500 0 0 1 13 0v2M10 9V6.500h4V9"/>', commercial: '<rect x="3.500" y="8" width="17" height="11" rx="1.500"/><path d="M9 8V5.500h6V8M3.500 13h17"/>',
+    terrassement: '<path d="M4 19h10M5 19v-5h6v5M11 15l4-8 4 3-2 4h4l-1 3h-3"/>', vrd: '<path d="M8 4 5 20M16 4l3 16M12 5v2.500M12 11v2.500M12 17v2.500"/>', maconnerie: '<path d="M3.500 6h17v12h-17zM3.500 10h17M3.500 14h17M12 6v4M8 10v4M16 10v4M12 14v4"/>',
+    charpente: '<path d="M3 15 12 6l9 9M6 12v7h12v-7M12 6v13M7.500 19 12 12l4.500 7"/>', etancheite: '<path d="M12 3.500c2.500 3 4 5 4 7a4 4 0 0 1-8 0c0-2 1.500-4 4-7zM4 17.500c2.700 1.500 5.300 1.500 8 0s5.300-1.500 8 0M4 20.500c2.700 1.200 5.300 1.200 8 0s5.300-1.200 8 0"/>', facade: '<path d="M5 20V4h14v16M3.500 20h17M9 8h2M13 8h2M9 12h2M13 12h2M10.500 20v-4h3v4"/>',
+    electricite: '<path d="M13 3 5.500 13.500H11L10 21l7.500-10.500H12z"/>', plomberie: '<path d="M4 9h9a4 4 0 0 1 4 4v1.500h-4V13H4zM8 9V6M5.500 6h5M15 18v2"/>', isolation: '<path d="M3.500 11 12 4.500l8.500 6.500V20h-17zM8 20v-6M12 20v-9M16 20v-6"/>', platrerie: '<path d="M4 4h16v16H4zM12 4v16M15 8h2M15 12h2M15 16h2"/>',
+    peinture: '<rect x="4" y="4" width="13" height="5" rx="1"/><path d="M17 6.500h3v5h-8V15M10.500 15h3v5.500h-3z"/>', menuiserie: '<path d="M6 20.500V3.500h12v17M4 20.500h16M9 7h6v4H9zM15 14.500v1.500"/>', carrelage: '<path d="M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16"/>', agencement: '<path d="M4 4h16v16H4zM4 11h16M12 11v9M10 7.500h4M9.500 14v2M14.500 14v2"/>',
+    paysage: '<path d="M12 21v-9M12 16l3-2.500M8.500 13.500a4 4 0 0 1-1-7.700 4.700 4.700 0 0 1 9 0 4 4 0 0 1-1 7.700z"/>', piscine: '<path d="M8 15V6a2 2 0 0 1 4 0M15 15V6a2 2 0 0 1 4 0M8 9h7M8 12h7M3 18.500c2 1.300 4 1.300 6 0s4-1.300 6 0 4 1.300 6 0"/>', bureaux: '<path d="M6 3.500h8l4 4v13H6zM14 3.500v4h4M9 12h6M9 16h6"/>', achats: '<path d="M4 5h2.500l2 10h9l2-7H7.200M10 19.500h.01M16 19.500h.01"/>', planning: '<rect x="4" y="5.500" width="16" height="14.500" rx="1.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>', autres: '<path d="m14.500 6.500 3-3 3 3-3 3M14.500 6.500 4 17l3 3L17.500 9.500"/>' };
+const EQ_STRUCTURE = ["terrassement", "vrd", "maconnerie", "charpente", "etancheite", "facade"], EQ_FINITION = ["isolation", "platrerie", "peinture", "menuiserie", "carrelage", "agencement", "paysage", "autres"];   // les autres : encadrement et technique
 function eqPastilles() {
-    const ms = teamState.membres, dir = ms.filter(eqEstDir);
-    const g = [["direction", "Direction", dir]].concat(EQ_FAMILLES.map(f => [f[0], f[1], ms.filter(m => !eqEstDir(m) && eqDansFamille(f, m))]).filter(x => x[0] !== "autres" || x[2].length));
-    return g.map(([k, l, l2]) => '<button type="button" class="corps-pastille" style="--c:' + EQ_COULEURS[k] + '" onclick="eqEquipeOuvrir(\'' + k + '\')"><i></i>' + tEsc(l) + ' <b>' + l2.length + '</b></button>').join("");
+    const ms = teamState.membres;
+    const g = [["direction", "Direction", ms.filter(eqEstDir)]].concat(EQ_FAMILLES.map(f => [f[0], f[1], ms.filter(m => !eqEstDir(m) && eqDansFamille(f, m))]).filter(x => !EQ_SI_OCCUPE.includes(x[0]) || x[2].length));
+    return g.map(([k, l, l2]) => '<button type="button" class="corps-tuile' + (EQ_STRUCTURE.includes(k) ? " gros" : EQ_FINITION.includes(k) ? " fini" : "") + (l2.length ? "" : " vide0") + (l.length > 16 ? " long" : "") + '" title="' + tEsc(l) + '" onclick="eqEquipeOuvrir(\'' + k + '\')"><svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">' + EQ_TUILE[k] + '</svg><span>' + tEsc(l.replace(" de ", " ")) + '</span><b>' + l2.length + '</b></button>').join("");
 }
 function eqEquipeOuvrir(cle) {
     const ms = teamState.membres, fam = EQ_FAMILLES.find(f => f[0] === cle);
     const liste = cle === "direction" ? ms.filter(eqEstDir) : ms.filter(m => !eqEstDir(m) && eqDansFamille(fam, m));
-    eqEquipeModal(cle === "direction" ? "Direction" : fam[1], EQ_COULEURS[cle], liste, cle === "direction" ? null : fam[2][0] || null);
+    eqEquipeModal(cle === "direction" ? "Direction" : fam[1], "var(--c4-em)", liste, cle === "direction" ? null : fam[2][0] || null);
 }
 function eqEquipeCreneau(id) {
     const c = teamState.creneaux.find(x => x.id === id); if (!c) return;
@@ -4332,8 +4362,8 @@ function eqQr(id, objet) {
 function equipeRender() {
     const $ = id => document.getElementById(id), ms = teamState.membres;
     $("member-count").textContent = ms.length + " membre" + (ms.length > 1 ? "s" : "") + " · " + ms.filter(m => m.en_ligne).length + " en ligne · " + ms.filter(m => m.statut === "Actif").length + " ont ouvert leur lien";
-    $("member-list").innerHTML = ms.length ? ms.map(m => '<li class="member-item" style="border-left:4px solid ' + eqCouleur(m) + '"><div class="item-top"><strong>' + tEsc(m.nom) + '</strong><span class="status-badge" style="margin-left:auto;margin-right:6px;' + (eqEstChef(m) ? 'background:#B4261C;color:#fff' : m.niveau === "direction" ? 'background:#F59E0B;color:#111' : '') + '">' + (eqEstChef(m) ? "Chef d'équipe" : m.niveau === "direction" ? "Direction" : "Lecture seule") + '</span><span class="status-badge ' + (m.en_ligne ? "done" : "") + '">' + (m.en_ligne ? "● En ligne" : m.vu_il_y_s != null ? "Vu il y a " + dureeFr(m.vu_il_y_s) : "Invité, pas encore ouvert") + '</span></div><small>' + tEsc(m.role || "") + (m.tel ? ' · <a href="tel:' + tEsc(eqTelIntl(m.tel)) + '" style="color:var(--c4-em-txt)">' + tEsc(m.tel) + '</a>' : '') + (m.corps ? ' · ' + tEsc(teamLibCorps(m.corps)) : '') + (m.equipe ? ' · Équipe ' + tEsc(m.equipe) : '') + '</small>' +
-        '<div class="actions-row"><a class="chip-btn" href="sms:' + tEsc(eqTelIntl(m.tel)) + '?body=' + encodeURIComponent(eqTexteInvit(m)) + '">SMS</a><a class="chip-btn" target="_blank" rel="noopener" href="https://wa.me/' + tEsc(eqTelIntl(m.tel).replace("+", "")) + '?text=' + encodeURIComponent(eqTexteInvit(m)) + '">WhatsApp</a><button type="button" class="chip-btn" onclick="eqQr(\'' + m.id + '\')">QR code</button><button type="button" class="chip-btn" onclick="eqCopier(\'' + m.id + '\')">Copier le lien</button><button type="button" class="chip-btn" onclick="eqNiveau(\'' + m.id + '\',\'' + (m.niveau === "direction" ? "lecture" : "direction") + '\')">' + (m.niveau === "direction" ? "Retirer l'accès direction" : "Donner l'accès direction") + '</button><button type="button" class="chip-btn" onclick="eqRegenerer(\'' + m.id + '\')">Nouveau lien</button><button type="button" class="chip-btn" onclick="eqRetirer(\'' + m.id + '\')">Retirer</button></div></li>').join("") : '<li class="vide">Aucun employé pour l\'instant.</li>';
+    $("member-list").innerHTML = ms.length ? ms.map(m => '<li class="member-item" style="border-left:4px solid ' + eqCouleur(m) + '"><div class="item-top"><strong>' + tEsc(m.nom) + '</strong><span class="status-badge" style="margin-left:auto;margin-right:6px;' + (eqEstChef(m) ? 'background:#B4261C;color:#fff' : m.niveau === "direction" ? 'background:#F59E0B;color:#111' : '') + '">' + (eqEstChef(m) ? "Chef d'équipe" : m.niveau === "direction" ? "Direction" : "Lecture seule") + '</span><span class="status-badge ' + (m.en_ligne ? "done" : "") + '">' + (m.en_ligne ? "● En ligne" : m.vu_il_y_s != null ? "Vu il y a " + dureeFr(m.vu_il_y_s) : "Invité, pas encore ouvert") + '</span></div><small>' + tEsc(m.role || "") + (m.tel ? ' · <a href="tel:' + tEsc(eqTelIntl(m.tel)) + '" style="color:var(--c4-em-txt)">' + tEsc(m.tel) + '</a>' : '') + (m.corps ? ' · ' + tEsc(teamLibCorps(m.corps)) : '') + (m.equipe ? ' · Équipe ' + tEsc(m.equipe) : '') + (m.regime === "aucun" ? ' · non soumis au pointage' : m.regime ? ' · début ' + (m.regime === "bureau" ? '08h00' : '07h00') : '') + '</small>' +
+        '<div class="actions-row"><button type="button" class="chip-btn" onclick="ptFiche(\'' + m.id + '\')">Modifier</button><a class="chip-btn" href="sms:' + tEsc(eqTelIntl(m.tel)) + '?body=' + encodeURIComponent(eqTexteInvit(m)) + '">SMS</a><a class="chip-btn" target="_blank" rel="noopener" href="https://wa.me/' + tEsc(eqTelIntl(m.tel).replace("+", "")) + '?text=' + encodeURIComponent(eqTexteInvit(m)) + '">WhatsApp</a><button type="button" class="chip-btn" onclick="eqQr(\'' + m.id + '\')">QR code</button><button type="button" class="chip-btn" onclick="eqCopier(\'' + m.id + '\')">Copier le lien</button><button type="button" class="chip-btn" onclick="eqNiveau(\'' + m.id + '\',\'' + (m.niveau === "direction" ? "lecture" : "direction") + '\')">' + (m.niveau === "direction" ? "Retirer l'accès direction" : "Donner l'accès direction") + '</button><button type="button" class="chip-btn" onclick="eqRegenerer(\'' + m.id + '\')">Nouveau lien</button><button type="button" class="chip-btn" onclick="eqRetirer(\'' + m.id + '\')">Retirer</button></div></li>').join("") : '<li class="vide">Aucun employé pour l\'instant.</li>';
     $("corps-pastilles").innerHTML = eqPastilles();
     $("member-corps").innerHTML = '<option value="">Corps d\'état</option>' + teamOptGroupes();
     $("member-equipe").innerHTML = '<option value="">Équipe (1 à ' + TEAM_NB + ')</option>' + Array.from({ length: TEAM_NB }, (_, i) => '<option value="' + (i + 1) + '">Équipe ' + (i + 1) + '</option>').join("");
@@ -4380,15 +4410,15 @@ function equipeInit() {
     if (!equipeBranche) {
         equipeBranche = true;
         const g = id => document.getElementById(id);
-        g("member-corps").addEventListener("change", e => { teamAutreSaisir(e.target); if (e.target.value === "conducteur" && !g("member-role").value.trim()) g("member-role").value = "Conducteur de travaux"; });
-        g("invite-form").addEventListener("submit", e => { e.preventDefault(); const nom = g("member-name").value.trim(), role = g("member-role").value.trim(), tel = g("member-tel").value.trim(); if (!nom || !role || !tel) return; const corps = { nom, role, tel, email: g("member-email").value.trim() || null, corps: g("member-corps").value || null, equipe: g("member-equipe").value || null, niveau: g("member-niveau").value }; e.target.reset(); eqAct(async () => { const nv = await eqApi("/membres", "POST", corps); toast("Employé ajouté : son lien et son QR code sont prêts"); setTimeout(() => { const x = (teamState.membres || []).find(m => m.id === nv.id) || nv; if (x && x.token) eqQr(x.id, x); }, 600); }); });
+        g("member-corps").addEventListener("change", e => { teamAutreSaisir(e.target); if (e.target.value === "conducteur" && !g("member-role").value.trim()) g("member-role").value = "Conducteur de travaux"; if (e.target.value) g("member-regime").value = ptRegimeDe(e.target.value); });
+        g("invite-form").addEventListener("submit", e => { e.preventDefault(); const nom = g("member-name").value.trim(), role = g("member-role").value.trim(), tel = g("member-tel").value.trim(); if (!nom || !role || !tel) return; const corps = { nom, role, tel, email: g("member-email").value.trim() || null, corps: g("member-corps").value || null, equipe: g("member-equipe").value || null, niveau: g("member-niveau").value, regime: g("member-regime").value || null }; e.target.reset(); eqAct(async () => { const nv = await eqApi("/membres", "POST", corps); toast("Employé ajouté : son lien et son QR code sont prêts"); setTimeout(() => { const x = (teamState.membres || []).find(m => m.id === nv.id) || nv; if (x && x.token) eqQr(x.id, x); }, 600); }); });
         g("dm-form").addEventListener("submit", e => { e.preventDefault(); const texte = g("dm-input").value.trim(); if (!texte) return; const dest = g("dm-recipient").value; e.target.reset(); eqAct(() => eqApi("/messages", "POST", { dest, texte })); });
         g("slot-form").addEventListener("submit", e => { e.preventDefault(); const label = g("slot-label").value.trim(); if (!label) return; const c = { label, note: g("slot-note").value.trim() || null, dest: g("slot-member").value }; e.target.reset(); eqAct(() => eqApi("/creneaux", "POST", c)); });
     }
     equipeRender();
-    equipeCharger(); msgMarquerLus();
+    equipeCharger(); ptDirCharger(); msgMarquerLus();
     clearInterval(equipeTimer);
-    equipeTimer = setInterval(() => { if (document.getElementById("view-equipe").classList.contains("active") && !document.hidden) equipeCharger(); }, 30000);
+    equipeTimer = setInterval(() => { if (document.getElementById("view-equipe").classList.contains("active") && !document.hidden) { equipeCharger(); if (!ptJ || ptJ.jour === ptJ.aujourdhui) ptDirCharger(); } }, 30000);
 }
 
 /* ---------- Mode ouvrier : lien personnel ?o=JETON (aucun compte, aucun mot de passe) ---------- */
@@ -4403,7 +4433,7 @@ function ouvDemarrer(jeton) {
         e.preventDefault(); const t = document.getElementById("ouv-texte").value.trim(); if (!t) return;
         try { await eqApi("/ouvrier/messages", "POST", { texte: t }, ouvJeton); e.target.reset(); toast("Message envoyé"); ouvCharger(); } catch (er) { toast(er.message); }
     });
-    ouvCharger(); const init = () => { ckOuvInit(); dpOuvInit(); }; if (document.readyState === "complete") init(); else window.addEventListener("load", init);
+    ouvCharger(); const init = () => { if (!ptD) ptOuvInit(); ckOuvInit(); dpOuvInit(); }; if (document.readyState === "complete") init(); else window.addEventListener("load", init);
     ouvTimer = setInterval(() => ouvCharger(), 15000); setTimeout(msgDemanderPermission, 2500);
 }
 async function ouvCharger() {
@@ -4412,8 +4442,11 @@ async function ouvCharger() {
         const d = await eqApi("/ouvrier/moi", "GET", null, ouvJeton);
         $("ouv-erreur").style.display = "none";
         $("ouv-bonjour").textContent = "Bonjour " + prenomDe(d.membre.nom) + " 👋";
-        $("ouv-nom").value = $("ouv-nom").value || d.membre.nom;
-        $("ouv-acces-form").style.display = d.membre.a_un_acces ? "none" : "";
+        if (!$("ouv-corps").options.length) {   // rempli une seule fois : la saisie en cours n'est jamais effacée
+            const n = d.membre.nom.trim().split(/\s+/); $("ouv-prenom").value = n.length > 1 ? n[0] : ""; $("ouv-nom").value = n.length > 1 ? n.slice(1).join(" ") : n[0]; $("ouv-tel").value = d.membre.tel || ""; $("ouv-role").value = d.membre.role || "";
+            const c = d.membre.corps_code || "", l = TEAM_CORPS.concat(TEAM_SERVICES).filter(x => x[0] !== "direction" || c === "direction"); $("ouv-corps").innerHTML = '<option value="">Non précisé</option>' + (c && !teamConnu(c) ? l.concat([[c, c]]) : l).map(x => '<option value="' + tEsc(x[0]) + '">' + tEsc(x[1]) + '</option>').join(""); $("ouv-corps").value = c;
+        }
+        $("ouv-acces-mdp").style.display = d.membre.a_un_acces ? "none" : "";
         $("ouv-acces-ok").style.display = d.membre.a_un_acces ? "" : "none"; $("ouv-acces-ok").textContent = "Accès actif : " + (d.membre.email || "");
         $("ouv-sous").textContent = [d.membre.role || (d.peut_modifier_planning ? "Direction" : "Équipe"), d.entreprise].filter(Boolean).join(" · ");
         $("ouv-messages").innerHTML = d.messages.length ? d.messages.map(m => '<div class="dm-item"><div class="item-top"><strong>' + tEsc(fmt(m.created_at)) + '</strong><span class="status-badge ' + (m.fait ? "done" : "") + '">' + (m.fait ? "Fait" : m.lu ? "Lu" : "Nouveau") + '</span></div><div>' + tEsc(m.texte) + '</div><div class="actions-row">' + (m.lu ? "" : '<button type="button" class="chip-btn" onclick="ouvAct(\'' + m.id + '\',\'lu\')">Marquer lu</button>') + '<button type="button" class="' + (m.fait ? "chip-btn" : "btn-primary") + '" onclick="ouvAct(\'' + m.id + '\',\'fait\')">' + (m.fait ? "Annuler « Fait »" : "C\'est fait") + '</button></div></div>').join("") : '<div class="vide">Aucun message.</div>';
@@ -4445,12 +4478,11 @@ function ouvQuitter() {
 }
 async function ouvCreerAcces(e) {
     e.preventDefault();
-    const g = id => document.getElementById(id).value.trim(), st = document.getElementById("ouv-acces-st");
-    const nom = g("ouv-nom"), email = g("ouv-email"), password = document.getElementById("ouv-mdp").value;
-    if (!email || password.length < 8) { st.textContent = "E-mail et mot de passe (8 caractères minimum) obligatoires."; return; }
-    st.textContent = "Création de l'accès…";
-    try { await eqApi("/ouvrier/compte", "POST", { email, password, nom: nom || null }, ouvJeton); st.textContent = ""; toast("Accès créé"); ouvCharger(); }
-    catch (er) { st.textContent = er.message; }
+    const g = id => document.getElementById(id).value.trim(), st = document.getElementById("ouv-acces-st"), acces = !(window._ouvDonnees && _ouvDonnees.membre.a_un_acces);
+    const profil = { nom: (g("ouv-prenom") + " " + g("ouv-nom")).trim(), tel: g("ouv-tel") || null, corps: g("ouv-corps") || null, role: g("ouv-role") || null }, email = g("ouv-email"), password = document.getElementById("ouv-mdp").value;
+    if (acces && (email || password) && (!email || password.length < 8)) { st.textContent = "Indiquez l'e-mail et un mot de passe de 8 caractères minimum, ou laissez les deux vides."; return; }
+    st.textContent = "";
+    ckFaire(async () => { try { if (acces && email) await eqApi("/ouvrier/compte", "POST", Object.assign({ email, password }, profil), ouvJeton); else await eqApi("/ouvrier/profil", "POST", profil, ouvJeton); document.getElementById("ouv-mdp").value = ""; toast(acces && email ? "Accès créé" : "Informations enregistrées"); ouvCharger(); } catch (er) { st.textContent = er.message; } });
 }
 
 /* Appui sur une ligne sans prix : ouvre directement le champ prix (pavé numérique) */
@@ -4530,7 +4562,7 @@ function showView(name) {
     if (name === 'equipe') equipeInit();
     if (name === 'checking') ckOuvrir();
     if (name === 'depenses') dpOuvrir();
-    if (name === 'alertes') alertesOuvrir();
+    if (name === 'alertes') { alertesOuvrir(); ptDirCharger(); }
     if (name === 'planning') agCharger();
 }
 function toggleArchives() {
@@ -4584,7 +4616,7 @@ function insightSimuler() {
 /* ---------- Suivi financier par chantier ----------
    CA prévisionnel = devis signés ou facturés ; coûts prévisionnels = déboursés de ces devis ; dépenses engagées = achats HT rattachés au chantier (notes de frais validées comprises).
    Marge réelle à ce jour = devis signés HT moins dépenses engagées ; inconnue tant qu'aucune dépense n'est enregistrée. */
-let sfAchats = null, sfChoix = null;
+let sfAchats = null, sfMo = {}, sfChoix = null;
 function sfCalcul(ca, couts, dep) {
     const c = x => Math.round(x * 100) / 100, complet = ca > 0 && couts !== null;
     return { resultat: complet ? c(ca - couts) : null, marge: complet ? c((ca - couts) / ca * 100) : null, reste: couts !== null && dep !== null ? c(couts - dep) : null,
@@ -4594,7 +4626,8 @@ function sfDonnees(x) {
     const lots = x.lots || [], ca = x.budget.ca_total, manque = lots.filter(l => !(l.cout_ht > 0)).length;
     const couts = lots.length && !manque ? lots.reduce((a, l) => a + l.cout_ht, 0) : null;
     const dep = estDemo(x.id_projet) ? lots.reduce((a, l) => a + l.cout_ht * l.pct / 100, 0) : sfAchats === null ? null : sfAchats.filter(a => a.projet_id === x.id_projet).reduce((a, b) => a + (Number(b.montant_ht) || 0), 0);
-    return Object.assign({ ca, couts, dep, manque, sansDevis: !lots.length }, sfCalcul(ca, couts, dep));
+    const mo = estDemo(x.id_projet) ? 0 : Number((sfMo[x.id_projet] || {}).cout) || 0;
+    return Object.assign({ ca, couts, dep, mo, manque, sansDevis: !lots.length }, sfCalcul(ca, couts, dep === null ? null : dep + mo));
 }
 function sfRendre() {
     const el = document.getElementById('suivi-fin'), l = homeSuivi.filter(x => (x.statut || "EN_COURS") === "EN_COURS");
@@ -4602,16 +4635,17 @@ function sfRendre() {
     const x = l.find(y => y.id_projet === sfChoix) || l.find(y => y.budget.ca_total > 0) || l[0], d = sfDonnees(x); sfChoix = x.id_projet;
     const ligne = (t, v, cl) => '<div class="sf-l ' + (cl || "") + '"><span>' + t + '</span><b>' + v + '</b></div>', m = v => v === null ? "—" : eur(v), signe = v => v === null ? "" : v < 0 ? " ko" : " ok";
     el.innerHTML = '<h3>Suivi financier</h3><select id="sf-choix" aria-label="Chantier" onchange="sfChoix=this.value;sfRendre()">' + l.map(y => '<option value="' + esc(y.id_projet) + '"' + (y === x ? " selected" : "") + '>' + esc(y.nom) + '</option>').join("") + '</select>' +
-        ligne("CA prévisionnel HT", eur(d.ca)) + ligne("Coûts prévisionnels HT", m(d.couts)) + ligne("Dépenses engagées HT", m(d.dep)) +
+        ligne("CA prévisionnel HT", eur(d.ca)) + ligne("Coûts prévisionnels HT", m(d.couts)) + ligne("Dépenses engagées HT", m(d.dep)) + (d.mo ? ligne("Main-d'œuvre pointée", eur(d.mo)) : "") +
         ligne("Résultat prévisionnel", m(d.resultat), "fort" + signe(d.resultat)) + ligne("Marge brute prévisionnelle", d.marge === null ? "—" : d.marge.toFixed(1).replace(".", ",") + " %", "fort" + signe(d.marge)) +
         ligne("Marge réelle à ce jour", d.reelle === null ? "—" : eur(d.reelle) + " · " + d.tauxReel.toFixed(1).replace(".", ",") + " %", "fort" + signe(d.reelle)) +
         (d.reste !== null && d.reste < 0 ? ligne("Dépassement du budget", eur(-d.reste), "fort ko") : ligne("Reste à engager", m(d.reste), "fort")) +
         (d.sansDevis ? '<p>Aucun devis signé sur ce chantier : le prévisionnel se remplira à la signature.</p>' : d.manque ? '<p>Coût manquant sur ' + d.manque + (d.manque > 1 ? " lots" : " lot") + ' : complétez les déboursés du devis pour obtenir le résultat.</p>' : "") +
-        (d.ca > 0 && d.dep !== null ? '<p>' + (d.reelle === null ? "Marge réelle : elle s'affichera dès le premier achat ou la première note de frais validée." : "Marge réelle : devis signés HT moins achats et notes de frais validées. Elle baisse à chaque dépense ajoutée.") + '</p>' : "") +
+        (d.ca > 0 && d.dep !== null ? '<p>' + (d.reelle === null ? "Marge réelle : elle s'affichera dès le premier achat ou la première note de frais validée." : "Marge réelle : devis signés HT moins achats" + (d.mo ? ", notes de frais validées et main-d'œuvre pointée" : " et notes de frais validées") + ". Elle baisse à chaque dépense ajoutée.") + '</p>' : "") +
         (d.dep === null ? '<p>Achats indisponibles pour le moment.</p>' : "");
 }
 async function sfCharger() {
     if (!demoOn) try { const r = await fetch(API_URL + "/api/v1/achats/", { headers: authHeaders() }); sfAchats = r.ok ? (await r.json()).achats || [] : null; } catch (e) { sfAchats = null; }
+    if (!demoOn) try { const k = await ptApi("/couts"); sfMo = Object.fromEntries(k.chantiers.map(c => [c.projet_id, c])); } catch (e) { sfMo = {}; }
     sfRendre();
 }
 
@@ -6367,7 +6401,7 @@ function alOpts(arr) {   // les entrées qui se suivent avec le même `g` formen
     let g = null; const fin = () => g ? '</optgroup>' : '';
     return arr.map(x => { const o = (x.g || null) !== g ? fin() + (x.g ? '<optgroup label="' + tEsc(x.g) + '">' : '') : ''; g = x.g || null; return o + '<option value="' + tEsc(x.v) + '"' + (x.nb === undefined ? '' : ' data-nb="' + x.nb + '"') + '>' + tEsc(x.l) + '</option>'; }).join("") + fin();
 }
-const AL_EQUIPES = [["maconnerie", "Équipe Maçons"], ["terrassement", "Équipe Terrassiers"], ["vrd", "Équipe VRD"], ["charpente", "Équipe Charpentiers / Couvreurs"], ["etancheite", "Équipe Étancheurs"], ["facade", "Équipe Façadiers"], ["electricite", "Équipe Électriciens"], ["plomberie", "Équipe Plombiers"], ["isolation", "Équipe Isolation"], ["platrerie", "Équipe Plaquistes"], ["menuiserie", "Équipe Menuisiers"], ["carrelage", "Équipe Carreleurs"], ["peinture", "Équipe Peintres"], ["agencement", "Équipe Agenceurs"], ["paysage", "Équipe Paysagistes"], ["piscine", "Équipe Piscinistes"], ["conducteur", "Conducteurs de travaux"], ["commercial", "Équipe commerciale"]];
+const AL_EQUIPES = [["maconnerie", "Équipe Maçons"], ["terrassement", "Équipe Terrassiers"], ["vrd", "Équipe VRD"], ["charpente", "Équipe Charpentiers / Couvreurs"], ["etancheite", "Équipe Étancheurs"], ["facade", "Équipe Façadiers"], ["electricite", "Équipe Électriciens"], ["plomberie", "Équipe Plombiers chauffagistes"], ["isolation", "Équipe Isolation"], ["platrerie", "Équipe Plaquistes"], ["menuiserie", "Équipe Menuisiers"], ["carrelage", "Équipe Carreleurs"], ["peinture", "Équipe Peintres"], ["agencement", "Équipe Agenceurs"], ["paysage", "Équipe Paysagistes"], ["piscine", "Équipe Piscinistes"], ["conducteur", "Conducteurs de travaux"], ["commercial", "Équipe commerciale"]];
 function alDests(ms) {   // toute l'équipe, puis une équipe par corps de métier (avec son effectif), puis chaque salarié
     const libres = [...new Set(ms.map(m => m.corps).filter(c => c && !teamConnu(c)))].map(c => [c, "Équipe " + c]);
     return [{ v: "tous", l: "Toute l'équipe" }].concat(AL_EQUIPES.concat(libres).map(([c, l]) => { const nb = ms.filter(m => m.corps === c).length; return { v: "corps:" + c, l: l + " (" + nb + ")", nb, g: "Équipes par corps de métier" }; }),
@@ -7094,12 +7128,13 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=51"></script>
-<script src="checking.js?v=51"></script>
-<script src="depenses.js?v=51"></script>
-<script src="lignes.js?v=51"></script>
-<script src="interventions.js?v=51"></script>
-<script src="budget.js?v=51"></script>
-<script src="delais.js?v=51"></script>
+<script src="laser.js?v=52"></script>
+<script src="checking.js?v=52"></script>
+<script src="depenses.js?v=52"></script>
+<script src="lignes.js?v=52"></script>
+<script src="interventions.js?v=52"></script>
+<script src="budget.js?v=52"></script>
+<script src="delais.js?v=52"></script>
+<script src="pointage.js?v=52"></script>
 </body>
 </html>

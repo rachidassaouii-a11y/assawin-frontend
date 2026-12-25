@@ -11,7 +11,7 @@ const DL_ETAPES = [
     { c: "menext", nom: "Menuiseries extérieures", dest: "menuiserie", cad: 5, u: "u", jalon: "Hors d'air", apres: ["etancheite"], re: /fenetre|baies? vitree|porte d'entree|volet|velux|menuiseries? exterieure/ },
     { c: "facade", nom: "Façade", dest: "facade", saisie: true, par: ["electricite", "plomberie"], apres: ["menext"], re: /facadier|ravalement|crepi|bardage|enduit (exterieur|monocouche|de facade)|isolation thermique par l'exterieur|\bite\b/ },
     { c: "electricite", nom: "Électricité", dest: "electricite", fixe: [3, 5], par: ["plomberie", "facade"], apres: ["menext"], re: /electri|tableau|\bprises? (de courant|16|rj)|interrupteur|luminaire|points? lumineux|consuel|\bvmc\b/ },
-    { c: "plomberie", nom: "Plomberie", dest: "plomberie", fixe: [3, 5], par: ["electricite", "facade"], apres: ["menext"], re: /plomberie|sanitaire|douche|\bwc\b|chauffe-eau|vasque|baignoire|multicouche|reseaux humides/ },
+    { c: "plomberie", nom: "Plomberie / Chauffage", dest: "plomberie", fixe: [3, 5], par: ["electricite", "facade"], apres: ["menext"], re: /plomberie|sanitaire|douche|\bwc\b|chauffe-eau|vasque|baignoire|multicouche|reseaux humides/ },
     { c: "isolation", nom: "Isolation", dest: "isolation", cad: 30, u: "m²", apres: ["electricite", "plomberie"], re: /isolation|isolant|laine de|ouate de/ },
     { c: "platrerie", nom: "Plâtrerie", dest: "platrerie", cad: 30, u: "m²", bandes: [2, 3], apres: ["isolation"], re: /ba13|placo|platre|doublage|cloison|faux.plafond|plafonds? / },
     { c: "chape", nom: "Chape", dest: "maconnerie", cad: 70, u: "m²", sec: [7, 14], secNom: "Séchage obligatoire avant carrelage", sn: "chape", apres: ["platrerie"], re: /\bchapes?\b/ },
