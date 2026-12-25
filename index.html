@@ -1538,6 +1538,43 @@ header .bell-btn, body.logged header .bell-btn { color:#E2E8F0; display:inline-g
 .wl-pass-mono { background:var(--c4-act)!important; color:#FFFFFF!important; box-shadow:none!important; } .wl-pass.sans-logo .preview { display:none; }
 #view-devis .hint-line { margin-top:10px; }
 </style>
+<style id="checking-css">
+#ck-contenu, #dp-contenu { gap:12px; } .team-module .ck-large { min-height:48px; font-size:1rem; } .team-module .actions-row { flex-wrap:wrap; }
+#ck-contenu .actions-row button, #dp-contenu .actions-row button, #ouv-checking .actions-row button, #ouv-depenses .actions-row button, #ck-modal .actions-row button { min-height:44px; font-size:.92rem; }
+.ck-ko, .team-module .status-badge.ck-ko { background:var(--c4-alerte-voile)!important; color:var(--c4-alerte); }
+.ck-sig { margin:0; padding-left:18px; font-size:.92rem; line-height:1.45; } .ck-sig b { color:var(--c4-alerte); font-weight:700; }
+.ck-pastille { display:inline-block; margin:2px 6px 2px 0; padding:4px 10px; border-radius:999px; font-size:.85rem; font-weight:600; border:1px solid currentColor; } .ck-pastille.ko { color:var(--c4-alerte); } .ck-pastille.moyen { color:var(--c4-moyen); }
+.ck-alerte { padding:10px 12px; border-radius:12px; background:var(--c4-alerte-voile); color:var(--c4-alerte); font-weight:600; }
+#ck-modal { position:fixed; inset:0; z-index:3005; background:var(--c4-fond); color:var(--c4-txt); display:flex; flex-direction:column; gap:0; padding:0; margin:0; border:0; border-radius:0; }
+.ck-tete, .ck-bas { flex-shrink:0; background:var(--c4-surf); display:flex; align-items:center; gap:12px; width:100%; box-sizing:border-box; padding:10px max(16px, calc((100vw - 640px) / 2)); }
+.ck-tete { border-bottom:1px solid var(--c4-trait); padding-top:max(10px, env(safe-area-inset-top)); } .ck-tete h2 { flex:1; margin:0; font-size:1.1rem; line-height:1.25; } .ck-tete button { min-height:44px; }
+.ck-bas { border-top:1px solid var(--c4-trait); padding-bottom:max(10px, env(safe-area-inset-bottom)); } .ck-bas .btn-primary { flex:1; min-height:50px; font-size:1rem; } .ck-bas .btn-primary:disabled { opacity:.55; } .ck-av { flex:0 0 auto; max-width:42%; font-size:.92rem; font-weight:600; }
+.ck-corps { flex:1; overflow-y:auto; overscroll-behavior:contain; padding:14px max(16px, calc((100vw - 640px) / 2)) 24px; display:flex; flex-direction:column; gap:14px; }
+.ck-champs { display:flex; flex-direction:column; gap:12px; } .ck-champs label { display:flex; flex-direction:column; gap:6px; font-size:.92rem; font-weight:600; color:var(--c4-txt2); margin:0; }
+.team-module .ck-champs input:not([type=checkbox]), .team-module .ck-champs select, .team-module .ck-champs textarea, #ouv-checking > select, .ck-pt input { flex:0 0 auto; width:100%; box-sizing:border-box; min-height:48px; margin:0; padding:10px 12px; border:1px solid var(--c4-trait2); border-radius:12px; color:var(--c4-txt); font:inherit; font-size:1rem; font-weight:400; }
+.team-module .ck-champs textarea { line-height:1.5; resize:vertical; } .team-module .ck-champs .ck-case { flex-direction:row; align-items:center; gap:10px; min-height:44px; color:var(--c4-txt); } .ck-case input { width:22px; height:22px; margin:0; accent-color:var(--c4-act); }
+.ck-sec { display:flex; flex-direction:column; background:var(--c4-surf); border:1px solid var(--c4-trait); border-radius:16px; padding:12px 14px; } .ck-sec h3 { margin:0; font-size:1.02rem; } .ck-ed { margin-bottom:12px; }
+.ck-sec-t { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:6px; } .ck-sec-t .chip-btn { min-height:40px; white-space:nowrap; }
+.ck-pt { border-top:1px solid var(--c4-trait); padding:8px 0; } .ck-l { display:flex; align-items:center; gap:8px; } .ck-l > span { flex:1; min-width:0; font-size:1rem; line-height:1.35; } .ck-l small, .ck-dt small { display:block; color:var(--c4-txt2); font-size:.85rem; }
+.ck-b { flex:0 0 46px; height:46px; border-radius:12px; border:1.500px solid var(--c4-trait2); background:transparent; color:var(--c4-txt2); display:grid; place-items:center; cursor:pointer; padding:0; } .ck-b svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2.600; stroke-linecap:round; stroke-linejoin:round; }
+.ck-b.ok[aria-pressed=true] { background:#0A7A48; border-color:#0A7A48; color:#FFFFFF; } .ck-b.ko[aria-pressed=true] { background:#C5281C; border-color:#C5281C; color:#FFFFFF; }
+.ck-choix { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin:8px 0; } .ck-choix button { min-height:44px; padding:6px 4px; border-radius:12px; border:1px solid var(--c4-trait2); background:transparent; color:var(--c4-txt); font:inherit; font-size:.9rem; font-weight:600; cursor:pointer; } .ck-choix button[aria-pressed=true] { background:#C5281C; border-color:#C5281C; color:#FFFFFF; }
+.ck-type { grid-template-columns:1fr 1fr; margin:0; } .ck-type button[aria-pressed=true] { background:var(--c4-act); border-color:var(--c4-act); }
+#cks-form[data-type=plein] [data-pour=entretien], #cks-form[data-type=entretien] [data-pour=plein] { display:none; }
+.ck-dt { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-top:1px solid var(--c4-trait); line-height:1.35; } .ck-sec h3 + .ck-dt { margin-top:8px; } .ck-dr { display:flex; align-items:center; gap:6px; flex-shrink:0; font-size:.92rem; } .ck-dr b { font-weight:600; color:var(--c4-txt2); } .ck-dr b.ok { color:var(--c4-ok); } .ck-dr b.ko { color:var(--c4-alerte); } .ck-dr i { font-style:normal; color:var(--c4-txt2); }
+.ck-gros { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .ck-gros button { min-height:64px; font-size:1rem!important; text-align:left; padding:10px 12px!important; } .ck-gros .btn-primary { grid-column:1/-1; } .ck-gros small { display:block; margin-top:2px; font-size:.85rem; font-weight:400; color:inherit!important; }
+.ck-gros button:last-child:nth-child(2) { grid-column:1/-1; }
+.ck-sav { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; border-radius:14px; background:var(--c4-em-voile); } .ck-sav b { display:block; } .ck-sav a { display:grid; place-items:center; min-height:44px; padding:0 16px!important; text-decoration:none; }
+body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line, #ck-contenu .hint-line { font-size:.92rem; line-height:1.45; } .ck-sav span > i { display:block; font-style:normal; white-space:nowrap; }
+/* Dépenses journalières */
+.dp-mt { font-size:1.05rem; white-space:nowrap; } .dp-total { flex-direction:row!important; align-items:center; justify-content:space-between; } .dp-total b { font-size:1.6rem; }
+.dp-jour { display:grid; grid-template-columns:48px 1fr 48px; gap:8px; align-items:stretch; } .dp-jour > button { font-size:1.4rem!important; } .dp-jour > button:disabled { opacity:.35; }
+.dp-jour label { position:relative; display:grid; place-items:center; min-height:52px; margin:0; border-radius:12px; background:var(--c4-surf2); border:1px solid var(--c4-trait2); } .dp-jour label b { font-size:1.05rem; } .dp-jour label b::first-letter { text-transform:uppercase; }
+.dp-jour input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; } .dp-jour input::-webkit-calendar-picker-indicator { position:absolute; inset:0; width:100%; height:100%; } .dp-jour label:focus-within { outline:3px solid var(--c4-or); }
+.dp-cat { grid-template-columns:1fr 1fr; margin:0; } .dp-cat button[aria-pressed=true] { background:var(--c4-act); border-color:var(--c4-act); }
+.team-module .dp-photo { position:relative; display:grid; place-items:center; min-height:50px; font-size:1rem; overflow:hidden; } .dp-photo input { position:absolute; inset:0; opacity:0; cursor:pointer; } #dp-apercu { width:100%; max-height:320px; object-fit:contain; border-radius:12px; }
+.dp-avant summary { min-height:44px; display:flex; align-items:center; font-weight:600; color:var(--c4-em-txt); cursor:pointer; } .dp-avant .dm-item { margin-top:8px; }
+</style>
 <script>try { if (localStorage.getItem('assawin_terrain') === 'clair') document.documentElement.dataset.terrain = 'clair'; } catch (e) {}</script>
 </head>
 <body>
@@ -1563,6 +1600,8 @@ header .bell-btn, body.logged header .bell-btn { color:#E2E8F0; display:inline-g
     <div id="ouv-bandeau"></div>
     <div id="ouv-alertes"></div>
     <div class="team-card" id="ouv-alertes-liste-w" style="display:none"><h3>Mes alertes envoyées</h3><div id="al-liste-ouv"></div></div>
+    <div class="team-card" id="ouv-checking" style="display:none"></div>
+    <div class="team-card" id="ouv-depenses" style="display:none"></div>
     <div class="team-card"><h3>Mes messages <i class="pm" id="ouv-pm"></i> <span class="link" onclick="ouvCharger()" style="float:right;font-size:.8rem">Actualiser</span></h3><div id="ouv-messages" class="dm-thread"></div></div>
     <div class="team-card"><h3 id="ouv-plan-titre">Mon planning</h3><div id="ouv-plan-ro" class="hint-line" style="display:none">Lecture seule : seule la direction peut modifier le planning.</div><div id="ouv-planning" class="schedule-list"></div>
         <form id="ouv-plan-form" class="dm-form" style="display:none;flex-direction:column;align-items:stretch;gap:8px;margin-top:10px" onsubmit="ouvPlanAjoute(event)">
@@ -1843,6 +1882,17 @@ header .bell-btn, body.logged header .bell-btn { color:#E2E8F0; display:inline-g
         <div id="devfact-body"><p style="color:var(--text-muted)">Chargement...</p></div>
     </section>
 
+    <section class="view" id="view-checking">
+        <span class="back-link" onclick="showView('entreprise')">&lsaquo; Entreprise</span>
+        <div class="view-title">Checking</div>
+        <div class="chips" id="ck-onglets"></div>
+        <section class="team-module" id="ck-contenu" aria-label="Checking matériel et véhicules"></section>
+    </section>
+    <section class="view" id="view-depenses">
+        <span class="back-link" onclick="showView('entreprise')">&lsaquo; Entreprise</span>
+        <div class="view-title">Dépenses journalières</div>
+        <section class="team-module" id="dp-contenu" aria-label="Notes de dépenses journalières"></section>
+    </section>
     <section class="view" id="view-equipe">
         <span class="back-link" onclick="showView('entreprise')">&lsaquo; Entreprise</span>
         <button type="button" class="al-quick" onclick="showView('alertes')"><span>🔔</span> Alertes &amp; Briefings Équipe</button>
@@ -2021,6 +2071,8 @@ header .bell-btn, body.logged header .bell-btn { color:#E2E8F0; display:inline-g
             <div class="wl-head"><span class="wl-title">Équipe &amp; Pilotage</span><button type="button" class="wl-toggle">Réduire</button></div>
             <div class="wl-pile">
                 <article class="wl-card c-equ" data-action="showView('equipe')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M22 21a7 7 0 0 0-4-6.3"/></svg></div><div class="wl-ttl">Équipe / Messages</div><i class="pm" data-pm></i><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Employés, messages directs, planning</div></div></article>
+                <article class="wl-card c-equ" data-action="showView('checking')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.500h6V4M8.500 12l2.500 2.500 4.500-5"/></svg></div><div class="wl-ttl">Checking matériel &amp; véhicules</div><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Fiches par métier, flotte, carburant, entretien</div></div></article>
+                <article class="wl-card c-ach" data-action="showView('depenses')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10.500h18M7 15h4"/></svg></div><div class="wl-ttl">Dépenses journalières</div><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Notes de dépenses par jour et par équipe</div></div></article>
                 <article class="wl-card c-cock" data-action="showView('admin')" id="row-admin" style="display:none"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-3"/><path d="M12 5V3"/></svg></div><div class="wl-ttl">Cockpit By Assawin</div><span class="wl-badge">Admin</span><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Santé, erreurs, comptes, options et annonces</div></div></article>
             </div>
         </section>
@@ -4293,7 +4345,7 @@ function ouvDemarrer(jeton) {
         e.preventDefault(); const t = document.getElementById("ouv-texte").value.trim(); if (!t) return;
         try { await eqApi("/ouvrier/messages", "POST", { texte: t }, ouvJeton); e.target.reset(); toast("Message envoyé"); ouvCharger(); } catch (er) { toast(er.message); }
     });
-    ouvCharger();
+    ouvCharger(); const init = () => { ckOuvInit(); dpOuvInit(); }; if (document.readyState === "complete") init(); else window.addEventListener("load", init);
     ouvTimer = setInterval(() => ouvCharger(), 15000); setTimeout(msgDemanderPermission, 2500);
 }
 async function ouvCharger() {
@@ -4367,6 +4419,7 @@ function navRetirerCouche() { if (history.state && history.state.m) { navIgnorer
     })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
     window.addEventListener('popstate', e => {
         if (navIgnorerPop > 0) { navIgnorerPop--; return; }
+        if (document.getElementById('ck-modal')) { ckFermer(true); return; }
         const ouverts = Array.from(document.querySelectorAll('.modal-overlay.open, #detail-modal.open'));
         if (ouverts.length) { ouverts.forEach(o => { o.classList.remove('open'); }); return; }
         if (typeof hudActif !== 'undefined' && hudActif) { fermerModeLunettesAR(false); return; }
@@ -4406,7 +4459,7 @@ function confirmerDeconnexion() { if (window.confirm("Voulez-vous vraiment vous 
 function showView(name) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById('view-' + name).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (name === 'devfact' ? 'devis' : name === 'suivi' ? 'chantiers' : name === 'articles' || name === 'admin' || name === 'equipe' ? 'entreprise' : name === 'alertes' ? 'home' : name)));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (name === 'devfact' ? 'devis' : name === 'suivi' ? 'chantiers' : name === 'articles' || name === 'admin' || name === 'equipe' || name === 'checking' || name === 'depenses' ? 'entreprise' : name === 'alertes' ? 'home' : name)));
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (name === 'home') { window._cibleId = null; loadDashboard(); }
     if (name === 'chantiers') loadProjectsDetail();
@@ -4416,6 +4469,8 @@ function showView(name) {
     if (name === 'achats') loadAchats();
     if (name === 'articles') loadArticles();
     if (name === 'equipe') equipeInit();
+    if (name === 'checking') ckOuvrir();
+    if (name === 'depenses') dpOuvrir();
     if (name === 'alertes') alertesOuvrir();
     if (name === 'planning') agCharger();
 }
@@ -6916,5 +6971,7 @@ async function rattacherClient(id, btn) {
 }
 </script>
 <script src="laser.js"></script>
+<script src="checking.js"></script>
+<script src="depenses.js"></script>
 </body>
 </html>
