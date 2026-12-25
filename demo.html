@@ -75,13 +75,16 @@
     x = p.match(/^\/([\w-]+)(\/\w+)?$/); var d = S.dep.find(function (z) { return z.id === x[1]; }); if (x[2] === "/photo") return { justificatif: d.justificatif }; if (x[2] === "/rembourse") { d.rembourse = !d.rembourse; AC.achats.forEach(function (a) { if (a.id === d.achat_id) a.statut = d.rembourse ? "PAYEE" : "A_PAYER"; }); return {}; } if (x[2] === "/visa") { if (b.statut === "validee") return valider(d, b); decompter(d); d.statut = b.statut; d.motif = b.motif; return {}; } decompter(d); S.dep = S.dep.filter(function (z) { return z !== d; }); return null;
   }
   /* Planning des équipes : périodes fictives, calées sur aujourd'hui */
-  var IVC = [["maconnerie", "Maçonnerie / Gros œuvre"], ["terrassement", "Terrassement / VRD"], ["charpente", "Charpente / Couverture / Zinguerie"], ["etancheite", "Étanchéité"], ["facade", "Façadier / Ravalement"], ["electricite", "Électricité"], ["plomberie", "Plomberie / Chauffage"], ["platrerie", "Plâtrerie / Isolation"], ["menuiserie", "Menuiserie / Finitions"], ["carrelage", "Carrelage / Revêtements"], ["peinture", "Peinture / Finitions"], ["agencement", "Agencement"], ["paysage", "Paysagiste"], ["piscine", "Pisciniste"], ["conducteur", "Conducteur de travaux"]];
+  var IVC = [], ivPret = false;
   var IVA = ["14 rue des Tilleuls, 39100 Dole", "3 place Fictive, 39100 Dole", "8 chemin Modèle, 39100 Dole"], IV = [];
   function ivVu(m, d) { return m.niveau === "direction" || ivVise(m, d); }
   function ivDit(x, tout) { var k = x.dest.split(":"), m = k[0] === "membre" && M.find(function (z) { return z.id === k[1]; }), i = PJ.findIndex(function (z) { return z.id === x.projet_id; }), c = IVC.find(function (z) { return z[0] === k[1]; });
-    var o = Object.assign({}, x, { chantier: PJ[i].nom, adresse: IVA[i % 3], equipe: m ? m.nom : k[0] === "equipe" ? "Équipe " + k[1] : k[0] === "tous" ? "Toute l'équipe" : c ? c[1] : k[1], couleur: m ? (/chef/i.test(m.role) ? "chef" : m.corps) : k[0] === "equipe" ? x.dest : k[1] || "tous" }); if (tout) o.visible_par = M.filter(function (z) { return ivVise(z, x.dest); }).map(function (z) { return z.nom; }); return o; }
+    var o = Object.assign({}, x, { chantier: PJ[i].nom, adresse: IVA[i % 3], equipe: m ? m.nom : k[0] === "equipe" ? "Équipe " + k[1] : k[0] === "tous" ? "Toute l'équipe" : c ? c[1] : k[1], couleur: m ? (/chef/i.test(m.role) ? "chef" : m.corps) : k[0] === "equipe" ? x.dest : k[1] || "tous" }); if (tout) o.visible_par = M.filter(function (z) { return ivVise(z, x.dest); }).map(function (z) { return z.nom; });
+    var ec = function (a, z) { return Math.round((ivD0(z) - ivD0(a)) / 864e5); }; o.sechage_avant = null; IV.forEach(function (s) { if (!s.sechage_jours || s.projet_id !== x.projet_id || ec(s.date_fin, x.date_debut) <= s.sechage_jours || ec(s.date_fin, x.date_debut) > s.sechage_jours + 6) return; if (!IV.some(function (y) { return y.projet_id === x.projet_id && y.date_debut < x.date_debut && ec(s.date_fin, y.date_debut) > s.sechage_jours; })) o.sechage_avant = { nom: s.sechage_nom, jours: s.sechage_jours, de: s.id }; });
+    return o; }
   function ivTri(f) { return IV.filter(f).sort(function (a, b) { return a.date_debut < b.date_debut ? -1 : a.date_debut > b.date_debut ? 1 : 0; }); }
   function interventions(p, me, b, q) {
+    ivDepart();
     var x = p.replace("/", ""), v = IV.find(function (z) { return z.id === x; });
     if (me === "GET") { var d = (q.match(/debut=([\d-]+)/) || [])[1]; return { interventions: ivTri(function (z) { return z.date_fin >= d; }).map(function (z) { return ivDit(z, true); }), chantiers: PJ.map(function (z, i) { return { id: z.id, nom: z.nom, adresse: IVA[i % 3] }; }), corps: IVC, membres: M }; }
     if (x === "lot") { b.interventions.forEach(function (z) { IV.push(Object.assign({ id: id() }, z)); }); return { nb: b.interventions.length }; }
@@ -109,10 +112,14 @@
     if (p === "/api/v1/equipe/alertes/en_attente") return { alertes: S.al.filter(function (a) { return !a.vuDir; }) };
     if (x = p.match(/^\/api\/v1\/equipe\/messages\/(essai-\d+)\/lu$/)) { S.al.forEach(function (a) { if (a.id === x[1]) a.vuDir = true; }); return {}; }
     if (x = p.match(/^\/api\/v1\/equipe\/ouvrier\/messages\/(essai-\d+)\/fait$/)) { S.al.forEach(function (a) { if (a.id === x[1]) a.vuResp = true; }); return {}; }
+    if (p === "/api/v1/equipe/ouvrier/moi") ivDepart();
     if (p === "/api/v1/equipe/ouvrier/moi") return { membre: { nom: m.nom, role: m.role, corps: m.corps, a_un_acces: true, email: "" }, entreprise: "Bâti Exemple", messages: m.id === S.reg.responsable_id ? S.al.filter(function (a) { return a.auteur !== m.nom; }).map(function (a) { return { id: a.id, texte: a.texte, created_at: a.created_at, lu: a.vuResp, fait: a.vuResp, type: "alerte", chantier: a.chantier, auteur: a.auteur }; }) : [], mes_messages: [], creneaux: [], interventions: ivTri(function (z) { return z.date_fin >= jour() && ivVu(m, z.dest); }).map(function (z) { return ivDit(z); }), niveau: "lecture", peut_modifier_planning: false, mes_alertes: S.al.filter(function (a) { return a.auteur === m.nom; }).map(function (a) { return { id: a.id, type: "alerte", texte: a.texte, chantier: a.chantier, created_at: a.created_at, vu_par: (a.vuResp ? [resp.nom] : []).concat(a.vuDir ? ["Direction"] : []), en_attente: a.vuResp ? [] : [resp.nom] }; }), nb_non_lus: 0, nb_a_confirmer: 0, membres_dest: [] };
     return undefined;
   };
-  [[2, "equipe:1", -2, 9, "Accès par la cour, clés à l'agence."], [1, "corps:terrassement", 0, 4, null], [0, "corps:electricite", 6, 17, "Passage des gaines avant fermeture des cloisons."], [2, "corps:peinture", 14, 27, null]].forEach(function (z) { IV.push({ id: id(), projet_id: PJ[z[0]].id, dest: z[1], date_debut: jour(z[2]), date_fin: jour(z[3]), note: z[4] }); });
+  function ivDepart() { if (ivPret || typeof dlFin !== "function") return; ivPret = true; IVC = AL_EQUIPES.filter(function (z) { return z[0] !== "commercial"; });
+    var o = function (n) { return dlFin(dlProchain(jour(0)), n); }, a = function (p, d, j1, n, plus) { IV.push(Object.assign({ id: id(), projet_id: PJ[p].id, dest: d, date_debut: o(j1), date_fin: dlFin(o(j1), n), note: null, etape: null, jalon: null, jalon_ok: false, sechage_nom: null, sechage_jours: 0 }, plus)); };
+    a(2, "corps:maconnerie", 1, 5, { note: "Accès par la cour, clés à l'agence." }); a(2, "corps:charpente", 6, 3, { jalon: "Hors d'eau", jalon_ok: true }); a(1, "corps:maconnerie", 1, 1, { etape: "Chape", sechage_nom: "chape", sechage_jours: 7 });
+    var s = dlProchain(dlPlus(o(1), 8)); IV.push({ id: id(), projet_id: PJ[1].id, dest: "corps:carrelage", date_debut: s, date_fin: dlFin(s, 4), note: null }); a(0, "corps:electricite", 3, 4, { note: "Passage des gaines avant fermeture des cloisons." }); a(0, "corps:plomberie", 3, 4); a(0, "corps:platrerie", 7, 6); }
   /* quelques lignes déjà saisies, pour voir un écran rempli */
   S.dep.push({ id: id(), membre_id: sam.id, auteur: sam.nom, equipe: "Équipe 1", jour: jour(), categorie: "Fournitures", montant_ttc: 38.9, paiement: "avance", chantier: "Extension Exemple", note: "Visserie", statut: "attente", motif: null },
     { id: id(), membre_id: alex.id, auteur: alex.nom, equipe: "Équipe 1", jour: jour(-1), categorie: "Repas", montant_ttc: 46, paiement: "societe", chantier: "extension", note: "3 couverts", statut: "attente", motif: null });
@@ -1438,7 +1445,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 #msg-flash .mf button.ghost{background:transparent;color:var(--c4-txt);border:1px solid var(--c4-trait)}
 .bell-dot.n{width:auto;min-width:17px;height:17px;padding:0 4px;border-radius:9px;font-size:.66rem;font-weight:800;color:#FFFFFF;background:#B4261C;align-items:center;justify-content:center;top:0;right:0}
 
-/* ================= Agenda & Planning (Privé 🔒 / Direction 👔) ================= */
+/* ================= Agenda & Planning (Privé / Direction) ================= */
 .ag { --ag-priv:#DC2626; --ag-dir:var(--or-12); --ag-chan:var(--vert-30); color:var(--c4-txt); }
 .ag-panel { background:var(--c4-surf); border:1px solid var(--c4-trait); border-radius:24px; padding:14px; backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:none; }
 .ag-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
@@ -1446,11 +1453,6 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 .ag-nav { display:flex; gap:6px; }
 .ag-nav button, .ag-ic { width:36px; height:36px; border-radius:50%; border:1px solid var(--c4-trait); background:var(--c4-surf2); color:var(--c4-txt); font-size:1rem; cursor:pointer; }
 .ag-auj { border-radius:18px !important; width:auto !important; padding:0 12px; font-weight:700; font-size:.8rem !important; }
-.ag-filtres { display:flex; gap:8px; margin-bottom:12px; }
-.ag-filtre { flex:1; padding:9px 6px; border-radius:20px; font-weight:700; font-size:.85rem; cursor:pointer; background:var(--c4-surf2); color:var(--c4-txt2); border:1px solid var(--c4-trait); }
-.ag-filtre.on[data-f="all"] { background:var(--c4-em); color:#FFFFFF; }
-.ag-filtre[data-f="private"] { color:var(--c4-txt); } .ag-filtre.on[data-f="private"] { background:var(--c4-violet-voile); border-color:var(--c4-violet); color:var(--c4-txt); }
-.ag-filtre[data-f="direction"] { color:var(--c4-or); } .ag-filtre.on[data-f="direction"] { background:var(--c4-or-voile); border-color:var(--c4-or); color:var(--c4-txt); }
 .ag-semaine { display:grid; gap:6px; text-align:center; margin-bottom:6px; }
 .ag-jour { padding:8px 0 7px; border-radius:16px; cursor:pointer; border:1px solid transparent; background:transparent; }
 .ag-jour small { display:block; font-size:.7rem; color:var(--c4-txt2); font-weight:700; text-transform:uppercase; }
@@ -1483,8 +1485,6 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 .ag-vis { display:flex; background:var(--c4-surf2); border-radius:16px; padding:3px; flex:none; }
 .ag-vis button { padding:8px 9px; border-radius:13px; border:none; background:transparent; color:var(--c4-txt2); font-size:.78rem; font-weight:700; cursor:pointer; white-space:nowrap; }
 .ag-vis button.on[data-vis="private"] { background:var(--c4-em); color:#FFFFFF; } .ag-vis button.on[data-vis="direction"] { background:var(--c4-em); color:#FFFFFF; }
-.ag-sync { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px; }
-.ag-sync button { flex:1; min-width:150px; padding:11px 12px; border-radius:16px; border:1px solid var(--c4-trait); background:var(--c4-surf2); color:var(--c4-txt); font-weight:700; font-size:.88rem; cursor:pointer; }
 .modal-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
 .ag-form input, .ag-form select, .ag-form textarea { background:var(--c4-surf2); border:1px solid var(--c4-trait); border-radius:12px; padding:11px 12px; color:var(--ink); font-size:1rem; font-family:inherit; }
 .ag-form input:focus, .ag-form select:focus, .ag-form textarea:focus { outline:none; border-color:var(--c4-em-txt); box-shadow:0 0 0 3px var(--c4-em-voile); }
@@ -1498,7 +1498,6 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 .ag-src b { flex:1; } .ag-src small { color:var(--text-muted); display:block; font-weight:500; }
 .ag-aide { font-size:.82rem; color:var(--text-muted); line-height:1.45; }
 .ag-aide b { color:var(--ink); }
-@media (max-width:520px) { .ag-barre .ag-vis { order:9; flex:1 1 100%; } .ag-barre .ag-vis button { flex:1; } }
 
 /* ================= Packs d'exportation (fiche projet > Documents) ================= */
 .pk-ouvrir { width:100%; margin:8px 0 6px; padding:12px 14px; border-radius:16px; border:1px solid var(--c4-em-txt); background:var(--c4-em-voile); color:var(--ink); font-weight:800; font-size:.95rem; cursor:pointer; }
@@ -1652,7 +1651,7 @@ body.logged button:focus-visible, body .ins input:focus-visible { outline:3px so
 .st-SIGNE, .st-PAYEE, .team-module .status-badge.done { background:var(--c4-ok-voile)!important; color:var(--c4-ok)!important; }
 .client-link, .doc-relance, .doc-st.s-envoye, .doc-action-btn:not(.prim), .add-line, .voice-use, body #view-home .hm-thumb { color:var(--c4-em-txt); }
 /* Privé en rouge : bouton de visibilité et filtre actif */
-.ag-vis button.on[data-vis="private"], .ag-filtre.on[data-f="private"] { background:#DC2626; border-color:#DC2626; color:#FFFFFF; }
+.ag-vis button.on[data-vis="private"], .pl-seg .ag-filtre.on[data-f="private"] { background:#DC2626; border-color:#DC2626; color:#FFFFFF; }
 /* Cloche : trait fin blanc argenté, pastille rouge */
 header .bell-btn, body.logged header .bell-btn { color:#E2E8F0; display:inline-grid; place-items:center; } :root[data-terrain="clair"] header .bell-btn, :root[data-terrain="clair"] body.logged header .bell-btn { color:#10171B; }
 .bell-btn > svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; } .bell-dot, .bell-dot.n { background:#DC2626; }
@@ -1697,7 +1696,6 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
 .team-module .dp-photo { position:relative; display:grid; place-items:center; min-height:50px; font-size:1rem; overflow:hidden; } .dp-photo input { position:absolute; inset:0; opacity:0; cursor:pointer; } #dp-apercu { width:100%; max-height:320px; object-fit:contain; border-radius:12px; }
 .dp-compte { color:var(--c4-ok)!important; } .dp-db { display:flex; flex-direction:column; gap:8px; } .dp-db button { min-height:56px; padding:10px 12px; text-align:left; border-radius:12px; border:1px solid var(--c4-trait2); background:transparent; color:var(--c4-txt); font:inherit; font-size:1rem; cursor:pointer; } .dp-db button small { display:block; margin-top:3px; font-size:.88rem; color:inherit; } .dp-db button[aria-pressed=true] { background:var(--c4-act); border-color:var(--c4-act); color:#FFFFFF; }
 /* Optimiser les délais */
-#view-planning:not(.iv) .dl-go, #view-planning.iv .ag-sync button:not(.dl-go) { display:none; } .ag-sync .dl-go { min-height:48px; font-size:1rem; border-color:var(--c4-em-txt); }
 .dl-etapes, #dl-bilan { display:flex; flex-direction:column; gap:10px; } .dl-etapes:empty, #dl-bilan:empty { display:none; } .dl-et { padding:4px 14px; } .dl-et.on { border-left:6px solid var(--c); padding-bottom:12px; } .dl-et:not(.on) .dl-corps { display:none; }
 .dl-t { display:flex!important; flex-direction:row; align-items:center; gap:10px; min-height:48px; margin:0; font-size:1rem; color:var(--c4-txt); cursor:pointer; } .dl-t input { width:22px!important; height:22px!important; flex:none; margin:0; accent-color:var(--c4-act); } .dl-t i { width:12px; height:12px; border-radius:50%; background:var(--c); flex:none; }
 .dl-l { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 0; border-top:1px solid var(--c4-trait); } .dl-l small { display:block; color:var(--c4-txt2); font-size:.85rem; } .team-module .dl-l select, .team-module .dl-l input { min-height:44px; margin:0; padding:8px 10px; border:1px solid var(--c4-trait2); border-radius:12px; background:var(--c4-surf); color:var(--c4-txt); font:inherit; font-size:1rem; } .dl-q { white-space:nowrap; } .team-module .dl-q input { width:104px; text-align:right; }
@@ -1710,8 +1708,37 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
 #ob-vue { display:flex; flex-direction:column; gap:14px; } #ob-vue .iv-dr { min-width:0; } #ob-vue .iv-dr small, #ob-vue .ck-dt > span:first-child small { display:block; font-weight:400; } .ob-res .ck-dt:first-child { border-top:0; } .ob-gros { font-size:1.12rem; } .ob-ok { color:var(--c4-ok); } .ob-ko { color:var(--c4-alerte); } .ob-non { min-height:50px; font-size:1rem!important; padding:0 16px!important; border:1px solid var(--c4-trait2); }
 .ob-poste { display:flex; align-items:center; gap:12px; min-height:56px; margin:0; padding:8px 0; border-top:1px solid var(--c4-trait); color:var(--c4-txt); font-size:1rem; cursor:pointer; } .ob-poste input, .opt-ligne input { width:22px!important; height:22px!important; margin:0; flex:none; accent-color:var(--c4-act); } .ob-poste span { flex:1; } .ob-poste small { display:block; color:var(--c4-txt2); font-size:.88rem; } .ob-poste > b { white-space:nowrap; }
 .opt-ligne { text-transform:none!important; letter-spacing:0!important; display:flex!important; align-items:center; gap:10px; min-height:44px; margin:8px 0 0; font-size:.95rem; color:var(--c4-txt); cursor:pointer; } .ligne-block.en-option { border-style:dashed; border-color:var(--c4-em-txt); }
+/* Planning : écran compact, traits fins, sans emoji */
+.ic-t { fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; flex:none; vertical-align:-3px; }
+#view-planning button { font-family:inherit; text-transform:none; letter-spacing:0; } #view-planning .view-title { margin:14px 0 12px; font-weight:700; }
+.pl-sync, .dl-go { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:1px solid var(--c4-trait2); background:transparent; color:var(--c4-txt); font-weight:600; letter-spacing:0; cursor:pointer; white-space:nowrap; }
+.pl-sync { min-height:44px; padding:0 14px; border-radius:10px; font-size:.95rem; }
+.pl-seg { display:grid; grid-template-columns:.8fr 1fr 1.1fr 1fr; padding:3px; margin-bottom:12px; border:1px solid var(--c4-trait); border-radius:12px; background:var(--c4-surf); }
+.pl-seg .ag-filtre { display:flex; align-items:center; justify-content:center; gap:5px; min-height:42px; min-width:0; padding:0 2px; border:0; border-radius:9px; background:transparent; color:var(--c4-txt2); font-size:.93rem; font-weight:600; white-space:nowrap; cursor:pointer; }
+.pl-seg .ag-filtre.on { background:var(--c4-em); color:#FFFFFF; }
+#view-planning .ag-panel { margin:0 -14px; padding:12px 14px 10px; border-width:1px 0; border-radius:0; } #view-planning .ag-top { flex-wrap:nowrap; margin-bottom:6px; } #view-planning .ag-mois { font-size:1.05rem; font-weight:700; white-space:nowrap; }
+#view-planning .ag-nav { gap:0; } #view-planning .ag-nav button { width:44px; height:44px; padding:0; border:0; background:transparent; color:var(--c4-txt2); } #view-planning .ag-nav .ag-auj { padding:0 4px; font-size:.95rem!important; font-weight:500; }
+#view-planning .ag-semaine { margin:0; gap:4px; } #view-planning .ag-jour { padding:7px 0 6px; border-radius:10px; } #view-planning .ag-jour small { font-weight:500; font-size:.75rem; } #view-planning .ag-jour b { font-size:1.05rem; font-weight:700; margin:1px 0 3px; } #view-planning .ag-jour.sel .ag-points i { background:#FFFFFF; }
+#view-planning .ag-jourtitre { margin:16px 0 10px; font-size:1rem; font-weight:700; } #view-planning .ag-jourtitre:empty { display:none; } #view-planning.iv .ag-frise { margin-top:14px; }
+#view-planning .ag-carte { border-left-width:3px; border-radius:12px; } #view-planning .ag-bascule { min-height:36px; border-radius:8px; }
+#view-planning .ag-barre { flex-wrap:nowrap; padding:8px; border-radius:14px; background:var(--c4-surf); } #view-planning .ag-micro { border-radius:10px; display:grid; place-items:center; background:transparent; border:1px solid var(--c4-trait2); color:var(--c4-txt); } #view-planning .ag-micro.ecoute { background:#B4261C; color:#FFFFFF; }
+#view-planning .ag-nouveau, #view-planning .dl-go { flex:1 1 0; min-width:0; min-height:46px; padding:0 8px; border-radius:10px; font-size:1rem; font-weight:600; } #view-planning .ag-vis { padding:2px; border-radius:10px; } #view-planning .ag-vis button { min-height:42px; padding:0 9px; border-radius:8px; font-size:.88rem; font-weight:600; }
+.pl-c { position:relative; border:1px solid var(--c4-trait); border-radius:12px; background:var(--c4-surf); padding:12px 12px 4px 26px; } .pl-c::before { content:""; position:absolute; left:12px; top:12px; bottom:12px; width:3px; border-radius:2px; background:var(--c4-em); } .pl-c.seche::before { background:var(--c4-moyen); opacity:.65; }
+.pl-c h3 { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin:0; font-size:1.05rem; font-weight:700; line-height:1.3; color:var(--c4-txt); overflow-wrap:anywhere; } .pl-c h3 small { flex:none; font-size:.82rem; font-weight:500; color:var(--c4-txt2); }
+#view-planning .pl-l { display:block; width:100%; padding:9px 0 10px; border:0; background:transparent; color:var(--c4-txt); text-align:left; cursor:pointer; } .pl-l + .pl-l { border-top:1px solid var(--c4-trait)!important; }
+.pl-b { display:flex; flex-wrap:wrap; gap:6px; } .pl-b span { padding:4px 9px; border-radius:7px; font-size:.88rem; line-height:1.3; background:var(--c4-em-voile); color:var(--c4-em-txt); } .pl-b .attend { background:var(--c4-surf2); color:var(--c4-txt2); } .pl-b .sec { background:rgba(240,190,90,.16); color:var(--c4-moyen); }
+.pl-d { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:28px; margin-top:6px; font-size:.9rem; color:var(--c4-txt2); } .pl-j { flex:none; padding:3px 10px; border:1px solid var(--c4-trait2); border-radius:14px; font-size:.82rem; } .pl-j.ok { color:#3DD3A8; border-color:rgba(61,211,168,.5); } [data-terrain="clair"] .pl-j.ok { color:var(--c4-ok); border-color:var(--c4-ok); }
+#view-planning .pl-plus { width:100%; min-height:44px; border:0; border-top:1px solid var(--c4-trait); background:transparent; color:var(--c4-em-txt); font-size:.92rem; font-weight:600; cursor:pointer; }
+.iv-carte .pl-b { margin:8px 0 6px; } #view-planning .ag-vis button { display:inline-flex; align-items:center; gap:5px; } .ag-l1 .ic-t { margin-right:5px; }
+.ck-champs .iv-jok { display:flex; flex-direction:row; align-items:center; gap:10px; align-self:end; min-height:48px; margin:0; font-size:1rem; color:var(--c4-txt); cursor:pointer; } .ck-champs .iv-jok input { width:22px; height:22px; min-height:0; margin:0; flex:none; accent-color:var(--c4-act); }
+@media (max-width:359px) { #view-planning .iv-barre button { font-size:.93rem; padding:0 6px; } #view-planning .dl-go { gap:5px; } #view-planning .ag-vis button { padding:0 6px; } .pl-seg .ag-filtre { font-size:.88rem; } }
+#view-planning .ag-jourtitre { text-transform:none; } #view-planning .ag-jourtitre::first-letter, #view-planning .ag-jourtitre > div::first-letter { text-transform:uppercase; }
+.dl-et.on { border-left-width:3px!important; border-left-color:var(--c4-em)!important; } .dl-t i { display:none; }
+/* Devis : cartes compactes */
+#view-devis .devis-card { padding:13px 14px; border-radius:14px; } .dv-sous { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:3px 0 11px; font-size:.85rem; color:var(--c4-txt2); } .dv-sous > :last-child { flex:none; margin:0; } #view-devis .row-actions { gap:6px; margin-top:0; }
+#view-devis .devis-card .mini-btn { min-height:44px; padding:0 8px; border-radius:10px; font-family:inherit; font-weight:600; } .dv-statut { min-height:36px; padding:0 26px 0 10px; border:1px solid var(--c4-trait2); border-radius:9px; background-color:transparent; color:var(--c4-txt); font:inherit; font-size:.88rem; font-weight:600; cursor:pointer; } .dv-statut[data-s=ENVOYE], .dv-statut[data-s=FACTURE] { color:var(--c4-em-txt); border-color:var(--c4-em-txt); } .dv-statut[data-s=SIGNE], .dv-statut[data-s=PAYEE] { color:var(--c4-ok); border-color:var(--c4-ok); } .dv-statut[data-s=RETARD] { color:var(--c4-alerte); border-color:var(--c4-alerte); }
+#view-devis .devis-card .dv-suppr { margin-left:auto; min-width:40px; color:var(--c4-alerte); } .lock-btn { display:grid; place-items:center; color:var(--c4-txt2); } .lock-btn.locked { color:var(--c4-em-txt); } .ob-go .ic-t { margin-right:8px; }
 /* Planning des équipes par chantier */
-.ag-filtres { flex-wrap:wrap; } .ag-filtre[data-f="equipes"] { flex:1 1 100%; min-height:44px; color:var(--c4-txt); } .ag-filtre.on[data-f="equipes"] { background:var(--c4-em); border-color:var(--c4-em); color:#FFFFFF; }
 #view-planning:not(.iv) .iv-barre, #view-planning.iv .ag-barre:not(.iv-barre) { display:none; } .iv-barre .ag-nouveau { min-height:48px; }
 #view-planning.iv #ag-jourtitre { align-items:center; text-transform:none; } #view-planning.iv #ag-jourtitre > div::first-letter { text-transform:uppercase; } .iv-liste .ag-jourtitre { text-transform:none; margin-top:10px; }
 .iv-liste { display:flex; flex-direction:column; gap:10px; } .iv-carte { border-left-width:6px; } .team-card .iv-carte { cursor:default; }
@@ -1935,7 +1962,7 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
                 <div class="gb-t" style="margin-top:12px">Gamme des articles catalogue</div>
                 <div class="gb-chips" id="gamme-chips"><button type="button" data-g="eco" onclick="choisirGamme('eco')">Éco</button><button type="button" data-g="standard" class="on" onclick="choisirGamme('standard')">Standard</button><button type="button" data-g="premium" onclick="choisirGamme('premium')">Premium</button></div>
                 <div class="gb-t" style="margin-top:12px">Budget du client</div>
-                <div class="gb-row ob-row"><input type="number" inputmode="decimal" id="budget-cible" placeholder="Montant (€)" aria-label="Budget du client en euros" /><div class="ob-base" id="budget-base" role="group" aria-label="Budget TTC ou HT"><button type="button" data-b="ttc" class="on" aria-pressed="true" onclick="obBaseChoisir('ttc')">TTC</button><button type="button" data-b="ht" aria-pressed="false" onclick="obBaseChoisir('ht')">HT</button></div><button type="button" class="ob-go" onclick="optimiserAuBudget()">🎯 Optimiser au budget</button></div>
+                <div class="gb-row ob-row"><input type="number" inputmode="decimal" id="budget-cible" placeholder="Montant (€)" aria-label="Budget du client en euros" /><div class="ob-base" id="budget-base" role="group" aria-label="Budget TTC ou HT"><button type="button" data-b="ttc" class="on" aria-pressed="true" onclick="obBaseChoisir('ttc')">TTC</button><button type="button" data-b="ht" aria-pressed="false" onclick="obBaseChoisir('ht')">HT</button></div><button type="button" class="ob-go" onclick="optimiserAuBudget()"><svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/></svg>Optimiser au budget</button></div>
                 <div class="hint-line" style="margin-top:8px">Les lignes verrouillées (cadenas) et les déboursés secs ne changent jamais. Vous voyez le résultat avant de l'appliquer.</div>
             </div>
             <label style="margin-top:6px">Interventions</label>
@@ -1960,36 +1987,31 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
     <!-- ============ ACHATS ============ -->
 
     <section class="view ag" id="view-planning">
-        <div class="view-title">Planning</div>
-        <div class="ag-sync">
-            <button type="button" onclick="agSyncOuvrir()">🔄 Synchroniser mon calendrier (Google / Apple / .ics)</button>
-            <button type="button" class="dl-go" onclick="dlOuvrir()">⏱️ Optimiser les délais</button>
+        <div class="view-title">Planning<button type="button" class="pl-sync" onclick="agSyncOuvrir()" aria-label="Synchroniser mon calendrier"><svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4L20 15M20 20v-5h-5"/></svg>Sync</button></div>
+        <div class="pl-seg" role="group" aria-label="Afficher">
+            <button type="button" class="ag-filtre on" data-f="all" aria-pressed="true" onclick="agFiltre('all')">Tout</button>
+            <button type="button" class="ag-filtre" data-f="private" aria-pressed="false" onclick="agFiltre('private')"><svg class="ic-t" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Privé</button>
+            <button type="button" class="ag-filtre" data-f="direction" aria-pressed="false" onclick="agFiltre('direction')">Direction</button>
+            <button type="button" class="ag-filtre" data-f="equipes" aria-pressed="false" onclick="agFiltre('equipes')">Équipes</button>
         </div>
         <div class="ag-panel">
             <div class="ag-top">
                 <div class="ag-mois" id="ag-mois"></div>
-                <div class="ag-nav"><button type="button" aria-label="Semaine précédente" onclick="agSemaine(-1)">‹</button><button type="button" class="ag-auj" onclick="agAujourdhui()">Aujourd'hui</button><button type="button" aria-label="Semaine suivante" onclick="agSemaine(1)">›</button></div>
-            </div>
-            <div class="ag-filtres">
-                <button type="button" class="ag-filtre on" data-f="all" onclick="agFiltre('all')">Tout</button>
-                <button type="button" class="ag-filtre" data-f="private" onclick="agFiltre('private')">Privé 🔒</button>
-                <button type="button" class="ag-filtre" data-f="direction" onclick="agFiltre('direction')">Direction 👔</button>
-                <button type="button" class="ag-filtre" data-f="equipes" onclick="agFiltre('equipes')">👷 Équipes &amp; Chantiers</button>
+                <div class="ag-nav"><button type="button" aria-label="Semaine précédente" onclick="agSemaine(-1)"><svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button><button type="button" class="ag-auj" onclick="agAujourdhui()">Aujourd'hui</button><button type="button" aria-label="Semaine suivante" onclick="agSemaine(1)"><svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button></div>
             </div>
             <div class="ag-semaine" id="ag-semaine"></div>
-            <div class="ag-jourtitre" id="ag-jourtitre"></div>
-            <div class="ag-frise" id="ag-frise"></div>
         </div>
+        <div class="ag-jourtitre" id="ag-jourtitre"></div>
+        <div class="ag-frise" id="ag-frise"></div>
         <div class="ag-barre">
-            <button type="button" class="ag-micro" id="ag-micro" title="Dicter un RDV" aria-label="Dicter un rendez-vous" onclick="agDicter()">🎤</button>
-            <button type="button" class="ag-nouveau" onclick="agNouveau()">+ Nouveau RDV</button>
-            <div class="ag-vis" id="ag-vis-def">
-                <button type="button" data-vis="private" class="on" onclick="agVisDefaut('private')">🔒 Privé</button>
-                <button type="button" data-vis="direction" onclick="agVisDefaut('direction')">👔 Direction</button>
+            <button type="button" class="ag-micro" id="ag-micro" title="Dicter un RDV" aria-label="Dicter un rendez-vous" onclick="agDicter()"><svg class="ic-t" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
+            <button type="button" class="ag-nouveau" aria-label="Nouveau rendez-vous" onclick="agNouveau()">+ RDV</button>
+            <div class="ag-vis" id="ag-vis-def" role="group" aria-label="Visibilité du nouveau rendez-vous">
+                <button type="button" data-vis="private" class="on" onclick="agVisDefaut('private')"><svg class="ic-t" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Privé</button>
+                <button type="button" data-vis="direction" onclick="agVisDefaut('direction')">Direction</button>
             </div>
-            <button type="button" class="ag-ic" title="Exporter vers le calendrier du téléphone (.ics)" aria-label="Exporter en .ics" onclick="agExporter()">⤓</button>
         </div>
-        <div class="ag-barre iv-barre"><button type="button" class="ag-nouveau" onclick="ivForm()">+ Programmer une équipe</button></div>
+        <div class="ag-barre iv-barre"><button type="button" class="ag-nouveau" onclick="ivForm()">+ Programmer</button><button type="button" class="dl-go" onclick="dlOuvrir()"><svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Optimiser délais</button></div>
     </section>
     <section class="view" id="view-achats">
         <div class="view-title">Achats <span class="link" onclick="toggleAchatForm()">+ Nouveau</span></div>
@@ -2366,8 +2388,8 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
         <label for="ag-f-note">Note</label><textarea id="ag-f-note" rows="2" maxlength="2000"></textarea>
         <label>Visibilité</label>
         <div class="ag-vis" id="ag-f-vis" style="display:inline-flex;background:var(--c4-surf2)">
-            <button type="button" data-vis="private" onclick="agFormVis('private')">🔒 Privé</button>
-            <button type="button" data-vis="direction" onclick="agFormVis('direction')">👔 Direction</button>
+            <button type="button" data-vis="private" onclick="agFormVis('private')"><svg class="ic-t" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Privé</button>
+            <button type="button" data-vis="direction" onclick="agFormVis('direction')">Direction</button>
         </div>
         <div class="ag-aide" id="ag-f-visaide" style="margin-top:6px"></div>
         <div style="display:flex;gap:8px;margin-top:16px">
@@ -2378,8 +2400,8 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
 </div>
 <div class="modal-overlay" id="ag-sync-modal" onclick="if(event.target===this)agSyncFermer()">
     <div class="modal-sheet ag-form">
-        <div class="modal-head"><h3 style="margin:0">🔄 Synchroniser mon calendrier</h3><button type="button" class="link" onclick="agSyncFermer()">Fermer</button></div>
-        <p class="ag-aide">Les rendez-vous importés de votre agenda personnel arrivent en <b>🔒 Privé</b> (visibles uniquement par vous). Un clic sur « Partager Direction » les rend visibles par l'équipe Direction.</p>
+        <div class="modal-head"><h3 style="margin:0">Synchroniser mon calendrier</h3><button type="button" class="link" onclick="agSyncFermer()">Fermer</button></div>
+        <p class="ag-aide">Les rendez-vous importés de votre agenda personnel arrivent en <b>Privé</b> (visibles uniquement par vous). Un clic sur « Partager Direction » les rend visibles par l'équipe Direction.</p>
         <label for="ag-s-url">1. Lien privé iCal (Google Agenda / Apple iCloud)</label>
         <input type="url" id="ag-s-url" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics" autocomplete="off" />
         <button type="button" class="ag-btn" style="width:100%;margin-top:8px" onclick="agSourceAjouter()">Connecter ce calendrier</button>
@@ -2388,8 +2410,10 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
         <label for="ag-s-fichier" style="margin-top:16px">2. Ou importer un fichier .ics exporté du téléphone</label>
         <input type="file" id="ag-s-fichier" accept=".ics,text/calendar" onchange="agFichierImporter(this)" />
         <label style="margin-top:16px">3. Dates de mes dossiers et chantiers</label>
-        <button type="button" class="ag-btn ag-btn2" style="width:100%" onclick="agDossiersImporter()">Réimporter les dates des dossiers (👔 Direction)</button>
+        <button type="button" class="ag-btn ag-btn2" style="width:100%" onclick="agDossiersImporter()">Réimporter les dates des dossiers (Direction)</button>
         <div class="ag-aide" style="margin-top:6px">Démarrages et livraisons de chantiers, rendez-vous, échéances et fins de validité des devis : importés automatiquement dans le Planning Direction.</div>
+        <label style="margin-top:16px">4. Exporter vers le calendrier du téléphone</label>
+        <button type="button" class="ag-btn ag-btn2" style="width:100%" onclick="agExporter()">Exporter mes rendez-vous (.ics)</button>
     </div>
 </div>
 
@@ -3147,7 +3171,7 @@ function addLigne(lotInitial) {
         <label>Lot</label>
         <select data-field="lot_sel" onchange="lotChange(${id})">${LOTS.map(l => '<option>' + esc(l) + '</option>').join("")}<option value="__libre__">Autre lot (saisir un nom)…</option></select>
         <input type="text" data-field="lot_libre" placeholder="Nom du lot" style="display:none; margin-top:6px" oninput="majRecapDevis()" />
-        <div class="cat-row"><select data-field="article_cat" onchange="choisirArticleCatalogue(${id}, this.value)"><option value="">Article catalogue (facultatif)</option>${CATALOGUE_REVETEMENTS_2026.map((a, i) => '<option value="' + i + '">' + esc(a.designation) + '</option>').join("")}</select><button type="button" class="lock-btn" id="lock-${id}" title="Verrouiller le prix" onclick="basculerVerrou(${id})">🔓</button></div>
+        <div class="cat-row"><select data-field="article_cat" onchange="choisirArticleCatalogue(${id}, this.value)"><option value="">Article catalogue (facultatif)</option>${CATALOGUE_REVETEMENTS_2026.map((a, i) => '<option value="' + i + '">' + esc(a.designation) + '</option>').join("")}</select><button type="button" class="lock-btn" id="lock-${id}" title="Verrouiller le prix" onclick="basculerVerrou(${id})">${IC_OUVERT}</button></div>
         <input type="text" placeholder="Désignation" data-field="designation" style="margin:8px 0 6px" oninput="majRecapDevis()" />
         <div class="row2">
             <input type="text" placeholder="Unité" value="u" data-field="unite" />
@@ -3337,7 +3361,7 @@ function prixSaisi(id) { const b = document.getElementById('ligne-' + id); if (b
 function basculerVerrou(id) {
     const b = document.getElementById('ligne-' + id), btn = document.getElementById('lock-' + id); if (!b || !btn) return;
     const v = b.dataset.prixVerrouille === "1"; if (v) delete b.dataset.prixVerrouille; else b.dataset.prixVerrouille = "1";
-    btn.textContent = v ? "🔓" : "🔒"; btn.classList.toggle('locked', !v); btn.title = v ? "Verrouiller le prix" : "Prix verrouillé (cliquer pour déverrouiller)";
+    btn.innerHTML = v ? IC_OUVERT : IC_FERME; btn.classList.toggle('locked', !v); btn.title = v ? "Verrouiller le prix" : "Prix verrouillé (cliquer pour déverrouiller)";
 }
 /* Prix unitaire d'une ligne, quel que soit son mode de saisie (sert à « Optimiser au budget », budget.js) */
 function prixUnitaireLigne(b) {
@@ -5187,13 +5211,11 @@ function renderDevisList() {
         const edit = (window._devisCache || []).some(x => x.id_devis === d.id_devis);
         const opts = Object.keys(STATUT_LABEL).map(k => '<option value="' + k + '"' + (k === d.statut ? ' selected' : '') + '>' + STATUT_LABEL[k] + '</option>').join("");
         return '<div class="card devis-card"><div class="devis-header"><span class="devis-titre">' + esc((d.numero_devis ? "N° " + d.numero_devis + " · " : "") + (d.client || d.projet)) + '</span><span class="devis-montant">' + eur(d.total_ttc) + '</span></div>' +
-            '<div style="color:var(--text-muted); font-size:0.78rem; margin-top:2px;">' + esc(d.reference) + (d.numero_facture ? " · Facture " + esc(d.numero_facture) : "") + (d.date ? " · " + new Date(d.date).toLocaleDateString("fr-FR") : "") + '</div>' +
-            '<div style="margin:8px 0">' + badgeStatut(d.statut) + '</div>' +
+            '<div class="dv-sous"><span>' + esc(d.reference) + (d.numero_facture ? " · Facture " + esc(d.numero_facture) : "") + (d.date ? " · " + new Date(d.date).toLocaleDateString("fr-FR") : "") + '</span><select class="dv-statut" data-s="' + d.statut + '" onchange="setStatut(\'' + d.id_devis + '\', this.value)" aria-label="Statut">' + opts + '</select></div>' +
             '<div class="row-actions">' + '<button class="mini-btn" onclick="ouvrirDevisFact(\'' + d.id_devis + '\')">Détail</button><button class="mini-btn" onclick="telechargerPdfDevis(\'' + d.id_devis + '\')">PDF</button>' + (edit ? '<button class="mini-btn" onclick="chargerDevisPourModification(\'' + d.id_devis + '\')">Modifier</button>' : '') +
             (d.statut === 'SIGNE' && !d.numero_facture ? '<button class="mini-btn" onclick="facturerDevis(\'' + d.id_devis + '\')">Facturer</button>' : '') + (d.numero_facture ? '<button class="mini-btn" onclick="telechargerPdfDevis(\'' + d.id_devis + '\', true)">Facture PDF</button>' : '') +
             (d.statut === 'ENVOYE' || d.statut === 'RETARD' ? '<button class="mini-btn" onclick="relancerDevis(\'' + d.id_devis + '\',\'wa\')">Relancer</button>' : '') +
-            '<select class="mini-btn" onchange="setStatut(\'' + d.id_devis + '\', this.value)" aria-label="Statut">' + opts + '</select>' +
-            '<button class="mini-btn" style="color:var(--red)" onclick="supprimerDevis(\'' + d.id_devis + '\')">Supprimer</button></div></div>';
+            '<button class="mini-btn dv-suppr" aria-label="Supprimer le devis" title="Supprimer" onclick="supprimerDevis(\'' + d.id_devis + '\')">' + IC_CORBEILLE + '</button></div></div>';
     }).join("");
 }
 function setDevisFilter(k) { devisFilter = k; renderDevisList(); }
@@ -6677,9 +6699,10 @@ function ouvAlertesRendre(d) {
     document.getElementById('al-liste-ouv').innerHTML = alListeHtml(d.mes_alertes.map(a => Object.assign({ sens: "x", lu_patron: true }, a)));
 }
 
-/* ================= Agenda & Planning : Mes RDV privés 🔒 / Planning Direction 👔 =================
+/* ================= Agenda & Planning : Mes RDV privés / Planning Direction =================
    La confidentialité est garantie par le serveur (un RDV privé n'est jamais renvoyé à un autre compte ou membre) ;
    l'interface applique en plus le même contrôle au rendu (renderAgendaCard). */
+const IC_CADENAS = '<svg class="ic-t" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>', IC_OUVERT = '<svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5"/></svg>', IC_FERME = '<svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>', IC_CORBEILLE = '<svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7"/></svg>';
 const AG_JOURS = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
 const AG_COUL = { private: "#DC2626", direction: "#F59E0B", chantier: "#10B981" };
 let agEtat = { rdv: [], direction: [], sources: [], filtre: "all", lundi: null, jour: null, visDef: "private", edit: null, formVis: "private", charge: false };
@@ -6706,8 +6729,8 @@ function renderAgendaCard(rdv, currentUser) {
         ? agE(rdv.lieu || 'Personnel') + ' · Visible uniquement par ' + agE(currentUser.nom || 'moi')
         : agE(rdv.lieu || (cat === 'chantier' ? 'Chantier' : 'Bureau')) + ' · Partagé Direction';
     const av = isPrivate ? '' : '<span class="ag-av">' + (currentUser.direction || []).slice(0, 5).map(m => '<i title="' + agE(m.nom) + '">' + agE(m.initiale) + '</i>').join("") + '</span>';
-    const bascule = currentUser.isOwner ? '<button type="button" class="ag-bascule" onclick="event.stopPropagation();agBasculer(\'' + agE(rdv.id) + '\',\'' + (isPrivate ? 'direction' : 'private') + '\')">' + (isPrivate ? '👔 Partager Direction' : '🔒 Rendre privé') + '</button>' : '';
-    const badge = isPrivate ? '🔒 Privé' : (cat === 'chantier' ? '🏗️ Chantier' : rdv.type === 'echeance' ? '⏳ Échéance' : '👔 Direction');
+    const bascule = currentUser.isOwner ? '<button type="button" class="ag-bascule" onclick="event.stopPropagation();agBasculer(\'' + agE(rdv.id) + '\',\'' + (isPrivate ? 'direction' : 'private') + '\')">' + (isPrivate ? 'Partager Direction' : 'Rendre privé') + '</button>' : '';
+    const badge = isPrivate ? IC_CADENAS + 'Privé' : (cat === 'chantier' ? 'Chantier' : rdv.type === 'echeance' ? 'Échéance' : 'Direction');
     return '<div class="ag-carte" style="--c:' + AG_COUL[cat] + '"' + (currentUser.isOwner ? ' onclick="agOuvrir(\'' + agE(rdv.id) + '\')"' : '') + '>' +
         '<div class="ag-l1"><span>' + quand + '</span><span>' + badge + '</span></div>' +
         '<div class="ag-titre">' + agE(rdv.titre) + '</div>' +
@@ -6733,7 +6756,7 @@ async function agCharger() {
 }
 function agAujourdhui(silencieux) { const n = new Date(); ivJour = null; agEtat.lundi = agLundi(n); agEtat.jour = new Date(n.getFullYear(), n.getMonth(), n.getDate()); if (!silencieux) agCharger(); }
 function agSemaine(n) { ivJour = null; agEtat.lundi.setDate(agEtat.lundi.getDate() + 7 * n); agEtat.jour = new Date(agEtat.lundi); agCharger(); }
-function agFiltre(f) { agEtat.filtre = f; ivJour = null; agEl("view-planning").classList.toggle("iv", f === "equipes"); document.querySelectorAll(".ag-filtre").forEach(b => b.classList.toggle("on", b.dataset.f === f)); agRendre(); }
+function agFiltre(f) { agEtat.filtre = f; ivJour = null; agEl("view-planning").classList.toggle("iv", f === "equipes"); document.querySelectorAll(".ag-filtre").forEach(b => { b.classList.toggle("on", b.dataset.f === f); b.setAttribute("aria-pressed", b.dataset.f === f); }); agRendre(); }
 function agChoisirJour(iso) { const p = iso.split("-"); ivJour = ivMode() && ivJour !== iso ? iso : null; agEtat.jour = new Date(+p[0], +p[1] - 1, +p[2]); agRendre(); }
 function agRendre() {
     const lundi = agEtat.lundi, jours = [];
@@ -6745,18 +6768,18 @@ function agRendre() {
     sem.innerHTML = aff.map(d => {
         const l = agDuJour(d), cats = new Set(l.map(agCat));
         const pts = (cats.has("private") ? '<i class="p"></i>' : "") + (cats.has("direction") ? '<i class="d"></i>' : "") + (cats.has("chantier") ? '<i class="c"></i>' : "") + ivPoints(agISO(d));
-        return '<div class="ag-jour' + (agISO(d) === auj ? " auj" : "") + ((ivMode() ? agISO(d) === ivJour : +d === +agEtat.jour) ? " sel" : "") + '" onclick="agChoisirJour(\'' + agISO(d) + '\')"><small>' + AG_JOURS[d.getDay()] + '</small><b>' + d.getDate() + '</b><div class="ag-points">' + pts + '</div></div>';
+        return '<div class="ag-jour' + (agISO(d) === auj ? " auj" : "") + ((ivMode() ? agISO(d) === (ivJour || auj) : +d === +agEtat.jour) ? " sel" : "") + '" onclick="agChoisirJour(\'' + agISO(d) + '\')"><small>' + AG_JOURS[d.getDay()] + '</small><b>' + d.getDate() + '</b><div class="ag-points">' + pts + '</div></div>';
     }).join("");
     if (ivMode()) { ivRendre(); return; }
     const jour = agEtat.jour, equipes = ivDuJour(agISO(jour)), liste = agDuJour(jour).sort((a, b) => new Date(a.debut) - new Date(b.debut));
-    agEl("ag-jourtitre").innerHTML = jour.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + '<span>' + [liste.length ? liste.length + " rendez-vous" : "", equipes.length ? ckS(equipes.length, "équipe") : ""].filter(Boolean).join(" · ") + '</span>';
+    agEl("ag-jourtitre").innerHTML = jour.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, c => c.toUpperCase()) + '<span>' + [liste.length ? liste.length + " RDV" : "", equipes.length ? ckS(equipes.length, "équipe") : ""].filter(Boolean).join(" · ") + '</span>';
     const moi = { isOwner: true, isDirection: true, nom: agMoi(), direction: agEtat.direction };
     const journee = liste.filter(r => r.journee || new Date(r.debut) < new Date(jour.getFullYear(), jour.getMonth(), jour.getDate()));
     const horaires = liste.filter(r => !journee.includes(r));
     let h0 = 7, h1 = 19;
     horaires.forEach(r => { const d = new Date(r.debut); h0 = Math.min(h0, d.getHours()); h1 = Math.max(h1, d.getHours()); });
     const maintenant = new Date(), estAuj = agISO(jour) === auj;
-    let html = journee.length || equipes.length ? '<div class="ag-h"><em>Jour</em><div>' + equipes.map(x => ivCarte(x)).join("") + journee.map(r => renderAgendaCard(r, moi)).join("") + '</div></div>' : "";
+    let html = journee.length || equipes.length ? '<div class="ag-h"><em>Jour</em><div>' + (equipes.length ? ivChantiers(equipes) : "") + journee.map(r => renderAgendaCard(r, moi)).join("") + '</div></div>' : "";
     for (let h = h0; h <= h1; h++) {
         const ici = horaires.filter(r => new Date(r.debut).getHours() === h);
         html += '<div class="ag-h' + (estAuj && maintenant.getHours() === h ? " ag-maint" : "") + '"><em>' + h + ':00</em><div>' + ici.map(r => renderAgendaCard(r, moi)).join("") + '</div></div>';
@@ -6797,7 +6820,7 @@ async function agEnregistrer() {
     try {
         await agApi(agEtat.edit ? "/" + agEtat.edit.id : "/", agEtat.edit ? "PUT" : "POST", corps);
         const p = date.split("-"); agEtat.jour = new Date(+p[0], +p[1] - 1, +p[2]); agEtat.lundi = agLundi(agEtat.jour);
-        agFermer(); toast(corps.visibility === "private" ? "RDV privé enregistré 🔒" : "RDV partagé avec la Direction 👔"); agCharger();
+        agFermer(); toast(corps.visibility === "private" ? "RDV privé enregistré" : "RDV partagé avec la Direction"); agCharger();
     } catch (e) { toast(e.message); }
 }
 async function agSupprimer() {
@@ -6806,7 +6829,7 @@ async function agSupprimer() {
 }
 async function agBasculer(id, vis) {
     try { const r = await agApi("/" + id + "/visibilite", "POST", { visibility: vis }); const i = agEtat.rdv.findIndex(x => x.id === id); if (i >= 0) agEtat.rdv[i] = r; agRendre();
-        toast(vis === "private" ? "Rendu privé 🔒 : visible uniquement par vous" : "Partagé avec la Direction 👔"); } catch (e) { toast(e.message); }
+        toast(vis === "private" ? "Rendu privé : visible uniquement par vous" : "Partagé avec la Direction"); } catch (e) { toast(e.message); }
 }
 async function agExporter() {
     try {
@@ -6825,7 +6848,7 @@ function agSourcesRendre() {
 }
 async function agSourceAjouter() {
     const url = agEl("ag-s-url").value.trim(); if (!url) { toast("Collez le lien privé iCal de votre agenda."); return; }
-    try { toast("Connexion au calendrier…"); const r = await agApi("/sources", "POST", { url }); agEl("ag-s-url").value = ""; toast(r.nb + " rendez-vous importés en 🔒 Privé"); await agCharger(); agSourcesRendre(); } catch (e) { toast(e.message); }
+    try { toast("Connexion au calendrier…"); const r = await agApi("/sources", "POST", { url }); agEl("ag-s-url").value = ""; toast(r.nb + " rendez-vous importés en Privé"); await agCharger(); agSourcesRendre(); } catch (e) { toast(e.message); }
 }
 async function agSourceSync(id) { try { const r = await agApi("/sources/" + id + "/synchroniser", "POST"); toast(r.nb + " rendez-vous à jour"); await agCharger(); agSourcesRendre(); } catch (e) { toast(e.message); } }
 async function agSourceRetirer(id) {
@@ -6835,7 +6858,7 @@ async function agSourceRetirer(id) {
 function agFichierImporter(inp) {
     const f = inp.files && inp.files[0]; if (!f) return;
     const lu = new FileReader();
-    lu.onload = async () => { try { const r = await agApi("/import-ics", "POST", { contenu: String(lu.result) }); toast(r.importes + " rendez-vous importés en 🔒 Privé" + (r.lus > r.importes ? " (" + (r.lus - r.importes) + " déjà présents)" : "")); inp.value = ""; agCharger(); } catch (e) { toast(e.message); } };
+    lu.onload = async () => { try { const r = await agApi("/import-ics", "POST", { contenu: String(lu.result) }); toast(r.importes + " rendez-vous importés en Privé" + (r.lus > r.importes ? " (" + (r.lus - r.importes) + " déjà présents)" : "")); inp.value = ""; agCharger(); } catch (e) { toast(e.message); } };
     lu.readAsText(f);
 }
 async function agDossiersImporter() { try { const r = await agApi("/importer-dossiers", "POST"); toast(r.total + " dates de dossiers dans le Planning Direction" + (r.ajoutes ? " (" + r.ajoutes + " nouvelles)" : "")); agCharger(); } catch (e) { toast(e.message); } }
@@ -6872,11 +6895,11 @@ function agAnalyser(txt) {
 }
 function agDicter() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { toast("Dictée indisponible sur ce navigateur : utilisez + Nouveau RDV"); return; }
+    if (!SR) { toast("Dictée indisponible sur ce navigateur : utilisez « + RDV »"); return; }
     const rec = new SR(), b = agEl("ag-micro"); rec.lang = "fr-FR"; rec.interimResults = false; rec.maxAlternatives = 1;
     b.classList.add("ecoute"); toast("Parlez : « jeudi 14h RDV architecte au bureau »");
     rec.onresult = e => { const txt = e.results[0][0].transcript, a = agAnalyser(txt); agNouveau({ titre: a.titre, date: a.date, heure: a.heure, vis: a.vis, lieu: a.lieu }); toast("« " + txt + " »"); };
-    rec.onerror = () => toast("Je n'ai pas compris : réessayez ou utilisez + Nouveau RDV");
+    rec.onerror = () => toast("Je n'ai pas compris : réessayez ou utilisez « + RDV »");
     rec.onend = () => b.classList.remove("ecoute");
     try { rec.start(); } catch (e) { b.classList.remove("ecoute"); }
 }
@@ -7194,17 +7217,17 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=50"></script>
+<script src="laser.js?v=51"></script>
 <script>
 msgDemanderPermission=function(){}; msgPoller=function(){}; proposerBiometrie=function(){};
 apresConnexion("demo",false);
 (function(){var d=document.createElement("div");d.textContent="Démonstration : données fictives, rien n'est enregistré.";d.style.cssText="margin:0 0 12px;padding:10px 12px;border:1px dashed var(--c4-or);border-radius:12px;color:var(--c4-or);font-size:.92rem;font-weight:600";var h=document.getElementById("view-home");h.insertBefore(d,h.firstChild)})();
 </script>
-<script src="checking.js?v=50"></script>
-<script src="depenses.js?v=50"></script>
-<script src="lignes.js?v=50"></script>
-<script src="interventions.js?v=50"></script>
-<script src="budget.js?v=50"></script>
-<script src="delais.js?v=50"></script>
+<script src="checking.js?v=51"></script>
+<script src="depenses.js?v=51"></script>
+<script src="lignes.js?v=51"></script>
+<script src="interventions.js?v=51"></script>
+<script src="budget.js?v=51"></script>
+<script src="delais.js?v=51"></script>
 </body>
 </html>

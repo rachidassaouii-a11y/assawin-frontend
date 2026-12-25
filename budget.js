@@ -119,7 +119,7 @@ function obRendre() {
         '<div class="ck-sec"><h3>Ce qui change</h3>' + (change ? "" : dt("Rien : " + (p.reste > 0.05 ? "aucune baisse possible dans ces limites" : "le devis est déjà à ce montant"), "")) +
         g.map(x => dt(tEsc(x.l.cat.designation) + '<small>' + GAMME_LIB[x.l.gamme] + " → " + GAMME_LIB[x.gamme] + '</small>', eur(x.l.pu) + " → " + eur(x.pu))).join("") +
         (p.nbB ? dt((pc < 0 ? "Baisse" : "Hausse") + " répartie sur " + ckS(p.nbB, "ligne") + (p.nbB > 1 ? " déverrouillées" : " déverrouillée"), (pc < 0 ? "−\u00a0" : "+\u00a0") + Math.abs(pc).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + "\u00a0%") : "") +
-        p.sorties.map(l => dt(tEsc(l.des), "En option")).join("") + (p.verrous ? dt(ckS(p.verrous, "ligne") + (p.verrous > 1 ? " verrouillées 🔒" : " verrouillée 🔒"), "Inchangé" + (p.verrous > 1 ? "es" : "e")) : "") +
+        p.sorties.map(l => dt(tEsc(l.des), "En option")).join("") + (p.verrous ? dt(ckS(p.verrous, "ligne") + (p.verrous > 1 ? " verrouillées" : " verrouillée"), "Inchangé" + (p.verrous > 1 ? "es" : "e")) : "") +
         (p.lignes.length ? '<details class="dp-avant"' + (e.ouvert ? " open" : "") + ' ontoggle="obEtat.ouvert=this.open"><summary>Voir les prix ligne par ligne</summary>' + p.lignes.map(x => dt(tEsc(x.l.des), eur(x.l.pu) + " → " + eur(x.pu))).join("") + '</details>' : "") + '</div>' +
         infos.map(t => '<p class="hint-line" style="margin:0">' + tEsc(t) + '</p>').join("") + (montrer ? obHtmlPostes(postes) : "");
     ckEl("ob-ok").disabled = !change;

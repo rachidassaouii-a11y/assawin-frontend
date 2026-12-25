@@ -2,18 +2,29 @@
    Cadences données pour une équipe de 2 ; la durée est proportionnelle au nombre de compagnons. Travail du lundi au vendredi, hors jours fériés ;
    les séchages comptent tous les jours. Tout est simulé à l'écran : rien n'est programmé avant confirmation. */
 const DL_ETAPES = [
-    { c: "terrassement", nom: "Terrassement / VRD", dest: "terrassement", cad: 20, u: "m³", fixe: [2, 4], apres: [], max: true, re: /terrass|fouille|deblai|decapage|tranchee|mini-?pelle/ },
-    { c: "maconnerie", nom: "Maçonnerie / Gros œuvre", dest: "maconnerie", cad: 15, u: "m²", sec: [7, 21], secNom: "Séchage du béton", apres: ["terrassement"], re: /agglo|parpaing|maconner|brique|\bdalle|plancher beton|soubassement|beton arme/ },
+    { c: "terrassement", nom: "Terrassement", dest: "terrassement", cad: 20, u: "m³", fixe: [2, 4], apres: [], max: true, re: /terrass|fouille|deblai|decapage|tranchee|mini-?pelle/ },
+    { c: "vrd", nom: "VRD et réseaux", dest: "vrd", fixe: [2, 4], par: ["maconnerie", "piscine"], apres: ["terrassement"], re: /\bvrd\b|assainissement|\begouts?\b|reseaux? enterre|enrobe|bordures?\b|fosse septique|micro-?station/ },
+    { c: "maconnerie", nom: "Maçonnerie / Gros œuvre", dest: "maconnerie", cad: 15, u: "m²", sec: [7, 21], secNom: "Séchage du béton", sn: "béton", apres: ["terrassement"], re: /agglo|parpaing|maconner|brique|\bdalle|plancher beton|soubassement|beton arme/ },
+    { c: "piscine", nom: "Piscine", dest: "piscine", saisie: true, par: ["maconnerie", "vrd"], apres: ["terrassement"], re: /piscine|\bliner\b|bassin de nage/ },
     { c: "charpente", nom: "Charpente / Couverture", dest: "charpente", cad: 30, u: "m²", jalon: "Hors d'eau", apres: ["maconnerie"], max: true, re: /charpente|couverture|toiture|tuile|bac acier|ecran sous/ },
-    { c: "menext", nom: "Menuiseries extérieures", dest: "menuiserie", cad: 5, u: "u", jalon: "Hors d'air", apres: ["charpente"], re: /fenetre|baies? vitree|porte d'entree|volet|velux|menuiseries? exterieure/ },
-    { c: "electricite", nom: "Électricité", dest: "electricite", fixe: [3, 5], par: "Plomberie", apres: ["menext"], re: /electri|tableau|\bprises? (de courant|16|rj)|interrupteur|luminaire|points? lumineux|consuel|\bvmc\b/ },
-    { c: "plomberie", nom: "Plomberie", dest: "plomberie", fixe: [3, 5], par: "Électricité", apres: ["menext"], re: /plomberie|sanitaire|douche|\bwc\b|chauffe-eau|vasque|baignoire|multicouche|reseaux humides/ },
-    { c: "platrerie", nom: "Isolation & Plâtrerie", dest: "platrerie", cad: 30, u: "m²", bandes: [2, 3], apres: ["electricite", "plomberie"], re: /ba13|placo|platre|doublage|cloison|faux.plafond|plafonds? |isolation|laine de/ },
-    { c: "chape", nom: "Chape", dest: "maconnerie", cad: 70, u: "m²", sec: [7, 14], secNom: "Séchage obligatoire avant carrelage", apres: ["platrerie"], re: /\bchapes?\b/ },
-    { c: "carrelage", nom: "Carrelage / Faïence", dest: "carrelage", cad: 18, u: "m²", sec: [2, 2], secNom: "Séchage 48 h", apres: ["chape"], re: /carrelage|faience|gres cerame/ },
+    { c: "etancheite", nom: "Étanchéité", dest: "etancheite", saisie: true, jalon: "Hors d'eau", apres: ["charpente"], re: /etancheite (de |du |des |en |sur )?(la |les )?(toit|terrasse)|toit.?terrasse|membrane epdm|bitumineu/ },
+    { c: "menext", nom: "Menuiseries extérieures", dest: "menuiserie", cad: 5, u: "u", jalon: "Hors d'air", apres: ["etancheite"], re: /fenetre|baies? vitree|porte d'entree|volet|velux|menuiseries? exterieure/ },
+    { c: "facade", nom: "Façade", dest: "facade", saisie: true, par: ["electricite", "plomberie"], apres: ["menext"], re: /facadier|ravalement|crepi|bardage|enduit (exterieur|monocouche|de facade)|isolation thermique par l'exterieur|\bite\b/ },
+    { c: "electricite", nom: "Électricité", dest: "electricite", fixe: [3, 5], par: ["plomberie", "facade"], apres: ["menext"], re: /electri|tableau|\bprises? (de courant|16|rj)|interrupteur|luminaire|points? lumineux|consuel|\bvmc\b/ },
+    { c: "plomberie", nom: "Plomberie", dest: "plomberie", fixe: [3, 5], par: ["electricite", "facade"], apres: ["menext"], re: /plomberie|sanitaire|douche|\bwc\b|chauffe-eau|vasque|baignoire|multicouche|reseaux humides/ },
+    { c: "isolation", nom: "Isolation", dest: "isolation", cad: 30, u: "m²", apres: ["electricite", "plomberie"], re: /isolation|isolant|laine de|ouate de/ },
+    { c: "platrerie", nom: "Plâtrerie", dest: "platrerie", cad: 30, u: "m²", bandes: [2, 3], apres: ["isolation"], re: /ba13|placo|platre|doublage|cloison|faux.plafond|plafonds? / },
+    { c: "chape", nom: "Chape", dest: "maconnerie", cad: 70, u: "m²", sec: [7, 14], secNom: "Séchage obligatoire avant carrelage", sn: "chape", apres: ["platrerie"], re: /\bchapes?\b/ },
+    { c: "carrelage", nom: "Carrelage / Faïence", dest: "carrelage", cad: 18, u: "m²", sec: [2, 2], secNom: "Séchage 48 h", sn: "carrelage", apres: ["chape"], re: /carrelage|faience|gres cerame/ },
     { c: "menint", nom: "Menuiserie intérieure / Parquet", dest: "menuiserie", cad: 35, u: "m²", apres: ["carrelage"], re: /parquet|stratifi|vinyle|\blvt\b|blocs?-portes?|menuiseries? interieure|escaliers? (en )?bois/ },
-    { c: "peinture", nom: "Peinture & Finitions", dest: "peinture", cad: 40, u: "m²", apres: ["menint"], max: true, re: /peinture|ratissage|enduit de lissage/ }];
-const DL_HORS = /depose|demoli|curage|evacuation des (gravats|dechets)|nettoyage|protection|ragreage/, DL_ORDRE = ["carrelage", "peinture", "menint", "chape", "menext", "platrerie", "electricite", "plomberie", "charpente", "terrassement", "maconnerie"];   // du plus précis au plus général
+    { c: "peinture", nom: "Peinture & Finitions", dest: "peinture", cad: 40, u: "m²", apres: ["menint"], max: true, re: /peinture|ratissage|enduit de lissage/ },
+    { c: "agencement", nom: "Agencement", dest: "agencement", saisie: true, apres: ["peinture"], re: /agencement|dressing|placards?\b|cuisine (equipee|amenagee)|meubles? (de cuisine|sur mesure)/ },
+    { c: "paysage", nom: "Aménagement paysager", dest: "paysage", saisie: true, apres: ["vrd", "piscine", "facade"], re: /paysag|gazon|\bplantations?\b|cloture|terre vegetale|terrasse (en )?bois/ }];
+/* `saisie` : métier sans cadence de référence. La durée (jours à 2 compagnons) est demandée, jamais devinée. */
+DL_ETAPES.forEach(e => { if (e.saisie) { e.cad = 1; e.u = "j"; } });
+const DL_HORS = /depose|demoli|curage|evacuation des (gravats|dechets)|nettoyage|protection|ragreage/, DL_ORDRE = ["carrelage", "peinture", "menint", "chape", "menext", "etancheite", "facade", "isolation", "platrerie", "electricite", "plomberie", "vrd", "piscine", "charpente", "terrassement", "maconnerie", "agencement", "paysage"];   // départage deux métiers cités au même endroit
+const DL_PAR = { maconnerie: ["vrd", "piscine"] };   // lots menés en même temps, en plus de `par`
+const dlJalon = (x, p) => x.jalon && !(x.c === "charpente" && p.etapes.etancheite) ? x.jalon : null;   // toit étanché : hors d'eau après l'étanchéité
 let dlE = null;
 
 /* ---------- Calendrier ---------- */
@@ -98,7 +109,7 @@ function dlRendre(info) {
     ckEl("dl-etapes").innerHTML = DL_ETAPES.map(e => {
         const s = dlE.etat[e.c], sec = e.sec && e.sec[0] !== e.sec[1];
         return '<div class="ck-sec dl-et' + (s.oui ? " on" : "") + '" id="dl-' + e.c + '" style="--c:' + (EQ_COULEURS[e.dest] || "#94a3b8") + '"><label class="dl-t"><input type="checkbox"' + (s.oui ? " checked" : "") + ' onchange="dlE.etat.' + e.c + '.oui=this.checked;this.closest(\'.dl-et\').classList.toggle(\'on\',this.checked);dlMaj()"><i></i><b>' + e.nom + '</b></label><div class="dl-corps">' +
-            (e.cad ? '<div class="dl-l"><span>Quantité<small>' + e.cad + " " + (e.u === "u" ? "unités" : e.u) + '/jour à 2</small></span><span class="dl-q"><input type="number" inputmode="decimal" min="0" step="any" aria-label="Quantité, ' + e.nom + '" value="' + (s.q || "") + '" placeholder="' + (e.fixe ? "facultatif" : "à saisir") + '" oninput="dlE.etat.' + e.c + '.q=parseFloat(this.value)||0;dlMaj()"> ' + e.u + '</span></div>' : "") +
+            (e.cad ? '<div class="dl-l"><span>' + (e.saisie ? "Durée à 2 compagnons<small>pas de cadence de référence" : "Quantité<small>" + e.cad + " " + (e.u === "u" ? "unités" : e.u) + "/jour à 2") + '</small></span><span class="dl-q"><input type="number" inputmode="decimal" min="0" step="any" aria-label="' + (e.saisie ? "Durée, " : "Quantité, ") + e.nom + '" value="' + (s.q || "") + '" placeholder="' + (e.fixe ? "facultatif" : "à saisir") + '" oninput="dlE.etat.' + e.c + '.q=parseFloat(this.value)||0;dlMaj()"> ' + e.u + '</span></div>' : "") +
             (e.fixe ? '<div class="dl-l dl-fixe"><span>Durée de base<small>' + e.fixe[0] + " à " + e.fixe[1] + " jours à 2" + (e.cad ? ", sans quantité" : "") + '</small></span>' + choix(e.c, "fixe", e.fixe[0], e.fixe[1], "Durée de base, " + e.nom, s.fixe) + '</div>' : "") +
             '<div class="dl-l"><span>Compagnons</span><div class="dl-n" role="group" aria-label="Compagnons, ' + e.nom + '">' + [1, 2, 3, 4].map(n => '<button type="button" aria-pressed="' + (n === s.n) + '" onclick="dlN(\'' + e.c + '\',' + n + ')">' + n + '</button>').join("") + '</div></div>' +
             (e.bandes ? '<div class="dl-l"><span>Bandes à joints<small>en plus de la pose</small></span>' + choix(e.c, "bandes", e.bandes[0], e.bandes[1], "Bandes à joints", s.bandes) + '</div>' : "") +
@@ -111,12 +122,13 @@ function dlMaj() {   // recalcul immédiat, sans redessiner les champs
     const manque = DL_ETAPES.filter(x => e.etat[x.c].oui && !p.etapes[x.c]);
     if (ckEl("dl-r-terrassement")) DL_ETAPES.forEach(x => {
         const r = p.etapes[x.c], z = ckEl("dl-r-" + x.c); if (x.fixe && x.cad) ckEl("dl-" + x.c).querySelector(".dl-fixe").style.display = e.etat[x.c].q > 0 ? "none" : "";
-        z.innerHTML = r ? '<b>' + ivPeriode(r.debut, r.fin) + '</b> · ' + ckS(r.jours, "jour") + (r.sec ? '<br>' + (x.sec[0] === x.sec[1] ? x.secNom : "Séchage") + " jusqu'au " + jour(r.sec) : "") + (x.par && p.etapes[x.par === "Plomberie" ? "plomberie" : "electricite"] ? '<br>En parallèle : ' + x.par : "") + (x.jalon ? '<br><span class="dl-jalon">' + x.jalon + " le " + jour(r.fin) + '</span>' : "") : e.etat[x.c].oui ? '<span class="ob-ko">Saisissez la quantité pour calculer la durée.</span>' : "";
+        z.innerHTML = r ? '<b>' + ivPeriode(r.debut, r.fin) + '</b> · ' + ckS(r.jours, "jour") + (r.sec ? '<br>' + (x.sec[0] === x.sec[1] ? x.secNom : "Séchage") + " jusqu'au " + jour(r.sec) : "") + ((v => v.length ? '<br>En parallèle : ' + v.map(c => DL_ETAPES.find(y => y.c === c).nom).join(", ") : "")((x.par || DL_PAR[x.c] || []).filter(c => p.etapes[c] && p.etapes[c].debut <= r.fin && p.etapes[c].fin >= r.debut))) + (dlJalon(x, p) ? '<br><span class="dl-jalon">' + x.jalon + " le " + jour(r.fin) + '</span>' : "") : e.etat[x.c].oui ? '<span class="ob-ko">' + (x.saisie ? "Indiquez la durée en jours." : "Saisissez la quantité pour calculer la durée.") + "</span>" : "";
     });
     const tard = n ? dlPlan(e.etat, e.debut, true).livraison : null, gains = Object.keys(p.etapes).filter(c => e.etat[c].n < 4).map(c => { const t = Object.assign({}, e.etat, { [c]: Object.assign({}, e.etat[c], { n: e.etat[c].n + 1 }) }); return { c, g: ivNbJours(dlPlan(t, e.debut).livraison, p.livraison) - 1 }; }).sort((a, b) => b.g - a.g);
+    const base = n ? dlPlan(Object.fromEntries(Object.entries(e.etat).map(([c, s]) => [c, Object.assign({}, s, { n: 2 })])), e.debut).livraison : null, gagne = n ? (ivD0(base) - ivD0(p.livraison)) / 864e5 : 0;
     const ligne = (a, b) => '<div class="ck-dt"><span>' + a + '</span><span class="iv-dr">' + b + '</span></div>', deja = ivD.interventions.filter(x => x.projet_id === e.pid).length;
     ckEl("dl-date").textContent = p.livraison ? ivD0(p.livraison).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "À calculer";
-    ckEl("dl-bilan").innerHTML = !n ? "" : '<div class="ck-sec"><h3>Bilan</h3>' + ligne("Durée totale", ckS(ivNbJours(dlProchain(e.debut), p.livraison), "jour")) + (tard > p.livraison ? ligne("Livraison avec les séchages les plus longs", jour(tard)) : "") +
+    ckEl("dl-bilan").innerHTML = !n ? "" : '<div class="ck-sec"><h3>Bilan</h3>' + ligne("Durée totale", ckS(ivNbJours(dlProchain(e.debut), p.livraison), "jour")) + (Math.round(gagne) ? ligne("Par rapport à 2 compagnons partout", '<span class="' + (gagne > 0 ? "ob-ok" : "ob-ko") + '">' + (gagne > 0 ? "− " : "+ ") + ckS(Math.abs(Math.round(gagne)), "jour") + '</span>') : "") + (tard > p.livraison ? ligne("Livraison avec les séchages les plus longs", jour(tard)) : "") +
         (gains.length && gains[0].g > 0 ? '<div class="ck-dt"><span>Renfort le plus utile<small>1 compagnon de plus en ' + DL_ETAPES.find(x => x.c === gains[0].c).nom + '</small></span><button type="button" class="chip-btn dl-gain" onclick="dlN(\'' + gains[0].c + '\',' + (e.etat[gains[0].c].n + 1) + ')">− ' + ckS(gains[0].g, "jour") + '</button></div>' : "") + '</div>' +
         (p.etapes.maconnerie ? '<div class="ck-alerte dl-sec">Béton : 7 à 21 jours de séchage selon l\'épaisseur et la météo. À confirmer sur place avant de charger.</div>' : "") + (deja ? '<div class="ck-alerte">Ce chantier a déjà ' + ckS(deja, "intervention") + " au planning. Les nouvelles s'ajouteront, sans rien remplacer.</div>" : "") +
         '<label class="ob-poste dl-dates"><input type="checkbox" id="dl-dates"' + (e.dates ? " checked" : "") + ' onchange="dlE.dates=this.checked"><span><b>Mettre aussi à jour les dates du chantier</b><small>Démarrage et livraison prévue sur sa fiche</small></span></label>';
@@ -128,7 +140,8 @@ function dlAppliquer() {
     return ckFaire(async () => {
         await ivApi("lot", "POST", { interventions: l.map(x => {
             const s = e.etat[x.c], r = p.etapes[x.c];
-            return { projet_id: e.pid, dest: "corps:" + x.dest, date_debut: r.debut, date_fin: r.fin, note: x.nom + (x.cad && s.q > 0 ? " : " + nb(s.q) + " " + x.u : "") + ", " + ckS(s.n, "compagnon") + "." + (x.jalon ? " " + x.jalon + " visé le " + ivPeriode(r.fin, r.fin).replace(/^Le /, "") + "." : "") + (r.sec ? " Séchage jusqu'au " + ivPeriode(r.sec, r.sec).replace(/^Le /, "") + "." : "") };
+            return { projet_id: e.pid, dest: "corps:" + x.dest, date_debut: r.debut, date_fin: r.fin, etape: x.nom, jalon: dlJalon(x, p), sechage_nom: r.sec ? x.sn : null, sechage_jours: r.sec ? s.sec : 0,
+                note: (x.cad && !x.saisie && s.q > 0 ? nb(s.q) + " " + x.u + ", " : "") + ckS(s.n, "compagnon") + "." };
         }) });
         let suite = "";
         if (e.dates) { const r = await fetch(API_URL + "/api/v1/suivi/" + e.pid + "/planning", { method: "PUT", headers: authHeaders(), body: JSON.stringify({ date_debut: l.map(x => p.etapes[x.c].debut).sort()[0], date_livraison: p.livraison }) }).catch(() => null); if (!r || !r.ok) suite = ". Les dates du chantier n'ont pas pu être mises à jour"; }
