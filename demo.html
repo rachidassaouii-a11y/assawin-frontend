@@ -4130,11 +4130,21 @@ async function enregistrerCreationRapide() {
 
 
 /* ---------- Équipe (v1 : stockage local, sans données d'exemple) ---------- */
-const TEAM_CORPS = [["maconnerie", "Maçonnerie / Gros œuvre"], ["plomberie", "Plomberie / Chauffage"], ["electricite", "Électricité"], ["platrerie", "Plâtrerie / Isolation"], ["peinture", "Peinture / Finitions"], ["charpente", "Charpente / Couverture / Zinguerie"], ["menuiserie", "Menuiserie / Finitions"], ["carrelage", "Carrelage / Revêtements"], ["facade", "Façadier / Ravalement"], ["terrassement", "Terrassement / VRD"], ["etancheite", "Étanchéité"], ["agencement", "Agencement"], ["paysage", "Paysagiste"], ["piscine", "Pisciniste"]];
+const TEAM_CORPS = [["maconnerie", "Maçon"], ["terrassement", "Terrassier"], ["vrd", "VRD"], ["etancheite", "Étancheur"], ["electricite", "Électricien"], ["plomberie", "Plombier"], ["platrerie", "Plaquiste"], ["isolation", "Isolation"], ["menuiserie", "Menuisier"], ["carrelage", "Carreleur"], ["peinture", "Peintre"], ["facade", "Façadier"], ["agencement", "Agencement"], ["paysage", "Paysagiste"], ["piscine", "Pisciniste"], ["charpente", "Charpentier / Couvreur"]];
 const TEAM_SERVICES = [["direction", "Direction"], ["conducteur", "Conducteur de travaux"], ["bureaux", "Bureaux et secrétariat"], ["commercial", "Service commercial"], ["achats", "Service achats"], ["planning", "Service planning"]];
-const teamOptGroupes = () => '<optgroup label="Corps d\'état">' + TEAM_CORPS.map(c => '<option value="' + c[0] + '">' + tEsc(c[1]) + '</option>').join("") + '</optgroup><optgroup label="Services">' + TEAM_SERVICES.map(c => '<option value="' + c[0] + '">' + tEsc(c[1]) + '</option>').join("") + '</optgroup>';
+const teamOptGroupes = () => '<optgroup label="Corps d\'état">' + TEAM_CORPS.map(c => '<option value="' + c[0] + '">' + tEsc(c[1]) + '</option>').join("") + teamAutres().map(c => '<option value="' + tEsc(c) + '">' + tEsc(c) + '</option>').join("") + '<option value="__autre">Autre désignation…</option></optgroup><optgroup label="Services">' + TEAM_SERVICES.map(c => '<option value="' + c[0] + '">' + tEsc(c[1]) + '</option>').join("") + '</optgroup>';
 const TEAM_NB = 6;
-const teamLibCorps = c => (TEAM_CORPS.concat(TEAM_SERVICES).find(x => x[0] === c) || [])[1] || "";
+const teamConnu = c => TEAM_CORPS.concat(TEAM_SERVICES).some(x => x[0] === c);
+const teamAutres = () => [...new Set((teamState.membres || []).map(m => m.corps).filter(c => c && !teamConnu(c)))];   // désignations libres déjà utilisées
+function teamAutreSaisir(sel) {   // « Autre désignation… » : champ libre
+    if (sel.value !== "__autre") return;
+    const v = (window.prompt("Quel corps d'état ?") || "").replace(/[:<>"]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+    if (!v) { sel.value = ""; return; }
+    const connu = TEAM_CORPS.find(c => c[1].toLowerCase() === v.toLowerCase());
+    if (!connu) { const o = document.createElement("option"); o.value = v; o.textContent = v; sel.querySelector('option[value="__autre"]').before(o); }
+    sel.value = connu ? connu[0] : v;
+}
+const teamLibCorps = c => (TEAM_CORPS.concat(TEAM_SERVICES).find(x => x[0] === c) || [])[1] || c || "";
 const tEsc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let teamState = { membres: [], messages: [], creneaux: [] };
 const EQ_BASE = "https://rachidassaouii-a11y.github.io/assawin-frontend/";
@@ -4148,7 +4158,7 @@ async function eqApi(chemin, methode, corps, jetonOuvrier) {
 }
 function teamOptionsDest() {
     return '<option value="tous">Toute l\'équipe (' + teamState.membres.length + ')</option>' +
-        '<optgroup label="Par corps d\'état">' + TEAM_CORPS.map(c => '<option value="corps:' + c[0] + '">' + tEsc(c[1]) + '</option>').join("") + '</optgroup>' +
+        '<optgroup label="Par corps d\'état">' + TEAM_CORPS.concat(teamAutres().map(c => [c, c])).map(c => '<option value="corps:' + tEsc(c[0]) + '">' + tEsc(c[1]) + '</option>').join("") + '</optgroup>' +
         '<optgroup label="Services">' + TEAM_SERVICES.map(c => '<option value="corps:' + c[0] + '">' + tEsc(c[1]) + '</option>').join("") + '</optgroup>' +
         '<optgroup label="Par équipe (1 à ' + TEAM_NB + ')">' + Array.from({ length: TEAM_NB }, (_, i) => '<option value="equipe:' + (i + 1) + '">Équipe ' + (i + 1) + '</option>').join("") + '</optgroup>' +
         (teamState.membres.length ? '<optgroup label="Employés">' + teamState.membres.map(m => '<option value="membre:' + m.id + '">' + tEsc(m.nom) + '</option>').join("") + '</optgroup>' : "");
@@ -4158,8 +4168,9 @@ function eqTelIntl(t) { let n = String(t || "").replace(/[^\d+]/g, ""); if (n.st
 function eqTexteInvit(m) { return "Bonjour " + m.nom + ", voici ton lien personnel Assawin pour voir tes messages et ton planning : " + eqLien(m); }
 
 /* ---------- Couleurs par rôle / corps de métier + composition d'équipe au clic ---------- */
-const EQ_COULEURS = { direction: "#F59E0B", conducteur: "#F97316", commercial: "#EC4899", chef: "#EF4444", maconnerie: "#2563EB", terrassement: "#0284C7", charpente: "#D97706", facade: "#EAB308", platrerie: "#10B981", plomberie: "#06B6D4", electricite: "#6366F1", peinture: "#8B5CF6", carrelage: "#8B5CF6", menuiserie: "#8B5CF6", etancheite: "#D97706", agencement: "#8B5CF6", paysage: "#0284C7", piscine: "#0284C7" };
-const EQ_FAMILLES = [["conducteur", "Conducteur de travaux", ["conducteur"]], ["commercial", "Équipe commerciale", ["commercial"]], ["terrassement", "Terrassement / VRD", ["terrassement", "paysage", "piscine"]], ["maconnerie", "Gros Œuvre & Maçonnerie", ["maconnerie"]], ["charpente", "Charpente, Couverture & Zinguerie", ["charpente", "etancheite"]], ["facade", "Façades & Enduits", ["facade"]], ["platrerie", "Plâtrerie & Isolation", ["platrerie"]], ["plomberie", "Plomberie, Chauffage & CVC", ["plomberie"]], ["electricite", "Électricité", ["electricite"]], ["peinture", "Finitions (Peinture, Sols, Menuiseries)", ["peinture", "carrelage", "menuiserie", "agencement"]]];
+const EQ_COULEURS = { direction: "#F59E0B", conducteur: "#F97316", commercial: "#EC4899", chef: "#EF4444", maconnerie: "#2563EB", terrassement: "#0284C7", charpente: "#D97706", facade: "#EAB308", platrerie: "#10B981", plomberie: "#06B6D4", electricite: "#6366F1", peinture: "#8B5CF6", carrelage: "#8B5CF6", menuiserie: "#8B5CF6", etancheite: "#D97706", agencement: "#8B5CF6", paysage: "#0284C7", piscine: "#0284C7", vrd: "#0284C7", isolation: "#10B981", autres: "#94a3b8" };
+const EQ_FAMILLES = [["conducteur", "Conducteur de travaux", ["conducteur"]], ["commercial", "Équipe commerciale", ["commercial"]], ["terrassement", "Terrassement / VRD", ["terrassement", "vrd", "paysage", "piscine"]], ["maconnerie", "Gros Œuvre & Maçonnerie", ["maconnerie"]], ["charpente", "Charpente, Couverture & Zinguerie", ["charpente", "etancheite"]], ["facade", "Façades & Enduits", ["facade"]], ["platrerie", "Plâtrerie & Isolation", ["platrerie", "isolation"]], ["plomberie", "Plomberie, Chauffage & CVC", ["plomberie"]], ["electricite", "Électricité", ["electricite"]], ["peinture", "Finitions (Peinture, Sols, Menuiseries)", ["peinture", "carrelage", "menuiserie", "agencement"]], ["autres", "Autres corps d'état", []]];
+const eqDansFamille = (f, m) => f[0] === "autres" ? !!m.corps && !teamConnu(m.corps) : f[2].includes(m.corps);
 const eqEstChef = m => /chef/i.test(m.role || "");
 const EQ_ENCADREMENT = ["conducteur", "commercial"];   // gardent leur propre pastille, même avec l'accès Direction
 const eqEstDir = m => m.corps === "direction" || (m.niveau === "direction" && !EQ_ENCADREMENT.includes(m.corps));
@@ -4168,13 +4179,13 @@ const eqCouleur = m => eqEstDir(m) ? EQ_COULEURS.direction : eqEstChef(m) ? EQ_C
 function eqCible(m, dest) { if (!dest || dest === "tous") return true; const [k, v] = [dest.split(":")[0], dest.split(":").slice(1).join(":")]; return k === "membre" ? m.id === v : k === "corps" ? (m.corps || "") === v : k === "equipe" ? String(m.equipe || "") === v : false; }
 function eqPastilles() {
     const ms = teamState.membres, dir = ms.filter(eqEstDir);
-    const g = [["direction", "Direction", dir]].concat(EQ_FAMILLES.map(f => [f[0], f[1], ms.filter(m => !eqEstDir(m) && f[2].includes(m.corps))]));
+    const g = [["direction", "Direction", dir]].concat(EQ_FAMILLES.map(f => [f[0], f[1], ms.filter(m => !eqEstDir(m) && eqDansFamille(f, m))]).filter(x => x[0] !== "autres" || x[2].length));
     return g.map(([k, l, l2]) => '<button type="button" class="corps-pastille" style="--c:' + EQ_COULEURS[k] + '" onclick="eqEquipeOuvrir(\'' + k + '\')"><i></i>' + tEsc(l) + ' <b>' + l2.length + '</b></button>').join("");
 }
 function eqEquipeOuvrir(cle) {
     const ms = teamState.membres, fam = EQ_FAMILLES.find(f => f[0] === cle);
-    const liste = cle === "direction" ? ms.filter(eqEstDir) : ms.filter(m => !eqEstDir(m) && fam[2].includes(m.corps));
-    eqEquipeModal(cle === "direction" ? "Direction" : fam[1], EQ_COULEURS[cle], liste, cle === "direction" ? null : fam[2][0]);
+    const liste = cle === "direction" ? ms.filter(eqEstDir) : ms.filter(m => !eqEstDir(m) && eqDansFamille(fam, m));
+    eqEquipeModal(cle === "direction" ? "Direction" : fam[1], EQ_COULEURS[cle], liste, cle === "direction" ? null : fam[2][0] || null);
 }
 function eqEquipeCreneau(id) {
     const c = teamState.creneaux.find(x => x.id === id); if (!c) return;
@@ -4268,7 +4279,7 @@ function equipeInit() {
     if (!equipeBranche) {
         equipeBranche = true;
         const g = id => document.getElementById(id);
-        g("member-corps").addEventListener("change", e => { if (e.target.value === "conducteur" && !g("member-role").value.trim()) g("member-role").value = "Conducteur de travaux"; });
+        g("member-corps").addEventListener("change", e => { teamAutreSaisir(e.target); if (e.target.value === "conducteur" && !g("member-role").value.trim()) g("member-role").value = "Conducteur de travaux"; });
         g("invite-form").addEventListener("submit", e => { e.preventDefault(); const nom = g("member-name").value.trim(), role = g("member-role").value.trim(), tel = g("member-tel").value.trim(); if (!nom || !role || !tel) return; const corps = { nom, role, tel, email: g("member-email").value.trim() || null, corps: g("member-corps").value || null, equipe: g("member-equipe").value || null, niveau: g("member-niveau").value }; e.target.reset(); eqAct(async () => { const nv = await eqApi("/membres", "POST", corps); toast("Employé ajouté : son lien et son QR code sont prêts"); setTimeout(() => { const x = (teamState.membres || []).find(m => m.id === nv.id) || nv; if (x && x.token) eqQr(x.id, x); }, 600); }); });
         g("dm-form").addEventListener("submit", e => { e.preventDefault(); const texte = g("dm-input").value.trim(); if (!texte) return; const dest = g("dm-recipient").value; e.target.reset(); eqAct(() => eqApi("/messages", "POST", { dest, texte })); });
         g("slot-form").addEventListener("submit", e => { e.preventDefault(); const label = g("slot-label").value.trim(); if (!label) return; const c = { label, note: g("slot-note").value.trim() || null, dest: g("slot-member").value }; e.target.reset(); eqAct(() => eqApi("/creneaux", "POST", c)); });
