@@ -95,7 +95,7 @@ envelopper("ouvQuitter", () => async () => {
 /* ---------- Rappels de pointage ----------
    Programmés dans le téléphone : ils sonnent sans réseau, même si le serveur dort.
    07h00 ou 08h00, puis un second un quart d'heure plus tard si le poste n'est pas pris. Ni week-end, ni jour férié, ni absence prévue. */
-let dernierPlan = "", exactDemande = false;
+let dernierPlan = "";
 async function annulerRappels() { const p = await LocalNotifications.getPending().catch(() => null); if (p && p.notifications.length) await LocalNotifications.cancel({ notifications: p.notifications.map(n => ({ id: n.id })) }).catch(() => {}); dernierPlan = ""; }
 function planRappels(d, maintenant) {
     if (!d || !d.regime || d.regime === "aucun") return [];
@@ -115,11 +115,12 @@ async function rappels(d) {
     const plan = planRappels(d, new Date()), signe = JSON.stringify(plan.map(x => x.id)); if (signe === dernierPlan) return;
     if ((await LocalNotifications.checkPermissions()).display !== "granted") return;
     await annulerRappels(); dernierPlan = signe; if (!plan.length) return;
-    if (ANDROID && !exactDemande && !garde("assawin_exact")) {   // sans cette autorisation, Android peut décaler le rappel de quelques minutes
-        exactDemande = true; const e = await LocalNotifications.checkExactNotificationSetting().catch(() => null);
-        if (e && e.exact_alarm !== "granted") { garde("assawin_exact", "1"); if (confirm("Pour sonner à l'heure exacte, les rappels de pointage ont besoin de l'autorisation « Alarmes et rappels ». L'activer maintenant ?")) await LocalNotifications.changeExactNotificationSetting().catch(() => {}); }
+    let exact = true;   // sans l'autorisation « Alarmes et rappels », Android peut décaler le rappel de quelques minutes
+    if (ANDROID) {
+        const lu = () => LocalNotifications.checkExactNotificationSetting().then(e => e.exact_alarm === "granted").catch(() => false); exact = await lu();
+        if (!exact && !garde("assawin_exact")) { garde("assawin_exact", "1"); if (confirm("Pour sonner à l'heure exacte, les rappels de pointage ont besoin de l'autorisation « Alarmes et rappels ». L'activer maintenant ?")) { await LocalNotifications.changeExactNotificationSetting().catch(() => {}); exact = await lu(); } }
     }
-    await LocalNotifications.schedule({ notifications: plan }).catch(() => { dernierPlan = ""; });
+    await LocalNotifications.schedule({ notifications: plan.map(n => Object.assign(n, { isExactNotification: exact })) }).catch(() => { dernierPlan = ""; });
 }
 envelopper("ptRecevoir", f => d => { f(d); rappels(d).catch(() => {}); });
 App.addListener("resume", () => { if (ouvJeton && typeof ptApi === "function") ptApi("/ouvrier", "", null, ouvJeton).then(d => window.ptRecevoir(d)).catch(() => {}); });
