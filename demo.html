@@ -84,6 +84,7 @@
   function interventions(p, me, b, q) {
     var x = p.replace("/", ""), v = IV.find(function (z) { return z.id === x; });
     if (me === "GET") { var d = (q.match(/debut=([\d-]+)/) || [])[1]; return { interventions: ivTri(function (z) { return z.date_fin >= d; }).map(function (z) { return ivDit(z, true); }), chantiers: PJ.map(function (z, i) { return { id: z.id, nom: z.nom, adresse: IVA[i % 3] }; }), corps: IVC, membres: M }; }
+    if (x === "lot") { b.interventions.forEach(function (z) { IV.push(Object.assign({ id: id() }, z)); }); return { nb: b.interventions.length }; }
     if (me === "DELETE") { IV = IV.filter(function (z) { return z !== v; }); return null; }
     if (v) Object.assign(v, b); else IV.push(v = Object.assign({ id: id() }, b)); return ivDit(v);
   }
@@ -1695,6 +1696,14 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
 .dp-cat { grid-template-columns:1fr 1fr; margin:0; } .dp-cat button[aria-pressed=true] { background:var(--c4-act); border-color:var(--c4-act); }
 .team-module .dp-photo { position:relative; display:grid; place-items:center; min-height:50px; font-size:1rem; overflow:hidden; } .dp-photo input { position:absolute; inset:0; opacity:0; cursor:pointer; } #dp-apercu { width:100%; max-height:320px; object-fit:contain; border-radius:12px; }
 .dp-compte { color:var(--c4-ok)!important; } .dp-db { display:flex; flex-direction:column; gap:8px; } .dp-db button { min-height:56px; padding:10px 12px; text-align:left; border-radius:12px; border:1px solid var(--c4-trait2); background:transparent; color:var(--c4-txt); font:inherit; font-size:1rem; cursor:pointer; } .dp-db button small { display:block; margin-top:3px; font-size:.88rem; color:inherit; } .dp-db button[aria-pressed=true] { background:var(--c4-act); border-color:var(--c4-act); color:#FFFFFF; }
+/* Optimiser les délais */
+#view-planning:not(.iv) .dl-go, #view-planning.iv .ag-sync button:not(.dl-go) { display:none; } .ag-sync .dl-go { min-height:48px; font-size:1rem; border-color:var(--c4-em-txt); }
+.dl-etapes, #dl-bilan { display:flex; flex-direction:column; gap:10px; } .dl-etapes:empty, #dl-bilan:empty { display:none; } .dl-et { padding:4px 14px; } .dl-et.on { border-left:6px solid var(--c); padding-bottom:12px; } .dl-et:not(.on) .dl-corps { display:none; }
+.dl-t { display:flex!important; flex-direction:row; align-items:center; gap:10px; min-height:48px; margin:0; font-size:1rem; color:var(--c4-txt); cursor:pointer; } .dl-t input { width:22px!important; height:22px!important; flex:none; margin:0; accent-color:var(--c4-act); } .dl-t i { width:12px; height:12px; border-radius:50%; background:var(--c); flex:none; }
+.dl-l { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 0; border-top:1px solid var(--c4-trait); } .dl-l small { display:block; color:var(--c4-txt2); font-size:.85rem; } .team-module .dl-l select, .team-module .dl-l input { min-height:44px; margin:0; padding:8px 10px; border:1px solid var(--c4-trait2); border-radius:12px; background:var(--c4-surf); color:var(--c4-txt); font:inherit; font-size:1rem; } .dl-q { white-space:nowrap; } .team-module .dl-q input { width:104px; text-align:right; }
+.dl-n { display:flex; border:1px solid var(--c4-trait2); border-radius:12px; overflow:hidden; } .dl-n button { width:46px; min-height:44px; border:0; background:transparent; color:var(--c4-txt); font:inherit; font-size:1rem; font-weight:600; cursor:pointer; } .dl-n button + button { border-left:1px solid var(--c4-trait2); } .dl-n button[aria-pressed=true] { background:var(--c4-em); color:#FFFFFF; }
+.dl-r { padding-top:10px; border-top:1px solid var(--c4-trait); line-height:1.5; } .dl-jalon { font-weight:600; color:var(--c4-ok); } .dl-liv { flex:1 1 auto; min-width:0; } .ck-bas #dl-ok { flex:0 1 auto; padding:0 20px; white-space:nowrap; } .dl-liv small { display:block; color:var(--c4-txt2); font-size:.85rem; } .dl-liv b { font-size:1.05rem; } .ck-alerte.dl-sec { background:var(--c4-surf2); color:var(--c4-txt); border-left:4px solid var(--c4-moyen); }
+.team-module .dl-gain { min-height:44px; white-space:nowrap; color:var(--c4-ok); border:1px solid var(--c4-ok); } #dl-bilan .ck-dt { align-items:center; } .dl-dates { border:0; }
 /* Optimiser au budget, lignes en option */
 .ob-row { flex-wrap:wrap; } .ob-row input { flex:1 1 120px; min-height:46px; font-size:1rem; } .ob-base { display:flex; border:1px solid var(--c4-trait2); border-radius:12px; overflow:hidden; } .ob-base button { min-width:52px; min-height:46px; border:0; background:transparent; color:var(--c4-txt2); font:inherit; font-weight:700; cursor:pointer; } .ob-base button.on { background:var(--c4-em); color:#FFFFFF; }
 .ob-go { flex:1 1 210px; min-height:48px; border:0; border-radius:12px; background:var(--c4-act); color:var(--c4-act-txt); font:inherit; font-size:1rem; font-weight:700; cursor:pointer; }
@@ -1954,6 +1963,7 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
         <div class="view-title">Planning</div>
         <div class="ag-sync">
             <button type="button" onclick="agSyncOuvrir()">🔄 Synchroniser mon calendrier (Google / Apple / .ics)</button>
+            <button type="button" class="dl-go" onclick="dlOuvrir()">⏱️ Optimiser les délais</button>
         </div>
         <div class="ag-panel">
             <div class="ag-top">
@@ -7184,16 +7194,17 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=49"></script>
+<script src="laser.js?v=50"></script>
 <script>
 msgDemanderPermission=function(){}; msgPoller=function(){}; proposerBiometrie=function(){};
 apresConnexion("demo",false);
 (function(){var d=document.createElement("div");d.textContent="Démonstration : données fictives, rien n'est enregistré.";d.style.cssText="margin:0 0 12px;padding:10px 12px;border:1px dashed var(--c4-or);border-radius:12px;color:var(--c4-or);font-size:.92rem;font-weight:600";var h=document.getElementById("view-home");h.insertBefore(d,h.firstChild)})();
 </script>
-<script src="checking.js?v=49"></script>
-<script src="depenses.js?v=49"></script>
-<script src="lignes.js?v=49"></script>
-<script src="interventions.js?v=49"></script>
-<script src="budget.js?v=49"></script>
+<script src="checking.js?v=50"></script>
+<script src="depenses.js?v=50"></script>
+<script src="lignes.js?v=50"></script>
+<script src="interventions.js?v=50"></script>
+<script src="budget.js?v=50"></script>
+<script src="delais.js?v=50"></script>
 </body>
 </html>
