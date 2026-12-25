@@ -11,7 +11,7 @@ Identifiant d'application : **com.assawin.app** · Nom : **Assawin** · Envelopp
 | Suppression de compte DANS l'application (exigée par Apple, guideline 5.1.1(v)) | Entreprise → « Supprimer mon compte » ; API `POST /api/v1/auth/supprimer-compte` |
 | Liens légaux dans l'application | Écran de connexion + Entreprise |
 | Configuration Capacitor | `capacitor.config.json`, `package.json`, `scripts/sync-web.js` |
-| Icône 1024 + icône adaptative Android + écran de lancement | `resources/` (provisoires, générées depuis le logo 512 px : à refaire avec le logo source en haute définition) |
+| Icône 1024 + icône adaptative Android + écran de lancement | `resources/` (monogramme « W » bleu et blanc sur fond graphite, tiré du tracé vectoriel) |
 
 ## 2. Générer les projets natifs (sur votre ordinateur)
 ```bash

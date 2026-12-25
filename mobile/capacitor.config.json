@@ -2,7 +2,7 @@
   "appId": "com.assawin.app",
   "appName": "Assawin",
   "webDir": "www",
-  "backgroundColor": "#0B1513",
+  "backgroundColor": "#10171B",
   "server": {
     "androidScheme": "https",
     "iosScheme": "capacitor"
@@ -17,12 +17,12 @@
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 1200,
-      "backgroundColor": "#0B1513",
+      "backgroundColor": "#10171B",
       "showSpinner": false
     },
     "StatusBar": {
       "style": "DARK",
-      "backgroundColor": "#0B1513"
+      "backgroundColor": "#10171B"
     }
   }
 }

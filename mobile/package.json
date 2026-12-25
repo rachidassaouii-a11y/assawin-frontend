@@ -5,7 +5,7 @@
   "description": "Enveloppe Capacitor (iOS / Android) de l'application web Assawin",
   "scripts": {
     "web": "node scripts/sync-web.js",
-    "assets": "npx @capacitor/assets generate --iconBackgroundColor '#0B1513' --splashBackgroundColor '#0B1513'",
+    "assets": "npx @capacitor/assets generate --iconBackgroundColor '#10171B' --splashBackgroundColor '#10171B'",
     "add:android": "npx cap add android",
     "add:ios": "npx cap add ios",
     "sync": "npm run web && npx cap sync",
