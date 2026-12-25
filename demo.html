@@ -2082,7 +2082,6 @@ header .bell-btn, body.logged header .bell-btn { color:#E2E8F0; display:inline-g
         <div class="modal-sheet">
             <div class="modal-header"><div class="modal-title">Plus</div><button class="modal-close" onclick="walletPlus(false)">&times;</button></div>
             <div class="card menu-list" onclick="if(event.target.closest('.row-item'))walletPlus(false)">
-                <div class="row-item" id="row-import" style="display:none" onclick="importSts()"><div class="row-main"><div class="row-title">Importer mes données historiques</div><div class="row-sub">Clients, chantiers, devis, articles (sans doublon)</div></div><span class="st st-SIGNE">Importer</span></div>
             <div class="row-item" id="row-import-pdf" style="display:none" onclick="importDepotPdf()"><div class="row-main"><div class="row-title">Importer les PDF devis et plans</div><div class="row-sub">Depuis mon espace documentaire privé, rangés dans l'onglet Documents (sans doublon)</div></div><span class="st st-SIGNE">Importer</span></div>
                 <a class="row-item" href="confidentialite.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="row-main"><div class="row-title">Confidentialité</div></div><span>&rsaquo;</span></a>
                 <a class="row-item" href="cgu.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="row-main"><div class="row-title">Conditions d'utilisation</div></div><span>&rsaquo;</span></a>
@@ -2617,8 +2616,7 @@ async function loadClients() {
 function renderClients() {
     const container = document.getElementById('clients-list');
     if (!cachedClients.length) {
-        const ri = document.getElementById('row-import'), peutImporter = ri && ri.style.display !== "none";
-        container.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem;'>Aucun client pour l'instant.</p>" + (peutImporter ? "<button type='button' class='btn btn-gold' style='margin-top:8px' onclick='importSts()'>Importer mes clients et chantiers</button>" : "");
+        container.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem;'>Aucun client pour l'instant.</p>";
         return;
     }
     container.innerHTML = cachedClients.map(c => {
@@ -4411,7 +4409,7 @@ function showView(name) {
     if (name === 'home') { window._cibleId = null; loadDashboard(); }
     if (name === 'chantiers') loadProjectsDetail();
     if (name === 'devis') loadDevisList();
-    if (name === 'entreprise') { loadCompany(); loadClients(); verifierImport(); verifierImportPdf(); verifierAdmin(); }
+    if (name === 'entreprise') { loadCompany(); loadClients(); verifierImportPdf(); verifierAdmin(); }
     if (name === 'admin') ouvrirAdmin();
     if (name === 'achats') loadAchats();
     if (name === 'articles') loadArticles();
@@ -4976,29 +4974,10 @@ function renderDevisList() {
 }
 function setDevisFilter(k) { devisFilter = k; renderDevisList(); }
 
-/* ---------- Import des données historiques (compte propriétaire uniquement) ---------- */
-async function verifierImport() {
-    try { const r = await fetch(API_URL + "/api/v1/import/sts/disponible", { headers: authHeaders() }); if (r.ok) { const dj = await r.json(); document.getElementById('row-import').style.display = dj.disponible ? "" : "none"; if (typeof renderClients === 'function' && document.getElementById('clients-list')) renderClients(); } } catch (e) {}
-}
+/* ---------- Import des PDF depuis un espace documentaire privé (compte propriétaire uniquement) ---------- */
 async function verifierImportPdf() {
     try { const r = await fetch(API_URL + "/api/v1/documents/import-depot/disponible", { headers: authHeaders() }); if (r.ok) document.getElementById('row-import-pdf').style.display = (await r.json()).disponible ? "" : "none"; } catch (e) {}
 }
-async function importSts() {
-    const st = document.getElementById('import-status');
-    if (!confirm("Importer les clients, chantiers et devis historiques ? (aucun doublon créé si déjà importé)")) return;
-    st.textContent = "Import en cours...";
-    try {
-        const r = await fetch(API_URL + "/api/v1/import/sts", { method: "POST", headers: authHeaders() });
-        const d = await r.json();
-        if (!r.ok) { st.textContent = "Erreur : " + (d.detail || r.status); return; }
-        const i = d.importe;
-        const ra = d.rattachement || {};
-        const rat = (ra.projets_sts || ra.clients_sts || ra.rapatries_projets) ? " Rattachés à la société : " + (ra.clients_sts || 0) + " clients, " + (ra.projets_sts || 0) + " chantiers" + (ra.rapatries_projets ? " (dont " + ra.rapatries_projets + " rapatriés d'un autre compte)" : "") + "." : "";
-        st.textContent = (d.deja_present ? "Données déjà importées." : "Importé : " + i.clients + " clients, " + i.projets + " chantiers, " + i.devis + " devis, " + (i.articles || 0) + " articles.") + rat;
-        loadClients(); loadDashboard(); loadCompany();
-    } catch (e) { st.textContent = "Erreur réseau : " + e.message; }
-}
-
 async function importDepotPdf() {
     const st = document.getElementById('import-status');
     if (!confirm("Importer les PDF de devis et plans de mon espace documentaire privé dans les chantiers ? (aucun doublon)")) return;
