@@ -79,6 +79,8 @@
     if (x = p.match(/^\/api\/v1\/checking(?:\/ouvrier)?(.*)$/)) return checking(x[1], me, b, m);
     if (x = p.match(/^\/api\/v1\/depenses(?:\/ouvrier)?(.*)$/)) return depenses(x[1], me, b, m, q);
     if ((x = p.match(/^\/api\/v1\/achats\/([\w-]*)$/)) && x[1] !== "scan") return achat("/" + x[1], me, b);
+    if ((x = p.match(/^\/api\/v1\/projets\/([\w-]+)\/budget$/)) && me === "PUT") { var pr = D["/api/v1/projets/"].find(function (z) { return z.id_projet === x[1]; }), de = D["/api/v1/projets/" + x[1] + "/detail"]; pr.budget_initial_ht = b.budget_initial_ht; if (de) de.budget_initial_ht = b.budget_initial_ht; return pr; }
+    if (p === "/api/v1/articles/lot") { var AR = D["/api/v1/articles/"].articles, bl = { crees: 0, modifies: 0, ignores: 0 }; b.articles.forEach(function (a) { var v = AR.find(function (z) { return laCle(z.designation, z.unite) === laCle(a.designation, a.unite); }); if (!v) { AR.push(Object.assign({ id: id(), description: null, marge_pct: a.prix_vente_ht && a.prix_revient_ht !== null ? Math.round((a.prix_vente_ht - a.prix_revient_ht) / a.prix_vente_ht * 1000) / 10 : null }, a)); bl.crees++; } else if (b.maj_existants) { Object.keys(a).forEach(function (k) { if (a[k] !== null && a[k] !== "" && k !== "designation") v[k] = a[k]; }); bl.modifies++; } else bl.ignores++; }); AR.sort(function (y, z) { return y.designation.localeCompare(z.designation); }); return bl; }
     if (p === "/api/v1/equipe/alertes/en_attente") return { alertes: S.al.filter(function (a) { return !a.vuDir; }) };
     if (x = p.match(/^\/api\/v1\/equipe\/messages\/(essai-\d+)\/lu$/)) { S.al.forEach(function (a) { if (a.id === x[1]) a.vuDir = true; }); return {}; }
     if (x = p.match(/^\/api\/v1\/equipe\/ouvrier\/messages\/(essai-\d+)\/fait$/)) { S.al.forEach(function (a) { if (a.id === x[1]) a.vuResp = true; }); return {}; }
@@ -2051,6 +2053,7 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
             <button class="btn btn-danger" id="btn-del-article" onclick="deleteArticle()" style="margin-top:6px; display:none">Supprimer</button>
             <div id="article-status" style="text-align:center; color:var(--text-muted); font-size:.85rem; margin-top:6px;"></div>
         </div>
+        <button type="button" class="btn btn-secondary" style="margin:0 0 12px" onclick="laOuvrir()">Coller des articles (tableur)</button>
         <input type="text" id="art-recherche" placeholder="Rechercher un article…" autocomplete="off" oninput="filtrerArticles()" />
         <div class="chips" id="art-filtres"></div>
         <div class="card" id="catalogue-card" style="padding:12px;display:none"><div class="row-sub" style="margin-bottom:8px">Catalogue revêtements 2026 : 10 articles en 3 gammes (Éco / Standard / Premium), TVA 10 % (20 % en neuf / extension), à valider.</div><button class="btn btn-secondary" onclick="importerCatalogueRevetements()">Ajouter les revêtements au catalogue</button><div id="catalogue-status" style="text-align:center; color:var(--text-muted); font-size:.8rem; margin-top:6px"></div></div>
@@ -4016,6 +4019,7 @@ function rendreSuivi() {
         '<div class="plan-row"><span>Démarrage</span><span>' + jourFr(pl.date_debut) + ' <em>' + etatPlanning(pl.date_debut, d.avancement_pct > 0) + '</em></span></div>' + jal +
         '<div class="plan-row"><span>Livraison prévue</span><span>' + jourFr(pl.date_livraison) + ' ' + liv + '</span></div>' +
         '<div class="plan-edit"><label class="pl-l">Démarrage<input type="date" id="pl-debut" value="' + (pl.date_debut || "") + '"></label><label class="pl-l">Livraison prévue<input type="date" id="pl-liv" value="' + (pl.date_livraison || "") + '"></label><button class="mini-btn" onclick="enregistrerPlanning()">Enregistrer les dates</button></div></div>' +
+        '<button type="button" class="btn btn-secondary" style="margin-bottom:10px" onclick="pjOuvrir(\'' + d.id_projet + '\')">Modifier le projet (budget)</button>' +
         (estDemo(d.id_projet) ? '<div class="hint-line">Mode démo : données fictives, facturation et documents désactivés.</div>' : (
         '<div class="actif-btns sv-actions"><button class="abtn wa" onclick="relancerChantier(\'wa\')"><span class="a-ico">&#128172;</span>WhatsApp</button><button class="abtn sign" onclick="signerChantier()"><span class="a-ico">&#9997;&#65039;</span>Signer sur écran</button><button class="abtn fac" onclick="facturerChantier()"><span class="a-ico">&#129534;</span>Facturer</button></div>' +
         '<button class="btn btn-secondary" onclick="openProjetModal(\'' + d.id_projet + '\',\'' + esc(d.nom).replace(/'/g, "") + '\')">Devis, photos et comptes rendus</button>'));
@@ -4869,10 +4873,10 @@ async function loadArticles() {
 function notePublique(note) {
     return String(note || "").split(/\s+[–-]\s+/).filter(x => !/^\s*(prix (du )?devis|grille \S+ 20\d\d|prix hypoth[èe]se|prix fix[ée] par|demande )/i.test(x)).join(" – ");
 }
-const FILTRES_ARTICLES = [["tout", "Tout"], ["go", "Gros œuvre"], ["platre", "Plâtrerie"], ["sols", "Sols & Revêtements"], ["peinture", "Peinture"], ["elec", "Électricité"], ["plomb", "Plomberie"], ["autres", "Autres"]];
+const FILTRES_ARTICLES = [["tout", "Tout"], ["go", "Gros œuvre"], ["platre", "Plâtrerie"], ["sols", "Sols & Revêtements"], ["peinture", "Peinture"], ["menu", "Menuiserie"], ["elec", "Électricité"], ["plomb", "Plomberie"], ["autres", "Autres"]];
 let filtreArticles = "tout";
 function familleArticle(a) {
-    const regles = [["go", /gros|terrass|talonnette|escalier|preparation|macon|fondation|demolition/], ["peinture", /peint/], ["platre", /platr|placo|ba13|isol|cloison|doublage|faux.plafond/],
+    const regles = [["menu", /menuiser/], ["go", /gros|terrass|talonnette|escalier|preparation|macon|fondation|demolition/], ["peinture", /peint/], ["platre", /platr|placo|ba13|isol|cloison|doublage|faux.plafond/],
         ["sols", /\bsols?\b|revet|carrel|parquet|ragreage|faience|plinthe/], ["elec", /electri|\bvmc\b|chauffage|\bprise|interrupteur|point lumineux|consuel|radiateur|\bclim/], ["plomb", /plomb|sanitaire|\bwc\b|douche|chauffe.eau|ballon|lavabo|evier/]];
     // la catégorie décide ; la désignation ne sert que si la catégorie ne dit rien (Divers, Matériel, vide)
     for (const texte of [a.categorie, a.designation]) { const t = normalizeForMatch(texte || ""), r = regles.find(x => x[1].test(t)); if (r) return r[0]; }
@@ -5709,7 +5713,8 @@ async function loadModalSynthese(projetId) {
             '<div class="result-line"><span>Coût total</span><span>' + (Number(d.cout_total) > 0 ? formatMoney(d.cout_total) : "—") + '</span></div>' +
             '<div class="result-line total"><span>Marge brute</span><span>' + (margeConnue(d) ? formatMoney(d.marge_brute_eur) + ' (' + String(d.taux_marque_pct).replace(".", ",") + ' %)' : "—") + '</span></div>' +
             '<div class="result-line"><span>Nombre de devis</span><span id="synth-nb-devis">' + d.nombre_devis + '</span></div>' +
-            (d.description ? "<p style='color:var(--text-muted); font-size:0.82rem; margin-top:10px;'>" + d.description + "</p>" : "");
+            (d.description ? "<p style='color:var(--text-muted); font-size:0.82rem; margin-top:10px;'>" + d.description + "</p>" : "") +
+            '<button type="button" class="btn btn-secondary" style="margin-top:12px" onclick="pjOuvrir(\'' + projetId + '\')">Modifier le projet (budget)</button>';
     } catch (err) { el.innerHTML = "Erreur réseau."; }
 }
 const docEsc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
