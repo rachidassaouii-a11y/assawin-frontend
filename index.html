@@ -2910,6 +2910,7 @@ async function deleteClient() {
 
 /* Marge connue seulement si un coût existe (déboursé, achat ou note de frais validée) : sinon « — », jamais 100 % */
 const margeConnue = d => Number(d.cout_total) > 0 && d.marge_brute_eur !== null && d.marge_brute_eur !== undefined;
+const messageDevisOk = (modifie, d) => (modifie ? "Devis mis à jour ! " : "Devis créé ! ") + "Marge : " + (margeConnue(d) ? formatMoney(d.marge_brute_eur) + " (" + String(d.taux_marque_pct).replace(".", ",") + " %)" : "— (coûts à renseigner)");
 function rendreProjetsDetail(details) {
     const container = document.getElementById('projets-list');
     if (!details.length) { container.innerHTML = etatVideChantiers(); return; }
@@ -3021,7 +3022,7 @@ function addLigne(lotInitial) {
         <label>TVA (%)</label>
         <input type="number" value="20" data-field="taux_tva" oninput="recalc(${id})" />
         <div class="result-line"><span>Prix unitaire HT</span><span data-out="prix-unitaire">0,00 €</span></div>
-        <div class="result-line"><span>Marge unitaire</span><span data-out="marge-unitaire">0,00 €</span></div>
+        <div class="result-line"><span>Marge unitaire</span><span data-out="marge-unitaire">—</span></div>
         <div class="result-line total"><span>Total ligne HT</span><span data-out="total-ligne">0,00 €</span></div>
         <button type="button" class="mini-btn sep-btn" onclick="separerFourniturePose(${id})">Séparer fourniture / pose</button>
         <button type="button" class="btn-remove" onclick="removeLigne(${id})">Retirer cette intervention</button>
@@ -3238,7 +3239,7 @@ function recalc(id) {
         debourseUnitaire = get('debourse_sec_unitaire_direct');
     }
     block.querySelector('[data-out="prix-unitaire"]').textContent = formatMoney(prixUnitaire);
-    block.querySelector('[data-out="marge-unitaire"]').textContent = formatMoney(prixUnitaire - debourseUnitaire);
+    block.querySelector('[data-out="marge-unitaire"]').textContent = debourseUnitaire > 0 ? formatMoney(prixUnitaire - debourseUnitaire) : "—";
     block.querySelector('[data-out="total-ligne"]').textContent = formatMoney(prixUnitaire * quantite);
     alertePrixAbsurde(block, id, mode, quantite, prixUnitaire, debourseUnitaire);
     majRecapDevis();
@@ -3378,7 +3379,7 @@ async function createDevis() {
         const res = await fetch(url, { method, headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token }, body: JSON.stringify(payload) });
         const data = await res.json();
         if (!res.ok) { statusDiv.textContent = "Erreur : " + msgErreur(data, res.status, res.status); return; }
-        statusDiv.textContent = (editingDevisId ? "Devis mis à jour ! " : "Devis créé ! ") + "Marge : " + formatMoney(data.marge_brute_eur) + " (" + data.taux_marque_pct + "%)";
+        statusDiv.textContent = messageDevisOk(!!editingDevisId, data);
         lastDevis = { ...data, titre, nomProjet, acompte_pct };
         btnPdf.style.display = "block";
         resetDevisFormState();
