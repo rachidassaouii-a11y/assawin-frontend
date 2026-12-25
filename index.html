@@ -1794,6 +1794,7 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
             <div id="lignes-container"></div>
             <div class="recap glass" id="devis-recap"></div>
             <button class="btn-small" type="button" onclick="addLigne()">+ Ajouter une intervention</button>
+            <button class="btn-small" type="button" onclick="lcOuvrir()">Coller des lignes (tableur)</button>
             <button class="btn btn-gold" id="btn-submit-devis" onclick="createDevis()" style="margin-top:10px">Créer le devis</button>
             <button class="btn btn-secondary" id="btn-cancel-edit" onclick="cancelEdit()" style="display:none; margin-top:6px">Annuler la modification</button>
             <button class="btn btn-secondary" id="btn-new-devis-client" onclick="nouveauDevisDepuisFormulaire()" style="margin-top:6px">+ Nouveau devis pour ce client</button>
@@ -3346,7 +3347,7 @@ async function createDevis() {
     const id_projet = projetSelect.value;
     const nomProjet = projetSelect.options[projetSelect.selectedIndex] ? projetSelect.options[projetSelect.selectedIndex].text : '';
     const titre = document.getElementById('devis-titre').value;
-    const acompte_pct = parseFloat(document.getElementById('devis-acompte').value) || 30;
+    const acSaisi = parseFloat(document.getElementById('devis-acompte').value), acompte_pct = acSaisi >= 0 ? acSaisi : 30;   // 0 = sans acompte
     const marge_cible_pct = parseFloat(document.getElementById('devis-marge').value) || 30;
     let lignes = collectLignes();
     const statusDiv = document.getElementById('devis-status');
@@ -6046,7 +6047,10 @@ function sansTva(det) {   // autoliquidation : aucune TVA facturée
     d.lots.forEach(lot => { lot.lignes.forEach(l => { l.taux_tva = 0; l.total_tva = 0; l.total_ttc = l.total_ht; }); lot.total_tva = 0; lot.total_ttc = lot.total_ht; });
     d.tva = [{ taux: 0, base_ht: d.total_ht, montant_tva: 0 }]; d.total_tva = 0; d.total_ttc = d.total_ht; return d;
 }
+/* La police du PDF ne connaît pas ces signes : ils sortiraient illisibles */
+const pdfSignes = v => typeof v === "string" ? v.replace(/≈\s*/g, "env. ").replace(/≤/g, "<=").replace(/≥/g, ">=").replace(/≠/g, "différent de").replace(/[→⇒]/g, "->").replace(/₂/g, "2").replace(/Ω/g, "ohms") : Array.isArray(v) ? v.map(pdfSignes) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([c, x]) => [c, pdfSignes(x)])) : v;
 function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
+    det = pdfSignes(det);
     if (facture && det.autoliquidation) det = sansTva(det);
     const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: "a4" });
     const W = 210, H = 297, M = 12, CW = W - 2 * M, BAS = H - 26, HAUT2 = 22;
@@ -6119,7 +6123,7 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
         const hTotal = 6.2 + 5.6 + rows.reduce((a, r) => a + hRow(r), 0) + 6;
         if (y + hTotal > BAS && hTotal <= BAS - HAUT2) nouvellePage();
         if (y + 6.2 + 5.6 + hRow(rows[0]) > BAS) nouvellePage();
-        doc.setFont("helvetica", "bold"); fs(9); doc.setTextColor(...RED); doc.text(lot.nom_lot, M + 1.5, y + 4.3);
+        doc.setFont("helvetica", "bold"); fs(9); doc.setTextColor(...RED); const ti = doc.splitTextToSize(lot.nom_lot, CW - 3); doc.text(ti, M + 1.5, y + 4.3); y += (ti.length - 1) * 3.8 * k;
         doc.setDrawColor(...RED); doc.setLineWidth(0.3); doc.line(M, y + 6, W - M, y + 6); y += 6.2; entete();
         rows.forEach(r => {
             const h = hRow(r);
@@ -6130,9 +6134,10 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
             tx(nbPdf(l.quantite), 1, yy); tx(l.unite, 2, yy); tx(mPdf(l.prix_unitaire_ht), 3, yy); tx(mPdf(l.total_ht), 4, yy); tx(nbPdf(l.taux_tva) + " %", 5, yy); tx(mPdf(l.total_ttc), 6, yy);
             y += h; doc.setDrawColor(225); doc.setLineWidth(0.15); doc.line(M, y, W - M, y);
         });
-        doc.setFillColor(...GRIS); doc.rect(M, y, CW, 6, "F"); doc.setFont("helvetica", "bold"); fs(8); doc.setTextColor(...TXT);
-        doc.text("TOTAL " + lot.nom_lot, cx[0] + 1.5, y + 4.1, { maxWidth: col[0].w + col[1].w + col[2].w + col[3].w - 3 });
-        tx(mPdf(lot.total_ht), 4, y + 4.1); tx(mPdf(lot.total_ttc), 6, y + 4.1); y += 6 + 4;
+        doc.setFont("helvetica", "bold"); fs(8); const tl = doc.splitTextToSize("TOTAL " + lot.nom_lot, col[0].w + col[1].w + col[2].w + col[3].w - 3), ht = 6 + (tl.length - 1) * 3.4 * k;
+        doc.setFillColor(...GRIS); doc.rect(M, y, CW, ht, "F"); doc.setTextColor(...TXT);
+        doc.text(tl, cx[0] + 1.5, y + 4.1);
+        tx(mPdf(lot.total_ht), 4, y + 4.1); tx(mPdf(lot.total_ttc), 6, y + 4.1); y += ht + 4;
     });
 
     /* --- Récapitulatif : sous-totaux HT par lot, TVA par taux, total TTC --- */
@@ -6142,14 +6147,14 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
     det.tva.forEach(t => rec.push(["TVA " + nbPdf(t.taux) + " % sur " + mPdf(t.base_ht), mPdf(t.montant_tva), "n"]));
     rec.push(["Total TVA", mPdf(det.total_tva), "n"]);
     rec.push(["TOTAL TTC", mPdf(det.total_ttc), "t"]);
-    if (!facture) rec.push(["Acompte à la signature (" + nbPdf(det.acompte_pct) + " %)", mPdf(det.acompte_montant), "n"]);
-    const rh = 4.6 * k + 0.6, hRec = 7 + rec.length * rh + 2;
+    if (!facture && det.acompte_pct > 0) rec.push(["Acompte à la signature (" + nbPdf(det.acompte_pct) + " %)", mPdf(det.acompte_montant), "n"]);
+    const rh = 4.6 * k + 0.6, hRec = 7 + rec.length * rh + (fs(8.5), rec.reduce((n, r) => n + doc.splitTextToSize(r[0], 82).length - 1, 0)) * 3.6 * k + 2;
     if (y + hRec > BAS) nouvellePage();
     doc.setFont("helvetica", "bold"); fs(9); doc.setTextColor(...TXT); doc.text("RÉCAPITULATIF", M, y + 4); y += 7;
     rec.forEach(([a, b, st]) => {
         if (st === "t") { doc.setFillColor(...GRIS); doc.rect(M + 70, y - 3.4 * k, CW - 70, rh + 0.4, "F"); }
         doc.setFont("helvetica", st === "n" ? "normal" : "bold"); fs(st === "t" ? 10 : 8.5); doc.setTextColor(...(st === "t" ? RED : TXT));
-        doc.text(a, M + 72, y, { maxWidth: 82 }); doc.text(b, W - M - 1.5, y, { align: "right" }); y += rh;
+        const la = doc.splitTextToSize(a, 82); doc.text(la, M + 72, y); doc.text(b, W - M - 1.5, y, { align: "right" }); y += rh + (la.length - 1) * 3.6 * k;
     });
     y += 3;
 
@@ -6163,7 +6168,7 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
         "Pénalités de retard : 3 fois le taux d'intérêt légal ; indemnité forfaitaire de recouvrement de 40 € (professionnels). Pas d'escompte pour paiement anticipé."
     ] : [
         "Validité du devis : 30 jours à compter de sa date d'émission.",
-        "Règlement : acompte de " + nbPdf(det.acompte_pct) + " % à la signature, situations de travaux en cours de chantier, solde à réception des travaux.",
+        (det.acompte_pct > 0 ? "Règlement : acompte de " + nbPdf(det.acompte_pct) + " % à la signature, situations" : "Règlement : sans acompte, situations") + " de travaux en cours de chantier, solde à réception des travaux.",
         "L'eau et l'électricité nécessaires au chantier sont à la charge du client.",
         "Les autorisations administratives (déclaration préalable, permis, accords de copropriété…) sont à la charge du maître d'ouvrage."
     ];
@@ -6986,5 +6991,6 @@ async function rattacherClient(id, btn) {
 <script src="laser.js"></script>
 <script src="checking.js"></script>
 <script src="depenses.js"></script>
+<script src="lignes.js"></script>
 </body>
 </html>
