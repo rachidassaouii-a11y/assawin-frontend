@@ -959,7 +959,7 @@ input[type=range] { accent-color: var(--or-21); background: transparent !importa
 .switch input:checked + i::before { transform: translateX(22px); }
 textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12px 14px; font: inherit; }
 
-.login-brand img.assawin-mark { height: 96px; width: auto; background: none; padding: 0; border-radius: 0; box-shadow: none; filter: drop-shadow(0 8px 18px rgba(0,0,0,.45)) drop-shadow(0 0 16px rgba(47,123,238,.3)); margin-bottom: 6px; }
+.login-brand img.assawin-mark { height: 96px; width: auto; background: none; padding: 0; border-radius: 0; box-shadow: none; filter: drop-shadow(0 8px 18px rgba(0,0,0,.45)) drop-shadow(0 0 16px rgba(26,115,232,.3)); margin-bottom: 6px; }
 .byline { display: inline-flex; align-items: center; gap: 6px; } .login-brand .wordmark { font-size: 1.9rem; margin-top: 2px; text-transform: uppercase; letter-spacing: .22em; padding-left: .22em; background: var(--c4-surf2) !important; -webkit-background-clip: text !important; background-clip: text !important; }
 .byline-ico { width: 18px; height: 18px; border-radius: 5px; }
 
@@ -1223,7 +1223,7 @@ body:not(.logged)::before{content:"";position:fixed;inset:0;z-index:0;pointer-ev
 body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 .login-brand,#login-hello,#login-section,#register-section,#to-register,#to-login{position:relative;z-index:1}
-.login-brand img.assawin-mark{filter:drop-shadow(0 10px 22px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(47,123,238,.35)) !important}
+.login-brand img.assawin-mark{filter:drop-shadow(0 10px 22px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(26,115,232,.35)) !important}
 #login-hello h1{text-shadow:none}
 /* carte verre : reflet diagonal + liseré lumineux */
 #login-section,#register-section{position:relative;overflow:hidden;isolation:isolate;
@@ -1410,7 +1410,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
    Bleu --c4-act : actions et sélection, texte blanc. --c4-em-txt : textes et icônes en bleu. --c4-or : filets neutres. Vert, ambre et rouge : états seulement. */
 :root {
     --c4-fond:#10171B; --c4-surf:#202B30; --c4-surf2:#2A373D; --c4-trait:#2E3C42; --c4-txt:#F3F6F6; --c4-txt2:#B4C1C6;
-    --c4-act:#1F66D6; --c4-act-txt:#FFFFFF; --c4-em:#1F66D6; --c4-em-txt:#8DB8FF; --c4-em-vif:#5B9BFF; --c4-trait2:#51636B; --c4-em-voile:rgba(90,150,255,.16); --c4-or:#B4C1C6; --c4-or-voile:rgba(180,193,198,.14);
+    --c4-act:#1A73E8; --c4-act-txt:#FFFFFF; --c4-em:#1A73E8; --c4-em-txt:#8DB8FF; --c4-em-vif:#5B9BFF; --c4-trait2:#51636B; --c4-em-voile:rgba(90,150,255,.16); --c4-or:#B4C1C6; --c4-or-voile:rgba(180,193,198,.14);
     --c4-ok:#5BDB9C; --c4-ok-voile:rgba(91,219,156,.15); --c4-moyen:#F0BE5A; --c4-alerte:#FF9C92; --c4-alerte-voile:rgba(255,110,96,.15); --c4-ombre:0 6px 18px rgba(0,0,0,.28);
     --c4-bleu:#8DB8FF; --c4-bleu-voile:rgba(90,150,255,.16); --c4-violet:#BFA6FF; --c4-violet-voile:rgba(150,110,255,.18);
 }
@@ -1418,7 +1418,7 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 :root[data-terrain="clair"] {
     color-scheme:light;
     --c4-fond:#F1F4F3; --c4-surf:#FFFFFF; --c4-surf2:#E6ECEA; --c4-trait:#B3C0BD; --c4-txt:#10171B; --c4-txt2:#43535A;
-    --c4-em-txt:#1D4FA8; --c4-em-vif:#1F66D6; --c4-trait2:#8A9A97; --c4-em-voile:rgba(31,102,214,.12); --c4-or:#43535A; --c4-or-voile:rgba(67,83,90,.12);
+    --c4-em-txt:#1D4FA8; --c4-em-vif:#1A73E8; --c4-trait2:#8A9A97; --c4-em-voile:rgba(26,115,232,.12); --c4-or:#43535A; --c4-or-voile:rgba(67,83,90,.12);
     --c4-ok:#0A6B3F; --c4-ok-voile:rgba(10,107,63,.12); --c4-moyen:#7F5000; --c4-alerte:#AE2118; --c4-alerte-voile:rgba(200,40,28,.10); --c4-ombre:0 2px 8px rgba(16,23,27,.10);
     --c4-bleu:#1D4FA8; --c4-bleu-voile:rgba(36,88,184,.12); --c4-violet:#5B2FB8; --c4-violet-voile:rgba(109,63,209,.12);
 }
@@ -1479,7 +1479,7 @@ body.logged #notif-panel { background:var(--c4-surf); border-color:var(--c4-trai
 body.logged #notif-panel :is(b,h3,.row-title,.section-title) { color:var(--c4-txt); } body.logged #notif-panel :is(.row-sub,small) { color:var(--c4-txt2); }
 
 /* Barre du bas : opaque, séparée du contenu par un trait ; le bouton + reste DANS la barre et ne recouvre plus rien */
-.logo-aw { display:block; height:30px; width:auto; } .logo-aw .l1 { fill:#2F7BEE; } .logo-aw .l2 { fill:var(--c4-txt); } :root[data-terrain="clair"] .logo-aw .l1 { fill:#1F71E3; }
+.logo-aw { display:block; height:30px; width:auto; } .logo-aw .l1 { fill:#1A73E8; } .logo-aw .l2 { fill:var(--c4-txt); } :root[data-terrain="clair"] .logo-aw .l1 { fill:#1A73E8; }
 header .company-name { display:none!important; }   /* le nom est dans le logo */
 body.logged .nav-bottom.bottom-nav-bar { background:var(--c4-surf)!important; border-top:1px solid var(--c4-trait)!important; box-shadow:none!important; -webkit-backdrop-filter:none; backdrop-filter:none; }
 body.logged .bottom-nav-bar .nav-btn:not(.nav-plus) { color:var(--c4-txt2); font-size:12.5px; } body.logged .bottom-nav-bar .nav-btn.active:not(.nav-plus) { color:var(--c4-em-txt); }
@@ -1525,9 +1525,14 @@ body.logged button:focus-visible, body .ins input:focus-visible { outline:3px so
 /* Montants en texte principal ; états positifs en vert ; liens et boutons secondaires en bleu */
 .row-amount, .devis-montant, .kpi-value, .result-line.total, .modal-sheet .result-line.total span, .slider-row .marge-val, .recap-row.tot b { color:var(--c4-txt)!important; }
 .st-SIGNE, .st-PAYEE, .team-module .status-badge.done { background:var(--c4-ok-voile)!important; color:var(--c4-ok)!important; }
-.client-link, .doc-relance, .doc-st.s-envoye, .doc-action-btn:not(.prim), .add-line, .voice-use, .ins-t, body #view-home .hm-thumb { color:var(--c4-em-txt); }
-/* un seul bouton QR visible : les deux ouvraient la même fenêtre, l'un sur l'autre */ .wl-pass-qr { display:none!important; } .share-app-btn { background:rgba(255,255,255,.12)!important; border:1px solid rgba(255,255,255,.35)!important; box-shadow:none!important; } .share-app-btn::before, .share-app-btn::after { display:none!important; } .share-app-btn svg { stroke:#FFFFFF!important; }
-body #view-home .ins.on { border-left-color:var(--c4-em-vif); } body #view-home .hm-fin { border-top-color:var(--c4-em-vif); }
+.client-link, .doc-relance, .doc-st.s-envoye, .doc-action-btn:not(.prim), .add-line, .voice-use, body #view-home .hm-thumb { color:var(--c4-em-txt); }
+/* Privé en rouge : bouton de visibilité et filtre actif */
+.ag-vis button.on[data-vis="private"], .ag-filtre.on[data-f="private"] { background:#DC2626; border-color:#DC2626; color:#FFFFFF; }
+/* Cloche : trait fin blanc argenté, pastille rouge */
+header .bell-btn, body.logged header .bell-btn { color:#E2E8F0; display:inline-grid; place-items:center; } :root[data-terrain="clair"] header .bell-btn, :root[data-terrain="clair"] body.logged header .bell-btn { color:#10171B; }
+.bell-btn > svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; } .bell-dot, .bell-dot.n { background:#DC2626; }
+/* Carte société : initiales à gauche (elles étaient cachées derrière le bouton QR) */
+.wl-pass-mono { background:var(--c4-act)!important; color:#FFFFFF!important; box-shadow:none!important; } .wl-pass.sans-logo .preview { display:none; }
 #view-devis .hint-line { margin-top:10px; }
 </style>
 <script>try { if (localStorage.getItem('assawin_terrain') === 'clair') document.documentElement.dataset.terrain = 'clair'; } catch (e) {}</script>
@@ -1543,7 +1548,7 @@ body #view-home .ins.on { border-left-color:var(--c4-em-vif); } body #view-home 
     </div>
     <div class="header-right">
         <button class="bell-btn" onclick="toggleNotifs()" aria-label="Notifications">
-            &#128276;<span class="bell-dot" id="bell-dot"></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4s2-1.500 2-6.500"/><path d="M10.200 19.500a2 2 0 0 0 3.600 0"/></svg><span class="bell-dot" id="bell-dot"></span>
         </button>
     </div>
 </header>
