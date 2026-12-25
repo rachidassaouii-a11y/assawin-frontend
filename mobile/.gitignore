@@ -1,4 +1,10 @@
 node_modules/
 www/
-android/
-ios/
+# Secrets : jamais dans ce dépôt public
+*.jks
+*.keystore
+*.p12
+cle-android*
+google-services.json
+GoogleService-Info.plist
+*firebase-adminsdk*.json

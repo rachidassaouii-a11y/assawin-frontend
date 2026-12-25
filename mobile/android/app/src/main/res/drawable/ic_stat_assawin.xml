@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Monogramme « W » blanc, pour la barre de notification (Android n'affiche que la forme) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="178.5" android:viewportHeight="178.5">
+    <group android:translateX="-110" android:translateY="-486.5">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M116,522L160,522L165.5,534L137,534L162.4,581L199.5,516L227.8,567.5L220.3,580L199.3,544L162.3,609Z"/>
+        <path android:fillColor="#FFFFFFFF" android:pathData="M282.5,522L238,522L232.5,534L262,534L223.2,607L199.2,566L169,620.5L176.2,635.5L199.2,594L223,634Z"/>
+    </group>
+</vector>

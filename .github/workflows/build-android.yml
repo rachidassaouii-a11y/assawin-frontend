@@ -1,0 +1,138 @@
+name: Application Android
+
+on:
+  workflow_dispatch:
+    inputs:
+      essai:
+        description: "Essayer aussi l'application dans un émulateur"
+        type: boolean
+        default: false
+  push:
+    branches: [main, mobile]
+    paths: ["mobile/**", "*.js", "index.html", ".github/workflows/build-android.yml"]
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  VERSION_CODE: ${{ github.run_number }}
+  VERSION_NAME: 1.0.${{ github.run_number }}
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      signe: ${{ steps.cle.outputs.signe }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+
+      - name: Configuration Firebase
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then echo "::notice::Secret GOOGLE_SERVICES_JSON absent : application construite sans notifications Firebase."; exit 0; fi
+          printf '%s' "$GOOGLE_SERVICES_JSON" > mobile/android/app/google-services.json
+          jq -e '[.client[].client_info.android_client_info.package_name] | index("com.assawin.app") != null' mobile/android/app/google-services.json > /dev/null \
+            || { echo "::error::Le secret GOOGLE_SERVICES_JSON n'est pas le fichier de l'application com.assawin.app."; exit 1; }
+
+      - name: Clé de signature
+        id: cle
+        env:
+          CLE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$CLE" ]; then echo "::notice::Clé de signature absente : seul l'APK de test est construit."; echo "signe=non" >> "$GITHUB_OUTPUT"; exit 0; fi
+          printf '%s' "$CLE" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/cle.p12" || { echo "::error::ANDROID_KEYSTORE_BASE64 est incomplet : recopiez tout le contenu du fichier."; exit 1; }
+          keytool -list -keystore "$RUNNER_TEMP/cle.p12" -alias "$ALIAS" -storepass:env ANDROID_KEYSTORE_PASSWORD > /dev/null \
+            || { echo "::error::Mot de passe ou alias incorrect : vérifiez ANDROID_KEYSTORE_PASSWORD et ANDROID_KEY_ALIAS."; exit 1; }
+          echo "signe=oui" >> "$GITHUB_OUTPUT"; echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/cle.p12" >> "$GITHUB_ENV"
+
+      - name: Préparer l'application web
+        working-directory: mobile
+        run: npm ci && npm run sync:android
+
+      - name: Construire
+        working-directory: mobile/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/sortie"; chmod +x gradlew
+          if [ "${{ steps.cle.outputs.signe }}" = oui ]; then
+            ./gradlew --no-daemon bundleRelease assembleRelease
+            cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/sortie/Assawin-$VERSION_NAME.aab"
+            cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/sortie/Assawin-test.apk"
+          else
+            ./gradlew --no-daemon assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/sortie/Assawin-test.apk"
+          fi
+          ls -la "$RUNNER_TEMP/sortie"
+
+      - name: Effacer la clé
+        if: always()
+        run: rm -f "$RUNNER_TEMP/cle.p12" mobile/android/app/google-services.json
+
+      - uses: actions/upload-artifact@v4
+        with: { name: "assawin-android-${{ env.VERSION_NAME }}", path: "${{ runner.temp }}/sortie/*", retention-days: 30 }
+
+  # Lien direct et stable pour installer l'APK de test sur un téléphone
+  lien-de-test:
+    needs: construire
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: "assawin-android-${{ env.VERSION_NAME }}" }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view apk-test > /dev/null 2>&1 || gh release create apk-test --prerelease --target "$GITHUB_SHA" --title "Assawin, version de test Android" --notes "Dernière version de test à installer sur un téléphone Android."
+          gh release upload apk-test Assawin-test.apk --clobber
+
+  # Essai automatique : signature, démarrage et fonctions natives dans un émulateur
+  essai:
+    if: github.ref == 'refs/heads/mobile' || inputs.essai
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - name: Construire avec une clé jetable
+        working-directory: mobile
+        run: |
+          npm ci && npm run sync:android && chmod +x android/gradlew
+          printf 'essai-jetable-1\nessai-jetable-1\n' | bash scripts/creer-cle-android.sh "$RUNNER_TEMP/jetable"
+          base64 -d "$RUNNER_TEMP/jetable/ANDROID_KEYSTORE_BASE64.txt" > "$RUNNER_TEMP/jetable/cle.p12"
+          cd android && ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/jetable/cle.p12" ANDROID_KEYSTORE_PASSWORD=essai-jetable-1 ANDROID_KEY_ALIAS=assawin ./gradlew --no-daemon bundleRelease assembleRelease assembleDebug
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab | head -3
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2" dump badging app/build/outputs/apk/release/app-release.apk | grep -E "^package|targetSdk|uses-permission"
+      - name: Accélération de l'émulateur
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          script: node mobile/scripts/essai-emulateur.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: essai-emulateur, path: essai/, retention-days: 7 }

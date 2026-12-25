@@ -3,26 +3,13 @@
   "appName": "Assawin",
   "webDir": "www",
   "backgroundColor": "#10171B",
-  "server": {
-    "androidScheme": "https",
-    "iosScheme": "capacitor"
-  },
-  "ios": {
-    "contentInset": "always",
-    "limitsNavigationsToAppBoundDomains": false
-  },
-  "android": {
-    "allowMixedContent": false
-  },
+  "server": { "androidScheme": "https" },
+  "ios": { "contentInset": "always" },
+  "android": { "allowMixedContent": false },
   "plugins": {
-    "SplashScreen": {
-      "launchShowDuration": 1200,
-      "backgroundColor": "#10171B",
-      "showSpinner": false
-    },
-    "StatusBar": {
-      "style": "DARK",
-      "backgroundColor": "#10171B"
-    }
+    "SystemBars": { "style": "DARK" },
+    "SplashScreen": { "launchShowDuration": 900, "launchFadeOutDuration": 200, "backgroundColor": "#10171B", "showSpinner": false },
+    "LocalNotifications": { "smallIcon": "ic_stat_assawin", "iconColor": "#1A73E8" },
+    "PushNotifications": { "presentationOptions": ["banner", "sound", "list"] }
   }
 }
