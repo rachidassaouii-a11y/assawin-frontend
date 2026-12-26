@@ -61,33 +61,37 @@ function ptPointer(action) {
 }
 function ptSignaler() { const i = ckEl("ouv-texte"); i.value = "Erreur de pointage du " + ptJour(ptD.jour, { day: "numeric", month: "long" }) + " : "; i.scrollIntoView({ behavior: "smooth", block: "center" }); i.focus({ preventScroll: true }); }
 
-/* ---------- Direction : retards en arc-en-ciel, du vert (à l'heure) au rouge ---------- */
-const PT_ARC = [[0, 30, 158, 90], [.3, 150, 196, 60], [.5, 244, 200, 40], [.75, 240, 130, 40], [1, 214, 48, 38]];   // position, rouge, vert, bleu
-const PT_ARC_JOUR = 60, PT_ARC_MOIS = 120;   // minutes à partir desquelles le rouge est plein : échelle fixe, un petit retard reste vert même s'il est le seul
+/* ---------- Direction : horloge des retards, cadran arc-en-ciel du vert (à l'heure) au rouge ---------- */
+const PT_TEINTES = [[0, 30, 158, 90], [.3, 150, 196, 60], [.5, 244, 200, 40], [.75, 240, 130, 40], [1, 214, 48, 38]];   // position, rouge, vert, bleu
+const PT_TOUR_JOUR = 60, PT_TOUR_MOIS = 120;   // minutes à partir desquelles le rouge est plein : échelle fixe, un petit retard reste vert même s'il est le seul
 function ptTeinte(x) {
-    x = Math.max(0, Math.min(1, x)); const k = Math.max(1, PT_ARC.findIndex(c => c[0] >= x)), a = PT_ARC[k - 1], b = PT_ARC[k], r = (x - a[0]) / (b[0] - a[0]);
+    x = Math.max(0, Math.min(1, x)); const k = Math.max(1, PT_TEINTES.findIndex(c => c[0] >= x)), a = PT_TEINTES[k - 1], b = PT_TEINTES[k], r = (x - a[0]) / (b[0] - a[0]);
     return "rgb(" + [1, 2, 3].map(i => Math.round(a[i] + (b[i] - a[i]) * r)).join(",") + ")";
 }
 const ptDuree = n => n < 60 ? n + " min" : ptH(n);
 const ptInit = nom => String(nom || "?").trim().split(/\s+/).slice(0, 2).map(x => x.charAt(0)).join("").toUpperCase();
-/* l : [{ nom, minutes, detail, clic }] ; max : minutes du rouge plein ; seuls : ne lister que les retards (la liste du jour montre déjà tout le monde) */
-function ptArcRetards(titre, l, max, seuls) {
+/* l : [{ nom, minutes, detail, clic }] ; max : minutes du rouge plein ; heure : arrivée du plus en retard, pour la petite aiguille ; seuls : ne lister que les retards (la liste du jour montre déjà tout le monde) */
+function ptHorloge(titre, l, max, heure, seuls) {
     l = l.slice().sort((a, b) => a.minutes - b.minutes || a.nom.localeCompare(b.nom, "fr"));
-    const CX = 160, CY = 150, R = 118, N = 60, pt = (x, r) => [CX - r * Math.cos(Math.PI * x), CY - r * Math.sin(Math.PI * x)].map(v => v.toFixed(1)).join(" ");
-    const seg = (a, b, x) => '<path d="M' + pt(a, R) + 'A' + R + " " + R + " 0 0 1 " + pt(b, R) + '" stroke="' + ptTeinte(x) + '"';
-    let arc = seg(0, .01, 0) + ' stroke-linecap="round"/>' + seg(.99, 1, 1) + ' stroke-linecap="round"/>';
-    for (let i = 0; i < N; i++) arc += seg(i / N, Math.min(1, (i + 1.15) / N), (i + .5) / N) + "/>";
-    const g = []; l.forEach(m => { const x = Math.min(1, m.minutes / max), d = g[g.length - 1]; if (d && x - d.x < .1) d.m.push(m); else g.push({ x, m: [m] }); });   // trop proches pour deux pastilles : une seule, avec leur nombre
-    const pastilles = g.map(z => { const x = z.m.reduce((s, m) => s + Math.min(1, m.minutes / max), 0) / z.m.length, [cx, cy] = pt(x, R).split(" "); return '<circle cx="' + cx + '" cy="' + cy + '" r="15" stroke="' + ptTeinte(x) + '"/><text x="' + cx + '" y="' + (+cy + 4.5) + '">' + (z.m.length > 1 ? "×" + z.m.length : tEsc(ptInit(z.m[0].nom))) + '</text>'; }).join("");
+    const C = 160, R = 122, N = 90, pt = (x, r) => [C + r * Math.sin(2 * Math.PI * x), C - r * Math.cos(2 * Math.PI * x)].map(v => v.toFixed(1)).join(" "), trait = (x, r1, r2, c) => '<path class="' + c + '" d="M' + pt(x, r1) + "L" + pt(x, r2) + '"/>';
+    const pos = n => Math.min(.92, n / max);   // un tour = max ; au-delà, la pastille s'arrête juste avant midi, réservé à ceux qui sont à l'heure
+    let cadran = "", reperes = "";
+    for (let i = 0; i < N; i++) cadran += '<path d="M' + pt(i / N, R) + "A" + R + " " + R + " 0 0 1 " + pt(Math.min(1, (i + 1.15) / N), R) + '" stroke="' + ptTeinte((i + .5) / N) + '"/>';
+    for (let i = 0; i < 60; i++) reperes += trait(i / 60, i % 5 ? 103 : 98, 106, i % 5 ? "pt-hl-m" : "pt-hl-h");
+    reperes += [0, 1, 2, 3].map(i => { const [x, y] = pt(i / 4, i % 2 ? 76 : 84).split(" "), n = max * i / 4; return '<text class="pt-hl-n" x="' + x + '" y="' + (+y + 5) + '">' + (n < 60 ? n : Math.floor(n / 60) + "h" + (n % 60 || "")) + '</text>'; }).join("");
+    const g = []; l.forEach(m => { const x = pos(m.minutes), d = g[g.length - 1]; if (d && x - d.x < .045) d.m.push(m); else g.push({ x, m: [m] }); });   // trop proches pour deux pastilles : une seule, avec leur nombre
+    const pastilles = g.map(z => { const [cx, cy] = pt(z.x, R).split(" "); return '<circle cx="' + cx + '" cy="' + cy + '" r="15" stroke="' + ptTeinte(z.m[z.m.length - 1].minutes / max) + '"/><text x="' + cx + '" y="' + (+cy + 4.5) + '">' + (z.m.length > 1 ? "×" + z.m.length : tEsc(ptInit(z.m[0].nom))) + '</text>'; }).join("");
+    const pire = l.length ? l[l.length - 1].minutes : 0, h = heure ? heure.split(":").map(Number) : null;
+    const aiguilles = (h ? trait((h[0] % 12 + h[1] / 60) / 12, -12, 46, "pt-hl-petite") : "") + '<g style="stroke:' + ptTeinte(pire / max) + '">' + trait(g.length ? g[g.length - 1].x : 0, -16, 66, "pt-hl-grande") + '</g><circle class="pt-hl-axe" cx="160" cy="160" r="6"/>';
     const nb = l.filter(m => m.minutes).length, tot = l.reduce((s, m) => s + m.minutes, 0);
-    return '<h3>' + titre + '</h3><svg class="pt-arc" viewBox="0 0 320 188" aria-hidden="true"><g fill="none" stroke-width="22">' + arc + '</g><g class="pt-arc-p">' + pastilles + '</g>' +
-        '<text class="pt-arc-t" x="160" y="122">' + (nb ? ptDuree(tot) : "Aucun") + '</text><text class="pt-arc-s" x="160" y="143">' + (nb ? "de retard, " + nb + " sur " + l.length : "retard") + '</text><text class="pt-arc-s" x="42" y="184">À l\'heure</text><text class="pt-arc-s" x="278" y="184">' + max / 60 + " h" + ' et plus</text></svg>' +
+    return '<h3>' + titre + '</h3><svg class="pt-hl" viewBox="0 0 320 320" aria-hidden="true"><circle class="pt-hl-fond" cx="160" cy="160" r="111"/><g fill="none" stroke-width="22">' + cadran + '</g>' + reperes + aiguilles + '<g class="pt-hl-p">' + pastilles + '</g></svg>' +
+        '<div class="pt-hl-t"><b>' + (nb ? ptDuree(tot) : "Aucun retard") + '</b><small>' + (nb ? "de retard, " + nb + " sur " + l.length : ckS(l.length, "salarié") + " à l'heure") + " · tour complet : " + max / 60 + '\u00a0h</small></div>' +
         '<div class="pt-rts">' + l.filter(m => m.minutes || !seuls).map(m => '<button type="button" class="pt-rt" onclick="' + m.clic + '"><i style="background:' + ptTeinte(m.minutes / max) + '"></i><span><b>' + tEsc(m.nom) + '</b>' + (m.detail ? '<small>' + tEsc(m.detail) + '</small>' : "") + '</span><b>' + (m.minutes ? ptDuree(m.minutes) : "À l'heure") + '</b></button>').join("") + '</div>' +
         '<p class="hint-line">Un retard compte au-delà de 15 minutes après l\'heure prévue. Ce classement n\'est visible que de la direction.</p>';
 }
-function ptArcMois(l) {
+function ptHorlogeMois(l) {
     const o = {}, vus = new Set(); l.forEach(x => { const m = o[x.membre_id] = o[x.membre_id] || { id: x.membre_id, nom: x.nom, minutes: 0, n: 0, j: 0 }, c = x.membre_id + x.jour; if (!vus.has(c)) { vus.add(c); m.j++; } m.minutes += x.retard || 0; m.n += x.retard > 0; });
-    const v = Object.values(o); return v.length ? '<div class="ck-sec">' + ptArcRetards("Retards du mois", v.map(m => ({ nom: m.nom, minutes: m.minutes, detail: (m.n ? ckS(m.n, "retard") + " sur " : "") + ckS(m.j, "jour") + (m.n ? "" : m.j > 1 ? " pointés" : " pointé"), clic: "ptF.s='" + m.id + "';ptMoisRendre()" })), PT_ARC_MOIS) + '</div>' : "";
+    const v = Object.values(o); return v.length ? '<div class="ck-sec">' + ptHorloge("Retards du mois", v.map(m => ({ nom: m.nom, minutes: m.minutes, detail: (m.n ? ckS(m.n, "retard") + " sur " : "") + ckS(m.j, "jour") + (m.n ? "" : m.j > 1 ? " pointés" : " pointé"), clic: "ptF.s='" + m.id + "';ptMoisRendre()" })), PT_TOUR_MOIS) + '</div>' : "";
 }
 
 /* ---------- Direction : le jour en direct ---------- */
@@ -102,10 +106,10 @@ function ptDirRendre() {
     const compte = [["En poste", nb(["en_poste"]), "ok"], ["En pause", nb(["en_pause"]), "moyen"], ["Sortis", nb(["sorti"]), ""], ["Manquants", nb(["manquant", "oubli"]), nb(["manquant", "oubli"]) ? "ko" : ""]].map(x => '<div class="' + x[2] + '"><b>' + x[1] + '</b><small>' + x[0] + '</small></div>').join("");
     const decal = n => { const x = new Date(d.jour + "T12:00:00"); x.setDate(x.getDate() + n); return agISO(x); };
     const ligne = m => { const v = m.pointages.filter(p => !p.annule && p.debut), der = v[v.length - 1]; return '<button type="button" class="pt-m" onclick="ptMembre(\'' + m.id + '\')"><span><b>' + tEsc(m.nom) + '</b><small>' + tEsc(der ? der.lieu_libelle + " · depuis " + ptHm(v[0].debut) : (m.regime === "bureau" ? "Bureau" : "Chantier") + " · " + m.debut_prevu) + (m.retard ? ' · <em>retard ' + ptDuree(m.retard) + '</em>' : "") + (m.jamais_connecte && m.statut === "manquant" ? " · lien jamais ouvert" : "") + '</small></span><span class="pt-md">' + ptPuce(m.statut) + (m.minutes ? '<b>' + ptH(m.minutes) + '</b>' : "") + '</span></button>'; };
-    const z = ckEl("pt-dir");
+    const z = ckEl("pt-dir"), pire = d.membres.reduce((a, m) => m.retard > a.retard ? m : a, { retard: 0 });
     if (z) z.innerHTML = '<div class="pt-tete"><h3>Pointage</h3><div class="ag-nav pt-nav"><button type="button" aria-label="Jour précédent" onclick="ptDirCharger(\'' + decal(-1) + '\')">' + ptIco('<path d="m14.5 6-6 6 6 6"/>') + '</button><button type="button" class="ag-auj" onclick="ptDirCharger()">' + (auj ? "Aujourd'hui" : ptJour(d.jour)) + '</button><button type="button" aria-label="Jour suivant"' + (auj ? " disabled" : "") + ' onclick="ptDirCharger(\'' + decal(1) + '\')">' + ptIco('<path d="m9.5 6 6 6-6 6"/>') + '</button></div></div>' +
         (d.membres.length ? '<div class="pt-nb">' + compte + '</div>' + (d.a_completer.length ? '<div class="pt-alerte"><b>' + ckS(d.a_completer.length, "sortie") + ' à compléter</b>' + d.a_completer.slice(0, 5).map(p => '<button type="button" class="pt-lien" onclick="ptCorriger(\'' + p.membre_id + '\',\'' + p.jour + '\',\'' + p.id + '\')">' + tEsc(p.nom) + ", " + ptJour(p.jour) + '</button>').join("") + '</div>' : "") +
-            (d.membres.some(m => m.retard) ? '<div class="pt-retards">' + ptArcRetards("Retards du jour", d.membres.filter(m => m.pointages.some(p => p.debut && !p.annule)).map(m => ({ nom: m.nom, minutes: m.retard, detail: "Arrivée à " + ptHm(m.pointages.find(p => p.debut && !p.annule).debut) + " pour " + m.debut_prevu, clic: "ptMembre('" + m.id + "')" })), PT_ARC_JOUR, true) + '</div>' : "") +
+            (pire.retard ? '<div class="pt-retards">' + ptHorloge("Retards du jour", d.membres.filter(m => m.pointages.some(p => p.debut && !p.annule)).map(m => ({ nom: m.nom, minutes: m.retard, detail: "Arrivée à " + ptHm(m.pointages.find(p => p.debut && !p.annule).debut) + " pour " + m.debut_prevu, clic: "ptMembre('" + m.id + "')" })), PT_TOUR_JOUR, pire.pointages.find(p => p.debut && !p.annule).debut, true) + '</div>' : "") +
             '<div class="pt-liste">' + d.membres.slice().sort((a, b) => (rang[a.statut] ?? 6) - (rang[b.statut] ?? 6)).map(ligne).join("") + '</div>' : '<div class="vide">Ajoutez vos salariés : ils pointeront depuis leur lien personnel.</div>') +
         '<button type="button" class="pt-go2" onclick="ptMois()">Heures, retards et exports du mois</button>';
     const a = ckEl("pt-alertes");
@@ -162,7 +166,7 @@ function ptMoisRendre() {
         '<div class="ck-champs"><div class="iv-deux"><label>Salarié<select onchange="ptF.s=this.value;ptMoisRendre()">' + opt("", "Tous", ptF.s) + d.salaries.map(s => opt(s.membre_id, s.nom, ptF.s)).join("") + '</select></label><label>Chantier<select onchange="ptF.c=this.value;ptMoisRendre()">' + opt("", "Tous", ptF.c) + d.chantiers.map(c => opt(c.nom, c.nom, ptF.c)).join("") + '</select></label></div></div>' +
         (d.salaries.length ? '<div class="ck-sec"><h3>Total ' + ptH(tot) + '</h3>' + (ptF.c ? Object.entries(l.reduce((o, x) => (o[x.nom] = (o[x.nom] || 0) + x.minutes, o), {})).map(([n, v]) => dt(n, "", ptH(v))).join("") :
             sal.map(s => dt(s.nom, [ckS(s.jours, "jour"), s.supplementaires ? ptH(s.supplementaires) + " supplémentaires" : "", s.absences ? ckS(s.absences, "absence") : "", s.retards ? ckS(s.retards, "retard") : "", s.a_completer ? "<em>" + ckS(s.a_completer, "sortie") + " à compléter</em>" : ""].filter(Boolean).join(" · "), ptH(s.minutes))).join("")) + '</div>' +
-            ptArcMois(l) +
+            ptHorlogeMois(l) +
             '<div class="ck-sec"><h3>Par chantier</h3>' + Object.keys(ch).sort().map(n => dt(n, [urg(n), cout(n)].filter(Boolean).join(" · "), ptH(ch[n]))).join("") + '</div>' +
             '<details class="ck-sec"><summary>Tous les pointages (' + l.length + ')</summary>' + l.map(x => dt(ptMaj1(ptJour(x.jour)) + (ptF.s ? "" : ", " + x.nom), tEsc(x.lieu_libelle) + " · " + ptHm(x.debut) + " à " + (x.fin ? ptHm(x.fin) : "?") + (x.pause_minutes ? ", pause " + ptH(x.pause_minutes) : "") + (x.retard ? " · <em>retard " + ptDuree(x.retard) + "</em>" : "") + (x.corrige ? " · corrigé" : ""), x.oubli ? "À compléter" : ptH(x.minutes))).join("") + '</details>' +
             '<p class="hint-line">Heures supplémentaires : au-delà de 35 h par semaine, du lundi au dimanche. Une semaine à cheval compte dans le mois où elle se termine. Les majorations restent à calculer par votre comptable.</p>' : '<div class="vide">Aucun pointage ce mois-ci.</div>'),
