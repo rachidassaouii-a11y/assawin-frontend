@@ -1622,7 +1622,8 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
 body #view-home .hm-card { border-radius:14px; margin-bottom:12px; } body #view-home .sf.on { padding:0; } .sf-tete { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 12px 9px 14px; } .sf .sf-tete h3 { flex:none; margin:0; font-size:1.05rem; } body #view-home .sf .sf-tete select { flex:0 1 auto; width:auto; min-width:0; max-width:55%; min-height:44px; margin:0; padding:0 10px; border-radius:10px; font-size:.93rem; text-overflow:ellipsis; } .sf .sf-vide { margin:0; padding:0 14px 14px; }
 .sf-kpi { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--c4-trait); border-bottom:1px solid var(--c4-trait); } .sf-kpi > div { padding:10px 14px 11px; } .sf-kpi > div + div { border-left:1px solid var(--c4-trait); } .sf-kpi small { display:block; font-size:.85rem; color:var(--c4-txt2); } .sf-kpi b { display:block; margin-top:1px; font-size:1.5rem; font-weight:700; letter-spacing:-.02em; white-space:nowrap; font-variant-numeric:tabular-nums; color:var(--c4-txt); } .sf-kpi .ok b { color:var(--c4-ok); } .sf-kpi .ko b { color:var(--c4-alerte); }
 .sf-plus summary, #ac-plus > summary { display:flex; align-items:center; justify-content:space-between; min-height:44px; padding:0 14px; color:var(--c4-txt2); font-size:.95rem; cursor:pointer; list-style:none; } .sf-plus summary::-webkit-details-marker, #ac-plus > summary::-webkit-details-marker { display:none; } .sf-plus summary svg, #ac-plus > summary svg { transition:transform .2s; } .sf-plus[open] summary svg, #ac-plus[open] > summary svg { transform:rotate(180deg); } .sf-plus > div { padding:0 14px 14px; }
-.ac-dock { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-bottom:12px; } body #view-home .ac-dock .hm-act { min-width:0; min-height:82px; padding:10px 2px 8px; gap:7px; border-radius:12px; font-size:.84rem; line-height:1.2; font-weight:500; } body #view-home .ac-dock svg { width:24px; height:24px; } body #view-home .ar-dock.etat-actif { border-color:var(--c4-em-vif); } .ar-dock { touch-action:manipulation; -webkit-touch-callout:none; user-select:none; }
+.ac-devis { grid-column:1/-1; display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:0 12px 0 14px; border:1px solid var(--c4-trait); border-radius:12px; background:var(--c4-surf); color:var(--c4-txt); font:inherit; font-weight:600; text-align:left; cursor:pointer; } .ac-devis span { flex:1; } .ac-devis .ic-t { flex:none; color:var(--c4-em-txt); } .ac-devis .ic-t:last-child { color:var(--c4-txt2); } #ch-devis { margin:0 0 14px; }
+.ac-dock { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-bottom:12px; } body #view-home .ac-dock .hm-act { min-width:0; min-height:82px; padding:10px 2px 8px; gap:7px; border-radius:12px; font-size:.84rem; line-height:1.2; font-weight:500; } body #view-home .ac-dock .hm-act svg { width:24px; height:24px; } body #view-home .ar-dock.etat-actif { border-color:var(--c4-em-vif); } .ar-dock { touch-action:manipulation; -webkit-touch-callout:none; user-select:none; }
 #ac-site { position:relative; display:block; width:100%; margin:0 0 12px; padding:11px 36px 12px 14px; border:1px solid var(--c4-trait); border-radius:14px; background:var(--c4-surf); color:var(--c4-txt); font:inherit; text-align:left; cursor:pointer; } #ac-site:empty { display:none; } #ac-site > svg { position:absolute; right:12px; top:50%; margin-top:-9px; color:var(--c4-txt2); } .ac-st { display:flex; align-items:center; gap:8px; font-weight:600; } .ac-st i { width:9px; height:9px; border-radius:50%; background:var(--c4-trait2); } .ac-st i.on { background:#34C77B; } .ac-sd { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-top:3px; font-size:.92rem; line-height:1.4; color:var(--c4-txt2); } .ac-sd b { font-weight:600; color:var(--c4-txt); }
 #ac-plus > summary { color:var(--c4-txt); font-weight:600; } #ac-plus > .hm-titre { margin:14px 14px 8px; font-size:1.1rem; } #ac-plus > #home-chantiers { padding:0 10px 10px; } #ac-plus .hm-fin { border-top:1px solid var(--c4-trait)!important; } body #view-home #ac-plus .ins.on { margin:0 10px 12px; }
 .ac-l { display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--c4-trait); } .ac-lc { flex:1; min-width:0; display:flex; align-items:center; gap:12px; min-height:60px; padding:9px 0; border:0; background:transparent; color:var(--c4-txt); font:inherit; text-align:left; } button.ac-lc { cursor:pointer; } .ac-lc .ic-t { flex:none; color:var(--c4-alerte); } .ac-lc .ic-t:last-child { color:var(--c4-txt2); } .ac-lc span { flex:1; min-width:0; } .ac-lc b { display:block; font-weight:600; } .ac-lc small { display:block; margin-top:1px; font-size:.9rem; color:var(--c4-txt2); overflow-wrap:anywhere; } .ac-vu { flex:none; min-width:56px; min-height:44px; border:1px solid var(--c4-trait2); border-radius:10px; background:transparent; color:var(--c4-txt); font:inherit; font-weight:600; cursor:pointer; }
@@ -1794,6 +1795,7 @@ body #view-home .hm-card { border-radius:14px; margin-bottom:12px; } body #view-
             <button class="hm-act" onclick="scanFacture()"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>Scan<br>Facture</button>
             <button class="hm-act" onclick="acPointages()"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.500" r="7.500"/><path d="M12 9.500v4M9.500 3h5M12 3v3"/></svg>Pointage<br>07h</button>
             <button type="button" class="hm-act ar-dock etat-repos" id="btn-quick-lunettes-ar" onclick="ouvrirModeLunettesAR()"><svg viewBox="0 0 24 24"><circle cx="6.500" cy="14.500" r="3.500"/><circle cx="17.500" cy="14.500" r="3.500"/><path d="M10 14a2 2 0 0 1 4 0M3 14l2-7.500h2M21 14l-2-7.500h-2"/></svg>Lunettes<br>AR</button>
+            <button type="button" class="ac-devis" id="ac-devis" onclick="showView('devis')"><svg class="ic-t" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h4"/></svg><span>Devis &amp; Factures</span><svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 6 6 6-6 6"/></svg></button>
         </div>
         <div class="hm-mic" id="mic-banner" style="display:none">
             <span>&#127908; Micro non autorisé. Continuez autrement :</span>
@@ -1848,6 +1850,7 @@ body #view-home .hm-card { border-radius:14px; margin-bottom:12px; } body #view-
     <!-- ============ CHANTIERS ============ -->
     <section class="view" id="view-chantiers">
         <div class="view-title">Chantiers <span class="link" onclick="ouvrirCreationRapide()">+ Nouveau</span></div>
+        <button type="button" class="ac-devis" id="ch-devis" onclick="showView('devis')"><svg class="ic-t" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h4"/></svg><span>Devis &amp; Factures</span><svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 6 6 6-6 6"/></svg></button>
 <div id="demo-banner-ch"></div>
 <div class="card form-card" id="project-form">
             <label>Nom du projet</label>
@@ -7166,16 +7169,16 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=55"></script>
-<script src="checking.js?v=55"></script>
-<script src="depenses.js?v=55"></script>
-<script src="lignes.js?v=55"></script>
-<script src="interventions.js?v=55"></script>
-<script src="budget.js?v=55"></script>
-<script src="delais.js?v=55"></script>
-<script src="pointage.js?v=55"></script>
-<script src="appro.js?v=55"></script>
-<script src="urgence.js?v=55"></script>
-<script src="accueil.js?v=55"></script>
+<script src="laser.js?v=56"></script>
+<script src="checking.js?v=56"></script>
+<script src="depenses.js?v=56"></script>
+<script src="lignes.js?v=56"></script>
+<script src="interventions.js?v=56"></script>
+<script src="budget.js?v=56"></script>
+<script src="delais.js?v=56"></script>
+<script src="pointage.js?v=56"></script>
+<script src="appro.js?v=56"></script>
+<script src="urgence.js?v=56"></script>
+<script src="accueil.js?v=56"></script>
 </body>
 </html>
