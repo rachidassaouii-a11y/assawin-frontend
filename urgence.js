@@ -60,7 +60,7 @@ function urSuivi(id) {
 }
 function urClore(id, annuler) {
     if (!confirm(annuler ? "Annuler cette intervention ? Elle sera retirée du planning et les salariés seront prévenus." : "Terminer l'alerte ? Ceux qui n'ont pas répondu ne seront plus sollicités.")) return;
-    ckFaire(async () => { const u = await urApi("/" + id + "/clore", "POST", { annuler: !!annuler }); urL = urL.map(x => x.id === id ? u : x); ckFermer(); urBandeau(); toast(annuler ? "Intervention annulée" : "Alerte terminée"); if (ckEl("view-planning").classList.contains("active")) agCharger(); });
+    ckFaire(async () => { const u = await urApi("/" + id + "/clore", "POST", { annuler: !!annuler }); urL = urL.map(x => x.id === id ? u : x); ckFermer(); urBandeau(); toast(annuler ? "Intervention annulée" : "Alerte terminée"); apCharger(); if (ckEl("view-planning").classList.contains("active")) agCharger(); });
 }
 async function urCharger() {
     if (typeof token === "undefined" || !token) return; const avant = JSON.stringify(urL.map(u => u.reponses.map(r => r.reponse)));

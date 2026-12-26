@@ -1,7 +1,8 @@
 /* Accueil : une pilule d'alertes, deux commandes, le suivi financier, les outils et les équipes sur site, sur un seul écran.
    Rien n'est calculé en double : les alertes viennent des urgences, du matériel, des pointages, des messages du terrain et des factures. */
 let acTer = [], acPt = null, acJalons = [];
-const acNom = n => { const p = String(n || "").trim().split(/\s+/); return p[0] + (p.length > 1 ? " " + p[p.length - 1][0].toUpperCase() + "." : ""); };
+const acNom = n => { const p = String(n || "").replace(/\([^)]*\)/g, " ").trim().split(/\s+/);   // « Jean Exemple (essai) » donne « Jean E. »
+    return p[0] + (p.length > 1 ? " " + p[p.length - 1][0].toUpperCase() + "." : ""); };
 const acCouper = (t, n) => t.length > n ? t.slice(0, n - 1).trimEnd() + "…" : t;
 const AC_MONTRE = '<circle cx="12" cy="13.500" r="7.500"/><path d="M12 9.500v4M9.500 3h5M12 3v3"/>', AC_BULLE = '<path d="M4 5h16v11H11l-4.500 4v-4H4z"/>', AC_EURO = '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h4"/>', AC_CHEVRON = '<path d="m9.500 6 6 6-6 6"/>';
 function acAlertes() {   // { c : texte court de la pilule, t, s : ligne détaillée, f : geste, i : icône }
