@@ -13,6 +13,7 @@ function acAlertes() {   // { c : texte court de la pilule, t, s : ligne détail
     });
     acTer.forEach(a => l.push({ c: "Alerte de " + acNom(a.auteur), t: a.auteur, s: a.texte + (a.chantier ? " · " + a.chantier : ""), vu: a.id, i: AC_BULLE }));
     apD.appros.filter(a => a.alerte).forEach(a => l.push({ c: "Matériel en retard", t: a.alerte, s: acCouper(a.materiaux, 60) + (a.chantier ? " · " + a.chantier : ""), f: "apOuvrir('" + a.id + "')", i: AP_CAMION }));
+    if (!demoOn) l.push(...skAlertes(), ...mtAlertes());
     if (acPt) {
         const m = acPt.membres.filter(x => ["manquant", "oubli"].includes(x.statut)).map(x => acNom(x.nom)), n = acPt.a_completer.length;
         if (m.length) l.push({ c: "Retard pointage", t: ckS(m.length, "pointage") + (m.length > 1 ? " manquants" : " manquant"), s: liste(m, 4), f: "acAller('alertes')", i: AC_MONTRE });

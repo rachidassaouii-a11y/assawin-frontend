@@ -1683,6 +1683,14 @@ body #view-home .hm-card { border-radius:14px; margin-bottom:12px; } body #view-
 .po-liste button, .po-tuiles > *, .po-carte, #ck-modal .po-r { background:linear-gradient(105deg, rgba(255,255,255,.14), rgba(255,255,255,.075)) #12171F; border-color:rgba(255,255,255,.1); } :root[data-terrain="clair"] .po-liste button, :root[data-terrain="clair"] .po-tuiles > *, :root[data-terrain="clair"] .po-carte, :root[data-terrain="clair"] #ck-modal .po-r { background:#FFFFFF; border-color:var(--c4-trait); } .po-tuiles > [aria-pressed="true"], :root[data-terrain="clair"] .po-tuiles > [aria-pressed="true"] { border-color:var(--c4-em-txt); box-shadow:inset 0 0 0 1px var(--c4-em-txt); }
 .po-liste > button { padding-left:12px; border-radius:16px; } .po-liste > button > s { width:42px; height:42px; border-radius:11px; color:#FFFFFF; font-weight:700; } .po-liste s.ok { background:#1A62CC; } .po-liste s.mod { background:#9A5122; } .po-liste s.crit { background:#C4302B; } .po-liste .po-rouge s.crit { background:#FFFFFF; color:#A3231F; } .po-liste > button.po-rouge, :root[data-terrain="clair"] .po-liste > button.po-rouge { background:linear-gradient(105deg, #CB3530, #AE2723); border-color:#DB5751; color:#FFFFFF; } .po-rouge small { color:#FFE3E1!important; } .po-rouge .po-just { border-color:#FFFFFF; background:#FFFFFF; color:#A3231F; } .po-rouge .po-pc { color:#FFFFFF; } .po-rouge em u { background:#FFFFFF; } .po-rouge em .ok { opacity:.32; } .po-rouge em .mod { opacity:.7; }
 .po-tuiles i + small { margin-top:7px; } .po-bande button.po-tout { width:auto; padding:0 4px; color:var(--c4-em-txt); font-size:.95rem; font-weight:600; letter-spacing:0; text-transform:none; } .po-just { border-color:#1A73E8; background:#1A66D0; color:#FFFFFF; } .po-just.po-val { border-color:#E39A4E; background:#E39A4E; color:#1A1008; } .po-bande { background:transparent; padding:0 0 0 2px; margin:0 0 -8px; } .po-vue button[aria-pressed="true"], :root[data-terrain="clair"] .po-vue button[aria-pressed="true"] { background:#1A66D0; } .po-anneau u { background:rgba(255,255,255,.1); } :root[data-terrain="clair"] .po-anneau u { background:#FFFFFF; }
+/* Stock de l'entrepôt */
+.sk-val { text-align:left; } .sk-val > small { display:block; font-size:.88rem; color:var(--c4-txt2); } .sk-val > b { display:block; margin:4px 0; font-size:2.3rem; font-weight:700; line-height:1.1; letter-spacing:-.02em; font-variant-numeric:tabular-nums; } .sk-act { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:8px; } .sk-act.quatre { grid-template-columns:1fr 1fr; } .team-module .sk-act button { width:100%; min-width:0; min-height:52px; margin:0; padding:0 6px; border-radius:12px; font-size:.98rem; font-weight:600; }
+.team-module input.sk-rech { flex:none; width:100%; box-sizing:border-box; height:48px; margin:0; padding:0 14px; border:1px solid var(--c4-trait2); border-radius:12px; background:var(--c4-surf); color:var(--c4-txt); font-size:1rem; } .po-liste > button > .sk-q { flex:none; max-width:42%; text-align:right; } .sk-q b { font-size:1.12rem; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; } .po-liste em.sk-j { position:relative; display:block; height:5px; margin-top:8px; border-radius:3px; background:var(--c4-surf2); } .po-liste em.sk-j u { display:block; height:100%; border-radius:3px; opacity:1; background:var(--po-c); } .sk-j i, .po-liste .sk-j i { position:absolute; left:33.3%; top:-2px; width:2px; height:9px; margin:0; border-radius:1px; background:var(--c4-txt2); } .po-rouge .sk-j { background:rgba(255,255,255,.3)!important; } .po-rouge .sk-j i { background:#FFFFFF; }
+.sk-ch { display:grid; grid-template-columns:1fr auto; gap:6px 12px; margin-top:12px; } .sk-ch span { min-width:0; overflow-wrap:anywhere; } .sk-ch b { font-variant-numeric:tabular-nums; } .sk-ch i { grid-column:1/-1; height:6px; border-radius:3px; background:var(--c4-surf2); overflow:hidden; } .sk-ch u { display:block; height:100%; border-radius:3px; background:var(--c4-em-vif); } .sk-m { align-items:center; } .sk-m > span:first-child { min-width:0; overflow-wrap:anywhere; } .sk-m b { font-weight:600; } .sk-mq { flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:4px; text-align:right; } .sk-mq b { font-variant-numeric:tabular-nums; white-space:nowrap; } .sk-mq.plus b { color:var(--c4-ok); } .sk-mq .chip-btn { min-height:44px; } .team-module .sk-exp { width:100%; min-height:50px; margin:0; }
+.sk-vide { display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; padding:26px 18px; } .sk-vide .ic-t { color:var(--c4-em-txt); } .sk-vide b { font-size:1.15rem; } .sk-vide button { width:100%; } .sk-fiche { display:flex; flex-direction:column; gap:14px; } .sk-gros { padding:16px; border:1px solid var(--c4-trait); border-left:4px solid var(--c4-ok); border-radius:14px; background:var(--c4-surf); } .sk-gros.mod { border-left-color:var(--c4-moyen); } .sk-gros.crit { border-left-color:#EF4444; } .sk-gros small, .sk-trois small { display:block; font-size:.86rem; color:var(--c4-txt2); } .sk-gros b { display:block; margin:3px 0; font-size:2.2rem; font-weight:700; line-height:1.15; font-variant-numeric:tabular-nums; } .sk-gros em { font-style:normal; font-weight:600; color:var(--c4-ok); } .sk-gros.mod em { color:var(--c4-moyen); } .sk-gros.crit em { color:var(--c4-alerte); }
+#sk-bilan:not(:empty) { display:flex; flex-direction:column; gap:10px; } .sk-trois { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } .sk-trois > div { padding:10px; border:1px solid var(--c4-trait); border-radius:12px; background:var(--c4-surf); } .sk-trois b { display:block; margin-top:3px; font-size:1rem; font-variant-numeric:tabular-nums; } .sk-dr { min-width:0; text-align:right; overflow-wrap:anywhere; } .team-module .ck-champs .sk-qte label { display:block; margin-bottom:6px; } .sk-qte > div { display:grid; grid-template-columns:60px 1fr 60px; gap:8px; } .sk-qte button { height:60px; border:1px solid var(--c4-trait2); border-radius:12px; background:var(--c4-surf2); color:var(--c4-txt); font-size:1.7rem; cursor:pointer; } .team-module .ck-champs .sk-qte input { height:60px; text-align:center; font-size:1.6rem; font-weight:700; }
+.sk-act.deux { grid-template-columns:1.25fr 1fr; } #sk-onglets { display:flex; margin:0 0 14px; } #sk-onglets button { flex:1; min-height:46px; font-size:1rem; } #sk-onglets button[aria-pressed="true"] { background:#1A66D0; color:#FFFFFF; } .po .bleu { --po-c:var(--c4-em-vif); } .po-liste > button > .mt-e { max-width:36%; } .mt-e b { font-size:1rem; } .mt-e.ok b { color:var(--c4-ok); } .mt-e.mod b { color:var(--c4-moyen); } .mt-t { quotes:none; display:inline-block; margin-left:4px; padding:1px 8px; border-radius:6px; background:var(--c4-em-voile); color:var(--c4-em-txt); font-size:.88rem; white-space:nowrap; } .mt-proche, .po-liste small.mt-proche { color:var(--c4-moyen); } .team-module small.mt-tard, #ck-modal small.mt-tard { color:var(--c4-alerte)!important; font-weight:600; }
+.sk-gros b span { font-size:1.1rem; font-weight:500; color:var(--c4-txt2); } .mt-retard { border-color:#EF4444!important; } .sk-fiche .ck-sec p { margin:6px 0 0; } .sk-fiche .ck-sec > small { color:var(--c4-txt2); font-size:.9rem; } .sk-fiche .actions-row { margin-top:12px; } .sk-fiche .actions-row button { flex:1 1 auto; } .mt-qui { display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid var(--c4-trait); border-radius:12px; background:var(--c4-surf); } .mt-qui .ic-t { color:var(--c4-em-txt); } .mt-qui small { display:block; color:var(--c4-txt2); } #ck-modal .pt-m small { color:var(--c4-txt2); }
 /* Bannières sur ressort (ressort.js) */
 .po-liste > button, .po-tuiles > button, .po-r, button.pt-m, .ur-ban, .ac-lc, #ac-pilule, .ac-devis, .ur-go, #ac-site, .hm-ch, .projet-card, .al-quick, .al-urgent { transform-origin:0 50%; } .rs { position:relative; z-index:3; will-change:transform; box-shadow:calc(10px * var(--rs, 0)) calc(14px * var(--rs, 0)) calc(26px * var(--rs, 0)) rgba(0,0,0,calc(.42 * var(--rs, 0)))!important; } button.pt-m.rs, .ac-lc.rs { background:var(--c4-surf2); border-radius:12px; } :root[data-terrain="clair"] .rs { box-shadow:calc(8px * var(--rs, 0)) calc(12px * var(--rs, 0)) calc(24px * var(--rs, 0)) rgba(16,23,27,calc(.24 * var(--rs, 0)))!important; } .ck-corps:has(.po) { overflow-x:hidden; }
 .pt-annule { opacity:.6; } .pt-exp { display:flex; gap:8px; flex:1; } .pt-exp > button { flex:1 1 0; min-width:0; min-height:50px!important; padding:0 6px!important; font-size:.95rem!important; border-radius:12px; } .ck-dt > span small { display:block; font-size:.86rem; font-weight:400; color:var(--c4-txt2); } details.ck-sec summary { min-height:44px; display:flex; align-items:center; font-weight:600; cursor:pointer; }
@@ -1712,7 +1720,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
 <script>try { if (localStorage.getItem('assawin_terrain') === 'clair') document.documentElement.dataset.terrain = 'clair'; } catch (e) {}</script>
 </head>
 <body>
-<script src="logo-anime.js?v=64"></script>
+<script src="logo-anime.js?v=65"></script>
 <div class="aurora"><i></i><i></i><i></i><i></i></div>
 <div id="msg-flash" role="status" aria-live="polite"></div>
 
@@ -2029,6 +2037,12 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
         <div class="chips" id="ck-onglets"></div>
         <section class="team-module" id="ck-contenu" aria-label="Checking matériel et véhicules"></section>
     </section>
+    <section class="view" id="view-stock">
+        <span class="back-link" onclick="showView('entreprise')">&lsaquo; Entreprise</span>
+        <div class="view-title">Stock entrepôt <span class="link" onclick="skNouveau()">+ Nouveau</span></div>
+        <div class="po-vue" id="sk-onglets"><button type="button" data-o="stock" aria-pressed="true" onclick="skOngletChoisir('stock')">Marchandises</button><button type="button" data-o="materiel" aria-pressed="false" onclick="skOngletChoisir('materiel')">Matériel</button></div>
+        <section class="team-module" id="sk-contenu" aria-label="Stock de marchandises de l'entrepôt"></section>
+    </section>
     <section class="view" id="view-depenses">
         <span class="back-link" onclick="showView('entreprise')">&lsaquo; Entreprise</span>
         <div class="view-title">Dépenses journalières</div>
@@ -2204,6 +2218,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
             <div class="wl-pile">
                 <article class="wl-card c-cli" data-action="clientsOuvrir()"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17a3.5 3.5 0 0 1 7 0M14 9h4M14 13h4"/></svg></div><div class="wl-ttl">Clients</div><span class="wl-badge" id="wl-clients-nb" style="display:none"></span><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub"><span id="wl-clients-resume">Rechercher, ajouter, fiches clients</span></div></div></article>
                 <article class="wl-card c-ach" data-action="showView('achats')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></div><div class="wl-ttl">Achats / factures fournisseurs</div><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Scan, saisie et suivi des coûts par chantier</div></div></article>
+                <article class="wl-card c-art" data-action="showView('stock')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="m12 3 8 4.300v9.400L12 21l-8-4.300V7.300z"/><path d="m4 7.300 8 4.400 8-4.400M12 11.700V21M8 5.200l8 4.400"/></svg></div><div class="wl-ttl">Stock entrepôt</div><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Marchandises, échafaudage, étais, engins : où, combien, alertes</div></div></article>
                 <article class="wl-card c-art" data-action="showView('articles')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></div><div class="wl-ttl">Articles &amp; unités de vente</div><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Prix de vente, prix de revient, TVA</div></div></article>
                 <article class="wl-card c-fic" data-action="ficheContactVierge()"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v8H6z"/></svg></div><div class="wl-ttl">Fiche contact à imprimer</div><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Modèle vierge A4 à votre en-tête · la fiche préremplie est dans chaque fiche client</div></div></article>
                 <article class="wl-card c-fic" data-action="stOuvrir()"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></div><div class="wl-ttl">Fiches sous-traitants</div><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">15 corps d'état + autre désignation · sans prix</div></div></article>
@@ -4625,7 +4640,7 @@ function confirmerDeconnexion() { if (window.confirm("Voulez-vous vraiment vous 
 function showView(name) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById('view-' + name).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (name === 'devfact' ? 'devis' : name === 'suivi' ? 'chantiers' : name === 'articles' || name === 'admin' || name === 'equipe' || name === 'checking' || name === 'depenses' ? 'entreprise' : name === 'alertes' ? 'home' : name)));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (name === 'devfact' ? 'devis' : name === 'suivi' ? 'chantiers' : name === 'articles' || name === 'admin' || name === 'equipe' || name === 'checking' || name === 'depenses' || name === 'stock' ? 'entreprise' : name === 'alertes' ? 'home' : name)));
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (name === 'home') { window._cibleId = null; loadDashboard(); if (typeof acCharger === "function") acCharger(); }
     if (name === 'chantiers') loadProjectsDetail();
@@ -4637,6 +4652,7 @@ function showView(name) {
     if (name === 'equipe') equipeInit();
     if (name === 'checking') ckOuvrir();
     if (name === 'depenses') dpOuvrir();
+    if (name === 'stock') skOngletChoisir(skOnglet);
     if (name === 'alertes') { alertesOuvrir(); ptDirCharger(); }
     if (name === 'planning') agCharger();
 }
@@ -4691,7 +4707,7 @@ function insightSimuler() {
 /* ---------- Suivi financier par chantier ----------
    CA prévisionnel = devis signés ou facturés ; coûts prévisionnels = déboursés de ces devis ; dépenses engagées = achats HT rattachés au chantier (notes de frais validées comprises).
    Marge réelle à ce jour = devis signés HT moins dépenses engagées ; inconnue tant qu'aucune dépense n'est enregistrée. */
-let sfAchats = null, sfMo = {}, sfChoix = null, sfOuvert = false;
+let sfAchats = null, sfMo = {}, sfStock = {}, sfChoix = null, sfOuvert = false;
 function sfCalcul(ca, couts, dep) {
     const c = x => Math.round(x * 100) / 100, complet = ca > 0 && couts !== null;
     return { resultat: complet ? c(ca - couts) : null, marge: complet ? c((ca - couts) / ca * 100) : null, reste: couts !== null && dep !== null ? c(couts - dep) : null,
@@ -4702,7 +4718,8 @@ function sfDonnees(x) {
     const couts = lots.length && !manque ? lots.reduce((a, l) => a + l.cout_ht, 0) : null;
     const dep = estDemo(x.id_projet) ? lots.reduce((a, l) => a + l.cout_ht * l.pct / 100, 0) : sfAchats === null ? null : sfAchats.filter(a => a.projet_id === x.id_projet).reduce((a, b) => a + (Number(b.montant_ht) || 0), 0);
     const mo = estDemo(x.id_projet) ? 0 : Number((sfMo[x.id_projet] || {}).cout) || 0;
-    return Object.assign({ ca, couts, dep, mo, manque, sansDevis: !lots.length }, sfCalcul(ca, couts, dep === null ? null : dep + mo));
+    const stock = estDemo(x.id_projet) ? 0 : Number(sfStock[x.id_projet]) || 0;   // marchandises sorties de l'entrepôt, retours déduits
+    return Object.assign({ ca, couts, dep, mo, stock, manque, sansDevis: !lots.length }, sfCalcul(ca, couts, dep === null ? null : dep + mo + stock));
 }
 /* Sélecteur de l'en-tête : même liste et même choix que le suivi financier ; depuis un autre écran, il ramène à l'accueil */
 function hdrChantier(l, x) {
@@ -4720,17 +4737,18 @@ function sfRendre() {
     el.innerHTML = '<div class="sf-tete"><h3>Suivi financier</h3><span class="sf-nom">' + esc(x.nom) + '</span></div>' +
         '<div class="sf-kpi"><div><small>CA prévisionnel</small><b>' + (d.ca > 0 ? rond(d.ca) : "—") + '</b></div><div class="' + signe(d.reelle) + '"><small>Marge réelle</small><b>' + (d.tauxReel === null ? "—" : pct(d.tauxReel)) + '</b></div></div>' +
         '<details class="sf-plus"' + (sfOuvert ? " open" : "") + ' ontoggle="sfOuvert=this.open"><summary>Détails et reste à engager<svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg></summary><div>' +
-        ligne("CA prévisionnel HT", eur(d.ca)) + ligne("Coûts prévisionnels HT", m(d.couts)) + ligne("Dépenses engagées HT", m(d.dep)) + (d.mo ? ligne("Main-d'œuvre pointée", eur(d.mo)) : "") +
+        ligne("CA prévisionnel HT", eur(d.ca)) + ligne("Coûts prévisionnels HT", m(d.couts)) + ligne("Dépenses engagées HT", m(d.dep)) + (d.mo ? ligne("Main-d'œuvre pointée", eur(d.mo)) : "") + (d.stock ? ligne("Marchandises de l'entrepôt HT", eur(d.stock)) : "") +
         ligne("Résultat prévisionnel", m(d.resultat), "fort" + signe(d.resultat)) + ligne("Marge brute prévisionnelle", d.marge === null ? "—" : d.marge.toFixed(1).replace(".", ",") + " %", "fort" + signe(d.marge)) +
         ligne("Marge réelle à ce jour", d.reelle === null ? "—" : eur(d.reelle) + " · " + d.tauxReel.toFixed(1).replace(".", ",") + " %", "fort" + signe(d.reelle)) +
         (d.reste !== null && d.reste < 0 ? ligne("Dépassement du budget", eur(-d.reste), "fort ko") : ligne("Reste à engager", m(d.reste), "fort")) +
         (d.sansDevis ? '<p>Aucun devis signé sur ce chantier : le prévisionnel se remplira à la signature.</p>' : d.manque ? '<p>Coût manquant sur ' + d.manque + (d.manque > 1 ? " lots" : " lot") + ' : complétez les déboursés du devis pour obtenir le résultat.</p>' : "") +
-        (d.ca > 0 && d.dep !== null ? '<p>' + (d.reelle === null ? "Marge réelle : elle s'affichera dès le premier achat ou la première note de frais validée." : "Marge réelle : devis signés HT moins achats" + (d.mo ? ", notes de frais validées et main-d'œuvre pointée" : " et notes de frais validées") + ". Elle baisse à chaque dépense ajoutée.") + '</p>' : "") +
+        (d.ca > 0 && d.dep !== null ? '<p>' + (d.reelle === null ? "Marge réelle : elle s'affichera dès le premier achat ou la première note de frais validée." : "Marge réelle : devis signés HT moins achats, notes de frais validées" + (d.mo ? ", main-d'œuvre pointée" : "") + (d.stock ? ", marchandises sorties de l'entrepôt" : "") + ". Elle baisse à chaque dépense ajoutée.") + '</p>' : "") +
         (d.dep === null ? '<p>Achats indisponibles pour le moment.</p>' : "") + '</div></details>';
 }
 async function sfCharger() {
     if (!demoOn) try { const r = await fetch(API_URL + "/api/v1/achats/", { headers: authHeaders() }); sfAchats = r.ok ? (await r.json()).achats || [] : null; } catch (e) { sfAchats = null; }
     if (!demoOn) try { const k = await ptApi("/couts"); sfMo = Object.fromEntries(k.chantiers.map(c => [c.projet_id, c])); } catch (e) { sfMo = {}; }
+    if (!demoOn) try { sfStock = Object.fromEntries((await skApi("/couts")).chantiers.map(c => [c.projet_id, c.valeur])); } catch (e) { sfStock = {}; }
     sfRendre();
 }
 
@@ -7210,17 +7228,19 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=64"></script>
-<script src="ressort.js?v=64"></script>
-<script src="checking.js?v=64"></script>
-<script src="depenses.js?v=64"></script>
-<script src="lignes.js?v=64"></script>
-<script src="interventions.js?v=64"></script>
-<script src="budget.js?v=64"></script>
-<script src="delais.js?v=64"></script>
-<script src="pointage.js?v=64"></script>
-<script src="appro.js?v=64"></script>
-<script src="urgence.js?v=64"></script>
-<script src="accueil.js?v=64"></script>
+<script src="laser.js?v=65"></script>
+<script src="ressort.js?v=65"></script>
+<script src="checking.js?v=65"></script>
+<script src="depenses.js?v=65"></script>
+<script src="lignes.js?v=65"></script>
+<script src="interventions.js?v=65"></script>
+<script src="budget.js?v=65"></script>
+<script src="delais.js?v=65"></script>
+<script src="pointage.js?v=65"></script>
+<script src="appro.js?v=65"></script>
+<script src="urgence.js?v=65"></script>
+<script src="stock.js?v=65"></script>
+<script src="materiel.js?v=65"></script>
+<script src="accueil.js?v=65"></script>
 </body>
 </html>
