@@ -1811,7 +1811,7 @@ body:has(#ck-modal) #msg-flash { display:none!important; } #ck-modal .hint-line,
 .corps-tuile .ic-t { color:#B4C1C6; stroke-width:1.5; } .corps-tuile span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .corps-tuile b { flex:none; min-width:12px; text-align:right; font-weight:600; font-variant-numeric:tabular-nums; } .corps-tuile.vide0 b { color:#94A3B8; font-weight:500; }
 [data-terrain="clair"] .team-module .corps-tuile { background:#FFFFFF; border-color:var(--c4-trait); border-left-color:#1A73E8; color:var(--c4-txt); } [data-terrain="clair"] .team-module .corps-tuile.gros { border-left-color:#0A8F63; } [data-terrain="clair"] .team-module .corps-tuile.fini { border-left-color:#7C8B99; } [data-terrain="clair"] .corps-tuile .ic-t, [data-terrain="clair"] .corps-tuile.vide0 b { color:var(--c4-txt2); }
 /* Accueil compact */
-#ac-pilule { position:relative; align-items:center; gap:7px; width:100%; height:36px; margin:0 0 10px; padding:0 8px 0 12px; border:1px solid #DC2626; border-radius:18px; background:#2A1619; color:#F3F6F6; font:inherit; font-size:.9rem; text-align:left; cursor:pointer; } #ac-pilule:not([style*="none"]) { display:flex; } #ac-pilule::after { content:""; position:absolute; inset:-5px 0; }
+#ac-pilule { position:relative; align-items:center; gap:7px; width:100%; height:36px; margin:0 0 10px; padding:0 8px 0 12px; border:1px solid #DC2626; border-radius:18px; background:#2A1619; color:#F3F6F6; font:inherit; font-size:.9rem; text-align:left; cursor:pointer; } #ac-pilule:not([style*="display: none"]):not([style*="display:none"]) { display:flex; } #ac-pilule::after { content:""; position:absolute; inset:-5px 0; }
 #ac-pilule i { flex:none; width:9px; height:9px; border-radius:50%; background:#EF4444; } #ac-pilule b { flex:none; font-weight:600; } #ac-pilule span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#D5C3C5; } #ac-pilule svg { flex:none; } [data-terrain="clair"] #ac-pilule { background:#FDECEC; color:#10171B; } [data-terrain="clair"] #ac-pilule span { color:#5B3035; }
 .ac-cmd { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; } #view-home .ac-cmd .ur-go { min-width:0; min-height:42px; height:42px; margin:0; padding:0 6px; border-radius:10px; font-size:.93rem; } #view-home .ac-cmd .ur-go.bleu { background:#1A73E8; }
 body #view-home .hm-card { border-radius:14px; margin-bottom:12px; } body #view-home .sf.on { padding:0; } .sf-tete { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 12px 9px 14px; } .sf .sf-tete h3 { flex:none; margin:0; font-size:1.05rem; } body #view-home .sf .sf-tete select { flex:0 1 auto; width:auto; min-width:0; max-width:55%; min-height:44px; margin:0; padding:0 10px; border-radius:10px; font-size:.93rem; text-overflow:ellipsis; } .sf .sf-vide { margin:0; padding:0 14px 14px; }
@@ -1879,7 +1879,7 @@ body #view-home .hm-card { border-radius:14px; margin-bottom:12px; } body #view-
 .po-liste > button { padding-left:12px; border-radius:16px; } .po-liste > button > s { width:42px; height:42px; border-radius:11px; color:#FFFFFF; font-weight:700; } .po-liste s.ok { background:#1A62CC; } .po-liste s.mod { background:#9A5122; } .po-liste s.crit { background:#C4302B; } .po-liste .po-rouge s.crit { background:#FFFFFF; color:#A3231F; } .po-liste > button.po-rouge, :root[data-terrain="clair"] .po-liste > button.po-rouge { background:linear-gradient(105deg, #CB3530, #AE2723); border-color:#DB5751; color:#FFFFFF; } .po-rouge small { color:#FFE3E1!important; } .po-rouge .po-just { border-color:#FFFFFF; background:#FFFFFF; color:#A3231F; } .po-rouge .po-pc { color:#FFFFFF; } .po-rouge em u { background:#FFFFFF; } .po-rouge em .ok { opacity:.32; } .po-rouge em .mod { opacity:.7; }
 .po-tuiles i + small { margin-top:7px; } .po-bande button.po-tout { width:auto; padding:0 4px; color:var(--c4-em-txt); font-size:.95rem; font-weight:600; letter-spacing:0; text-transform:none; } .po-just { border-color:#1A73E8; background:#1A66D0; color:#FFFFFF; } .po-just.po-val { border-color:#E39A4E; background:#E39A4E; color:#1A1008; } .po-bande { background:transparent; padding:0 0 0 2px; margin:0 0 -8px; } .po-vue button[aria-pressed="true"], :root[data-terrain="clair"] .po-vue button[aria-pressed="true"] { background:#1A66D0; } .po-anneau u { background:rgba(255,255,255,.1); } :root[data-terrain="clair"] .po-anneau u { background:#FFFFFF; }
 /* Bannières sur ressort (ressort.js) */
-.po-liste > button, .po-tuiles > button, .po-r, button.pt-m, .ur-ban, .ac-lc, #ac-pilule, .ac-devis { transform-origin:0 50%; } .rs { position:relative; z-index:3; will-change:transform; box-shadow:calc(10px * var(--rs, 0)) calc(14px * var(--rs, 0)) calc(26px * var(--rs, 0)) rgba(0,0,0,calc(.42 * var(--rs, 0)))!important; } button.pt-m.rs, .ac-lc.rs { background:var(--c4-surf2); border-radius:12px; } :root[data-terrain="clair"] .rs { box-shadow:calc(8px * var(--rs, 0)) calc(12px * var(--rs, 0)) calc(24px * var(--rs, 0)) rgba(16,23,27,calc(.24 * var(--rs, 0)))!important; } .ck-corps:has(.po) { overflow-x:hidden; }
+.po-liste > button, .po-tuiles > button, .po-r, button.pt-m, .ur-ban, .ac-lc, #ac-pilule, .ac-devis, .ur-go, #ac-site, .hm-ch, .projet-card, .al-quick, .al-urgent { transform-origin:0 50%; } .rs { position:relative; z-index:3; will-change:transform; box-shadow:calc(10px * var(--rs, 0)) calc(14px * var(--rs, 0)) calc(26px * var(--rs, 0)) rgba(0,0,0,calc(.42 * var(--rs, 0)))!important; } button.pt-m.rs, .ac-lc.rs { background:var(--c4-surf2); border-radius:12px; } :root[data-terrain="clair"] .rs { box-shadow:calc(8px * var(--rs, 0)) calc(12px * var(--rs, 0)) calc(24px * var(--rs, 0)) rgba(16,23,27,calc(.24 * var(--rs, 0)))!important; } .ck-corps:has(.po) { overflow-x:hidden; }
 .pt-annule { opacity:.6; } .pt-exp { display:flex; gap:8px; flex:1; } .pt-exp > button { flex:1 1 0; min-width:0; min-height:50px!important; padding:0 6px!important; font-size:.95rem!important; border-radius:12px; } .ck-dt > span small { display:block; font-size:.86rem; font-weight:400; color:var(--c4-txt2); } details.ck-sec summary { min-height:44px; display:flex; align-items:center; font-weight:600; cursor:pointer; }
 /* Planning des équipes par chantier */
 #view-planning:not(.iv) .iv-barre, #view-planning.iv .ag-barre:not(.iv-barre) { display:none; } .iv-barre .ag-nouveau { min-height:48px; }
@@ -1907,7 +1907,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
 <script>try { if (localStorage.getItem('assawin_terrain') === 'clair') document.documentElement.dataset.terrain = 'clair'; } catch (e) {}</script>
 </head>
 <body>
-<script src="logo-anime.js?v=63"></script>
+<script src="logo-anime.js?v=64"></script>
 <div class="aurora"><i></i><i></i><i></i><i></i></div>
 <div id="msg-flash" role="status" aria-live="polite"></div>
 
@@ -7405,22 +7405,22 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=63"></script>
-<script src="ressort.js?v=63"></script>
+<script src="laser.js?v=64"></script>
+<script src="ressort.js?v=64"></script>
 <script>
 msgDemanderPermission=function(){}; msgPoller=function(){}; proposerBiometrie=function(){};
 apresConnexion("demo",false);
 (function(){var d=document.createElement("div");d.textContent="Démonstration : données fictives";d.style.cssText="margin:-4px 0 8px;font-size:.82rem;text-align:center;color:var(--c4-txt2)";var h=document.getElementById("view-home");h.insertBefore(d,h.firstChild)})();
 </script>
-<script src="checking.js?v=63"></script>
-<script src="depenses.js?v=63"></script>
-<script src="lignes.js?v=63"></script>
-<script src="interventions.js?v=63"></script>
-<script src="budget.js?v=63"></script>
-<script src="delais.js?v=63"></script>
-<script src="pointage.js?v=63"></script>
-<script src="appro.js?v=63"></script>
-<script src="urgence.js?v=63"></script>
-<script src="accueil.js?v=63"></script>
+<script src="checking.js?v=64"></script>
+<script src="depenses.js?v=64"></script>
+<script src="lignes.js?v=64"></script>
+<script src="interventions.js?v=64"></script>
+<script src="budget.js?v=64"></script>
+<script src="delais.js?v=64"></script>
+<script src="pointage.js?v=64"></script>
+<script src="appro.js?v=64"></script>
+<script src="urgence.js?v=64"></script>
+<script src="accueil.js?v=64"></script>
 </body>
 </html>
