@@ -1751,7 +1751,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
 <script>try { if (localStorage.getItem('assawin_terrain') === 'clair') document.documentElement.dataset.terrain = 'clair'; } catch (e) {}</script>
 </head>
 <body>
-<script src="logo-anime.js?v=67"></script>
+<script src="logo-anime.js?v=69"></script>
 <div class="aurora"><i></i><i></i><i></i><i></i></div>
 <div id="msg-flash" role="status" aria-live="polite"></div>
 
@@ -1898,6 +1898,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
         </div>
 
         <button type="button" id="ac-site" onclick="acPointages()"></button>
+        <div id="ef-site"></div>
         <div class="glass annonce" id="annonce" style="display:none"></div>
         <div id="demo-banner-home"></div>
         <details class="hm-card" id="ac-plus"><summary>Vue d'ensemble et chantiers<svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg></summary>
@@ -3137,8 +3138,9 @@ function rendreProjetsDetail(details) {
                 '<div class="projet-metrics"><div>CA<b>' + formatMoney(d.chiffre_affaires) + '</b></div><div>Marge<b>' + (connue ? formatMoney(d.marge_brute_eur) : "—") + '</b></div><div>Devis<b>' + d.nombre_devis + '</b></div></div>' +
                 '</div>' +
                 (d._sv ? anneauAvancement(d._sv, 64) : ringSVG(connue ? d.taux_marque_pct : 0, color)) +
-                '</div>';
+                '<div class="ef-z" data-ef="' + d.id_projet + '"></div></div>';
         }).join("");
+    if (typeof efPoser === "function") efPoser();
 }
 async function loadProjectsDetail() {
     const container = document.getElementById('projets-list');
@@ -4254,8 +4256,9 @@ function renderChantierActif() {
         const ph = actifPhoto[x.id_projet];
         return '<div class="hm-card hm-ch" onclick="ouvrirSuivi(\'' + x.id_projet + '\')"><div class="hm-thumb">' + (ph ? '<img src="' + esc(ph) + '" alt="">' : '<span>' + esc((x.nom || "?").charAt(0).toUpperCase()) + '</span>') + '</div>' +
             '<div class="hm-ch-mid"><div class="hm-ch-nom">' + esc(x.nom) + '</div><div class="hm-ch-lieu">' + esc(x.adresse || "Adresse non renseignée") + '</div><span class="hm-pastille ' + cl + '">' + lib + '</span></div>' +
-            anneauAvancement(x, 62) + '</div>';
+            anneauAvancement(x, 62) + '<div class="ef-z" data-ef="' + x.id_projet + '"></div></div>';
     }).join("");
+    if (typeof efPoser === "function") efPoser();
 }
 function etatVideChantiers() {
     return '<div class="hm-card hm-vide"><div>Aucun chantier en cours</div><small>Créez votre premier projet pour suivre son avancement.</small><button class="btn df-btn" style="margin-top:12px;height:46px" onclick="ouvrirCreationRapide()">Créer un projet</button>' +
@@ -4692,7 +4695,7 @@ function showView(name) {
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (name === 'devfact' ? 'devis' : name === 'suivi' ? 'chantiers' : name === 'articles' || name === 'admin' || name === 'equipe' || name === 'checking' || name === 'depenses' || name === 'stock' ? 'entreprise' : name === 'alertes' ? 'home' : name)));
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (name === 'home') { window._cibleId = null; loadDashboard(); if (typeof acCharger === "function") acCharger(); }
-    if (name === 'chantiers') loadProjectsDetail();
+    if (name === 'chantiers') { loadProjectsDetail(); if (typeof acCharger === "function") acCharger(); }
     if (name === 'devis') loadDevisList();
     if (name === 'entreprise') { loadCompany(); loadClients(); verifierImportPdf(); verifierAdmin(); }
     if (name === 'admin') ouvrirAdmin();
@@ -7278,24 +7281,25 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=67"></script>
-<script src="ressort.js?v=67"></script>
-<script src="voix.js?v=67"></script>
-<script src="checking.js?v=67"></script>
-<script src="depenses.js?v=67"></script>
-<script src="lignes.js?v=67"></script>
-<script src="interventions.js?v=67"></script>
-<script src="budget.js?v=67"></script>
-<script src="delais.js?v=67"></script>
-<script src="pointage.js?v=67"></script>
-<script src="appro.js?v=67"></script>
-<script src="urgence.js?v=67"></script>
-<script src="stock.js?v=67"></script>
-<script src="materiel.js?v=67"></script>
-<script src="checkup.js?v=67"></script>
-<script src="camion.js?v=67"></script>
-<script src="epi.js?v=67"></script>
-<script src="accueil.js?v=67"></script>
-<script src="poste.js?v=67"></script>
+<script src="laser.js?v=69"></script>
+<script src="ressort.js?v=69"></script>
+<script src="voix.js?v=69"></script>
+<script src="checking.js?v=69"></script>
+<script src="depenses.js?v=69"></script>
+<script src="lignes.js?v=69"></script>
+<script src="interventions.js?v=69"></script>
+<script src="budget.js?v=69"></script>
+<script src="delais.js?v=69"></script>
+<script src="pointage.js?v=69"></script>
+<script src="appro.js?v=69"></script>
+<script src="urgence.js?v=69"></script>
+<script src="stock.js?v=69"></script>
+<script src="materiel.js?v=69"></script>
+<script src="checkup.js?v=69"></script>
+<script src="camion.js?v=69"></script>
+<script src="epi.js?v=69"></script>
+<script src="effectif.js?v=69"></script>
+<script src="accueil.js?v=69"></script>
+<script src="poste.js?v=69"></script>
 </body>
 </html>

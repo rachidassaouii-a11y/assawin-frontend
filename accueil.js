@@ -1,6 +1,6 @@
 /* Accueil : une pilule d'alertes, deux commandes, le suivi financier, les outils et les équipes sur site, sur un seul écran.
    Rien n'est calculé en double : les alertes viennent des urgences, du matériel, des pointages, des messages du terrain et des factures. */
-let acTer = [], acPt = null, acJalons = [];
+let acTer = [], acPt = null, acIv = null, acJalons = [];
 const acNom = n => { const p = String(n || "").replace(/\([^)]*\)/g, " ").trim().split(/\s+/);   // « Jean Exemple (essai) » donne « Jean E. »
     return p[0] + (p.length > 1 ? " " + p[p.length - 1][0].toUpperCase() + "." : ""); };
 const acCouper = (t, n) => t.length > n ? t.slice(0, n - 1).trimEnd() + "…" : t;
@@ -44,13 +44,14 @@ async function acCharger() {
     if (demoOn) { acPt = null; acMaj(); acSite(); return; }
     const l = agISO(agLundi(new Date()));
     const [p, i] = await Promise.all([ptApi("/jour").catch(() => acPt), ivApi("?debut=" + l).catch(() => null)]);
-    acPt = p; if (i) acJalons = i.interventions.filter(x => x.jalon && x.jalon_ok); acMaj(); acSite();
+    acPt = p; if (i) acIv = i.interventions; if (i) acJalons = i.interventions.filter(x => x.jalon && x.jalon_ok); acMaj(); acSite();
 }
 function acSite() {
+    efPoser(); const eff = efBilan(efCalcul());
     const z = ckEl("ac-site"); if (!z) return; const m = acPt ? acPt.membres : [], v = m.filter(x => ["en_poste", "en_pause"].includes(x.statut)), g = new Map();
     v.forEach(x => { const p = x.pointages.filter(y => !y.annule && y.debut).pop(), k = p ? p.lieu_libelle : "Lieu non précisé"; if (!g.has(k)) g.set(k, { noms: [], pid: p && p.projet_id }); g.get(k).noms.push(acNom(x.nom) + (x.statut === "en_pause" ? " (pause)" : "")); });
     const pids = new Set([...g.values()].map(x => x.pid).filter(Boolean)), j = acJalons.filter(x => pids.has(x.projet_id)).length, att = m.filter(x => x.statut === "attendu").length;
     const texte = demoOn ? "Indisponible pendant l'essai des chantiers fictifs." : !acPt ? "Pointages indisponibles pour le moment." : !m.length ? "Ajoutez vos salariés pour les voir pointer ici." : v.length ? [...g].map(([k, x]) => "<b>" + tEsc(k) + "</b> " + tEsc(x.noms.join(", "))).join(" · ") + (j ? " · " + ckS(j, "jalon") + " OK" : "") : att ? ckS(att, "salarié") + (att > 1 ? " attendus" : " attendu") + " aujourd'hui" : "Personne en poste en ce moment.";
-    z.innerHTML = '<span class="ac-st"><i class="' + (v.length ? "on" : "") + '"></i>Équipes sur site (' + v.length + ')</span><span class="ac-sd">' + texte + '</span>' + urIco(AC_CHEVRON, 18);
+    z.innerHTML = '<span class="ac-st"><i class="' + (v.length ? "on" : "") + '"></i>Équipes sur site (' + v.length + ')</span><span class="ac-sd">' + (eff ? tEsc(ptMaj1(eff)) + (j ? " · " + ckS(j, "jalon") + " OK" : "") : texte) + '</span>' + urIco(AC_CHEVRON, 18);
 }
-(() => { const f = window.apresConnexion; window.apresConnexion = function (j, v) { f(j, v); acCharger(); }; if (typeof token !== "undefined" && token) acCharger(); setInterval(() => { if (!document.hidden && ckEl("view-home").classList.contains("active")) acCharger(); }, 60000); })();
+(() => { const f = window.apresConnexion; window.apresConnexion = function (j, v) { f(j, v); acCharger(); }; if (typeof token !== "undefined" && token) acCharger(); setInterval(() => { if (!document.hidden && (ckEl("view-home").classList.contains("active") || ckEl("view-chantiers").classList.contains("active"))) acCharger(); }, 60000); })();

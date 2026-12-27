@@ -155,7 +155,7 @@ const ptPuce = st => '<span class="pt-st ' + PT_ST[st][1] + '">' + PT_ST[st][0] 
 async function ptDirCharger(jour) {
     if (demoOn) return;
     try { ptJ = await ptApi("/jour" + (jour ? "?jour=" + jour : "")); } catch (e) { const z = ckEl("pt-dir"); if (z && !ptJ) z.innerHTML = '<h3>Pointage</h3><div class="vide">' + tEsc(e.message) + '</div>'; return; }
-    ptDirRendre();
+    ptDirRendre(); if (ptJ.jour === ptJ.aujourdhui && typeof acSite === "function") { acPt = ptJ; acMaj(); acSite(); }
 }
 function ptDirRendre() {
     const d = ptJ, auj = d.jour === d.aujourdhui, nb = s => d.membres.filter(m => s.includes(m.statut)).length, rang = { manquant: 0, oubli: 1, en_poste: 2, en_pause: 3, attendu: 4, sorti: 5 };
