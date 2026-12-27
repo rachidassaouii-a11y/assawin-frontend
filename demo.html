@@ -17,6 +17,7 @@
   var ST = { revoir: "à revoir", remplacer: "à remplacer", manquant: "manquant" }, n = 0, id = function () { return "essai-" + (++n); };
   var now = function () { return new Date().toISOString(); }, jour = function (d) { var x = new Date(Date.now() + (d || 0) * 864e5); return new Date(x - x.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
   D["/api/v1/equipe/"].membres.push({ vu_il_y_s: null, en_ligne: false, id: "marc-demo", nom: "Marc Démo", role: "Plombier", tel: "06 00 00 00 00", email: null, corps: "plomberie", equipe: "2", niveau: "lecture", token: "marc-demo", statut: "Invité", derniere_connexion: null });   // son espace : demo.html?o=marc-demo
+  [["Ilan", "Maçon", "maconnerie", "1"], ["Inès", "Électricienne", "electricite", "2"], ["Hugo", "Électricien", "electricite", "2"], ["Théo", "Plaquiste", "platrerie", "3"], ["Nina", "Peintre", "peinture", "3"], ["Karim", "Plaquiste", "platrerie", "3"], ["Lina", "Peintre", "peinture", "3"], ["Tom", "Plaquiste", "platrerie", "3"]].forEach(function (z, i) { D["/api/v1/equipe/"].membres.push({ vu_il_y_s: null, en_ligne: false, id: "equipe-demo-" + i, nom: z[0] + " Démo", role: z[1], tel: null, email: null, corps: z[2], equipe: z[3], niveau: "lecture", token: "equipe-demo-" + i, statut: "Invité", derniere_connexion: null }); });   // des équipes assez fournies pour montrer les effectifs
   var eq = D["/api/v1/equipe/"]; eq.membres.forEach(function (m) { if (/^Alex/.test(m.nom)) { m.role = "Chef d'équipe"; m.equipe = "1"; } if (/^Sam/.test(m.nom)) m.equipe = "1"; if (/^Dominique/.test(m.nom)) m.role = "Responsable technique"; m.regime = m.corps === "direction" ? "aucun" : /^(bureaux|commercial|conducteur|achats|planning)$/.test(m.corps) ? "bureau" : "chantier"; });
   var M = eq.membres, par = function (r) { return M.find(function (m) { return r.test(m.nom); }); }, alex = par(/^Alex/), resp = par(/^Dominique/), sam = par(/^Sam/);
   window.ESSAI = { chef: alex.token, resp: resp.token };
@@ -88,6 +89,7 @@
     ivDepart(); var ta = p.match(/^\/ouvrier\/([\w-]+)\/taches\/([\w-]+)$/); if (ta) { ta = IV.find(function (z) { return z.id === ta[1]; }).taches.map(function (t) { return t.id === ta[2] ? Object.assign(t, { fait: b.fait, par: b.fait ? "Marc Démo" : null, le: b.fait ? now() : null }) : t; }); return { taches: ta }; }
     var x = p.replace("/", ""), v = IV.find(function (z) { return z.id === x; });
     if (me === "GET") { var d = (q.match(/debut=([\d-]+)/) || [])[1]; return { interventions: ivTri(function (z) { return z.date_fin >= d; }).map(function (z) { return ivDit(z, true); }), chantiers: PJ.map(function (z, i) { return { id: z.id, nom: z.nom, adresse: IVA[i % 3] }; }), corps: IVC, membres: M }; }
+    if (x === "effectif") { IV.forEach(function (z) { if (z.projet_id === b.projet_id && z.date_debut <= b.jour && z.date_fin >= b.jour) z.effectif = b.effectif; }); return { nb: 1 }; }
     if (x === "lot") { b.interventions.forEach(function (z) { IV.push(Object.assign({ id: id() }, z)); }); return { nb: b.interventions.length }; }
     if (me === "DELETE") { IV = IV.filter(function (z) { return z !== v; }); return null; }
     if (b.taches) { var an = v && v.taches || []; b.taches = b.taches.map(function (t) { return an.find(function (y) { return y.t === t; }) || { id: id(), t: t, fait: false, par: null, le: null }; }); }
@@ -107,6 +109,7 @@
     if (PT) return; PT = []; var n = mnt(), add = function (m, j, o) { PT.push(Object.assign({ id: id(), membre_id: m.id, jour: j, lieu: "chantier", projet_id: PJ[PT.length % PJ.length].id }, o)); }, prem = dlPlus(jour(), -27), sj = M.filter(function (m) { return rg(m) !== "aucun"; });
     sj.forEach(function (m, i) { var b = rg(m) === "bureau", rt = [{ 5: 17 }, { 3: 12, 8: 31, 12: 9 }, {}, { 2: 35, 6: 28, 9: 41, 14: 22 }, { 4: 11, 11: 8 }, {}][i % 6], nj = 0; for (var j = prem; j < jour(); j = dlPlus(j, 1)) { if (!dlOuvre(j)) continue; var k = (mn("0" + (b ? 8 : 7) + ":00")) - 3 + (i * 7 + +j.slice(8)) % 9; if (rt[++nj]) k = mn("0" + (b ? 8 : 7) + ":00") + rt[nj]; add(m, j, { lieu: b ? "bureau" : "chantier", projet_id: b ? null : PJ[(i + Math.floor(+j.slice(8) / 9)) % PJ.length].id, debut: hh(k), pause: "12:00", reprise: "13:00", fin: hh((b ? 1020 : 960) + (i * 5 + +j.slice(8)) % 4 * 15), justif: i % 6 === 4 && rt[nj] ? "Déviation sur la route du chantier" : null, justif_statut: i % 6 === 4 && rt[nj] ? "a_valider" : null }); } });
     if (sj[0]) add(sj[0], jour(), { projet_id: PJ[0].id, lieu: "chantier", debut: hh(n - 255), auto: true }); if (sj[1]) add(sj[1], jour(), { projet_id: PJ[1 % PJ.length].id, lieu: "chantier", debut: hh(n - 250), auto: true, pause: hh(n - 12) });
+    sj.forEach(function (m, i) { if (/^(Sam|Ilan|Inès|Hugo|Théo|Nina|Karim|Lina|Tom) /.test(m.nom)) add(m, jour(), { projet_id: PJ[/^[S]|^Il/.test(m.nom) ? 0 : m.equipe === "2" ? 2 : 1].id, debut: hh(n - 256 + i % 5), auto: true }); });
   }
   function ptMoi(m) {
     var r = rg(m); if (r === "aucun") return { regime: r, jour: jour(), equipe: equipe(m) }; var l = PT.filter(function (x) { return x.membre_id === m.id; }), a = l.filter(function (x) { return x.jour === jour(); }), c = a.find(function (x) { return x.debut && !x.fin && !x.annule; }), lu = agISO(agLundi(new Date())), s = [], t = function (y) { return y.reduce(function (n, x) { return n + ptNet(x); }, 0); };
@@ -195,7 +198,7 @@
   };
   function ivDepart() { if (ivPret || typeof dlFin !== "function") return; ivPret = true; IVC = AL_EQUIPES.filter(function (z) { return z[0] !== "commercial"; });
     var o = function (n) { return dlFin(dlProchain(jour(0)), n); }, a = function (p, d, j1, n, plus) { IV.push(Object.assign({ id: id(), projet_id: PJ[p].id, dest: d, date_debut: o(j1), date_fin: dlFin(o(j1), n), note: null, etape: null, jalon: null, jalon_ok: false, sechage_nom: null, sechage_jours: 0 }, plus)); };
-    IV.push({ id: id(), projet_id: PJ[2].id, dest: "membre:marc-demo", date_debut: jour(), date_fin: dlFin(o(1), 3), note: "Code : 4812B. Local technique au sous-sol.", taches: [["Pose nourrices eau chaude / froide", 1], ["Raccordement colonne montante", 1], ["Mise en pression & bouchonnage", 0]].map(function (t) { return { id: id(), t: t[0], fait: !!t[1], par: t[1] ? "Marc Démo" : null, le: t[1] ? now() : null }; }) }); a(2, "corps:maconnerie", 1, 5, { note: "Accès par la cour, clés à l'agence." }); a(2, "corps:charpente", 6, 3, { jalon: "Hors d'eau", jalon_ok: true }); a(1, "corps:maconnerie", 1, 1, { etape: "Chape", sechage_nom: "chape", sechage_jours: 7 });
+    IV.push({ id: id(), projet_id: PJ[2].id, dest: "membre:marc-demo", date_debut: jour(), date_fin: dlFin(o(1), 3), note: "Code : 4812B. Local technique au sous-sol.", taches: [["Pose nourrices eau chaude / froide", 1], ["Raccordement colonne montante", 1], ["Mise en pression & bouchonnage", 0]].map(function (t) { return { id: id(), t: t[0], fait: !!t[1], par: t[1] ? "Marc Démo" : null, le: t[1] ? now() : null }; }) }); [[0, "equipe:1"], [1, "equipe:3"], [2, "equipe:2"]].forEach(function (z) { IV.push({ id: id(), projet_id: PJ[z[0]].id, dest: z[1], date_debut: jour(), date_fin: jour(), note: null, etape: null, jalon: null, jalon_ok: false, sechage_nom: null, sechage_jours: 0, effectif: null }); }); a(2, "corps:maconnerie", 2, 4, { note: "Accès par la cour, clés à l'agence." }); a(2, "corps:charpente", 6, 3, { jalon: "Hors d'eau", jalon_ok: true }); a(1, "corps:maconnerie", 1, 1, { etape: "Chape", sechage_nom: "chape", sechage_jours: 7 });
     var s = dlProchain(dlPlus(o(1), 8)); IV.push({ id: id(), projet_id: PJ[1].id, dest: "corps:carrelage", date_debut: s, date_fin: dlFin(s, 4), note: null }); a(0, "corps:electricite", 3, 4, { note: "Passage des gaines avant fermeture des cloisons." }); a(0, "corps:plomberie", 3, 4); a(0, "corps:platrerie", 7, 6); }
   /* quelques lignes déjà saisies, pour voir un écran rempli */
   S.dep.push({ id: id(), membre_id: sam.id, auteur: sam.nom, equipe: "Équipe 1", jour: jour(), categorie: "Fournitures", montant_ttc: 38.9, paiement: "avance", chantier: "Extension Exemple", note: "Visserie", statut: "attente", motif: null },
@@ -1912,7 +1915,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
 <script>try { if (localStorage.getItem('assawin_terrain') === 'clair') document.documentElement.dataset.terrain = 'clair'; } catch (e) {}</script>
 </head>
 <body>
-<script src="logo-anime.js?v=66"></script>
+<script src="logo-anime.js?v=68"></script>
 <div class="aurora"><i></i><i></i><i></i><i></i></div>
 <div id="msg-flash" role="status" aria-live="polite"></div>
 
@@ -2058,6 +2061,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
         </div>
 
         <button type="button" id="ac-site" onclick="acPointages()"></button>
+        <div id="ef-site"></div>
         <div class="glass annonce" id="annonce" style="display:none"></div>
         <div id="demo-banner-home"></div>
         <details class="hm-card" id="ac-plus"><summary>Vue d'ensemble et chantiers<svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg></summary>
@@ -3276,8 +3280,9 @@ function rendreProjetsDetail(details) {
                 '<div class="projet-metrics"><div>CA<b>' + formatMoney(d.chiffre_affaires) + '</b></div><div>Marge<b>' + (connue ? formatMoney(d.marge_brute_eur) : "—") + '</b></div><div>Devis<b>' + d.nombre_devis + '</b></div></div>' +
                 '</div>' +
                 (d._sv ? anneauAvancement(d._sv, 64) : ringSVG(connue ? d.taux_marque_pct : 0, color)) +
-                '</div>';
+                '<div class="ef-z" data-ef="' + d.id_projet + '"></div></div>';
         }).join("");
+    if (typeof efPoser === "function") efPoser();
 }
 async function loadProjectsDetail() {
     const container = document.getElementById('projets-list');
@@ -4393,8 +4398,9 @@ function renderChantierActif() {
         const ph = actifPhoto[x.id_projet];
         return '<div class="hm-card hm-ch" onclick="ouvrirSuivi(\'' + x.id_projet + '\')"><div class="hm-thumb">' + (ph ? '<img src="' + esc(ph) + '" alt="">' : '<span>' + esc((x.nom || "?").charAt(0).toUpperCase()) + '</span>') + '</div>' +
             '<div class="hm-ch-mid"><div class="hm-ch-nom">' + esc(x.nom) + '</div><div class="hm-ch-lieu">' + esc(x.adresse || "Adresse non renseignée") + '</div><span class="hm-pastille ' + cl + '">' + lib + '</span></div>' +
-            anneauAvancement(x, 62) + '</div>';
+            anneauAvancement(x, 62) + '<div class="ef-z" data-ef="' + x.id_projet + '"></div></div>';
     }).join("");
+    if (typeof efPoser === "function") efPoser();
 }
 function etatVideChantiers() {
     return '<div class="hm-card hm-vide"><div>Aucun chantier en cours</div><small>Créez votre premier projet pour suivre son avancement.</small><button class="btn df-btn" style="margin-top:12px;height:46px" onclick="ouvrirCreationRapide()">Créer un projet</button>' +
@@ -4831,7 +4837,7 @@ function showView(name) {
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (name === 'devfact' ? 'devis' : name === 'suivi' ? 'chantiers' : name === 'articles' || name === 'admin' || name === 'equipe' || name === 'checking' || name === 'depenses' ? 'entreprise' : name === 'alertes' ? 'home' : name)));
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (name === 'home') { window._cibleId = null; loadDashboard(); if (typeof acCharger === "function") acCharger(); }
-    if (name === 'chantiers') loadProjectsDetail();
+    if (name === 'chantiers') { loadProjectsDetail(); if (typeof acCharger === "function") acCharger(); }
     if (name === 'devis') loadDevisList();
     if (name === 'entreprise') { loadCompany(); loadClients(); verifierImportPdf(); verifierAdmin(); }
     if (name === 'admin') ouvrirAdmin();
@@ -7413,23 +7419,24 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=66"></script>
-<script src="ressort.js?v=66"></script>
+<script src="laser.js?v=68"></script>
+<script src="ressort.js?v=68"></script>
 <script>
 msgDemanderPermission=function(){}; msgPoller=function(){}; proposerBiometrie=function(){};
 apresConnexion("demo",false);
 (function(){var d=document.createElement("div");d.textContent="Démonstration : données fictives";d.style.cssText="margin:-4px 0 8px;font-size:.82rem;text-align:center;color:var(--c4-txt2)";var h=document.getElementById("view-home");h.insertBefore(d,h.firstChild)})();
 </script>
-<script src="checking.js?v=66"></script>
-<script src="depenses.js?v=66"></script>
-<script src="lignes.js?v=66"></script>
-<script src="interventions.js?v=66"></script>
-<script src="budget.js?v=66"></script>
-<script src="delais.js?v=66"></script>
-<script src="pointage.js?v=66"></script>
-<script src="appro.js?v=66"></script>
-<script src="urgence.js?v=66"></script>
-<script src="accueil.js?v=66"></script>
-<script src="poste.js?v=66"></script>
+<script src="checking.js?v=68"></script>
+<script src="depenses.js?v=68"></script>
+<script src="lignes.js?v=68"></script>
+<script src="interventions.js?v=68"></script>
+<script src="budget.js?v=68"></script>
+<script src="delais.js?v=68"></script>
+<script src="pointage.js?v=68"></script>
+<script src="appro.js?v=68"></script>
+<script src="urgence.js?v=68"></script>
+<script src="effectif.js?v=68"></script>
+<script src="accueil.js?v=68"></script>
+<script src="poste.js?v=68"></script>
 </body>
 </html>
