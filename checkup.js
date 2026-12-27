@@ -1,14 +1,14 @@
 /* Check-up du matériel indispensable : ce que l'entreprise a, ce qui manque.
    Une case est cochée dès que le matériel existe dans « Matériel au Dépôt » ou dans le stock ; cocher une case l'y ajoute (famille « stock:unité » : dans Stock Entrepôt). Rien n'est tenu en double.
-   Chaque ligne : code, nom, famille (materiel.js), mots reconnus, mots exclus. « * » : la quantité est demandée avant d'ajouter. */
+   Chaque ligne : code, nom, famille (materiel.js), mots reconnus, mots exclus. « *unité » : la quantité est demandée avant d'ajouter. */
 const CU_LISTE = [
     ["Mesure et traçage", [["laser", "Niveau laser", "laser", /laser/, /telemetre/], ["telemetre", "Télémètre laser", "laser", /telemetre/], ["bulle", "Niveau à bulle", "regle", /niveau/, /laser|optique/], ["regle", "Règle aluminium", "regle", /regle/], ["equerre", "Équerre", "regle", /equerre/], ["metre", "Mètre ruban", "regle", /\bmetre\b|decametre/], ["cordeau", "Cordeau à tracer", "regle", /cordeau/]]],
     ["Outils à main", [["marteau", "Marteau", "outil", /marteau/, /piqueur|perforateur|demolisseur/], ["massette", "Massette", "outil", /massette|\bmasse\b/], ["truelle", "Truelle et taloche", "outil", /truelle|taloche|platoir/], ["pelle", "Pelle et pioche", "outil", /pelle\b|pioche/, /mini|pelleteuse/], ["pince", "Pied-de-biche", "outil", /pied.de.biche|decoffr/], ["cles", "Clés et tournevis", "outil", /tournevis|\bcles?\b|coffret d.outils|caisse a outils/], ["pistolet", "Pistolet à silicone", "outil", /pistolet/, /peinture|scellement|clou/], ["brouette", "Brouette", "outil", /brouette/]]],
     ["Électroportatif", [["perfo", "Perforateur", "electro", /perforateur|burineur/], ["visseuse", "Perceuse-visseuse", "electro", /visseuse|perceuse/], ["meuleuse", "Meuleuse", "electro", /meuleuse|disqueuse/], ["scie", "Scie électrique", "electro", /\bscie/, /placo|platre|egoine|a main/], ["malaxeur", "Malaxeur", "electro", /malaxeur/], ["aspirateur", "Aspirateur de chantier", "electro", /aspirateur/], ["enrouleur", "Enrouleur électrique", "electro", /enrouleur|rallonge/]]],
-    ["Plaquiste", [["couteau", "Couteaux de plaquiste", "plaquiste", /couteau/], ["scieplaco", "Scie à placo", "plaquiste", /scie.*(placo|platre)/], ["cutter", "Cutters", "plaquiste", /cutt?(er|eur)/], ["leveplaque", "Lève-plaque", "plaquiste", /leve.?plaque/]]],
+    ["Plaquiste", [["couteau", "Couteaux de plaquiste", "plaquiste", /couteau/], ["scieplaco", "Scie à placo", "plaquiste", /scie.*(placo|platre)/], ["cutter", "Cutters", "plaquiste", /cutt?(er|eur)/], ["ponceuse", "Ponceuse à plâtre (girafe)", "plaquiste", /ponceuse/], ["leveplaque", "Lève-plaque", "plaquiste", /leve.?plaque/]]],
     ["Carrelage", [["ventouse", "Ventouse vibrante", "carrelage", /ventouse/], ["coupe", "Coupe-carreaux", "carrelage", /coupe.?carreaux?|carrelette/]]],
-    ["Béton et gros œuvre", [["betonniere", "Bétonnière", "betonniere", /betonniere/], ["vibreur", "Vibreur à béton", "vibreur", /vibreur|aiguille vibrante/], ["ligature", "Pinces à ligaturer", "outil", /(pince|tenaille).*(ligatur|attache|russe|ferrail)/], ["crochet", "Crochets tourne-fil", "outil", /crochet|tourne.?fil|ligatureu/], ["etais", "Étais", "etais*", /\betais?\b|pieds? droits?/], ["coffrage", "Coffrage", "coffrage*", /coffrage|banche/, /marteau/]]],
-    ["Travail en hauteur", [["echaf", "Échafaudage de façade", "echafaudage*", /echafaudage/, /roulant/], ["roulant", "Échafaudage roulant", "echafaudage", /roulant/], ["pir", "Plateforme individuelle", "echafaudage", /plateforme|\bpir\b|\bpirl\b/], ["harnais", "Harnais antichute", "securite", /harnais/], ["gc", "Garde-corps provisoires", "securite", /garde.?corps/]]],
+    ["Béton et gros œuvre", [["betonniere", "Bétonnière", "betonniere", /betonniere/], ["vibreur", "Vibreur à béton", "vibreur", /vibreur|aiguille vibrante/], ["ligature", "Pinces à ligaturer", "outil", /(pince|tenaille).*(ligatur|attache|russe|ferrail)/], ["crochet", "Crochets tourne-fil", "outil", /crochet|tourne.?fil|ligatureu/], ["etais", "Étais", "etais*u", /\betais?\b|pieds? droits?/], ["coffrage", "Banches et coffrage", "coffrage*m²", /coffrage|\bbanches?\b/, /marteau|planche/], ["planche", "Planches à bancher", "coffrage*u", /planche|bastaing|madrier/]]],
+    ["Travail en hauteur", [["echaf", "Échafaudage de façade", "echafaudage*m²", /echafaudage/, /roulant/], ["roulant", "Échafaudage roulant", "echafaudage", /roulant/], ["pir", "Plateforme individuelle", "echafaudage", /plateforme|\bpir\b|\bpirl\b/], ["harnais", "Harnais antichute", "securite", /harnais/], ["gc", "Garde-corps provisoires", "securite", /garde.?corps/]]],
     ["Levage et engins", [["minipelle", "Mini-pelle", "minipelle", /mini.?pelle/], ["grue", "Camion-grue", "camiongrue", /camion.?grue|grue auxiliaire/], ["elingue", "Élingues", "autre", /elingue/], ["transpalette", "Transpalette ou diable", "autre", /transpalette|\bdiable/]]],
     ["Énergie et base de vie", [["groupe", "Groupe électrogène", "groupe", /electrogene/], ["compresseur", "Compresseur", "autre", /compresseur/], ["projecteur", "Éclairage de chantier", "autre", /projecteur|eclairage|baladeuse/], ["pompe", "Pompe vide-cave", "autre", /pompe|vide.?cave/], ["basevie", "Base de vie", "basevie", /base de vie|bungalow/]]],
     ["Nettoyage", [["seau", "Seaux et auges", "nettoyage", /seau|auge/], ["balai", "Balais et raclettes", "nettoyage", /balai|raclette/], ["chiffon", "Chiffons", "stock:u", /chiffon|essuyage/], ["eponge", "Éponges", "stock:u", /eponge/], ["gravats", "Sacs à gravats", "stock:u", /sacs?.*gravats?/]]],
@@ -18,7 +18,7 @@ const CU_TOUT = CU_LISTE.flatMap(g => g[1]), CU_OK = '<path d="m5 12.500 4.500 4
 let cuVu = false, cuFiltre = null, cuNeufs = [];   // écran ouvert, filtre, matériels ajoutés d'un geste pendant ce check-up
 
 /* ---------- Ce qui est déjà suivi ---------- */
-const cuFam = x => x[2].replace("*", "");
+const cuFam = x => x[2].split("*")[0];
 function cuTrouve([code, , , oui, non]) {
     const va = n => { const t = normalizeForMatch(n); return oui.test(t) && !(non && non.test(t)); };
     return { m: mtD.materiels.filter(m => va(m.nom)), s: skD ? skD.articles.filter(a => va(a.designation)).sort((a, b) => b.quantite - a.quantite) : [], non: (mtD.non_concernes || []).includes(code) };
@@ -60,7 +60,7 @@ function cuCocher(c) {
     if (neuf) { ckFaire(async () => { await mtApi("/" + neuf.id, "DELETE"); cuNeufs = cuNeufs.filter(i => i !== neuf.id); await mtCharger(); toast("Retiré : " + x[1]); }); return; }   // coché par erreur à l'instant
     if (t.m.length) { mtFiche(t.m[0].id); return; } if (t.s.length) { skFiche(t.s[0].id); return; }
     if (x[2].startsWith("stock")) { skEditer(null, { designation: x[1], unite: x[2].slice(6) }); return; }
-    if (x[2].endsWith("*")) { mtEditer(null, { nom: x[1], famille: cuFam(x), unite: cuFam(x) === "etais" ? "u" : "m²" }); return; }
+    if (x[2].includes("*")) { mtEditer(null, { nom: x[1], famille: cuFam(x), unite: x[2].split("*")[1] }); return; }
     ckFaire(async () => { const m = await mtApi("/", "POST", { nom: x[1], famille: cuFam(x), quantite: 1, unite: "u" }); cuNeufs.push(m.id); await mtCharger(); toast("Ajouté : " + x[1] + ", 1 pièce"); });
 }
 function cuConcerner(c, oui) {
