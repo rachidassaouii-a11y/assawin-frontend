@@ -3,7 +3,7 @@
 let skD = null, skFiltre = null, skTexte = "", skM = null;
 const SK_ICO = '<path d="m12 3 8 4.300v9.400L12 21l-8-4.300V7.300z"/><path d="m4 7.300 8 4.400 8-4.400M12 11.700V21M8 5.200l8 4.400"/>';
 const SK_T = { entree: "Entrée", sortie: "Sortie", retour: "Retour de chantier", inventaire: "Inventaire" }, SK_CL = { ok: "ok", bas: "mod", rupture: "crit" };
-const skU = (n, u) => Math.abs(n) >= 2 ? { sac: "sacs", rouleau: "rouleaux", palette: "palettes", "boîte": "boîtes" }[u] || u : u, skQ = (n, u) => Number(n).toLocaleString("fr-FR", { maximumFractionDigits: 3 }) + "\u00a0" + tEsc(skU(n, u)), skPlus = (n, u) => (n > 0 ? "+\u00a0" : n < 0 ? "−\u00a0" : "") + skQ(Math.abs(n), u);
+const skU = (n, u) => Math.abs(n) >= 2 ? { sac: "sacs", rouleau: "rouleaux", palette: "palettes", cartouche: "cartouches", bobine: "bobines", "boîte": "boîtes" }[u] || u : u, skQ = (n, u) => Number(n).toLocaleString("fr-FR", { maximumFractionDigits: 3 }) + "\u00a0" + tEsc(skU(n, u)), skPlus = (n, u) => (n > 0 ? "+\u00a0" : n < 0 ? "−\u00a0" : "") + skQ(Math.abs(n), u);
 const skEur = v => Math.round(v).toLocaleString("fr-FR") + "\u00a0€", skVal = id => { const e = ckEl(id); return e ? e.value.trim() : ""; };
 const skArt = id => skD.articles.find(a => a.id === id);
 async function skApi(chemin, methode, corps) {
@@ -13,7 +13,7 @@ async function skApi(chemin, methode, corps) {
     if (!r.ok) { const e = new Error(msgErreur(d, "Action impossible", r.status)); e.status = r.status; throw e; }
     return d;
 }
-async function skCharger() { skD = await skApi("/"); skAjuste = null; skBadges(); if (window.acMaj) acMaj(); if (skOnglet === "stock" && ckEl("view-stock").classList.contains("active")) skRendre(); }
+async function skCharger() { skD = await skApi("/"); skAjuste = null; skBadges(); if (window.acMaj) acMaj(); if (skOnglet === "stock" && ckEl("view-stock").classList.contains("active")) skRendre(); else if (cuVu && mtD) cuRendre(); }
 function skOuvrir() {
     if (!skD) ckEl("sk-contenu").innerHTML = '<div class="vide">Chargement…</div>'; else skRendre();
     skCharger().catch(e => { if (skOnglet !== "stock") return; if (!skD || e.status) ckEl("sk-contenu").innerHTML = '<div class="vide">' + tEsc(e.status === 404 ? "Le serveur n'a pas encore cette fonction." : e.message) + '</div>'; else toast(e.message); });
@@ -132,8 +132,8 @@ function skValider() {
 }
 
 /* ---------- Ajouter, modifier, retirer ---------- */
-function skEditer(id) {
-    const a = id ? skArt(id) : { unite: "u" }, ch = (i, t, v, p, x) => '<label>' + t + '<input type="text" id="' + i + '" autocomplete="off" value="' + tEsc(v == null ? "" : v) + '" placeholder="' + (p || "") + '" ' + (x || 'maxlength="120"') + '></label>', nb = 'inputmode="decimal"';
+function skEditer(id, neuf) {
+    const a = id ? skArt(id) : neuf || { unite: "u" }, ch = (i, t, v, p, x) => '<label>' + t + '<input type="text" id="' + i + '" autocomplete="off" value="' + tEsc(v == null ? "" : v) + '" placeholder="' + (p || "") + '" ' + (x || 'maxlength="120"') + '></label>', nb = 'inputmode="decimal"';
     ckModal(id ? "Modifier la marchandise" : "Nouvelle marchandise", '<div class="ck-champs">' + ch("sk-des", "Désignation", a.designation, "Ex. plaque de plâtre BA13", 'maxlength="160"') + '<div class="iv-deux"><label>Unité<select id="sk-uni">' + skD.unites.map(u => '<option' + (u === a.unite ? " selected" : "") + '>' + tEsc(u) + '</option>').join("") + '</select></label>' + ch("sk-seuil", "M'alerter à", a.seuil ? String(a.seuil).replace(".", ",") : "", "Ex. 20", nb) + '</div>' +
         (id ? "" : '<div class="iv-deux">' + ch("sk-q0", "Quantité en stock", "", "0", nb) + ch("sk-p0", "Prix d'achat HT (€)", "", "Par unité", nb) + '</div>') + ch("sk-empl", "Emplacement, facultatif", a.emplacement, "Ex. travée 3, armoire B", 'maxlength="60"') + ch("sk-four", "Fournisseur, facultatif", a.fournisseur) + ch("sk-ref", "Référence, facultatif", a.reference, "", 'maxlength="60"') + '</div>' +
         (id ? '<button type="button" class="chip-btn iv-suppr" onclick="skRetirer(\'' + id + '\')">Retirer du stock</button>' : ""), '<button type="button" class="btn-primary" onclick="skEnregistrer(' + (id ? "'" + id + "'" : "") + ')">' + (id ? "Enregistrer" : "Ajouter au stock") + '</button>');
