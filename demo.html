@@ -1896,6 +1896,7 @@ body #view-home .hm-card { border-radius:14px; margin-bottom:12px; } body #view-
 <script>try { if (localStorage.getItem('assawin_terrain') === 'clair') document.documentElement.dataset.terrain = 'clair'; } catch (e) {}</script>
 </head>
 <body>
+<script src="logo-anime.js?v=60"></script>
 <div class="aurora"><i></i><i></i><i></i><i></i></div>
 <div id="msg-flash" role="status" aria-live="polite"></div>
 
@@ -4191,7 +4192,7 @@ function playLightSpeedImpactSound(travelDuration = 0.28) {
 (function () {
     try {
         if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        setTimeout(() => { try { const c = getAudioContext(); if (c && c.state === "running") playLightSpeedImpactSound(0.15); } catch (e) {} }, 150);
+        setTimeout(() => { try { const c = getAudioContext(); if (c && c.state === "running") playLightSpeedImpactSound(0.15); } catch (e) {} }, document.getElementById("awo") ? 430 : 150);
     } catch (e) {}
 })();
 
@@ -7385,22 +7386,22 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=59"></script>
-<script src="ressort.js?v=59"></script>
+<script src="laser.js?v=60"></script>
+<script src="ressort.js?v=60"></script>
 <script>
 msgDemanderPermission=function(){}; msgPoller=function(){}; proposerBiometrie=function(){};
 apresConnexion("demo",false);
 (function(){var d=document.createElement("div");d.textContent="Démonstration : données fictives";d.style.cssText="margin:-4px 0 8px;font-size:.82rem;text-align:center;color:var(--c4-txt2)";var h=document.getElementById("view-home");h.insertBefore(d,h.firstChild)})();
 </script>
-<script src="checking.js?v=59"></script>
-<script src="depenses.js?v=59"></script>
-<script src="lignes.js?v=59"></script>
-<script src="interventions.js?v=59"></script>
-<script src="budget.js?v=59"></script>
-<script src="delais.js?v=59"></script>
-<script src="pointage.js?v=59"></script>
-<script src="appro.js?v=59"></script>
-<script src="urgence.js?v=59"></script>
-<script src="accueil.js?v=59"></script>
+<script src="checking.js?v=60"></script>
+<script src="depenses.js?v=60"></script>
+<script src="lignes.js?v=60"></script>
+<script src="interventions.js?v=60"></script>
+<script src="budget.js?v=60"></script>
+<script src="delais.js?v=60"></script>
+<script src="pointage.js?v=60"></script>
+<script src="appro.js?v=60"></script>
+<script src="urgence.js?v=60"></script>
+<script src="accueil.js?v=60"></script>
 </body>
 </html>
