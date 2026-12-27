@@ -47,9 +47,22 @@ function ptOuvRendre() {
         '<div class="pt-carte"><div class="pt-haut"><div><b>' + tEsc(der ? (der.urgence ? "Urgence : " : "") + der.lieu_libelle : ptMaj1(ptJour(d.jour, { weekday: "long", day: "numeric", month: "long" }))) + '</b><small>' + tEsc(d.equipe) + '</small></div><div class="pt-cpt"><b id="pt-net"></b><small>Travaillé aujourd\'hui</small></div></div>' +
         (alerte ? '<p class="pt-alerte">' + alerte + '</p>' : "") + d.pointages.map((p, i) => (d.pointages.length > 1 ? '<div class="pt-lieu">' + tEsc(p.lieu_libelle) + '</div>' : "") + frise(p)).join("") + '</div>' +
         (d.oublis.filter(p => p.jour !== d.jour).map(p => '<p class="pt-alerte">Sortie oubliée ' + ptJour(p.jour, { weekday: "long", day: "numeric", month: "long" }) + ". Prévenez la direction de l'heure exacte." + '</p>').join("")) + action +
+        ptOuvRetards(d.retards || []) +
         '<div class="pt-carte pt-sem"><div><b>Semaine en cours : <span id="pt-sem"></span></b><small>Sur ' + String(d.contrat).replace(".", ",") + ' h, pauses déduites</small></div><div class="pt-barre"><i style="width:' + Math.min(100, d.minutes_semaine / d.contrat / 0.6) + '%"></i></div>' +
         '<details><summary>Détail par jour</summary>' + d.semaine.filter(x => x.minutes || new Date(x.jour + "T12:00:00").getDay() % 6).map(x => '<div class="ck-dt"><span>' + ptMaj1(ptJour(x.jour)) + '</span><b>' + (x.minutes ? ptH(x.minutes) : "—") + '</b></div>').join("") + '<button type="button" class="chip-btn" onclick="ptSignaler()">Signaler une erreur</button></details></div>';
     ptTic();
+}
+const PT_JUSTIF = { a_valider: "En attente de la direction", accepte: "Justifié", refuse: "Refusé par la direction" };
+function ptOuvRetards(l) {
+    return l.length ? '<div class="pt-carte po-mes"><b>Mes retards récents</b>' + l.slice(0, 5).map(x => '<div class="ck-dt"><span>' + ptMaj1(ptJour(x.jour)) + " à " + ptHm(x.debut) + '<small>' + ptDuree(x.ecart) + " de retard" + (x.justif_statut ? " • " + PT_JUSTIF[x.justif_statut] : "") + '</small></span>' + (x.justif_statut ? "" : '<button type="button" class="chip-btn" onclick="ptJustifier(\'' + x.id + '\')">Justifier</button>') + '</div>').join("") + '</div>' : "";
+}
+function ptJustifier(id) {
+    const x = ptD.retards.find(y => y.id === id);
+    ckModal("Justifier un retard", '<div class="ck-champs"><p style="margin:0">' + ptMaj1(ptJour(x.jour, { weekday: "long", day: "numeric", month: "long" })) + ", arrivée à " + ptHm(x.debut) + '</p><label>Motif<input type="text" id="pt-justif" maxlength="200" placeholder="Ex. route barrée, panne du fourgon"></label></div><p class="hint-line">Votre responsable lira ce motif. N\'écrivez aucune information de santé.</p>', '<button type="button" class="btn-primary" onclick="ptJustifierEnvoyer(\'' + id + '\')">Envoyer</button>');
+}
+function ptJustifierEnvoyer(id) {
+    const motif = ckEl("pt-justif").value.trim(); if (motif.length < 3) { toast("Indiquez le motif du retard."); return; }
+    ckFaire(async () => { const d = await ptApi("/ouvrier/justifier", "POST", { id, motif }, ouvJeton); ckFermer(); ptRecevoir(d); toast("Motif envoyé à la direction"); });
 }
 function ptPointer(action) {
     const c = ptD.pointages.find(p => p.id === ptD.courant), v = ckEl("pt-lieu") ? ckEl("pt-lieu").value : "";
@@ -61,37 +74,61 @@ function ptPointer(action) {
 }
 function ptSignaler() { const i = ckEl("ouv-texte"); i.value = "Erreur de pointage du " + ptJour(ptD.jour, { day: "numeric", month: "long" }) + " : "; i.scrollIntoView({ behavior: "smooth", block: "center" }); i.focus({ preventScroll: true }); }
 
-/* ---------- Direction : horloge des retards, cadran arc-en-ciel du vert (à l'heure) au rouge ---------- */
-const PT_TEINTES = [[0, 30, 158, 90], [.3, 150, 196, 60], [.5, 244, 200, 40], [.75, 240, 130, 40], [1, 214, 48, 38]];   // position, rouge, vert, bleu
-const PT_TOUR_JOUR = 60, PT_TOUR_MOIS = 120;   // minutes à partir desquelles le rouge est plein : échelle fixe, un petit retard reste vert même s'il est le seul
-function ptTeinte(x) {
-    x = Math.max(0, Math.min(1, x)); const k = Math.max(1, PT_TEINTES.findIndex(c => c[0] >= x)), a = PT_TEINTES[k - 1], b = PT_TEINTES[k], r = (x - a[0]) / (b[0] - a[0]);
-    return "rgb(" + [1, 2, 3].map(i => Math.round(a[i] + (b[i] - a[i]) * r)).join(",") + ")";
-}
+/* ---------- Direction : ponctualité et retards ---------- */
+const PO_FRANCHISE = 5, PO_CRITIQUE = 15, PO_ROUGE = 120;   // minutes : à l'heure, modéré jusqu'à, et cumul du mois à partir duquel un salarié passe au rouge
+const PO_CL = ["ok", "mod", "crit"], PO_ENT = '<path d="M4 5h16l-6.2 7.4V19l-3.6-2v-4.6z"/>';
+let po = null;   // { vue, date, l : arrivées de la période, avant : indice précédent, retards : filtre, membre }
 const ptDuree = n => n < 60 ? n + " min" : ptH(n);
 const ptInit = nom => String(nom || "?").trim().split(/\s+/).slice(0, 2).map(x => x.charAt(0)).join("").toUpperCase();
-/* l : [{ nom, minutes, detail, clic }] ; max : minutes du rouge plein ; heure : arrivée du plus en retard, pour la petite aiguille ; seuls : ne lister que les retards (la liste du jour montre déjà tout le monde) */
-function ptHorloge(titre, l, max, heure, seuls) {
-    l = l.slice().sort((a, b) => a.minutes - b.minutes || a.nom.localeCompare(b.nom, "fr"));
-    const C = 160, R = 122, N = 90, pt = (x, r) => [C + r * Math.sin(2 * Math.PI * x), C - r * Math.cos(2 * Math.PI * x)].map(v => v.toFixed(1)).join(" "), trait = (x, r1, r2, c) => '<path class="' + c + '" d="M' + pt(x, r1) + "L" + pt(x, r2) + '"/>';
-    const pos = n => Math.min(.92, n / max);   // un tour = max ; au-delà, la pastille s'arrête juste avant midi, réservé à ceux qui sont à l'heure
-    let cadran = "", reperes = "";
-    for (let i = 0; i < N; i++) cadran += '<path d="M' + pt(i / N, R) + "A" + R + " " + R + " 0 0 1 " + pt(Math.min(1, (i + 1.15) / N), R) + '" stroke="' + ptTeinte((i + .5) / N) + '"/>';
-    for (let i = 0; i < 60; i++) reperes += trait(i / 60, i % 5 ? 103 : 98, 106, i % 5 ? "pt-hl-m" : "pt-hl-h");
-    reperes += [0, 1, 2, 3].map(i => { const [x, y] = pt(i / 4, i % 2 ? 76 : 84).split(" "), n = max * i / 4; return '<text class="pt-hl-n" x="' + x + '" y="' + (+y + 5) + '">' + (n < 60 ? n : Math.floor(n / 60) + "h" + (n % 60 || "")) + '</text>'; }).join("");
-    const g = []; l.forEach(m => { const x = pos(m.minutes), d = g[g.length - 1]; if (d && x - d.x < .045) d.m.push(m); else g.push({ x, m: [m] }); });   // trop proches pour deux pastilles : une seule, avec leur nombre
-    const pastilles = g.map(z => { const [cx, cy] = pt(z.x, R).split(" "); return '<circle cx="' + cx + '" cy="' + cy + '" r="15" stroke="' + ptTeinte(z.m[z.m.length - 1].minutes / max) + '"/><text x="' + cx + '" y="' + (+cy + 4.5) + '">' + (z.m.length > 1 ? "×" + z.m.length : tEsc(ptInit(z.m[0].nom))) + '</text>'; }).join("");
-    const pire = l.length ? l[l.length - 1].minutes : 0, h = heure ? heure.split(":").map(Number) : null;
-    const aiguilles = (h ? trait((h[0] % 12 + h[1] / 60) / 12, -12, 46, "pt-hl-petite") : "") + '<g style="stroke:' + ptTeinte(pire / max) + '">' + trait(g.length ? g[g.length - 1].x : 0, -16, 66, "pt-hl-grande") + '</g><circle class="pt-hl-axe" cx="160" cy="160" r="6"/>';
-    const nb = l.filter(m => m.minutes).length, tot = l.reduce((s, m) => s + m.minutes, 0);
-    return '<h3>' + titre + '</h3><svg class="pt-hl" viewBox="0 0 320 320" aria-hidden="true"><circle class="pt-hl-fond" cx="160" cy="160" r="111"/><g fill="none" stroke-width="22">' + cadran + '</g>' + reperes + aiguilles + '<g class="pt-hl-p">' + pastilles + '</g></svg>' +
-        '<div class="pt-hl-t"><b>' + (nb ? ptDuree(tot) : "Aucun retard") + '</b><small>' + (nb ? "de retard, " + nb + " sur " + l.length : ckS(l.length, "salarié") + " à l'heure") + " · tour complet : " + max / 60 + '\u00a0h</small></div>' +
-        '<div class="pt-rts">' + l.filter(m => m.minutes || !seuls).map(m => '<button type="button" class="pt-rt" onclick="' + m.clic + '"><i style="background:' + ptTeinte(m.minutes / max) + '"></i><span><b>' + tEsc(m.nom) + '</b>' + (m.detail ? '<small>' + tEsc(m.detail) + '</small>' : "") + '</span><b>' + (m.minutes ? ptDuree(m.minutes) : "À l'heure") + '</b></button>').join("") + '</div>' +
-        '<p class="hint-line">Un retard compte au-delà de 15 minutes après l\'heure prévue. Ce classement n\'est visible que de la direction.</p>';
+const poJuge = x => x.ecart !== null && x.ecart !== undefined;
+const poClasse = x => x.justif_statut === "accepte" || x.ecart <= PO_FRANCHISE ? 0 : x.ecart <= PO_CRITIQUE ? 1 : 2;   // un retard justifié est neutralisé
+const poIndice = l => l.length ? l.filter(x => !poClasse(x)).length / l.length * 100 : null;
+const poPct = (n, d) => n.toFixed(d === undefined ? 1 : d).replace(".", ",").replace(",0", "");
+async function poLire(vue, date) {
+    if (vue === "mois") { const [a, m] = date.split("-").map(Number); return (await ptApi("/mois/" + a + "/" + m)).lignes.filter(poJuge); }
+    const d = await ptApi("/jour?jour=" + date); return d.membres.filter(poJuge).map(m => ({ ...m.pointages.find(p => p.debut && !p.annule), membre_id: m.id, nom: m.nom, ecart: m.ecart }));
 }
-function ptHorlogeMois(l) {
-    const o = {}, vus = new Set(); l.forEach(x => { const m = o[x.membre_id] = o[x.membre_id] || { id: x.membre_id, nom: x.nom, minutes: 0, n: 0, j: 0 }, c = x.membre_id + x.jour; if (!vus.has(c)) { vus.add(c); m.j++; } m.minutes += x.retard || 0; m.n += x.retard > 0; });
-    const v = Object.values(o); return v.length ? '<div class="ck-sec">' + ptHorloge("Retards du mois", v.map(m => ({ nom: m.nom, minutes: m.minutes, detail: (m.n ? ckS(m.n, "retard") + " sur " : "") + ckS(m.j, "jour") + (m.n ? "" : m.j > 1 ? " pointés" : " pointé"), clic: "ptF.s='" + m.id + "';ptMoisRendre()" })), PT_TOUR_MOIS) + '</div>' : "";
+function poDecal(vue, date, n) { const x = new Date(date + "T12:00:00"); if (vue === "mois") x.setMonth(x.getMonth() + n, 1); else do x.setDate(x.getDate() + n); while (x.getDay() % 6 === 0); return agISO(x); }
+function poOuvrir(vue, date) {
+    ckFaire(async () => {
+        const v = vue || "mois", d = date || agISO(new Date()), l = await poLire(v, d); let avant = null;
+        try { avant = poIndice(await poLire(v, poDecal(v, d, -1))); } catch (e) {}
+        po = { vue: v, date: d, l, avant, retards: po ? po.retards : false, membre: null }; poRendre();
+    });
+}
+function poAnneau(parts) {   // parts en %, dans l'ordre vert, orange, rouge, à partir de midi
+    const R = 88, T = 2 * Math.PI * R, v = parts.map((n, i) => [n, PO_CL[i]]).filter(x => x[0]), trou = v.length > 1 ? 4 : 0; let d = 0;
+    return '<svg viewBox="0 0 200 200" aria-hidden="true"><circle class="po-piste" cx="100" cy="100" r="' + R + '"/>' + v.map(([n, c]) => { const L = T * n / 100, h = '<circle class="po-a ' + c + '" cx="100" cy="100" r="' + R + '" stroke-dasharray="' + Math.max(1.5, L - trou).toFixed(2) + " " + T.toFixed(2) + '" stroke-dashoffset="' + (-d - trou / 2).toFixed(2) + '"/>'; d += L; return h; }).join("") + '</svg>';
+}
+function poRendre() {
+    if (po.membre) { poFiche(); return; }
+    const mois = po.vue === "mois", dt = new Date(po.date + "T12:00:00"), auj = agISO(new Date()), fin = mois ? po.date.slice(0, 7) >= auj.slice(0, 7) : po.date >= auj, l = po.l, nb = [0, 1, 2].map(k => l.filter(x => poClasse(x) === k).length), part = nb.map(n => l.length ? n / l.length * 100 : 0);
+    const ent = part.map(Math.floor); part.map((n, k) => [n - ent[k], k]).sort((a, b) => b[0] - a[0]).slice(0, l.length ? 100 - ent[0] - ent[1] - ent[2] : 0).forEach(x => ent[x[1]]++);   // arrondis dont la somme fait 100
+    const ind = poIndice(l), ec = ind !== null && po.avant !== null ? Math.round((ind - po.avant) * 10) / 10 : null, prec = mois ? new Date(poDecal("mois", po.date, -1) + "T12:00:00").toLocaleDateString("fr-FR", { month: "long" }) : ptJour(poDecal("jour", po.date, -1), { weekday: "long" });
+    const o = {}; l.forEach(x => { const m = o[x.membre_id] = o[x.membre_id] || { id: x.membre_id, nom: x.nom, j: 0, n: 0, min: 0, val: 0, sans: 0, debut: x.debut }; m.j++; if (poClasse(x)) { m.n++; m.min += x.ecart; m.val += x.justif_statut === "a_valider"; m.sans += !x.justif_statut; } });
+    const S = Object.values(o).filter(m => m.n || !po.retards).sort((a, b) => b.min - a.min || a.nom.localeCompare(b.nom, "fr"));
+    const ton = m => !m.n ? "ok" : m.min >= (mois ? PO_ROUGE : PO_CRITIQUE + 1) ? "crit" : "mod";
+    const act = m => m.val ? '<span class="po-val">À valider</span>' : m.sans ? '<span class="po-just">Justifier</span>' : '<span class="po-pc ' + (m.n ? "" : "ok") + '">' + (mois ? poPct((m.j - m.n) / m.j * 100, 0) + "\u00a0%" : m.n ? "Refusé" : "À l'heure") + '</span>';
+    const detail = m => mois ? (m.n ? ckS(m.n, "retard") + " / " + m.j + " j • " + ptDuree(m.min) : m.j + " / " + m.j + " j • À l'heure") : "Arrivée à " + ptHm(m.debut) + (m.n ? " • " + ptDuree(m.min) : "");
+    const tuile = (t, k) => '<div><small>' + t + '</small><b>' + ent[k] + '\u00a0%</b><i class="' + PO_CL[k] + '"><u style="width:' + part[k] + '%"></u></i></div>';
+    ckModal("Ponctualité & Retards", '<div class="po"><div class="po-haut"><div class="ag-nav pt-nav"><button type="button" aria-label="Période précédente" onclick="poOuvrir(\'' + po.vue + "','" + poDecal(po.vue, po.date, -1) + '\')">' + ptIco('<path d="m14.5 6-6 6 6 6"/>') + '</button><b>' + (mois ? ptMaj1(dt.toLocaleDateString("fr-FR", { month: "long", year: "numeric" })) : ptMaj1(ptJour(po.date))) + '</b><button type="button" aria-label="Période suivante"' + (fin ? " disabled" : "") + ' onclick="poOuvrir(\'' + po.vue + "','" + poDecal(po.vue, po.date, 1) + '\')">' + ptIco('<path d="m9.5 6 6 6-6 6"/>') + '</button></div>' +
+        '<div class="po-vue">' + [["jour", "Jour"], ["mois", "Mois"]].map(v => '<button type="button" aria-pressed="' + (po.vue === v[0]) + '" onclick="poOuvrir(\'' + v[0] + "'" + (v[0] === po.vue ? ",'" + po.date + "'" : "") + ')">' + v[1] + '</button>').join("") + '</div></div>' +
+        (l.length ? '<div class="po-anneau">' + poAnneau(part) + '<div><b>' + poPct(ind) + '<span>\u00a0%</span></b><small>Indice de ponctualité</small>' + (ec === null ? "" : '<em class="' + (ec < 0 ? "crit" : "ok") + '">' + (ec ? (ec > 0 ? "▲ +" : "▼ −") + poPct(Math.abs(ec)) + " pt" : "Stable") + ' <span>vs ' + prec + '</span></em>') + '<u>Franchise ' + PO_FRANCHISE + ' min active</u></div></div>' +
+            '<div class="po-tuiles">' + tuile("À l'heure (≤" + PO_FRANCHISE + "m)", 0) + tuile("Modéré (" + (PO_FRANCHISE + 1) + "–" + PO_CRITIQUE + "m)", 1) + tuile("Critique (>" + PO_CRITIQUE + "m)", 2) + '</div>' +
+            '<div class="po-bande"><span>Salariés • ' + (mois ? "cumul du mois" : "arrivées du jour") + '</span><button type="button" aria-label="N\'afficher que les retards" aria-pressed="' + po.retards + '" onclick="po.retards=!po.retards;poRendre()">' + ptIco(PO_ENT, 20) + '</button></div>' +
+            '<div class="po-liste">' + (S.length ? S.map(m => '<button type="button" onclick="po.membre=\'' + m.id + '\';poRendre()"><i class="' + ton(m) + '"></i><s aria-hidden="true">' + tEsc(ptInit(m.nom)) + '</s><span><b>' + tEsc(m.nom) + '</b><small>' + detail(m) + '</small></span>' + act(m) + '</button>').join("") : '<div class="vide">Aucun retard.</div>') + '</div>' +
+            '<p class="po-pied">Franchise terrain ' + PO_FRANCHISE + ' min · Retards justifiés neutralisés automatiquement</p>' : '<div class="vide">Aucune arrivée à analyser ' + (mois ? "ce mois-ci" : "ce jour-là") + '.</div>') + '</div>');
+}
+function poFiche() {
+    const l = po.l.filter(x => x.membre_id === po.membre), r = l.filter(x => x.ecart > PO_FRANCHISE), nom = (l[0] || {}).nom || "";
+    const carte = x => { const st = x.justif_statut, b = (t, ok, c) => '<button type="button" class="' + c + '" onclick="poRepondre(\'' + x.id + "'," + ok + ')">' + t + '</button>'; return '<div class="ck-sec po-r"><div class="pt-tete"><b>' + ptMaj1(ptJour(x.jour, { weekday: "long", day: "numeric", month: "long" })) + '</b><span class="po-et ' + (st === "accepte" ? "ok" : PO_CL[x.ecart > PO_CRITIQUE ? 2 : 1]) + '">' + ptDuree(x.ecart) + '</span></div><small>Arrivée à ' + ptHm(x.debut) + (x.lieu_libelle ? " • " + tEsc(x.lieu_libelle) : "") + '</small>' +
+        (x.justif ? '<p>« ' + tEsc(x.justif) + ' »</p>' : "") + (st === "accepte" ? '<small class="po-ok">Justifié : ne compte plus dans la ponctualité</small>' : st === "refuse" ? '<small>Justification refusée</small>' : "") +
+        (st === "a_valider" ? '<div class="po-act">' + b("Accepter", true, "btn-primary") + b("Refuser", false, "pt-go2") + '</div>' : st === "accepte" ? "" : '<div class="po-act"><input type="text" id="po-m-' + x.id + '" maxlength="200" aria-label="Motif du retard" placeholder="Motif, ex. route barrée">' + b("Justifier", true, "btn-primary") + '</div>') + '</div>'; };
+    ckModal(nom, '<div class="po"><button type="button" class="chip-btn po-ret" onclick="po.membre=null;poRendre()">Retour à la ponctualité</button>' + (r.length ? r.slice().reverse().map(carte).join("") + '<p class="hint-line">Le salarié voit le motif et votre réponse. N\'écrivez aucune information de santé. Les heures pointées et la paie ne changent pas.</p>' : '<div class="vide">Toujours à l\'heure sur la période.</div>') + '</div>');
+}
+function poRepondre(id, accepter) {
+    const i = ckEl("po-m-" + id), motif = i ? i.value.trim() : null; if (i && motif.length < 3) { toast("Indiquez le motif du retard."); i.focus(); return; }
+    ckFaire(async () => { const r = await ptApi("/" + id + "/justifier", "POST", { accepter, motif }), x = po.l.find(y => y.id === id); x.justif = r.justif; x.justif_statut = r.justif_statut; poRendre(); toast(accepter ? "Retard justifié" : "Justification refusée"); });
 }
 
 /* ---------- Direction : le jour en direct ---------- */
@@ -106,12 +143,11 @@ function ptDirRendre() {
     const compte = [["En poste", nb(["en_poste"]), "ok"], ["En pause", nb(["en_pause"]), "moyen"], ["Sortis", nb(["sorti"]), ""], ["Manquants", nb(["manquant", "oubli"]), nb(["manquant", "oubli"]) ? "ko" : ""]].map(x => '<div class="' + x[2] + '"><b>' + x[1] + '</b><small>' + x[0] + '</small></div>').join("");
     const decal = n => { const x = new Date(d.jour + "T12:00:00"); x.setDate(x.getDate() + n); return agISO(x); };
     const ligne = m => { const v = m.pointages.filter(p => !p.annule && p.debut), der = v[v.length - 1]; return '<button type="button" class="pt-m" onclick="ptMembre(\'' + m.id + '\')"><span><b>' + tEsc(m.nom) + '</b><small>' + tEsc(der ? der.lieu_libelle + " · depuis " + ptHm(v[0].debut) : (m.regime === "bureau" ? "Bureau" : "Chantier") + " · " + m.debut_prevu) + (m.retard ? ' · <em>retard ' + ptDuree(m.retard) + '</em>' : "") + (m.jamais_connecte && m.statut === "manquant" ? " · lien jamais ouvert" : "") + '</small></span><span class="pt-md">' + ptPuce(m.statut) + (m.minutes ? '<b>' + ptH(m.minutes) + '</b>' : "") + '</span></button>'; };
-    const z = ckEl("pt-dir"), pire = d.membres.reduce((a, m) => m.retard > a.retard ? m : a, { retard: 0 });
+    const z = ckEl("pt-dir");
     if (z) z.innerHTML = '<div class="pt-tete"><h3>Pointage</h3><div class="ag-nav pt-nav"><button type="button" aria-label="Jour précédent" onclick="ptDirCharger(\'' + decal(-1) + '\')">' + ptIco('<path d="m14.5 6-6 6 6 6"/>') + '</button><button type="button" class="ag-auj" onclick="ptDirCharger()">' + (auj ? "Aujourd'hui" : ptJour(d.jour)) + '</button><button type="button" aria-label="Jour suivant"' + (auj ? " disabled" : "") + ' onclick="ptDirCharger(\'' + decal(1) + '\')">' + ptIco('<path d="m9.5 6 6 6-6 6"/>') + '</button></div></div>' +
         (d.membres.length ? '<div class="pt-nb">' + compte + '</div>' + (d.a_completer.length ? '<div class="pt-alerte"><b>' + ckS(d.a_completer.length, "sortie") + ' à compléter</b>' + d.a_completer.slice(0, 5).map(p => '<button type="button" class="pt-lien" onclick="ptCorriger(\'' + p.membre_id + '\',\'' + p.jour + '\',\'' + p.id + '\')">' + tEsc(p.nom) + ", " + ptJour(p.jour) + '</button>').join("") + '</div>' : "") +
-            (pire.retard ? '<div class="pt-retards">' + ptHorloge("Retards du jour", d.membres.filter(m => m.pointages.some(p => p.debut && !p.annule)).map(m => ({ nom: m.nom, minutes: m.retard, detail: "Arrivée à " + ptHm(m.pointages.find(p => p.debut && !p.annule).debut) + " pour " + m.debut_prevu, clic: "ptMembre('" + m.id + "')" })), PT_TOUR_JOUR, pire.pointages.find(p => p.debut && !p.annule).debut, true) + '</div>' : "") +
             '<div class="pt-liste">' + d.membres.slice().sort((a, b) => (rang[a.statut] ?? 6) - (rang[b.statut] ?? 6)).map(ligne).join("") + '</div>' : '<div class="vide">Ajoutez vos salariés : ils pointeront depuis leur lien personnel.</div>') +
-        '<button type="button" class="pt-go2" onclick="ptMois()">Heures, retards et exports du mois</button>';
+        '<button type="button" class="pt-go2" onclick="po=null;poOuvrir()">Ponctualité et retards</button><button type="button" class="pt-go2" onclick="ptMois()">Heures du mois et exports</button>';
     const a = ckEl("pt-alertes");
     if (a && auj) {
         const l = d.membres.filter(m => ["manquant", "oubli"].includes(m.statut) || m.retard); a.style.display = d.membres.length ? "" : "none";
@@ -166,7 +202,6 @@ function ptMoisRendre() {
         '<div class="ck-champs"><div class="iv-deux"><label>Salarié<select onchange="ptF.s=this.value;ptMoisRendre()">' + opt("", "Tous", ptF.s) + d.salaries.map(s => opt(s.membre_id, s.nom, ptF.s)).join("") + '</select></label><label>Chantier<select onchange="ptF.c=this.value;ptMoisRendre()">' + opt("", "Tous", ptF.c) + d.chantiers.map(c => opt(c.nom, c.nom, ptF.c)).join("") + '</select></label></div></div>' +
         (d.salaries.length ? '<div class="ck-sec"><h3>Total ' + ptH(tot) + '</h3>' + (ptF.c ? Object.entries(l.reduce((o, x) => (o[x.nom] = (o[x.nom] || 0) + x.minutes, o), {})).map(([n, v]) => dt(n, "", ptH(v))).join("") :
             sal.map(s => dt(s.nom, [ckS(s.jours, "jour"), s.supplementaires ? ptH(s.supplementaires) + " supplémentaires" : "", s.absences ? ckS(s.absences, "absence") : "", s.retards ? ckS(s.retards, "retard") : "", s.a_completer ? "<em>" + ckS(s.a_completer, "sortie") + " à compléter</em>" : ""].filter(Boolean).join(" · "), ptH(s.minutes))).join("")) + '</div>' +
-            ptHorlogeMois(l) +
             '<div class="ck-sec"><h3>Par chantier</h3>' + Object.keys(ch).sort().map(n => dt(n, [urg(n), cout(n)].filter(Boolean).join(" · "), ptH(ch[n]))).join("") + '</div>' +
             '<details class="ck-sec"><summary>Tous les pointages (' + l.length + ')</summary>' + l.map(x => dt(ptMaj1(ptJour(x.jour)) + (ptF.s ? "" : ", " + x.nom), tEsc(x.lieu_libelle) + " · " + ptHm(x.debut) + " à " + (x.fin ? ptHm(x.fin) : "?") + (x.pause_minutes ? ", pause " + ptH(x.pause_minutes) : "") + (x.retard ? " · <em>retard " + ptDuree(x.retard) + "</em>" : "") + (x.corrige ? " · corrigé" : ""), x.oubli ? "À compléter" : ptH(x.minutes))).join("") + '</details>' +
             '<p class="hint-line">Heures supplémentaires : au-delà de 35 h par semaine, du lundi au dimanche. Une semaine à cheval compte dans le mois où elle se termine. Les majorations restent à calculer par votre comptable.</p>' : '<div class="vide">Aucun pointage ce mois-ci.</div>'),
