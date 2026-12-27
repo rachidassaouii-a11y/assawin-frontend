@@ -5,7 +5,7 @@ Identifiant d'application : **com.assawin.app** · Nom : **Assawin** · Envelopp
 ## 1. Déjà prêt dans le dépôt
 | Prérequis | Où |
 |---|---|
-| Politique de confidentialité | `../confidentialite.html` → https://rachidassaouii-a11y.github.io/assawin-frontend/confidentialite.html |
+| Politique de confidentialité | `../confidentialite.html` → https://assawin.fr/confidentialite.html |
 | Conditions d'utilisation | `../cgu.html` → …/cgu.html |
 | Page « suppression du compte » (exigée par Google Play) | `../suppression-compte.html` → …/suppression-compte.html |
 | Suppression de compte DANS l'application (exigée par Apple, guideline 5.1.1(v)) | Entreprise → « Supprimer mon compte » ; API `POST /api/v1/auth/supprimer-compte` |
@@ -50,8 +50,8 @@ npm run ios             # ouvre Xcode           → Product > Archive > Distribu
 7. **Hébergement** : Render « gratuit » s'endort ; passer à une offre payante avant la mise en ligne, sinon le relecteur verra des écrans vides.
 
 ## 6. Fiches des stores
-- **URL de confidentialité** : https://rachidassaouii-a11y.github.io/assawin-frontend/confidentialite.html
-- **URL de suppression de compte** (Google) : https://rachidassaouii-a11y.github.io/assawin-frontend/suppression-compte.html
+- **URL de confidentialité** : https://assawin.fr/confidentialite.html
+- **URL de suppression de compte** (Google) : https://assawin.fr/suppression-compte.html
 - **Support** : contact@assawin.fr — **Catégorie** : Productivité / Professionnel — **Âge** : 4+ / Tous publics.
 - **Apple « App Privacy »** : données collectées, liées à l'utilisateur, non utilisées pour le suivi publicitaire : coordonnées (nom, e-mail, téléphone), contenu utilisateur (photos, documents), identifiants. Aucun suivi (« Tracking » = non).
 - **Google « Sécurité des données »** : collecte de nom, e-mail, téléphone, photos, fichiers ; chiffrées en transit ; suppression possible (lien ci-dessus) ; pas de partage à des fins publicitaires ; sous-traitants techniques : Render, Neon, Anthropic (IA).

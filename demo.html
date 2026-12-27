@@ -4656,7 +4656,7 @@ function teamAutreSaisir(sel) {   // « Autre désignation… » : champ libre
 const teamLibCorps = c => (TEAM_CORPS.concat(TEAM_SERVICES).find(x => x[0] === c) || [])[1] || c || "";
 const tEsc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let teamState = { membres: [], messages: [], creneaux: [] };
-const EQ_BASE = "https://rachidassaouii-a11y.github.io/assawin-frontend/";
+const EQ_BASE = "https://assawin.fr/";
 async function eqApi(chemin, methode, corps, jetonOuvrier) {
     const h = { "Content-Type": "application/json" };
     if (jetonOuvrier) h["X-Ouvrier-Token"] = jetonOuvrier; else h["Authorization"] = "Bearer " + token;
@@ -6781,7 +6781,7 @@ async function telechargerPdfDevis(id, facture) {
 function generatePDF() { if (lastDevis && lastDevis.id_devis) telechargerPdfDevis(lastDevis.id_devis); }
 
 /* ---------- Partage de l'app (QR code) ---------- */
-const APP_URL = "https://rachidassaouii-a11y.github.io/assawin-frontend/";
+const APP_URL = "https://assawin.fr/";
 const APP_MSG = "Installe Assawin (devis, chantiers, équipe) : " + APP_URL;
 function ouvrirPartageApp() {
     document.getElementById('qr-url').textContent = APP_URL;
