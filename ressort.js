@@ -4,7 +4,7 @@
     const CIBLES = ".po-liste > button, .po-tuiles > button, .po-r, button.pt-m, .ur-ban, .ac-lc, #ac-pilule, .ac-devis", RAIDEUR = 520, FROTTEMENT = 11, TENUE = 170;
     const calme = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false }, actifs = new Map();
     let tenue = null, image = 0, avant = 0;
-    const cible = n => n && n.closest ? n.closest(CIBLES) : null;
+    const cible = n => n && n.closest && !n.closest("input, textarea, select") ? n.closest(CIBLES) : null;   // on ne secoue pas un champ que l'on remplit
     function pas(t) {
         const dt = Math.min(.032, avant ? (t - avant) / 1000 : .016); avant = t;
         actifs.forEach((s, el) => {

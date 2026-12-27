@@ -41,7 +41,7 @@ function ckModal(titre, html, bas) {
     document.body.style.overflow = "hidden"; m.querySelector(".ck-corps").scrollTop = 0;
 }
 function ckFermer(depuisRetour) {
-    const m = ckEl("ck-modal"); if (!m) return;
+    const m = ckEl("ck-modal"); if (!m) return; if (depuisRetour && poRetour()) return;
     m.remove(); ckF = null; document.body.style.overflow = "";
     if (!depuisRetour) navRetirerCouche();
 }
