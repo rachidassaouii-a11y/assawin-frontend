@@ -1712,7 +1712,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
 <script>try { if (localStorage.getItem('assawin_terrain') === 'clair') document.documentElement.dataset.terrain = 'clair'; } catch (e) {}</script>
 </head>
 <body>
-<script src="logo-anime.js?v=64"></script>
+<script src="logo-anime.js?v=66"></script>
 <div class="aurora"><i></i><i></i><i></i><i></i></div>
 <div id="msg-flash" role="status" aria-live="polite"></div>
 
@@ -2650,6 +2650,7 @@ async function login() {
 
 /* ---------- Ouverture de session (commune : mot de passe, biométrie, Google, Apple) ---------- */
 function apresConnexion(jeton, viaMotDePasse) {
+    if (ouvJeton) return;   // espace salarié : ni tableau de bord, ni devis, ni menus de direction
     token = jeton;
     ["login-section", "to-register", "register-section", "to-login"].forEach(id => document.getElementById(id).style.display = "none");
     document.getElementById('app').style.display = "block";
@@ -4501,7 +4502,7 @@ const OUV_CLE = "assawin_ouvrier";
 function ouvDemarrer(jeton) {
     if (ouvTimer) return;
     ouvJeton = jeton; bioSet(OUV_CLE, jeton);   /* le lien survit à l'installation de l'appli */
-    document.querySelectorAll(".container, #nav-bottom").forEach(el => el.style.display = "none");
+    token = null; document.body.classList.remove("logged"); document.querySelectorAll(".container, #nav-bottom").forEach(el => el.style.display = "none");
     document.getElementById("ouvrier-app").style.display = "block";
     document.getElementById("ouv-form").addEventListener("submit", async e => {
         e.preventDefault(); const t = document.getElementById("ouv-texte").value.trim(); if (!t) return;
@@ -4515,7 +4516,7 @@ async function ouvCharger() {
     const $ = id => document.getElementById(id), fmt = d => d ? new Date(d).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
     try {
         const d = await eqApi("/ouvrier/moi", "GET", null, ouvJeton);
-        $("ouv-erreur").style.display = "none";
+        $("ouv-erreur").style.display = "none"; window.ouvHors = false;
         $("ouv-bonjour").textContent = "Bonjour " + prenomDe(d.membre.nom) + " 👋";
         if (!$("ouv-corps").options.length) {   // rempli une seule fois : la saisie en cours n'est jamais effacée
             const n = d.membre.nom.trim().split(/\s+/); $("ouv-prenom").value = n.length > 1 ? n[0] : ""; $("ouv-nom").value = n.length > 1 ? n.slice(1).join(" ") : n[0]; $("ouv-tel").value = d.membre.tel || ""; $("ouv-role").value = d.membre.role || "";
@@ -4525,7 +4526,7 @@ async function ouvCharger() {
         $("ouv-acces-ok").style.display = d.membre.a_un_acces ? "" : "none"; $("ouv-acces-ok").textContent = "Accès actif : " + (d.membre.email || "");
         $("ouv-sous").textContent = [d.membre.role || (d.peut_modifier_planning ? "Direction" : "Équipe"), d.entreprise].filter(Boolean).join(" · ");
         $("ouv-messages").innerHTML = d.messages.length ? d.messages.map(m => '<div class="dm-item"><div class="item-top"><strong>' + tEsc(fmt(m.created_at)) + '</strong><span class="status-badge ' + (m.fait ? "done" : "") + '">' + (m.fait ? "Fait" : m.lu ? "Lu" : "Nouveau") + '</span></div><div>' + tEsc(m.texte) + '</div><div class="actions-row">' + (m.lu ? "" : '<button type="button" class="chip-btn" onclick="ouvAct(\'' + m.id + '\',\'lu\')">Marquer lu</button>') + '<button type="button" class="' + (m.fait ? "chip-btn" : "btn-primary") + '" onclick="ouvAct(\'' + m.id + '\',\'fait\')">' + (m.fait ? "Annuler « Fait »" : "C\'est fait") + '</button></div></div>').join("") : '<div class="vide">Aucun message.</div>';
-        ouvAlertesRendre(d); window._ouvDonnees = d; msgOuvrier(d); if (typeof urOuvRendre === "function") urOuvRendre(d.urgences);
+        ouvAlertesRendre(d); window._ouvDonnees = d; msgOuvrier(d); if (typeof urOuvRendre === "function") urOuvRendre(d.urgences); if (typeof psRendre === "function") psRendre();
         const dir = !!d.peut_modifier_planning;
         if (dir) ouvAgenda(ouvJeton);
         $("ouv-plan-form").style.display = dir ? "flex" : "none"; $("ouv-plan-ro").style.display = dir ? "none" : ""; $("ouv-plan-titre").textContent = dir ? "Planning de l'équipe (direction)" : "Mon planning";
@@ -4534,6 +4535,7 @@ async function ouvCharger() {
         $("ouv-planning").innerHTML = iv + (dir ? (d.creneaux.length ? d.creneaux.map(c => '<div class="schedule-item"><div class="item-top"><strong>' + tEsc(c.label) + '</strong><small>' + tEsc(eqLibDest(c.who || "")) + '</small></div>' + (c.note ? '<div>' + tEsc(c.note) + '</div>' : '') + (c.proposition ? '<div class="hint-line">Proposition de ' + tEsc(c.proposition_par || "un membre") + ' : ' + tEsc(c.proposition) + '</div><div class="actions-row"><button type="button" class="chip-btn" onclick="ouvPlanAct(\'' + c.id + '\',\'accepter\')">Accepter</button><button type="button" class="chip-btn" onclick="ouvPlanAct(\'' + c.id + '\',\'refuser\')">Refuser</button></div>' : '') + '<div class="actions-row"><button type="button" class="chip-btn" onclick="ouvPlanSuppr(\'' + c.id + '\')">Supprimer</button></div></div>').join("") : (iv ? "" : '<div class="vide">Aucun créneau pour le moment.</div>')) : d.creneaux.length ? d.creneaux.map(c => '<div class="schedule-item"><div class="item-top"><strong>' + tEsc(c.label) + '</strong>' + (c.proposition ? '<span class="status-badge">Proposition envoyée</span>' : '') + '</div>' + (c.note ? '<div>' + tEsc(c.note) + '</div>' : '') + (c.proposition ? '<small>Votre proposition : ' + tEsc(c.proposition) + '</small>' : '') + '<div class="actions-row"><input type="text" id="prop-' + c.id + '" placeholder="Proposer un autre horaire…" style="flex:1" /><button type="button" class="chip-btn" onclick="ouvPropose(\'' + c.id + '\')">Proposer</button></div></div>').join("") : iv ? "" : '<div class="vide">Aucun créneau pour le moment.</div>');
         $("ouv-envoyes").innerHTML = d.mes_messages.length ? "Derniers envoyés : " + d.mes_messages.slice(0, 3).map(m => tEsc(m.texte)).join(" · ") : "";
     } catch (e) {
+        if (window._ouvDonnees && e instanceof TypeError) { window.ouvHors = true; psRendre(); return; }   // réseau coupé sur le chantier : l'écran reste, on réessaie tout seul
         clearInterval(ouvTimer); $("ouv-bonjour").textContent = "Lien non valide"; const er = $("ouv-erreur"); er.style.display = "block"; er.textContent = e.message;
     }
 }
@@ -4623,6 +4625,7 @@ function confirmerDeconnexion() { if (window.confirm("Voulez-vous vraiment vous 
 
 /* ---------- Navigation entre vues ---------- */
 function showView(name) {
+    if (ouvJeton) return;
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById('view-' + name).classList.add('active');
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (name === 'devfact' ? 'devis' : name === 'suivi' ? 'chantiers' : name === 'articles' || name === 'admin' || name === 'equipe' || name === 'checking' || name === 'depenses' ? 'entreprise' : name === 'alertes' ? 'home' : name)));
@@ -6655,11 +6658,11 @@ function msgOuvrier(d) {
     const p = document.getElementById('ouv-pm'); if (p) { p.textContent = nb > 9 ? "9+" : nb; p.classList.toggle('on', nb > 0); }
     const base = document.title.replace(/^\(\d+\)\s*/, ""); document.title = (nb ? "(" + nb + ") " : "") + base;
     const nouv = msgNouveaux(d.messages.filter(m => m.type === "message").map(m => ({ created_at: m.created_at, auteur: m.auteur, texte: m.texte })), "assawin_msg_ts_o");
-    msgSignaler(nouv, () => { const e = document.getElementById('ouv-messages'); if (e) e.scrollIntoView({ behavior: "smooth", block: "center" }); });
+    msgSignaler(nouv, () => { psVoir("messages"); });
     clearTimeout(_ouvLuTimer); if (nb) _ouvLuTimer = setTimeout(() => ouvMarquerVus(d), 3500);
 }
 async function ouvMarquerVus(d) {
-    const e = document.getElementById('ouv-messages'); if (!e || document.hidden) return;
+    const e = document.getElementById('ouv-messages'); if (!e || !e.offsetParent || document.hidden) return;   /* rubrique repliée : rien n'est lu */
     const r = e.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight * .85) return;   /* la conversation doit être à l'écran */
     const ids = d.messages.filter(m => m.type === "message" && !m.lu).map(m => m.id); if (!ids.length) return;
     try { await Promise.all(ids.map(id => eqApi("/ouvrier/messages/" + id + "/lu", "POST", null, ouvJeton))); ouvCharger(); } catch (er) {}
@@ -7210,17 +7213,18 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=64"></script>
-<script src="ressort.js?v=64"></script>
-<script src="checking.js?v=64"></script>
-<script src="depenses.js?v=64"></script>
-<script src="lignes.js?v=64"></script>
-<script src="interventions.js?v=64"></script>
-<script src="budget.js?v=64"></script>
-<script src="delais.js?v=64"></script>
-<script src="pointage.js?v=64"></script>
-<script src="appro.js?v=64"></script>
-<script src="urgence.js?v=64"></script>
-<script src="accueil.js?v=64"></script>
+<script src="laser.js?v=66"></script>
+<script src="ressort.js?v=66"></script>
+<script src="checking.js?v=66"></script>
+<script src="depenses.js?v=66"></script>
+<script src="lignes.js?v=66"></script>
+<script src="interventions.js?v=66"></script>
+<script src="budget.js?v=66"></script>
+<script src="delais.js?v=66"></script>
+<script src="pointage.js?v=66"></script>
+<script src="appro.js?v=66"></script>
+<script src="urgence.js?v=66"></script>
+<script src="accueil.js?v=66"></script>
+<script src="poste.js?v=66"></script>
 </body>
 </html>

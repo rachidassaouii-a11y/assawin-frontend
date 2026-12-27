@@ -256,4 +256,5 @@ function ckOuvRendre() {
         '<select aria-label="Autre fiche métier" onchange="if(this.value){ckDepart(this.value);this.value=\'\'}"><option value="">Autre fiche métier…</option>' + ckD.fiches.filter(f => f.cle !== "vehicule" && f.cle !== ckD.ma_fiche).map(f => '<option value="' + f.cle + '">' + tEsc(f.titre) + '</option>').join("") + '</select>' +
         (faits.length ? '<div class="lot-titre">Mes derniers checkings</div>' + faits.filter(r => !ckD.a_viser.some(x => x.id === r.id)).map(ckReleveHtml).join("") : '') +
         (ckD.reglages.sav_tel || ckD.reglages.responsable ? '<div class="ck-sav"><span><b>SAV matériel et véhicules</b>' + [ckD.reglages.responsable, ckD.reglages.sav_tel].filter(Boolean).map(x => '<i>' + tEsc(x) + '</i>').join("") + '</span>' + (ckD.reglages.sav_tel ? '<a class="btn-primary" href="tel:' + tEsc(ckD.reglages.sav_tel.replace(/[^\d+]/g, "")) + '">Appeler</a>' : '') + '</div>' : '');
+    if (typeof psRendre === "function") psRendre();
 }
