@@ -18,7 +18,7 @@ async function mtApi(chemin, methode, corps) {
 async function mtCharger() { mtD = await mtApi("/"); skBadges(); if (window.acMaj) acMaj(); if (skOnglet === "materiel" && ckEl("view-stock").classList.contains("active")) mtRendre(); }
 
 /* ---------- Deux écrans, une barre du bas : Stock et Matériel ---------- */
-function skOngletChoisir(o) { if (skOnglet !== o) window.scrollTo({ top: 0 }); skOnglet = o; cuVu = false; ckEl("sk-onglets").innerHTML = ckOnglets(o); ckEl("nav-stock").querySelectorAll("[data-o]").forEach(b => { b.classList.toggle("active", b.dataset.o === o); b.setAttribute("aria-current", b.dataset.o === o ? "page" : "false"); }); if (o === "stock") skOuvrir(); else mtOuvrir(); }
+function skOngletChoisir(o) { if (skOnglet !== o) window.scrollTo({ top: 0 }); skOnglet = o; cuVu = epVu = false; ckEl("sk-onglets").innerHTML = ckOnglets(o); ckEl("nav-stock").querySelectorAll("[data-o]").forEach(b => { b.classList.toggle("active", b.dataset.o === o); b.setAttribute("aria-current", b.dataset.o === o ? "page" : "false"); }); if (o === "stock") skOuvrir(); else mtOuvrir(); }
 function skAller(o) { skOnglet = o; showView("stock"); }
 function mtOuvrir() {
     if (!mtD) ckEl("sk-contenu").innerHTML = '<div class="vide">Chargement…</div>'; else mtRendre();

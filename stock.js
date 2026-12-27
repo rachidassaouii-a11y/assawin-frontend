@@ -2,8 +2,8 @@
    La quantité n'est jamais modifiée à la main : elle vient des entrées, sorties, retours et inventaires, calculés par le serveur. */
 let skD = null, skFiltre = null, skTexte = "", skM = null;
 const SK_ICO = '<path d="m12 3 8 4.300v9.400L12 21l-8-4.300V7.300z"/><path d="m4 7.300 8 4.400 8-4.400M12 11.700V21M8 5.200l8 4.400"/>';
-const SK_T = { entree: "Entrée", sortie: "Sortie", retour: "Retour de chantier", inventaire: "Inventaire" }, SK_CL = { ok: "ok", bas: "mod", rupture: "crit" };
-const skU = (n, u) => Math.abs(n) >= 2 ? { sac: "sacs", rouleau: "rouleaux", palette: "palettes", cartouche: "cartouches", bobine: "bobines", "boîte": "boîtes" }[u] || u : u, skQ = (n, u) => Number(n).toLocaleString("fr-FR", { maximumFractionDigits: 3 }) + "\u00a0" + tEsc(skU(n, u)), skPlus = (n, u) => (n > 0 ? "+\u00a0" : n < 0 ? "−\u00a0" : "") + skQ(Math.abs(n), u);
+const SK_T = { entree: "Entrée", sortie: "Sortie", retour: "Retour de chantier", inventaire: "Inventaire", dotation: "Remis" }, SK_CL = { ok: "ok", bas: "mod", rupture: "crit" };
+const skU = (n, u) => Math.abs(n) >= 2 ? { sac: "sacs", rouleau: "rouleaux", palette: "palettes", cartouche: "cartouches", paire: "paires", bobine: "bobines", "boîte": "boîtes" }[u] || u : u, skQ = (n, u) => Number(n).toLocaleString("fr-FR", { maximumFractionDigits: 3 }) + "\u00a0" + tEsc(skU(n, u)), skPlus = (n, u) => (n > 0 ? "+\u00a0" : n < 0 ? "−\u00a0" : "") + skQ(Math.abs(n), u);
 const skEur = v => Math.round(v).toLocaleString("fr-FR") + "\u00a0€", skVal = id => { const e = ckEl(id); return e ? e.value.trim() : ""; };
 const skArt = id => skD.articles.find(a => a.id === id);
 async function skApi(chemin, methode, corps) {
@@ -25,8 +25,9 @@ const skCoul = a => a.etat === "rupture" || a.seuil && a.quantite <= a.seuil / 2
 const skTete = (t, s, b, f) => '<div class="sk-tete"><div><h2>' + t + '</h2><p>' + s + '</p></div><button type="button" class="btn-primary" onclick="' + f + '"><span aria-hidden="true">+</span>' + b + '</button></div>';
 const skLoupe = (v, f, p) => '<div class="sk-loupe">' + urIco('<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>', 20) + '<input type="search" aria-label="' + p + '" placeholder="' + p + '…" value="' + tEsc(v) + '" oninput="' + f + '"></div>';
 function skRendre() {
+    if (epVu) { epRendre(); return; }   // protections par salarié (epi.js)
     const A = skD.articles, bas = A.filter(a => a.etat !== "ok").length, max = Math.max(1, ...skD.mois.map(m => m.valeur)), puce = (k, t, n, c) => '<button type="button" aria-pressed="' + (skFiltre === k) + '" onclick="skFiltrer(' + (k ? "'" + k + "'" : "null") + ')">' + (c ? '<i class="' + c + '"></i>' : "") + t + " (" + n + ')</button>';
-    ckEl("sk-contenu").innerHTML = '<div class="po sk">' + skTete("Stock Entrepôt", "Consommables &amp; Matériaux", "Mouvement", "skChoix()") +
+    ckEl("sk-contenu").innerHTML = '<div class="po sk">' + skTete("Stock Entrepôt", "Consommables &amp; Matériaux", "Mouvement", "skChoix()") + epBanniere() +
         (A.length ? '<div class="sk-puces" role="group" aria-label="Filtrer">' + puce(null, "Tout", A.length) + puce("bas", "À commander", bas, "crit") + puce("ok", "En stock", A.length - bas, "ok") + '</div>' + skLoupe(skTexte, "skTexte=this.value;skLister()", "Rechercher un article") + '<div class="sk-liste" id="sk-liste"></div>' :
             '<div class="po-carte sk-vide">' + urIco(SK_ICO, 40) + '<b>Votre entrepôt est vide</b><p>Ajoutez une première marchandise avec sa quantité, son prix d\'achat et le niveau où il faut recommander.</p></div>') +
         '<button type="button" class="sk-ajout" onclick="skEditer()">+ Ajouter un article</button>' +
@@ -37,7 +38,7 @@ function skRendre() {
 }
 let skPlie = true;
 function skLigne(m, fiche) {
-    const quoi = SK_T[m.type] + (m.chantier ? " · " + m.chantier : "");
+    const quoi = SK_T[m.type] + (m.chantier ? " · " + m.chantier : "") + (m.salarie ? " · " + m.salarie : "");
     return '<div class="ck-dt sk-m"><span><b>' + tEsc(fiche ? quoi : m.designation) + '</b><small>' + tEsc([fiche ? "" : quoi, ckHeure(m.date), m.note].filter(Boolean).join(" · ")) + '</small></span><span class="sk-mq ' + (m.ecart < 0 ? "moins" : m.ecart > 0 ? "plus" : "") + '"><b>' + (m.ecart ? skPlus(m.ecart, m.unite) : "Conforme") + '</b>' + (fiche ? '<button type="button" class="chip-btn" onclick="skAnnuler(\'' + m.id + '\')">Annuler</button>' : '<small>' + eur(Math.abs(m.valeur)) + '</small>') + '</span></div>';
 }
 function skFiltrer(k) { skFiltre = k; skAjuste = null; skRendre(); }
