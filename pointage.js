@@ -1,5 +1,5 @@
 /* Pointage et suivi des heures.
-   Salarié : bloc « Pointage du jour » en haut de son espace ; l'heure vient toujours du serveur, jamais du téléphone.
+   Salarié : frise du jour et semaine dans « Mes heures », boutons dans les bannières de poste.js ; l'heure vient toujours du serveur, jamais du téléphone.
    Direction : statut en direct, régularisations motivées, absences, heures du mois, exports paie et feuille d'heures à signer. */
 let ptD = null, ptRecu = 0, ptJ = null, ptM = null, ptF = { s: "", c: "" };
 const PT_ST = { en_poste: ["En poste", "ok"], en_pause: ["En pause", "moyen"], sorti: ["Sorti", ""], manquant: ["Pointage manquant", "ko"], oubli: ["Sortie oubliée", "ko"], attendu: ["Attendu", ""], absent: ["Absent", ""], repos: ["Repos", ""], avant: ["Pas de pointage", ""] };
@@ -25,31 +25,24 @@ function ptOuvInit() {
     setInterval(() => { if (!document.hidden) f(); }, 60000); setInterval(ptTic, 10000); document.addEventListener("visibilitychange", () => { if (!document.hidden) f(); });
 }
 function ptRecevoir(d) {
-    const garde = ckEl("pt-lieu") && ptD && ptD.jour === d.jour && !ptD.courant ? ckEl("pt-lieu").value : null; ptD = d; ptRecu = performance.now(); ptOuvRendre();
-    if (garde && ckEl("pt-lieu") && [...ckEl("pt-lieu").options].some(o => o.value === garde)) ckEl("pt-lieu").value = garde;
+    ptD = d; ptRecu = performance.now(); ptOuvRendre(); if (typeof psRendre === "function") psRendre();   // les bannières (poste.js) portent les boutons de pointage
 }
 /* performance.now ne suit pas l'horloge du téléphone : la changer ne change pas le compteur */
 const ptEcoule = () => ptD && ptD.statut === "en_poste" ? Math.floor((performance.now() - ptRecu) / 60000) : 0;
 function ptTic() { if (!ptD || !ckEl("pt-net")) return; const n = ptEcoule(); ckEl("pt-net").textContent = ptH(ptD.minutes_jour + n).replace("h", "h ") + "m"; ckEl("pt-sem").textContent = ptH(ptD.minutes_semaine + n).replace("h", "h ") + "m"; }
 function ptOuvRendre() {
     const z = ckEl("ouv-pointage"), d = ptD; if (d.regime === "aucun") { z.style.display = "none"; return; } z.style.display = "";
-    const vus = d.pointages.filter(p => !p.annule), c = vus.find(p => p.id === d.courant), der = c || vus[vus.length - 1], bureau = d.regime === "bureau", fini = d.statut === "sorti" || d.statut === "oubli" || !der;
+    const vus = d.pointages.filter(p => !p.annule), c = vus.find(p => p.id === d.courant), der = c || vus[vus.length - 1], bureau = d.regime === "bureau";
     const sortie = p => p.urgence ? "Fin d'intervention" : p.lieu === "rdv" ? "Fin de RDV" : p.lieu === "bureau" ? "Sortie de bureau" : p.lieu === "depot" ? "Sortie du dépôt" : "Sortie de chantier";
     const etape = (h, t, att) => '<li' + (h ? ' class="fait"' : "") + '><i>' + (h ? ptIco(PT_OK, 14) : "") + '</i><span>' + (h ? "<b>" + h + "</b> " : "") + t + (att ? '<small>' + att + '</small>' : "") + '</span></li>';
     const frise = p => '<ol class="pt-frise">' + etape(p.debut, "Prise de poste") + (p.pause || !p.fin ? etape(p.pause, "Prise de pause") + etape(p.reprise, "Reprise de poste") : "") + etape(p.fin, sortie(p), p.fin ? "" : p.oubli ? "Oubliée : la direction va compléter" : "En attente") + '</ol>' +
         (p.annule || p.corrige || p.saisi_direction ? '<p class="pt-note">' + (p.annule ? "Annulé" : p.saisi_direction ? "Saisi" : "Corrigé") + " par la direction : " + tEsc(p.motif || "") + '</p>' : "");
-    const gros = (a, t) => '<button type="button" class="pt-go" onclick="ptPointer(\'' + a + '\')">' + ptIco(PT_HORLOGE) + t + '</button>', autre = (a, t) => '<button type="button" class="pt-go2" onclick="ptPointer(\'' + a + '\')">' + t + '</button>';
-    const lieux = '<label class="pt-choix">' + (bureau ? "Où commencez-vous ?" : "Chantier du jour") + '<select id="pt-lieu">' + (bureau ? '<option value="bureau">Bureau</option><option value="rdv">RDV client</option>' : d.chantiers.some(x => x.prevu) ? "" : '<option value="">Choisir le chantier</option>') +
-        d.chantiers.map(x => '<option value="' + tEsc(x.id) + '">' + tEsc(x.nom) + (x.prevu ? " (prévu)" : "") + '</option>').join("") + (bureau ? "" : '<option value="depot">Dépôt / atelier</option>') + '</select></label>';
-    const action = !c ? lieux + gros("debut", vus.length ? "Nouvelle prise de poste" : "Prendre mon poste") : c.pause && !c.reprise ? gros("reprise", "Reprendre mon poste") + autre("sortie", sortie(c)) : c.reprise ? gros("sortie", "Pointer : " + sortie(c).toLowerCase()) : gros("pause", "Prendre ma pause") + autre("sortie", sortie(c));
-    const alerte = d.statut === "manquant" ? "Vous n'avez pas encore pointé. Prise de poste prévue à " + d.debut_prevu + "." : d.retard ? "Prise de poste à " + ptHm((vus[0] || {}).debut) + " pour " + d.debut_prevu + " prévues." : "";
     z.innerHTML = '<div class="pt-tete"><h3>Pointage du jour</h3><span class="pt-badge' + (d.statut === "en_pause" ? " moyen" : d.statut === "manquant" ? " ko" : "") + '">' + (d.statut === "en_pause" ? "En pause" : (bureau ? "Bureau" : "Chantier") + " · " + d.debut_prevu) + '</span></div>' +
         '<div class="pt-carte"><div class="pt-haut"><div><b>' + tEsc(der ? (der.urgence ? "Urgence : " : "") + der.lieu_libelle : ptMaj1(ptJour(d.jour, { weekday: "long", day: "numeric", month: "long" }))) + '</b><small>' + tEsc(d.equipe) + '</small></div><div class="pt-cpt"><b id="pt-net"></b><small>Travaillé aujourd\'hui</small></div></div>' +
-        (alerte ? '<p class="pt-alerte">' + alerte + '</p>' : "") + d.pointages.map((p, i) => (d.pointages.length > 1 ? '<div class="pt-lieu">' + tEsc(p.lieu_libelle) + '</div>' : "") + frise(p)).join("") + '</div>' +
-        (d.oublis.filter(p => p.jour !== d.jour).map(p => '<p class="pt-alerte">Sortie oubliée ' + ptJour(p.jour, { weekday: "long", day: "numeric", month: "long" }) + ". Prévenez la direction de l'heure exacte." + '</p>').join("")) + action +
+        (d.retard ? '<p class="pt-alerte">Prise de poste à ' + ptHm((vus[0] || {}).debut) + " pour " + d.debut_prevu + ' prévues.</p>' : "") + d.pointages.map((p, i) => (d.pointages.length > 1 ? '<div class="pt-lieu">' + tEsc(p.lieu_libelle) + '</div>' : "") + frise(p)).join("") + '</div>' +
         ptOuvRetards(d.retards || []) +
         '<div class="pt-carte pt-sem"><div><b>Semaine en cours : <span id="pt-sem"></span></b><small>Sur ' + String(d.contrat).replace(".", ",") + ' h, pauses déduites</small></div><div class="pt-barre"><i style="width:' + Math.min(100, d.minutes_semaine / d.contrat / 0.6) + '%"></i></div>' +
-        '<details><summary>Détail par jour</summary>' + d.semaine.filter(x => x.minutes || new Date(x.jour + "T12:00:00").getDay() % 6).map(x => '<div class="ck-dt"><span>' + ptMaj1(ptJour(x.jour)) + '</span><b>' + (x.minutes ? ptH(x.minutes) : "—") + '</b></div>').join("") + '<button type="button" class="chip-btn" onclick="ptSignaler()">Signaler une erreur</button></details></div>';
+        '<details><summary>Détail par jour</summary>' + d.semaine.filter(x => x.minutes || new Date(x.jour + "T12:00:00").getDay() % 6).map(x => '<div class="ck-dt"><span>' + ptMaj1(ptJour(x.jour)) + '</span><b>' + (x.minutes ? ptH(x.minutes) : "—") + '</b></div>').join("") + '<button type="button" class="chip-btn" onclick="psVoir(\'messages\');ptSignaler()">Signaler une erreur</button></details></div>';
     ptTic();
 }
 const PT_JUSTIF = { a_valider: "En attente de la direction", accepte: "Justifié", refuse: "Refusé par la direction" };
@@ -70,7 +63,7 @@ function ptPointer(action) {
     if (action === "sortie" && c && !c.pause && ptD.minutes_jour >= 300 && !confirm("Aucune pause pointée. Terminer quand même ?")) return;
     const lieu = ["bureau", "rdv", "depot"].includes(v) ? v : "chantier";
     ckFaire(async () => { document.querySelectorAll("#ouv-pointage button").forEach(b => b.disabled = true); try { ptRecevoir(await ptApi("/ouvrier", "POST", { action, lieu, projet_id: action === "debut" && lieu === "chantier" ? v : null }, ouvJeton)); ptDire(action); }
-        catch (e) { ptOuvRendre(); throw e; } });
+        catch (e) { ptOuvRendre(); psRendre(); throw e; } });
 }
 function ptDire(action) {   // prise de poste et sortie sont confirmées à voix haute (voix.js), avec l'heure du serveur
     const p = ptD.pointages.filter(x => !x.annule).pop(), t = { debut: "Prise de poste enregistrée", pause: "Bonne pause", reprise: "Reprise enregistrée", sortie: "Sortie enregistrée" }[action], h = p && (action === "debut" ? p.debut : action === "sortie" ? p.fin : null);

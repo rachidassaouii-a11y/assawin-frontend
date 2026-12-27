@@ -24,6 +24,7 @@ function ivEtiquettes(x, l) {
     const s = x.sechage_avant, suit = x.sechage_jours && !(l || []).some(y => y.sechage_avant && y.sechage_avant.de === x.id);
     return '<div class="pl-b">' + (x.urgence_id ? '<span class="pl-u">Urgence</span>' : "") + (s ? ivSec(s.nom, s.jours) : "") + '<span' + (s ? ' class="attend"' : "") + '>' + tEsc(x.equipe) + " ·\u00a0" + ivJours(x.date_debut, x.date_fin) + '\u00a0j</span>' + (suit ? ivSec(x.sechage_nom, x.sechage_jours) : "") + '</div>';
 }
+const ivFait = x => x.taches && x.taches.length ? '<span class="pl-j' + (x.taches.every(t => t.fait) ? " ok" : "") + '">Tâches ' + x.taches.filter(t => t.fait).length + "/" + x.taches.length + '</span>' : "";
 const ivJalon = x => x.jalon ? '<span class="pl-j' + (x.jalon_ok ? " ok" : "") + '">' + tEsc(x.jalon) + (x.jalon_ok ? " OK" : "") + '</span>' : "";
 /* Une carte par chantier, une ligne par période */
 function ivChantiers(l) {
@@ -32,7 +33,7 @@ function ivChantiers(l) {
     return '<div class="iv-liste">' + [...g].map(([pid, v]) => {
         const vus = v.length > max + 1 && !ivOuverts.has(pid) ? v.slice(0, max) : v;
         return '<div class="pl-c' + (v.some(x => x.urgence_id && x.date_fin >= auj) ? " urgent" : v[0].sechage_avant && v[0].date_debut > auj ? " seche" : "") + '"><h3>' + tEsc(v[0].chantier) + (v.some(x => ivTouche(x, auj, auj)) ? "<small>En cours</small>" : "") + '</h3>' +
-            vus.map(x => '<button type="button" class="pl-l" onclick="' + (x.urgence_id ? "urSuivi('" + x.urgence_id : "ivForm('" + x.id) + '\')">' + ivEtiquettes(x, tout) + '<div class="pl-d"><span>' + ivDates(x) + (x.etape ? " · " + tEsc(x.etape) : "") + '</span>' + ivJalon(x) + '</div></button>').join("") +
+            vus.map(x => '<button type="button" class="pl-l" onclick="' + (x.urgence_id ? "urSuivi('" + x.urgence_id : "ivForm('" + x.id) + '\')">' + ivEtiquettes(x, tout) + '<div class="pl-d"><span>' + ivDates(x) + (x.etape ? " · " + tEsc(x.etape) : "") + '</span>' + ivFait(x) + ivJalon(x) + '</div></button>').join("") +
             (vus.length < v.length ? '<button type="button" class="pl-plus" onclick="ivOuverts.add(\'' + pid + '\');agRendre()">Voir les ' + (v.length - max) + ' autres périodes</button>' : "") + apDe(pid).map(apLigne).join("") + '</div>';
     }).join("") + '</div>';
 }
@@ -90,17 +91,26 @@ function ivForm(id) {
         '<div class="iv-deux"><label>Premier jour<input type="date" id="iv-debut" value="' + (x ? x.date_debut : jour) + '"></label><label>Dernier jour<input type="date" id="iv-fin" value="' + (x ? x.date_fin : jour) + '"></label></div>' +
         '<div class="iv-deux"><label>Séchage ensuite<select id="iv-sec-nom">' + opt("", "Aucun", !(x && x.sechage_jours)) + [...new Set(["béton", "chape", "carrelage", "enduit", "peinture"].concat(x && x.sechage_nom || []))].map(n => opt(n, n[0].toUpperCase() + n.slice(1), x && x.sechage_jours && x.sechage_nom === n)).join("") + '</select></label><label id="iv-sec-l">Jours de séchage<input type="number" inputmode="numeric" id="iv-sec" min="1" max="60" value="' + (x && x.sechage_jours || 7) + '"></label></div>' +
         '<div class="iv-deux"><label>Jalon<select id="iv-jalon">' + ["", "Hors d'eau", "Hors d'air"].map(j => opt(j, j || "Aucun", (x && x.jalon || "") === j)).join("") + '</select></label><label id="iv-jok-l" class="iv-jok"><input type="checkbox" id="iv-jok"' + (x && x.jalon_ok ? " checked" : "") + '><span>Jalon atteint</span></label></div>' +
-        '<label>Consignes (facultatif)<textarea id="iv-note" rows="3" maxlength="1000" placeholder="Accès, matériel, horaires…">' + tEsc(x && x.note || "") + '</textarea></label></div><div id="iv-bilan" aria-live="polite"></div>' +
+        '<label>Consignes (facultatif)<textarea id="iv-note" rows="3" maxlength="1000" placeholder="Accès (Code : 4812B), matériel, horaires…">' + tEsc(x && x.note || "") + '</textarea></label>' +
+        '<label>Tâches à cocher, une par ligne (facultatif)<textarea id="iv-taches" rows="3" maxlength="3000" placeholder="Pose des nourrices&#10;Raccordement de la colonne">' + tEsc((x && x.taches || []).map(t => t.t).join("\n")) + '</textarea></label>' + (x && x.taches && x.taches.some(t => t.fait) ? '<p class="hint-line">Déjà fait : ' + tEsc(x.taches.filter(t => t.fait).map(t => t.t + (t.par ? " (" + t.par + ")" : "")).join(", ")) + '</p>' : "") +
+        '<label id="iv-lot-l">Lot du devis que ces tâches font avancer<select id="iv-lot"></select></label></div><div id="iv-bilan" aria-live="polite"></div>' +
         (x ? '<button type="button" class="chip-btn iv-suppr" onclick="ivSupprimer()">Supprimer cette intervention</button>' : ''),
         '<button type="button" class="btn-primary" id="iv-ok" onclick="ivEnregistrer()">' + (x ? "Enregistrer" : "Programmer") + '</button>');
-    ivBilan();
+    ivLots(x ? x.lot || "" : null); ivBilan();
+}
+function ivLots(choisi) {   // noms des lots signés du chantier ; pour une nouvelle période, le lot du même métier est proposé
+    const s = ckEl("iv-lot"), l = (ivD.chantiers.find(c => c.id === ckEl("iv-projet").value) || {}).lots || [], net = t => t.toLowerCase().normalize("NFD").replace(/[^a-z ]/g, ""), d = ckEl("iv-dest").value, m = d.startsWith("membre:") ? (ivD.membres.find(y => y.id === d.slice(7)) || {}).corps : d.startsWith("corps:") ? d.slice(6) : "";
+    const v = choisi !== null ? choisi : m ? l.find(n => net(n).includes(net(m).slice(0, 5))) || "" : "";
+    s.innerHTML = '<option value="">Aucun</option>' + l.map(n => '<option value="' + tEsc(n) + '"' + (n === v ? " selected" : "") + '>' + tEsc(n) + '</option>').join(""); ckEl("iv-lot-l").style.display = l.length ? "" : "none";
 }
 function ivLire() {
     const s = ckEl("iv-dest").value, autre = ckEl("iv-autre").value.replace(/[:<>"]/g, " ").replace(/\s+/g, " ").trim(), connu = ivD.corps.find(c => c[1].toLowerCase() === autre.toLowerCase());
     return { projet_id: ckEl("iv-projet").value, dest: s === "__autre" ? (autre ? "corps:" + (connu ? connu[0] : autre) : "") : s, date_debut: ckEl("iv-debut").value, date_fin: ckEl("iv-fin").value, note: ckEl("iv-note").value.trim() || null,
-        etape: ivEtape, sechage_nom: ckEl("iv-sec-nom").value || null, sechage_jours: ckEl("iv-sec-nom").value ? Math.min(60, Math.max(1, Math.round(+ckEl("iv-sec").value) || 1)) : 0, jalon: ckEl("iv-jalon").value || null, jalon_ok: !!ckEl("iv-jalon").value && ckEl("iv-jok").checked };
+        etape: ivEtape, sechage_nom: ckEl("iv-sec-nom").value || null, sechage_jours: ckEl("iv-sec-nom").value ? Math.min(60, Math.max(1, Math.round(+ckEl("iv-sec").value) || 1)) : 0, jalon: ckEl("iv-jalon").value || null, jalon_ok: !!ckEl("iv-jalon").value && ckEl("iv-jok").checked,
+        taches: ckEl("iv-taches").value.split("\n").map(t => t.replace(/\s+/g, " ").trim().slice(0, 120)).filter(Boolean).slice(0, 30), lot: ckEl("iv-lot").value || null };
 }
 function ivBilan(e) {
+    if (e && (e.target.id === "iv-projet" || e.target.id === "iv-dest")) ivLots(null);
     if (e && e.target.id === "iv-debut" && ckEl("iv-debut").value > ckEl("iv-fin").value) ckEl("iv-fin").value = ckEl("iv-debut").value;
     ckEl("iv-autre-l").style.display = ckEl("iv-dest").value === "__autre" ? "" : "none";
     ckEl("iv-sec-l").style.visibility = ckEl("iv-sec-nom").value ? "" : "hidden"; ckEl("iv-jok-l").style.visibility = ckEl("iv-jalon").value ? "" : "hidden";

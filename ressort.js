@@ -1,7 +1,7 @@
 /* Bannières sur ressort : sous le doigt ou la souris, une bannière se détache de l'écran, bord droit vers l'avant, et vibre comme une planche fixée à gauche.
    Vrai ressort amorti (raideur, frottement) : la vibration dépend du geste, elle n'est pas enregistrée. Rien ne bouge si le téléphone demande moins d'animations. */
 (() => {
-    const CIBLES = ".po-liste > button, .po-tuiles > button, .po-r, button.pt-m, .ur-ban, .ac-lc, #ac-pilule, .ac-devis, .ur-go, #ac-site, .hm-ch, .projet-card, .al-quick, .al-urgent, .sk-r, .sk-c",
+    const CIBLES = ".po-liste > button, .po-tuiles > button, .po-r, button.pt-m, .ur-ban, .ac-lc, #ac-pilule, .ac-devis, .ur-go, #ac-site, .hm-ch, .projet-card, .al-quick, .al-urgent, .ps-b, .sk-r, .sk-c",
         PARTENT = "#ac-pilule, .ac-devis, .ur-go, #ac-site, .hm-ch, .projet-card, .al-quick, .al-urgent", RAIDEUR = 150, FROTTEMENT = 5.2, TENUE = 260, VUE = 220;   // même rythme que le logo : environ 2 battements par seconde
     const calme = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false }, actifs = new Map();
     let tenue = null, image = 0, avant = 0;

@@ -105,16 +105,19 @@ function dpNouvelle() {
         '<button type="button" class="btn-primary" onclick="dpEnvoyer()">Enregistrer la dépense</button>');
 }
 function dpChoix(b) { b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); }
-function dpLirePhoto(inp) {
-    const f = inp.files && inp.files[0]; if (!f) return;
+function dpReduire(f, suite) {   // photo du téléphone ramenée à moins de 900 Ko, puis passée à « suite »
     const u = URL.createObjectURL(f), im = new Image();
     im.onerror = () => { URL.revokeObjectURL(u); toast("Cette image ne peut pas être lue."); };
     im.onload = () => {
         let max = 1500, q = .78, d;
         do { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); d = c.toDataURL("image/jpeg", q); max *= .8; q -= .06; } while (d.length > 900000 && q > .4);
-        URL.revokeObjectURL(u); dpPhoto = d; const a = ckEl("dp-apercu"); if (a) { a.src = d; a.style.display = ""; ckEl("dp-photo-t").textContent = "Changer la photo du ticket"; }
+        URL.revokeObjectURL(u); suite(d);
     };
     im.src = u;
+}
+function dpLirePhoto(inp) {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    dpReduire(f, d => { dpPhoto = d; const a = ckEl("dp-apercu"); if (a) { a.src = d; a.style.display = ""; ckEl("dp-photo-t").textContent = "Changer la photo du ticket"; } });
 }
 function dpEnvoyer() {
     const m = dpNombre(ckEl("dp-montant").value), tva = dpNombre(ckEl("dp-tva").value), c = document.querySelector(".dp-cat [aria-pressed=true]");
