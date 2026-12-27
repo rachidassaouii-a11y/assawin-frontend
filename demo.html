@@ -1894,19 +1894,20 @@ body #view-home .hm-card { border-radius:14px; margin-bottom:12px; } body #view-
 .dp-avant summary { min-height:44px; display:flex; align-items:center; font-weight:600; color:var(--c4-em-txt); cursor:pointer; } .dp-avant .dm-item { margin-top:8px; }
 /* En-tête : chantier à gauche, logo au centre exact, alertes à droite, sur graphite dans les deux modes */
 body.logged header:has(> .hdr-ch) { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; background:#10171B!important; border-bottom-color:#2E3C42; }
-header > .hdr-ch { position:relative; min-width:0; justify-self:start; max-width:100%; min-height:44px; display:flex; align-items:center; gap:4px; color:#F8FAFC; } header > .hdr-ch[hidden] { visibility:hidden; }
+header > .hdr-ch { position:relative; min-width:0; justify-self:start; max-width:min(100%, 240px); min-height:44px; display:flex; align-items:center; gap:4px; color:#F8FAFC; } header > .hdr-ch[hidden] { visibility:hidden; }
 .hdr-ch-t { min-width:0; display:flex; flex-direction:column; line-height:1.2; } .hdr-ch-t small { font-size:.75rem; color:#B4C1C6; } .hdr-ch-t b { font-size:.9rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .hdr-ch > svg { flex:none; width:14px; height:14px; fill:none; stroke:#B4C1C6; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; align-self:end; margin-bottom:6px; }
 .hdr-ch select { position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; border:0; opacity:0; cursor:pointer; font-size:16px; } .hdr-ch select option { background:#202B30; color:#F8FAFC; } .hdr-ch:focus-within { outline:2px solid #8AB4F8; outline-offset:2px; border-radius:8px; }
 header > .brand { justify-self:center; } header > .header-right { justify-self:end; } header .nom-aw, :root[data-terrain="clair"] header .nom-aw { color:#F8FAFC; } header .logo-aw .l2, :root[data-terrain="clair"] header .logo-aw .l2 { fill:#F8FAFC; }
 body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.logged header .header-right .bell-btn { color:#FFFFFF; }
-@media (max-width:480px) { header > .brand { gap:7px; } header .nom-aw { font-size:1.15rem; } header .logo-aw { height:26px; } }
+.sf-tete .sf-nom { min-width:0; text-align:right; font-size:1rem; line-height:1.3; color:var(--c4-txt2); overflow-wrap:anywhere; }
+@media (max-width:480px) { header > .hdr-ch { max-width:min(calc(100% - 10px), 115px); } header > .brand { gap:7px; } header .nom-aw { font-size:1.15rem; } header .logo-aw { height:26px; } }
 @media (min-width:640px) { .hdr-ch-t { flex-direction:row; align-items:baseline; gap:6px; } .hdr-ch-t small { font-size:.9rem; } .hdr-ch > svg { align-self:center; margin:0; } }
 </style>
 <script>try { if (localStorage.getItem('assawin_terrain') === 'clair') document.documentElement.dataset.terrain = 'clair'; } catch (e) {}</script>
 </head>
 <body>
-<script src="logo-anime.js?v=61"></script>
+<script src="logo-anime.js?v=62"></script>
 <div class="aurora"><i></i><i></i><i></i><i></i></div>
 <div id="msg-flash" role="status" aria-live="polite"></div>
 
@@ -4911,7 +4912,7 @@ function sfRendre() {
     const x = l.find(y => y.id_projet === sfChoix) || l.find(y => y.budget.ca_total > 0) || l[0], d = sfDonnees(x); sfChoix = x.id_projet; hdrChantier(l, x);
     const ligne = (t, v, cl) => '<div class="sf-l ' + (cl || "") + '"><span>' + t + '</span><b>' + v + '</b></div>', m = v => v === null ? "—" : eur(v), signe = v => v === null ? "" : v < 0 ? " ko" : " ok";
     const pct = v => v.toFixed(1).replace(".", ",") + " %", rond = v => Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f") + "\u00a0€";
-    el.innerHTML = '<div class="sf-tete"><h3>Suivi financier</h3><select id="sf-choix" aria-label="Chantier" onchange="sfChoix=this.value;sfRendre()">' + l.map(y => '<option value="' + esc(y.id_projet) + '"' + (y === x ? " selected" : "") + '>' + esc(y.nom) + '</option>').join("") + '</select></div>' +
+    el.innerHTML = '<div class="sf-tete"><h3>Suivi financier</h3><span class="sf-nom">' + esc(x.nom) + '</span></div>' +
         '<div class="sf-kpi"><div><small>CA prévisionnel</small><b>' + (d.ca > 0 ? rond(d.ca) : "—") + '</b></div><div class="' + signe(d.reelle) + '"><small>Marge réelle</small><b>' + (d.tauxReel === null ? "—" : pct(d.tauxReel)) + '</b></div></div>' +
         '<details class="sf-plus"' + (sfOuvert ? " open" : "") + ' ontoggle="sfOuvert=this.open"><summary>Détails et reste à engager<svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg></summary><div>' +
         ligne("CA prévisionnel HT", eur(d.ca)) + ligne("Coûts prévisionnels HT", m(d.couts)) + ligne("Dépenses engagées HT", m(d.dep)) + (d.mo ? ligne("Main-d'œuvre pointée", eur(d.mo)) : "") +
@@ -7404,22 +7405,22 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=61"></script>
-<script src="ressort.js?v=61"></script>
+<script src="laser.js?v=62"></script>
+<script src="ressort.js?v=62"></script>
 <script>
 msgDemanderPermission=function(){}; msgPoller=function(){}; proposerBiometrie=function(){};
 apresConnexion("demo",false);
 (function(){var d=document.createElement("div");d.textContent="Démonstration : données fictives";d.style.cssText="margin:-4px 0 8px;font-size:.82rem;text-align:center;color:var(--c4-txt2)";var h=document.getElementById("view-home");h.insertBefore(d,h.firstChild)})();
 </script>
-<script src="checking.js?v=61"></script>
-<script src="depenses.js?v=61"></script>
-<script src="lignes.js?v=61"></script>
-<script src="interventions.js?v=61"></script>
-<script src="budget.js?v=61"></script>
-<script src="delais.js?v=61"></script>
-<script src="pointage.js?v=61"></script>
-<script src="appro.js?v=61"></script>
-<script src="urgence.js?v=61"></script>
-<script src="accueil.js?v=61"></script>
+<script src="checking.js?v=62"></script>
+<script src="depenses.js?v=62"></script>
+<script src="lignes.js?v=62"></script>
+<script src="interventions.js?v=62"></script>
+<script src="budget.js?v=62"></script>
+<script src="delais.js?v=62"></script>
+<script src="pointage.js?v=62"></script>
+<script src="appro.js?v=62"></script>
+<script src="urgence.js?v=62"></script>
+<script src="accueil.js?v=62"></script>
 </body>
 </html>
