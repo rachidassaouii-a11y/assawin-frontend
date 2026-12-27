@@ -158,11 +158,13 @@ function ckOuvrir() {
     ckOuv = false; ckEl("ck-contenu").innerHTML = '<div class="vide">Chargement…</div>';
     ckCharger().catch(e => { ckEl("ck-contenu").innerHTML = '<div class="vide">' + tEsc(e.status === 404 ? "Le serveur n'a pas encore cette fonction." : e.message) + '</div>'; });
 }
-function ckVoir(o) { ckOnglet = o; ckRendre(); }
+function ckVoir(o) { ckOnglet = o; if (ckEl("view-checking").classList.contains("active")) ckRendre(); else showView("checking"); }
+/* Mêmes onglets sur l'écran Checking et sur les écrans de l'entrepôt (stock.js, materiel.js) */
+const ckOnglets = (o, n) => [["stock", "Stock Entrepôt"], ["materiel", "Matériel au Dépôt"], ["releves", "Relevés"], ["fiches", "Fiches"], ["flotte", "Flotte"], ["reglages", "Réglages"]].map(([k, l], i) => '<button type="button" class="chip' + (k === o ? " active" : "") + '" aria-pressed="' + (k === o) + '" onclick="' + (i < 2 ? "skAller" : "ckVoir") + '(\'' + k + '\')">' + l + (k === "releves" && n ? " (" + n + ")" : "") + '</button>').join("");
 function ckRendre() {
     if (!ckEl("view-checking")) return;
     const viser = ckD.releves.filter(r => r.nb_alertes && !r.vu_par);
-    ckEl("ck-onglets").innerHTML = [["releves", "Relevés"], ["fiches", "Fiches"], ["flotte", "Flotte"], ["reglages", "Réglages"]].map(([k, l]) => '<button type="button" class="chip' + (k === ckOnglet ? " active" : "") + '" aria-pressed="' + (k === ckOnglet) + '" onclick="ckVoir(\'' + k + '\')">' + l + (k === "releves" && viser.length ? " (" + viser.length + ")" : "") + '</button>').join("");
+    ckEl("ck-onglets").innerHTML = ckOnglets(ckOnglet, viser.length);
     let h = "";
     if (ckOnglet === "releves") {
         const autres = ckD.releves.filter(r => !viser.includes(r));

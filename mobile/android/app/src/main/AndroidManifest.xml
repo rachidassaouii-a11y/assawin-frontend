@@ -34,6 +34,13 @@
         <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="alertes" />
     </application>
 
+    <!-- Retour vocal : voir le moteur de synthèse du téléphone (Android 11 et plus) -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />

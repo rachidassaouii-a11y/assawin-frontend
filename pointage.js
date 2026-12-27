@@ -69,8 +69,12 @@ function ptPointer(action) {
     if (action === "debut" && !v) { toast("Choisissez votre chantier."); return; }
     if (action === "sortie" && c && !c.pause && ptD.minutes_jour >= 300 && !confirm("Aucune pause pointée. Terminer quand même ?")) return;
     const lieu = ["bureau", "rdv", "depot"].includes(v) ? v : "chantier";
-    ckFaire(async () => { document.querySelectorAll("#ouv-pointage button").forEach(b => b.disabled = true); try { ptRecevoir(await ptApi("/ouvrier", "POST", { action, lieu, projet_id: action === "debut" && lieu === "chantier" ? v : null }, ouvJeton)); toast({ debut: "Prise de poste enregistrée", pause: "Bonne pause", reprise: "Reprise enregistrée", sortie: "Sortie enregistrée" }[action]); }
+    ckFaire(async () => { document.querySelectorAll("#ouv-pointage button").forEach(b => b.disabled = true); try { ptRecevoir(await ptApi("/ouvrier", "POST", { action, lieu, projet_id: action === "debut" && lieu === "chantier" ? v : null }, ouvJeton)); ptDire(action); }
         catch (e) { ptOuvRendre(); throw e; } });
+}
+function ptDire(action) {   // prise de poste et sortie sont confirmées à voix haute (voix.js), avec l'heure du serveur
+    const p = ptD.pointages.filter(x => !x.annule).pop(), t = { debut: "Prise de poste enregistrée", pause: "Bonne pause", reprise: "Reprise enregistrée", sortie: "Sortie enregistrée" }[action], h = p && (action === "debut" ? p.debut : action === "sortie" ? p.fin : null);
+    if (h) vxConfirmer(t + " à " + ptHm(h) + (p.lieu_libelle ? " • " + p.lieu_libelle : "") + ".", t); else toast(t);
 }
 function ptSignaler() { const i = ckEl("ouv-texte"); i.value = "Erreur de pointage du " + ptJour(ptD.jour, { day: "numeric", month: "long" }) + " : "; i.scrollIntoView({ behavior: "smooth", block: "center" }); i.focus({ preventScroll: true }); }
 

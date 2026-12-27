@@ -163,6 +163,13 @@ navigator.share = async d => {
     catch (e) { const x = new Error(e.message); x.name = annule(e) ? "AbortError" : "Error"; throw x; }
 };
 
+/* ---------- Retour vocal ----------
+   La page web d'une application Android n'a pas de synthèse vocale : voix.js passe par celle du téléphone. Sur iPhone, celle de la page suffit. */
+if (ANDROID) {
+    const Voix = registerPlugin("Voix");
+    window.vxNatif = { parler: (texte, debit, volume) => Voix.parler({ texte, debit, volume }), couper: () => Voix.couper().catch(() => {}) };
+}
+
 /* ---------- Appareil photo ----------
    Les champs « photo » de l'application ouvrent l'appareil natif ; l'image est remise dans le champ, l'application la traite comme avant. */
 async function photo(champ, source) {

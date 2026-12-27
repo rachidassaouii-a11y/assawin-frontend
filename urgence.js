@@ -42,7 +42,7 @@ function urDeclencher() {
     const l = ckEl("ur-lieu").value, id = l.slice(2);
     ckFaire(async () => {
         const u = await urApi("/", "POST", { projet_id: l[0] === "p" ? id : null, client_id: l[0] === "c" ? id : null, adresse: ckEl("ur-libre").value.trim() || null, dest: ckEl("ur-dest").value, delai: ckEl("ck-modal").querySelector('.ur-delais [aria-pressed="true"]').dataset.d, consigne: ckEl("ur-consigne").value.trim(), materiel: apAttendu() ? apLire() : null });
-        urL = [u].concat(urL); urSuivi(u.id); urBandeau(); urRythme(); apCharger();
+        urL = [u].concat(urL); vxConfirmer("Intervention envoyée à " + ckS(u.reponses.length, "personne") + (u.lieu ? " • " + u.lieu : "") + "."); urSuivi(u.id); urBandeau(); urRythme(); apCharger();
     });
 }
 
@@ -92,6 +92,6 @@ function urRepondre(id, reponse) {
 }
 function urPointer(id) {
     if (ptD && ptD.courant && !confirm("Votre pointage en cours sera arrêté maintenant, puis l'intervention commencera. Continuer ?")) return;
-    ckFaire(async () => { ptRecevoir(await ptApi("/ouvrier", "POST", { action: "debut", urgence_id: id }, ouvJeton)); toast("Début d'intervention enregistré"); ouvCharger(); });
+    ckFaire(async () => { ptRecevoir(await ptApi("/ouvrier", "POST", { action: "debut", urgence_id: id }, ouvJeton)); const p = ptD.pointages.filter(x => !x.annule).pop(); vxConfirmer("Début d'intervention enregistré" + (p && p.debut ? " à " + ptHm(p.debut) : "") + "."); ouvCharger(); });
 }
 if (window._ouvDonnees) urOuvRendre(_ouvDonnees.urgences);

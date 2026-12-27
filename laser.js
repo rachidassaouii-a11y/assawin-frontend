@@ -179,7 +179,7 @@
         ligneActive = b;
         const txt = fmt(finale) + " " + unite + (pertes ? " (net " + fmt(q) + " + 10 % de pertes)" : "");
         if (dansHud) { majHud(id); dire("Ajouté au devis : " + txt + ", " + (nom || "ligne sans désignation") + "."); }
-        else if (typeof toast === "function") toast(txt + " → " + (nom || "ligne sans désignation"));
+        else vxConfirmer("Ajouté au devis : " + txt + (nom ? " • " + nom : "") + ".");
         fermer();
     }
     function calculs() {
