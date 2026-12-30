@@ -6528,7 +6528,7 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
     const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: "a4" });
     const W = 210, H = 297, M = 12, CW = W - 2 * M, HAUT2 = 22;
     const avoir = det.numero_avoir, piece = avoir ? "AVOIR N° " + avoir : "FACTURE N° " + det.numero_facture;   // un avoir a la mise en page d'une facture
-    const RED = facture ? [19, 102, 229] : [185, 28, 28], GRIS = facture ? [240, 246, 255] : [232, 233, 236],   /* facture et avoir : bleu cobalt ASSAWIN #1366E5, fond #F0F6FF */
+    const BLEU = [19, 102, 229], PALE = [240, 246, 255],   /* devis, facture et avoir : bleu cobalt ASSAWIN #1366E5, fond #F0F6FF */
         TXT = [20, 24, 32], MUTED = [90, 98, 110];
     const col = [{ w: 72, a: "l" }, { w: 14, a: "r" }, { w: 11, a: "c" }, { w: 23, a: "r" }, { w: 26, a: "r" }, { w: 13, a: "c" }, { w: 27, a: "r" }];
     const cx = []; col.reduce((x, c) => { cx.push(x); return x + c.w; }, M);
@@ -6548,13 +6548,13 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
     /* --- En-tête : logo + coordonnées à gauche ; client, n°, date à droite --- */
     let lh0 = 0;
     if (logo) { const hh = 17, ww = Math.min(62, hh * logo.w / logo.h); doc.addImage(logo.data, "PNG", M, y, ww, ww * logo.h / logo.w); lh0 = ww * logo.h / logo.w; }
-    else { doc.setFont("helvetica", "bold"); fs(15); doc.setTextColor(...RED); doc.text(nom, M, y + 7); lh0 = 9; }
+    else { doc.setFont("helvetica", "bold"); fs(15); doc.setTextColor(...BLEU); doc.text(nom, M, y + 7); lh0 = 9; }
     let yl = y + lh0 + 3.5; doc.setTextColor(...TXT);
-    if (facture && logo) { doc.setFont("helvetica", "bold"); fs(9.5); yl += 0.8; doc.splitTextToSize(sas, 90).forEach(t => { doc.text(t, M, yl); yl += 4 * k; }); }   // sans logo, le nom est déjà en grand
+    if (logo) { doc.setFont("helvetica", "bold"); fs(9.5); yl += 0.8; doc.splitTextToSize(sas, 90).forEach(t => { doc.text(t, M, yl); yl += 4 * k; }); }   // sans logo, le nom est déjà en grand
     doc.setFont("helvetica", "normal"); fs(7.5);
     [soc.adresse, [soc.telephone && "Tél : " + soc.telephone, soc.mobile && "Mobile : " + soc.mobile].filter(Boolean).join("  |  "), soc.email].filter(Boolean).forEach(t => { doc.text(t, M, yl); yl += 3.4 * k; });
     const rx = W - M - 84;
-    doc.setFont("helvetica", "bold"); fs(14); doc.setTextColor(...RED); doc.text(facture ? piece : "DEVIS" + (det.numero_devis ? " N° " + det.numero_devis : ""), rx, y + 5);
+    doc.setFont("helvetica", "bold"); fs(14); doc.setTextColor(...BLEU); doc.text(facture ? piece : "DEVIS" + (det.numero_devis ? " N° " + det.numero_devis : ""), rx, y + 5);
     doc.setFont("helvetica", "normal"); fs(8); doc.setTextColor(...TXT);
     let yr = y + 10; const dPdf = avoir ? det.date_avoir : (facture && det.date_facture) ? det.date_facture : det.date; doc.text((facture ? "Date d'émission : " : "Date : ") + (dPdf ? new Date(dPdf).toLocaleDateString("fr-FR") : new Date().toLocaleDateString("fr-FR")), rx, yr); yr += 4.6 * k;
     if (facture) { doc.text("Devis d'origine : " + (det.numero_devis || "—"), rx, yr); yr += 4.2 * k; }
@@ -6575,8 +6575,8 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
         const cC = lignesCli.map(t => doc.splitTextToSize(t, bw2 - 8)), cH = lignesCh.map(t => doc.splitTextToSize(t, bw2 - 8));
         const nC = cC.reduce((a, c) => a + c.length, 0), nH = cH.reduce((a, c) => a + c.length, 0), bh2 = 9 + Math.max(nC, nH) * 4 * k + 2;
         [[M, "CLIENT", cC], [M + bw2 + 6, "CHANTIER & LIVRAISON", cH]].forEach(([bx, lab, blocs], idx) => {
-            doc.setFillColor(...GRIS); doc.setDrawColor(210); doc.setLineWidth(0.2); doc.roundedRect(bx, y, bw2, bh2, 1.5, 1.5, "FD");
-            doc.setFont("helvetica", "bold"); fs(7.5); doc.setTextColor(...RED); doc.text(lab, bx + 4, y + 5);
+            doc.setFillColor(...PALE); doc.setDrawColor(210); doc.setLineWidth(0.2); doc.roundedRect(bx, y, bw2, bh2, 1.5, 1.5, "FD");
+            doc.setFont("helvetica", "bold"); fs(7.5); doc.setTextColor(...BLEU); doc.text(lab, bx + 4, y + 5);
             let yy = y + 9.5; doc.setTextColor(...TXT);
             blocs.forEach((bl, j) => { doc.setFont("helvetica", idx === 0 && j === 0 ? "bold" : "normal"); fs(8.5); bl.forEach(ln => { doc.text(ln, bx + 4, yy); yy += 4 * k; }); });
         });
@@ -6587,14 +6587,14 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
     const t1 = doc.splitTextToSize("Objet : " + (det.reference || (facture ? "Facture" : "Devis")), CW - 8); doc.setFont("helvetica", "normal"); fs(8.5);
     const adr = ch.adresse || ch.nom || "", t2 = doc.splitTextToSize((facture ? "Adresse du chantier / de livraison : " : "Adresse du chantier : ") + adr, CW - 8);
     const bh = 4 + t1.length * 4.4 * k + t2.length * 4 * k + 2;
-    doc.setFillColor(...GRIS); doc.roundedRect(M, y, CW, bh, 1.5, 1.5, "F");
+    doc.setFillColor(...PALE); doc.roundedRect(M, y, CW, bh, 1.5, 1.5, "F");
     doc.setFont("helvetica", "bold"); fs(9.5); doc.setTextColor(...TXT); doc.text(t1, M + 4, y + 5.2);
     doc.setFont("helvetica", "normal"); fs(8.5); doc.text(t2, M + 4, y + 5.2 + t1.length * 4.4 * k + 0.6);
     y += bh + 5;
     }
 
     const nouvellePage = () => { doc.addPage(); y = HAUT2; doc.setFont("helvetica", "normal"); fs(7.5); doc.setTextColor(...MUTED); doc.text((facture ? (avoir ? "Avoir N° " + avoir : "Facture N° " + det.numero_facture) : "Devis" + (det.numero_devis ? " N° " + det.numero_devis : "")) + " — " + (cli.nom || ""), M, 12); doc.setDrawColor(210); doc.line(M, 14, W - M, 14); };
-    const entete = () => { doc.setFillColor(...(facture ? RED : [243, 244, 246])); doc.rect(M, y, CW, 5.6, "F"); doc.setFont("helvetica", "bold"); fs(7.5); doc.setTextColor(...(facture ? [255, 255, 255] : TXT)); ["Désignation", "Qté", "U", "PU HT", "Total HT", "TVA", "Total TTC"].forEach((l, i) => tx(l, i, y + 3.9)); y += 5.6; };
+    const entete = () => { doc.setFillColor(...BLEU); doc.rect(M, y, CW, 5.6, "F"); doc.setFont("helvetica", "bold"); fs(7.5); doc.setTextColor(255, 255, 255); ["Désignation", "Qté", "U", "PU HT", "Total HT", "TVA", "Total TTC"].forEach((l, i) => tx(l, i, y + 3.9)); y += 5.6; };
 
     /* --- Lots : un tableau par lot, jamais coupé entre deux pages si on peut l'éviter --- */
     if (!det.lignes_detaillees) {
@@ -6608,8 +6608,8 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
         const hTotal = 6.2 + 5.6 + rows.reduce((a, r) => a + hRow(r), 0) + 6;
         if (y + hTotal > BAS && hTotal <= BAS - HAUT2) nouvellePage();
         if (y + 6.2 + 5.6 + hRow(rows[0]) > BAS) nouvellePage();
-        doc.setFont("helvetica", "bold"); fs(9); doc.setTextColor(...RED); const ti = doc.splitTextToSize(lot.nom_lot, CW - 3); doc.text(ti, M + 1.5, y + 4.3); y += (ti.length - 1) * 3.8 * k;
-        doc.setDrawColor(...RED); doc.setLineWidth(0.3); doc.line(M, y + 6, W - M, y + 6); y += 6.2; entete();
+        doc.setFont("helvetica", "bold"); fs(9); doc.setTextColor(...BLEU); const ti = doc.splitTextToSize(lot.nom_lot, CW - 3); doc.text(ti, M + 1.5, y + 4.3); y += (ti.length - 1) * 3.8 * k;
+        doc.setDrawColor(...BLEU); doc.setLineWidth(0.3); doc.line(M, y + 6, W - M, y + 6); y += 6.2; entete();
         rows.forEach(r => {
             const h = hRow(r);
             if (y + h > BAS - 6) { nouvellePage(); entete(); }
@@ -6620,7 +6620,7 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
             y += h; doc.setDrawColor(225); doc.setLineWidth(0.15); doc.line(M, y, W - M, y);
         });
         doc.setFont("helvetica", "bold"); fs(8); const tl = doc.splitTextToSize("TOTAL " + lot.nom_lot, col[0].w + col[1].w + col[2].w + col[3].w - 3), ht = 6 + (tl.length - 1) * 3.4 * k;
-        doc.setFillColor(...GRIS); doc.rect(M, y, CW, ht, "F"); doc.setTextColor(...TXT);
+        doc.setFillColor(...PALE); doc.rect(M, y, CW, ht, "F"); doc.setTextColor(...TXT);
         doc.text(tl, cx[0] + 1.5, y + 4.1);
         tx(mPdf(lot.total_ht), 4, y + 4.1); tx(mPdf(lot.total_ttc), 6, y + 4.1); y += ht + 4;
     });
@@ -6637,8 +6637,8 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
     if (y + hRec > BAS) nouvellePage();
     doc.setFont("helvetica", "bold"); fs(9); doc.setTextColor(...TXT); doc.text("RÉCAPITULATIF", M, y + 4); y += 7;
     rec.forEach(([a, b, st]) => {
-        if (st === "t") { doc.setFillColor(...GRIS); doc.rect(M + 70, y - 3.4 * k, CW - 70, rh + 0.4, "F"); }
-        doc.setFont("helvetica", st === "n" ? "normal" : "bold"); fs(st === "t" ? 10 : 8.5); doc.setTextColor(...(st === "t" ? RED : TXT));
+        if (st === "t") { doc.setFillColor(...PALE); doc.rect(M + 70, y - 3.4 * k, CW - 70, rh + 0.4, "F"); }
+        doc.setFont("helvetica", st === "n" ? "normal" : "bold"); fs(st === "t" ? 10 : 8.5); doc.setTextColor(...(st === "t" ? BLEU : TXT));
         const la = doc.splitTextToSize(a, 82); doc.text(la, M + 72, y); doc.text(b, W - M - 1.5, y, { align: "right" }); y += rh + (la.length - 1) * 3.6 * k;
     });
     y += 3;
@@ -6647,7 +6647,7 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
     const ops = facture ? [] : (det.options || []).reduce((s, o) => s.concat(o.lignes), []);
     if (ops.length) {
         doc.setFont("helvetica", "normal"); fs(8); const lo = ops.map(l => ({ l, t: doc.splitTextToSize(l.designation, col[0].w - 3) })), hOp = r => r.t.length * lh + 1.8;
-        const tete = () => { doc.setFont("helvetica", "bold"); fs(9); doc.setTextColor(...RED); doc.text("OPTIONS PROPOSÉES – NON COMPRISES DANS LE TOTAL", M + 1.5, y + 4.3); doc.setDrawColor(...RED); doc.setLineWidth(0.3); doc.line(M, y + 6, W - M, y + 6); y += 6.2; entete(); };
+        const tete = () => { doc.setFont("helvetica", "bold"); fs(9); doc.setTextColor(...BLEU); doc.text("OPTIONS PROPOSÉES – NON COMPRISES DANS LE TOTAL", M + 1.5, y + 4.3); doc.setDrawColor(...BLEU); doc.setLineWidth(0.3); doc.line(M, y + 6, W - M, y + 6); y += 6.2; entete(); };
         if (y + 12 + lo.reduce((s, r) => s + hOp(r), 0) > BAS && y > BAS / 2 || y + 12 + hOp(lo[0]) > BAS) nouvellePage();
         tete();
         lo.forEach(r => {
@@ -6695,13 +6695,13 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
         const bw3 = (CW - 6) / 2;
         if (aRib) {
             doc.setDrawColor(210); doc.setLineWidth(0.2); doc.roundedRect(M, y, bw3, hB - 2, 1.5, 1.5);
-            doc.setFont("helvetica", "bold"); fs(7.5); doc.setTextColor(...RED); doc.text("COORDONNÉES BANCAIRES (RIB)", M + 4, y + 5);
+            doc.setFont("helvetica", "bold"); fs(7.5); doc.setTextColor(...BLEU); doc.text("COORDONNÉES BANCAIRES (RIB)", M + 4, y + 5);
             doc.setFont("helvetica", "normal"); fs(8); doc.setTextColor(...TXT); doc.text(doc.splitTextToSize(soc.coordonnees_bancaires, bw3 - 8), M + 4, y + 10);
         }
         const sx = aRib ? M + bw3 + 6 : M + CW - bw3;
         if (sigImg) {
         doc.setDrawColor(210); doc.roundedRect(sx, y, bw3, hB - 2, 1.5, 1.5);
-        doc.setFont("helvetica", "bold"); fs(7.5); doc.setTextColor(...RED); doc.text("SIGNATURE DE LA SOCIÉTÉ", sx + 4, y + 5);
+        doc.setFont("helvetica", "bold"); fs(7.5); doc.setTextColor(...BLEU); doc.text("SIGNATURE DE LA SOCIÉTÉ", sx + 4, y + 5);
         const hh = 15, ww = Math.min(bw3 - 12, hh * sigImg.w / sigImg.h); doc.addImage(sigImg.data, "PNG", sx + 4, y + 8, ww, ww * sigImg.h / sigImg.w);
         }
         y += hB;
