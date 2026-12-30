@@ -2255,7 +2255,8 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
                     <div><label>N° TVA intracom.</label><input type="text" id="co-tva" /></div>
                 </div>
                 <label>Code APE</label><input type="text" id="co-ape" placeholder="Ex: 4332B" />
-                <label>Mentions légales <span class="opt">(imprimées sur les devis)</span></label><input type="text" id="co-mentions" placeholder="Ex: capital, RCS, assurance décennale…" />
+                <label>Mentions légales <span class="opt">(imprimées sur les devis)</span></label><input type="text" id="co-mentions" placeholder="Ex: capital, RCS…" />
+                <label>Assurance décennale <span class="opt">(facultatif, pied de page des devis et factures)</span></label><input type="text" id="co-decennale" maxlength="250" placeholder="Compagnie, contact, couverture géographique" />
                 <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="co-debits" style="width:auto;height:auto"> Option pour le paiement de la TVA sur les débits <span class="opt">(mention des factures)</span></label>
                 <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="co-franchise" style="width:auto;height:auto"> Franchise en base de TVA <span class="opt">(art. 293 B : aucune TVA facturée)</span></label>
                 <label>Coordonnées bancaires <span class="opt">(facultatif, devis et factures)</span></label><input type="text" id="co-banque" placeholder="Facultatif" />
@@ -3596,7 +3597,7 @@ function applyCompany() {
             '<div class="wl-pass-pied"><span>' + (pied || "Complétez la fiche société") + '</span><span class="fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div>' : '';
     }
     const idt = document.getElementById('company-identite');
-    if (idt) idt.innerHTML = company ? [["Adresse", c.adresse], ["Téléphone", c.telephone], ["Mobile", c.mobile], ["Email", c.email], ["SIRET", c.siret], ["TVA intracom.", c.tva_intra], ["Code APE", c.code_ape], ["Mentions légales", c.mentions], ["Coordonnées bancaires", c.coordonnees_bancaires]]
+    if (idt) idt.innerHTML = company ? [["Adresse", c.adresse], ["Téléphone", c.telephone], ["Mobile", c.mobile], ["Email", c.email], ["SIRET", c.siret], ["TVA intracom.", c.tva_intra], ["Code APE", c.code_ape], ["Mentions légales", c.mentions], ["Assurance décennale", c.assurance_decennale], ["Coordonnées bancaires", c.coordonnees_bancaires]]
         .filter(x => x[1]).map(x => '<div><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>').join("") || '<div><span>Complétez votre fiche</span><b>Touchez « Modifier »</b></div>'
         : '<div><span>Aucune société</span><b>Ajoutez-en une</b></div>';
     const sw = document.getElementById('soc-switch');
@@ -3614,7 +3615,7 @@ function ouvrirFormSociete(mode) {
     formMode = mode; pendingLogo = undefined; pendingSig = undefined;
     const c = mode === 'edit' ? (company || {}) : {};
     if (mode === 'edit' && !company) formMode = 'new';
-    [["co-nom", c.nom], ["co-forme", c.forme_juridique], ["co-adresse", c.adresse], ["co-tel", c.telephone], ["co-mobile", c.mobile], ["co-email", c.email], ["co-siret", c.siret], ["co-tva", c.tva_intra], ["co-ape", c.code_ape], ["co-mentions", c.mentions], ["co-banque", c.coordonnees_bancaires]]
+    [["co-nom", c.nom], ["co-forme", c.forme_juridique], ["co-adresse", c.adresse], ["co-tel", c.telephone], ["co-mobile", c.mobile], ["co-email", c.email], ["co-siret", c.siret], ["co-tva", c.tva_intra], ["co-ape", c.code_ape], ["co-mentions", c.mentions], ["co-decennale", c.assurance_decennale], ["co-banque", c.coordonnees_bancaires]]
         .forEach(([id, v]) => { document.getElementById(id).value = v || ""; });
     document.getElementById('co-debits').checked = !!c.tva_debits; document.getElementById('co-franchise').checked = !!c.franchise_tva;
     document.getElementById('co-form-titre').textContent = formMode === 'new' ? "Nouvelle société" : "Modifier la société";
@@ -3632,14 +3633,14 @@ function ouvrirFicheSociete() { const m = document.getElementById('societe-modal
 function fermerFicheSociete() { const m = document.getElementById('societe-modal'); if (m) m.classList.remove('open'); fermerFormSociete(); }
 function corpsSociete(c, extra) {
     return Object.assign({ nom: c.nom, forme_juridique: c.forme_juridique, code: c.code, adresse: c.adresse, telephone: c.telephone, mobile: c.mobile, email: c.email,
-        siret: c.siret, tva_intra: c.tva_intra, code_ape: c.code_ape, mentions: c.mentions, coordonnees_bancaires: c.coordonnees_bancaires, tva_debits: !!c.tva_debits, franchise_tva: !!c.franchise_tva }, extra || {});
+        siret: c.siret, tva_intra: c.tva_intra, code_ape: c.code_ape, mentions: c.mentions, assurance_decennale: c.assurance_decennale, coordonnees_bancaires: c.coordonnees_bancaires, tva_debits: !!c.tva_debits, franchise_tva: !!c.franchise_tva }, extra || {});
 }
 async function saveCompany() {
     const st = document.getElementById('co-status'), g = id => (document.getElementById(id).value || "").trim();
     if (!g('co-nom')) { st.textContent = "La raison sociale est obligatoire."; return; }
     const base = corpsSociete(formMode === 'edit' && company ? company : {}, {});
     const body = Object.assign(base, { nom: g('co-nom'), forme_juridique: g('co-forme'), adresse: g('co-adresse'), telephone: g('co-tel'), mobile: g('co-mobile'), email: g('co-email'),
-        siret: g('co-siret'), tva_intra: g('co-tva'), code_ape: g('co-ape'), mentions: g('co-mentions'), coordonnees_bancaires: g('co-banque'), tva_debits: document.getElementById('co-debits').checked, franchise_tva: document.getElementById('co-franchise').checked });
+        siret: g('co-siret'), tva_intra: g('co-tva'), code_ape: g('co-ape'), mentions: g('co-mentions'), assurance_decennale: g('co-decennale'), coordonnees_bancaires: g('co-banque'), tva_debits: document.getElementById('co-debits').checked, franchise_tva: document.getElementById('co-franchise').checked });
     if (pendingLogo !== undefined) body.logo_data = pendingLogo;
     if (pendingSig !== undefined) body.signature_data = pendingSig;
     const creation = formMode === 'new';
@@ -6231,14 +6232,22 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
     const franchise = facture ? det.franchise_tva : soc.franchise_tva;   // facture : régime figé à l'émission
     if (franchise || facture && det.autoliquidation) det = sansTva(det);
     const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: "a4" });
-    const W = 210, H = 297, M = 12, CW = W - 2 * M, BAS = H - 26, HAUT2 = 22;
+    const W = 210, H = 297, M = 12, CW = W - 2 * M, HAUT2 = 22;
     const avoir = det.numero_avoir, piece = avoir ? "AVOIR N° " + avoir : "FACTURE N° " + det.numero_facture;   // un avoir a la mise en page d'une facture
-    const RED = avoir ? [44, 82, 130] : facture ? [46, 111, 94] : [185, 28, 28], GRIS = avoir ? [237, 242, 248] : facture ? [238, 245, 242] : [232, 233, 236], TXT = [20, 24, 32], MUTED = [90, 98, 110];
+    const RED = facture ? [19, 102, 229] : [185, 28, 28], GRIS = facture ? [240, 246, 255] : [232, 233, 236],   /* facture et avoir : bleu cobalt ASSAWIN #1366E5, fond #F0F6FF */
+        TXT = [20, 24, 32], MUTED = [90, 98, 110];
     const col = [{ w: 72, a: "l" }, { w: 14, a: "r" }, { w: 11, a: "c" }, { w: 23, a: "r" }, { w: 26, a: "r" }, { w: 13, a: "c" }, { w: 27, a: "r" }];
     const cx = []; col.reduce((x, c) => { cx.push(x); return x + c.w; }, M);
     const tx = (txt, i, y, o) => { const c = col[i]; const x = c.a === "r" ? cx[i] + c.w - 1.5 : c.a === "c" ? cx[i] + c.w / 2 : cx[i] + 1.5; doc.text(String(txt), x, y, Object.assign({ align: c.a === "r" ? "right" : c.a === "c" ? "center" : "left" }, o || {})); };
     const fs = n => doc.setFontSize(n * k), lh = 3.5 * k;
     const nom = soc.nom || "", sas = [soc.forme_juridique, nom].filter(Boolean).join(" ");
+    /* Pied de page légal, mesuré d'abord : le contenu s'arrête au-dessus, quel que soit son nombre de lignes */
+    const siret = soc.siret, tva = (soc.tva_intra || "").replace(/\s+/g, "");
+    const legal = [sas, soc.adresse, siret && "SIRET " + siret, tva && "TVA " + tva, soc.code_ape && "APE " + soc.code_ape].filter(Boolean).join(" – ");
+    const contact = [soc.telephone && "Tél : " + soc.telephone, soc.email, soc.mentions].filter(Boolean).join("  |  ");
+    doc.setFont("helvetica", "normal"); fs(7);
+    const pied = [legal, contact, soc.assurance_decennale && "Assurance décennale : " + pdfSignes(soc.assurance_decennale)].filter(Boolean).flatMap(t => doc.splitTextToSize(t, CW));
+    const yDebut = H - 9.5 - (pied.length - 1) * 3.1, BAS = Math.min(H - 26, yDebut - 8);
     const cli = det.client || {}, ch = det.chantier || {};
     let y = M;
 
@@ -6246,7 +6255,9 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
     let lh0 = 0;
     if (logo) { const hh = 17, ww = Math.min(62, hh * logo.w / logo.h); doc.addImage(logo.data, "PNG", M, y, ww, ww * logo.h / logo.w); lh0 = ww * logo.h / logo.w; }
     else { doc.setFont("helvetica", "bold"); fs(15); doc.setTextColor(...RED); doc.text(nom, M, y + 7); lh0 = 9; }
-    let yl = y + lh0 + 3.5; doc.setFont("helvetica", "normal"); fs(7.5); doc.setTextColor(...TXT);
+    let yl = y + lh0 + 3.5; doc.setTextColor(...TXT);
+    if (facture && logo) { doc.setFont("helvetica", "bold"); fs(9.5); yl += 0.8; doc.splitTextToSize(sas, 90).forEach(t => { doc.text(t, M, yl); yl += 4 * k; }); }   // sans logo, le nom est déjà en grand
+    doc.setFont("helvetica", "normal"); fs(7.5);
     [soc.adresse, [soc.telephone && "Tél : " + soc.telephone, soc.mobile && "Mobile : " + soc.mobile].filter(Boolean).join("  |  "), soc.email].filter(Boolean).forEach(t => { doc.text(t, M, yl); yl += 3.4 * k; });
     const rx = W - M - 84;
     doc.setFont("helvetica", "bold"); fs(14); doc.setTextColor(...RED); doc.text(facture ? piece : "DEVIS" + (det.numero_devis ? " N° " + det.numero_devis : ""), rx, y + 5);
@@ -6289,7 +6300,7 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
     }
 
     const nouvellePage = () => { doc.addPage(); y = HAUT2; doc.setFont("helvetica", "normal"); fs(7.5); doc.setTextColor(...MUTED); doc.text((facture ? (avoir ? "Avoir N° " + avoir : "Facture N° " + det.numero_facture) : "Devis" + (det.numero_devis ? " N° " + det.numero_devis : "")) + " — " + (cli.nom || ""), M, 12); doc.setDrawColor(210); doc.line(M, 14, W - M, 14); };
-    const entete = () => { doc.setFillColor(243, 244, 246); doc.rect(M, y, CW, 5.6, "F"); doc.setFont("helvetica", "bold"); fs(7.5); doc.setTextColor(...TXT); ["Désignation", "Qté", "U", "PU HT", "Total HT", "TVA", "Total TTC"].forEach((l, i) => tx(l, i, y + 3.9)); y += 5.6; };
+    const entete = () => { doc.setFillColor(...(facture ? RED : [243, 244, 246])); doc.rect(M, y, CW, 5.6, "F"); doc.setFont("helvetica", "bold"); fs(7.5); doc.setTextColor(...(facture ? [255, 255, 255] : TXT)); ["Désignation", "Qté", "U", "PU HT", "Total HT", "TVA", "Total TTC"].forEach((l, i) => tx(l, i, y + 3.9)); y += 5.6; };
 
     /* --- Lots : un tableau par lot, jamais coupé entre deux pages si on peut l'éviter --- */
     if (!det.lignes_detaillees) {
@@ -6384,18 +6395,21 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
     cl.forEach(c => { c.forEach(ln => { doc.text(ln, M + 1, y); y += 3.3 * k; }); }); y += 3;
 
     /* --- Facture : cadre RIB (si renseigné) + signature de la société --- */
-    if (facture) {
+    const aRib = !!soc.coordonnees_bancaires && !avoir;
+    if (facture && (aRib || sigImg)) {      // pas de cadre vide : sans signature enregistrée, rien ne s'imprime
         const hB = 28; if (y + hB > BAS) nouvellePage();
-        const bw3 = (CW - 6) / 2, aRib = !!soc.coordonnees_bancaires && !avoir;
+        const bw3 = (CW - 6) / 2;
         if (aRib) {
             doc.setDrawColor(210); doc.setLineWidth(0.2); doc.roundedRect(M, y, bw3, hB - 2, 1.5, 1.5);
             doc.setFont("helvetica", "bold"); fs(7.5); doc.setTextColor(...RED); doc.text("COORDONNÉES BANCAIRES (RIB)", M + 4, y + 5);
             doc.setFont("helvetica", "normal"); fs(8); doc.setTextColor(...TXT); doc.text(doc.splitTextToSize(soc.coordonnees_bancaires, bw3 - 8), M + 4, y + 10);
         }
         const sx = aRib ? M + bw3 + 6 : M + CW - bw3;
+        if (sigImg) {
         doc.setDrawColor(210); doc.roundedRect(sx, y, bw3, hB - 2, 1.5, 1.5);
         doc.setFont("helvetica", "bold"); fs(7.5); doc.setTextColor(...RED); doc.text("SIGNATURE DE LA SOCIÉTÉ", sx + 4, y + 5);
-        if (sigImg) { const hh = 15, ww = Math.min(bw3 - 12, hh * sigImg.w / sigImg.h); doc.addImage(sigImg.data, "PNG", sx + 4, y + 8, ww, ww * sigImg.h / sigImg.w); }
+        const hh = 15, ww = Math.min(bw3 - 12, hh * sigImg.w / sigImg.h); doc.addImage(sigImg.data, "PNG", sx + 4, y + 8, ww, ww * sigImg.h / sigImg.w);
+        }
         y += hB;
     }
     /* --- Double cadre de signature (devis uniquement) --- */
@@ -6413,16 +6427,11 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
     }
 
     /* --- Pied de page légal + pagination « Page x/y » + By Assawin --- */
-    const n = doc.getNumberOfPages(), siret = soc.siret, tva = (soc.tva_intra || "").replace(/\s+/g, "");
-    const legal = [sas, soc.adresse, siret && "SIRET " + siret, tva && "TVA " + tva, soc.code_ape && "APE " + soc.code_ape].filter(Boolean).join(" – ");
-    const contact = [soc.telephone && "Tél : " + soc.telephone, soc.email, soc.mentions].filter(Boolean).join("  |  ");
-    doc.setFont("helvetica", "normal"); fs(7);
-    const lL = legal ? doc.splitTextToSize(legal, CW) : [], lC = contact ? doc.splitTextToSize(contact, CW) : [];
-    const yDebut = H - 9.5 - (lL.length + lC.length - 1) * 3.1;
+    const n = doc.getNumberOfPages();
     for (let p = 1; p <= n; p++) {
         doc.setPage(p); doc.setDrawColor(200); doc.setLineWidth(0.2); doc.line(M, yDebut - 3.6, W - M, yDebut - 3.6);
         doc.setFont("helvetica", "normal"); fs(7); doc.setTextColor(...MUTED);
-        let yy = yDebut; lL.concat(lC).forEach(t => { doc.text(t, W / 2, yy, { align: "center" }); yy += 3.1; });
+        let yy = yDebut; pied.forEach(t => { doc.text(t, W / 2, yy, { align: "center" }); yy += 3.1; });
         doc.text("Page " + p + "/" + n, W - M, H - 5, { align: "right" });
         doc.setFont("helvetica", "bold"); doc.text("By Assawin", M, H - 5);
     }
