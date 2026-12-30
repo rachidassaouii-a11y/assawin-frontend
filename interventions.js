@@ -119,11 +119,12 @@ function ivBilan(e) {
     const vus = b.dest ? ivD.membres.filter(m => ivVise(m, b.dest)).map(m => tEsc(m.nom)) : [], ch = (ivD.chantiers.find(c => c.id === b.projet_id) || ivD.interventions.find(x => x.projet_id === b.projet_id) || {});
     const deja = ordre && b.dest ? ivD.interventions.filter(x => x.id !== ivId && x.dest === b.dest && ivTouche(x, b.date_debut, b.date_fin)) : [];
     const seche = ordre ? ivD.interventions.filter(x => x.id !== ivId && x.projet_id === b.projet_id && x.sechage_jours && x.date_fin < b.date_debut && dlPlus(x.date_fin, x.sechage_jours) >= b.date_debut) : [];   // l'équipe arriverait avant la fin d'un séchage
+    const rdvs = ordre ? agEtat.rdv.filter(r => r.source === "client" && r.debut.slice(0, 10) >= b.date_debut && r.debut.slice(0, 10) <= b.date_fin) : [];   // déjà promis à un client : à honorer ou à reporter
     ckEl("iv-ok").disabled = !(b.projet_id && b.dest && ordre);
     ckEl("iv-bilan").innerHTML = (dates && !ordre ? '<div class="ck-alerte">Le dernier jour est avant le premier.</div>' : '') + seche.map(x => '<div class="ck-alerte">Séchage' + (x.sechage_nom ? " " + tEsc(x.sechage_nom) : "") + " jusqu'au " + ivCourt(dlPlus(x.date_fin, x.sechage_jours)) + ' sur ce chantier. Vérifiez que cette équipe peut intervenir avant.</div>').join("") + (b.projet_id || b.dest ? '<div class="ck-sec">' +
         (ordre ? l("Durée", ivJours(b.date_debut, b.date_fin) + " j ouvrés") : '') + (b.projet_id ? l("Adresse", ch.adresse ? tEsc(ch.adresse) : "Non renseignée sur le chantier") : '') +
         (b.dest ? l("Dans le planning de", vus.length ? vus.join(", ") : "Personne : aucun salarié rattaché") : '') +
-        deja.slice(0, 3).map(x => l("Déjà programmée", tEsc(x.chantier) + ", " + ivPeriode(x.date_debut, x.date_fin).toLowerCase())).join("") + '</div>' : '');
+        deja.slice(0, 3).map(x => l("Déjà programmée", tEsc(x.chantier) + ", " + ivPeriode(x.date_debut, x.date_fin).toLowerCase())).join("") + rdvs.slice(0, 3).map(r => l("Déjà pris", tEsc(r.titre) + ", " + dmQuand(r.debut))).join("") + '</div>' : '');
 }
 function ivEnregistrer() {
     return ckFaire(async () => {
