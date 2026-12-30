@@ -41,7 +41,7 @@ body #view-home :is(.hm-card, .hm-act), .ac-devis, #ac-site,
 
 /* Accueil : le suivi financier devient le bandeau de couleur de la page */
 body #view-home .sf.on, body #view-home .sf.on h3 { color:#FFFFFF; }
-body #view-home .sf.on { background:var(--cv-hero); border-color:rgba(255,255,255,.2); box-shadow:inset 0 1px 0 rgba(255,255,255,.26), 0 14px 30px rgba(24,72,190,.32); --c4-txt:#FFFFFF; --c4-txt2:#E4EDFF; --c4-trait:rgba(255,255,255,.24); --c4-ok:#A9FFD6; --c4-alerte:#FFDAD5; --c4-moyen:#FFE3A3; --c4-em-txt:#FFFFFF; color:#FFFFFF; }
+body #view-home .sf.on { background:var(--cv-hero); border-color:rgba(255,255,255,.2); box-shadow:inset 0 1px 0 rgba(255,255,255,.26), 0 14px 30px rgba(24,72,190,.32); --c4-txt:#FFFFFF; --c4-txt2:#F4F8FF; --c4-trait:rgba(255,255,255,.24); --c4-ok:#A9FFD6; --c4-alerte:#FFDAD5; --c4-moyen:#FFE3A3; --c4-em-txt:#FFFFFF; color:#FFFFFF; }
 
 /* Icônes : une teinte par rubrique */
 .ac-dock .hm-act:nth-of-type(1) { --k:var(--k-violet); } .ac-dock .hm-act:nth-of-type(2) { --k:var(--k-cyan); } .ac-dock .hm-act:nth-of-type(3) { --k:var(--k-orange); } .ac-dock .hm-act:nth-of-type(4) { --k:var(--k-bleu); }
