@@ -57,12 +57,12 @@ function ptJustifierEnvoyer(id) {
     const motif = ckEl("pt-justif").value.trim(); if (motif.length < 3) { toast("Indiquez le motif du retard."); return; }
     ckFaire(async () => { const d = await ptApi("/ouvrier/justifier", "POST", { id, motif }, ouvJeton); ckFermer(); ptRecevoir(d); toast("Motif envoyé à la direction"); });
 }
-function ptPointer(action) {
+function ptPointer(action, trajet) {
     const c = ptD.pointages.find(p => p.id === ptD.courant), v = ckEl("pt-lieu") ? ckEl("pt-lieu").value : "";
     if (action === "debut" && !v) { toast("Choisissez votre chantier."); return; }
     if (action === "sortie" && c && !c.pause && ptD.minutes_jour >= 300 && !confirm("Aucune pause pointée. Terminer quand même ?")) return;
     const lieu = ["bureau", "rdv", "depot"].includes(v) ? v : "chantier";
-    ckFaire(async () => { document.querySelectorAll("#ouv-pointage button").forEach(b => b.disabled = true); try { ptRecevoir(await ptApi("/ouvrier", "POST", { action, lieu, projet_id: action === "debut" && lieu === "chantier" ? v : null }, ouvJeton)); ptDire(action); }
+    ckFaire(async () => { document.querySelectorAll("#ouv-pointage button").forEach(b => b.disabled = true); try { ptRecevoir(await ptApi("/ouvrier", "POST", { action, lieu, projet_id: action === "debut" && lieu === "chantier" ? v : null, trajet: trajet || null }, ouvJeton)); ptDire(action); }
         catch (e) { ptOuvRendre(); psRendre(); throw e; } });
 }
 function ptDire(action) {   // prise de poste et sortie sont confirmées à voix haute (voix.js), avec l'heure du serveur
@@ -151,6 +151,12 @@ function poRepondre(id, accepter) {
 }
 
 /* ---------- Direction : le jour en direct ---------- */
+/* Deux pastilles, « Départ 06h58 • Dépôt » et « Retour 16h31 • Chantier » : première prise de poste et dernière sortie du jour. Le retour reste vide tant que la personne travaille. */
+const PT_TRAJET = { depot: "Dépôt", chantier: "Chantier" }, ptOu = x => PT_TRAJET[x] ? " • " + PT_TRAJET[x] : "";
+function ptHeures(l, bureau) {
+    const v = l.filter(p => p.debut && !p.annule), der = v[v.length - 1], fini = v.length && v.every(p => p.fin);
+    return '<span class="pt-ad"><span class="' + (der ? "ok" : "") + '">' + (bureau ? "Arrivée" : "Départ") + ' <b>' + ptHm(der && v[0].debut) + '</b>' + ptOu(der && v[0].depart_lieu) + '</span><span class="' + (fini ? "fin" : v.some(p => p.oubli) ? "ko" : "") + '">' + (bureau ? "Sortie" : "Retour") + ' <b>' + (fini ? ptHm(der.fin) : v.some(p => p.oubli) ? "oublié" : "—") + '</b>' + ptOu(fini && der.retour_lieu) + '</span></span>';
+}
 const ptPuce = st => '<span class="pt-st ' + PT_ST[st][1] + '">' + PT_ST[st][0] + '</span>';
 async function ptDirCharger(jour) {
     if (demoOn) return;
@@ -161,7 +167,7 @@ function ptDirRendre() {
     const d = ptJ, auj = d.jour === d.aujourdhui, nb = s => d.membres.filter(m => s.includes(m.statut)).length, rang = { manquant: 0, oubli: 1, en_poste: 2, en_pause: 3, attendu: 4, sorti: 5 };
     const compte = [["En poste", nb(["en_poste"]), "ok"], ["En pause", nb(["en_pause"]), "moyen"], ["Sortis", nb(["sorti"]), ""], ["Manquants", nb(["manquant", "oubli"]), nb(["manquant", "oubli"]) ? "ko" : ""]].map(x => '<div class="' + x[2] + '"><b>' + x[1] + '</b><small>' + x[0] + '</small></div>').join("");
     const decal = n => { const x = new Date(d.jour + "T12:00:00"); x.setDate(x.getDate() + n); return agISO(x); };
-    const ligne = m => { const v = m.pointages.filter(p => !p.annule && p.debut), der = v[v.length - 1]; return '<button type="button" class="pt-m" onclick="ptMembre(\'' + m.id + '\')"><span><b>' + tEsc(m.nom) + '</b><small>' + tEsc(der ? der.lieu_libelle + " · depuis " + ptHm(v[0].debut) : (m.regime === "bureau" ? "Bureau" : "Chantier") + " · " + m.debut_prevu) + (m.retard ? ' · <em>retard ' + ptDuree(m.retard) + '</em>' : "") + (m.jamais_connecte && m.statut === "manquant" ? " · lien jamais ouvert" : "") + '</small></span><span class="pt-md">' + ptPuce(m.statut) + (m.minutes ? '<b>' + ptH(m.minutes) + '</b>' : "") + '</span></button>'; };
+    const ligne = m => { const v = m.pointages.filter(p => !p.annule && p.debut), der = v[v.length - 1]; return '<button type="button" class="pt-m" onclick="ptMembre(\'' + m.id + '\')"><span><b>' + tEsc(m.nom) + '</b><small>' + tEsc(der ? der.lieu_libelle : (m.regime === "bureau" ? "Bureau" : "Chantier") + " · " + m.debut_prevu) + (m.retard ? ' · <em>retard ' + ptDuree(m.retard) + '</em>' : "") + (m.jamais_connecte && m.statut === "manquant" ? " · lien jamais ouvert" : "") + '</small>' + (der ? ptHeures(v, m.regime === "bureau") : "") + '</span><span class="pt-md">' + ptPuce(m.statut) + (m.minutes ? '<b>' + ptH(m.minutes) + '</b>' : "") + '</span></button>'; };
     const z = ckEl("pt-dir");
     if (z) z.innerHTML = '<div class="pt-tete"><h3>Pointage</h3><div class="ag-nav pt-nav"><button type="button" aria-label="Jour précédent" onclick="ptDirCharger(\'' + decal(-1) + '\')">' + ptIco('<path d="m14.5 6-6 6 6 6"/>') + '</button><button type="button" class="ag-auj" onclick="ptDirCharger()">' + (auj ? "Aujourd'hui" : ptJour(d.jour)) + '</button><button type="button" aria-label="Jour suivant"' + (auj ? " disabled" : "") + ' onclick="ptDirCharger(\'' + decal(1) + '\')">' + ptIco('<path d="m9.5 6 6 6-6 6"/>') + '</button></div></div>' +
         (d.membres.length ? '<div class="pt-nb">' + compte + '</div>' + (d.a_completer.length ? '<div class="pt-alerte"><b>' + ckS(d.a_completer.length, "sortie") + ' à compléter</b>' + d.a_completer.slice(0, 5).map(p => '<button type="button" class="pt-lien" onclick="ptCorriger(\'' + p.membre_id + '\',\'' + p.jour + '\',\'' + p.id + '\')">' + tEsc(p.nom) + ", " + ptJour(p.jour) + '</button>').join("") + '</div>' : "") +
@@ -169,8 +175,8 @@ function ptDirRendre() {
         '<button type="button" class="pt-go2" onclick="po=null;poOuvrir()">Ponctualité et retards</button><button type="button" class="pt-go2" onclick="ptMois()">Heures du mois et exports</button>';
     const a = ckEl("pt-alertes");
     if (a && auj) {
-        const l = d.membres.filter(m => ["manquant", "oubli"].includes(m.statut) || m.retard); a.style.display = d.membres.length ? "" : "none";
-        a.innerHTML = '<h3>Pointages du jour</h3><div class="pt-nb">' + compte + '</div>' + (l.length ? '<div class="pt-liste">' + l.map(m => '<div class="pt-m"><span><b>' + tEsc(m.nom) + '</b><small>' + (m.retard ? "Arrivé à " + ptHm(m.pointages[0].debut) + ", retard " + ptDuree(m.retard) : "Prise de poste prévue à " + m.debut_prevu) + '</small></span>' + (m.retard ? ptPuce(m.statut) : '<button type="button" class="chip-btn" onclick="ptRappeler(\'' + m.id + '\')">Rappeler</button>') + '</div>').join("") + '</div>' : '<div class="hint-line">Aucun oubli ni retard' + (d.ouvre ? "" : " (jour non travaillé)") + '.</div>');
+        const vu = m => m.pointages.some(p => p.debut && !p.annule), l = d.membres.filter(m => ["manquant", "oubli"].includes(m.statut) || vu(m)).sort((x, y) => (rang[x.statut] ?? 6) - (rang[y.statut] ?? 6)); a.style.display = d.membres.length ? "" : "none";
+        a.innerHTML = '<h3>Pointages du jour</h3><div class="pt-nb">' + compte + '</div>' + (l.length ? '<div class="pt-liste">' + l.map(m => '<div class="pt-m"><span><b>' + tEsc(m.nom) + '</b><small>' + (m.retard ? "<em>Retard " + ptDuree(m.retard) + "</em>" : vu(m) ? tEsc(m.pointages.filter(p => p.debut && !p.annule).pop().lieu_libelle) : "Prise de poste prévue à " + m.debut_prevu) + '</small>' + ptHeures(m.pointages, m.regime === "bureau") + '</span>' + (vu(m) ? ptPuce(m.statut) : '<button type="button" class="chip-btn" onclick="ptRappeler(\'' + m.id + '\')">Rappeler</button>') + '</div>').join("") + '</div>' : '<div class="hint-line">Aucun pointage pour le moment' + (d.ouvre ? "" : " (jour non travaillé)") + '.</div>');
     }
 }
 function ptRappeler(id) {
@@ -180,7 +186,7 @@ function ptRappeler(id) {
 function ptMembre(id) {
     const m = ptJ.membres.find(x => x.id === id), l = m.pointages, dt = (a, b) => '<div class="ck-dt"><span>' + a + '</span><b>' + b + '</b></div>', fut = ptJ.jour > ptJ.aujourdhui;
     ckModal(m.nom, '<div class="pt-tete"><b>' + ptMaj1(ptJour(ptJ.jour, { weekday: "long", day: "numeric", month: "long" })) + '</b>' + ptPuce(m.statut) + '</div>' + l.map(p => p.lieu === "absence" ? '<div class="ck-sec"><h3>Absence prévue</h3><button type="button" class="chip-btn" onclick="ptAnnulerAbs(\'' + p.id + '\')">Retirer cette absence</button></div>' :
-        '<div class="ck-sec' + (p.annule ? " pt-annule" : "") + '"><h3>' + tEsc(p.lieu_libelle) + (p.annule ? " (annulé)" : "") + '</h3>' + dt("Prise de poste", ptHm(p.debut)) + (p.pause ? dt("Pause", ptHm(p.pause) + " à " + ptHm(p.reprise)) : "") + dt("Sortie", p.fin ? ptHm(p.fin) : p.oubli ? "Oubliée" : "En cours") + (p.annule ? "" : dt("Temps net", ptH(p.minutes))) +
+        '<div class="ck-sec' + (p.annule ? " pt-annule" : "") + '"><h3>' + tEsc(p.lieu_libelle) + (p.annule ? " (annulé)" : "") + '</h3>' + dt("Prise de poste", ptHm(p.debut) + ptOu(p.depart_lieu)) + (p.pause ? dt("Pause", ptHm(p.pause) + " à " + ptHm(p.reprise)) : "") + dt("Sortie", p.fin ? ptHm(p.fin) + ptOu(p.retour_lieu) : p.oubli ? "Oubliée" : "En cours") + (p.annule ? "" : dt("Temps net", ptH(p.minutes))) +
         (p.corrige ? '<p class="pt-note">' + (p.annule ? "Annulé" : p.saisi_direction ? "Saisi par la direction" : "Corrigé") + " le " + new Date(p.corrige_le).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " : " + tEsc(p.motif || "") + (p.avant ? "<br>Heures d'origine : " + [p.avant.debut, p.avant.pause, p.avant.reprise, p.avant.fin].map(ptHm).join(" · ") : "") + '</p>' : "") +
         (p.annule ? "" : '<button type="button" class="chip-btn" onclick="ptCorriger(\'' + id + '\',\'' + p.jour + '\',\'' + p.id + '\')">Corriger</button>') + '</div>').join("") + (l.length ? "" : '<div class="vide">Aucun pointage ce jour-là.</div>') +
         '<button type="button" class="pt-go2" onclick="ptCorriger(\'' + id + '\',\'' + ptJ.jour + '\')">Régulariser un oubli</button><button type="button" class="pt-go2" onclick="ptAbsence(\'' + id + '\')">Noter une absence prévue</button>');

@@ -41,6 +41,7 @@ body.ps-actif .toast { bottom:calc(env(safe-area-inset-bottom) + 176px); } .ps-b
 .ps-2 .rouge { background:var(--c4-alerte-voile); border-color:#C93A33; } #ps-haut .ps-2 .rouge svg { color:#F0564D; } .ps-2:has(.haut) { grid-template-columns:minmax(0,1.28fr) minmax(0,1fr); } .ps-2 .haut { flex-direction:column; min-height:64px; gap:2px; padding:9px 6px; text-align:center; } .ps-2 .haut > span { flex:none !important; display:flex; align-items:center; gap:8px; font-size:clamp(.88rem,4vw,1rem); } .ps-2 .haut > small { margin:0; font-size:clamp(.72rem,3vw,.8rem); } .ps-2 .haut svg { color:var(--c4-txt2); }
 #ps-suite { display:flex; flex-direction:column; gap:10px; } #ps-suite > .ps-b { justify-content:center; min-height:48px; border-color:transparent; background:transparent; color:var(--c4-txt2); font-size:.92rem; font-weight:500; } #ps-suite > .ps-b > span { flex:0 1 auto; } #ps-suite .ps-b > svg:last-child { transition:transform .2s; } #ps-suite .ps-b[aria-expanded="true"] > svg:last-child { transform:rotate(180deg); }
 .ps-r { display:flex; flex-direction:column; gap:10px; } .ps-r[hidden], .ps-c[hidden] { display:none; } .ps-c { padding:2px 0 8px; } .ps-nb { flex:none; min-width:24px; padding:3px 7px; border-radius:99px; background:#D93025; color:#FFFFFF; font-size:.8rem; font-weight:700; text-align:center; } .ps-nb:empty { display:none; }
+.ps-tr { display:grid; grid-template-columns:auto 1fr 1fr; align-items:center; gap:8px; } .ps-tr span { padding:0 4px; font-size:.95rem; color:var(--c4-txt2); } #ps-haut .ps-tr button { min-height:48px; padding:0 6px; border:1px solid var(--c4-trait2); border-radius:11px; background:var(--c4-surf); color:var(--c4-txt); font-size:.98rem; font-weight:600; cursor:pointer; } #ps-haut .ps-tr button[aria-pressed="true"] { border-color:var(--c4-act); background:var(--c4-em-voile); color:var(--c4-em-txt); } .ps-tr button:disabled { opacity:.45; }
 .ps-choix { display:flex; flex-direction:column; gap:12px; } .ps-choix .ps-b input { position:absolute; width:1px; height:1px; opacity:0; } .ps-choix .ps-b:focus-within { outline:2px solid var(--c4-em-vif); }
 @media (prefers-reduced-motion: reduce) { #ps-suite .ps-b > svg:last-child { transition:none; } }`; document.head.appendChild(s); })();
 
@@ -119,7 +120,7 @@ function psRendre() {
     ["checking", "depenses"].forEach(k => ckEl("ps-b-" + k).style.display = ckEl("ouv-" + k).style.display === "none" ? "none" : "");
     if (!d) return;
     if (!soumis) { psMettre("ps-haut", psTuiles()); return; }   // dirigeant : pas de pointage, donc ni prise de poste ni camion
-    psMettre("ps-haut", c ? psEnPoste(c, pause) : psAvant(der)); psTic();
+    psMettre("ps-haut", (der ? '<div class="ps-ad">' + ptHeures(vus, d.regime === "bureau") + '</div>' : "") + (c ? psEnPoste(c, pause) : psAvant(der))); psTic();
     if (c && psConfirme && Date.now() - psConfirme < 30000 && ckD && d.regime === "chantier") { psConfirme = 0; const e = psCamionEtat(); if (!e.fait) psRelever([{ s: "Avant le départ", t: "Camion et outillage", e: "ok", n: null }], e.v && e.v.id).then(ckCharger).catch(() => {}); }   // le départ vaut vérification ; en cas d'échec, la pastille reste « À vérifier »
 }
 function psTic() {
@@ -133,7 +134,7 @@ function psAvant(der) {
     const choix = '<label class="ps-chg">' + (x.v ? "Changer" : ptIco(PS_LIEU, 18) + "&nbsp;Toucher pour choisir") + '<select id="pt-lieu" aria-label="Lieu de travail" onchange="psLieu=this.value;psRendre()">' + (x.v ? "" : '<option value="">Choisir le chantier</option>') + x.l.map(o => '<option value="' + tEsc(o[0]) + '"' + (o[0] === x.v ? " selected" : "") + '>' + tEsc(o[1]) + (o[2] ? " (prévu)" : "") + '</option>').join("") + '</select></label>';
     return '<p class="ps-t">' + (fini ? "Journée terminée • " + ptH(d.minutes_jour).replace("h", "h ") + "m" : (bureau ? "Avant de commencer" : "Avant le départ") + ' • <span id="ps-heure"></span>') + '</p>' + psOublis() +
         (!fini && d.statut === "manquant" ? '<p class="ps-note ko">Vous n\'avez pas encore pointé. Prise de poste prévue à ' + d.debut_prevu + '.</p>' : "") +
-        '<div class="ps-b ps-ch ' + (x.v ? "chg" : "vide") + '"><em>' + (bureau ? "Lieu du jour" : fini ? "Prochain chantier" : "Chantier du jour") + '</em><h2>' + tEsc(x.nom || "Aucun chantier prévu") + '</h2>' + (vrai ? '<p>' + (i.adresse ? '<a target="_blank" rel="noopener" href="' + tEsc(apGps(i.adresse)) + '">' + tEsc(i.rue) + '</a>' : "Adresse non renseignée") + (i.code ? " • " : "") + psCodeHtml(i) + '</p>' : "") + choix + '</div>' + (fini ? "" : psCamionHtml(false)) +
+        '<div class="ps-b ps-ch ' + (x.v ? "chg" : "vide") + '"><em>' + (bureau ? "Lieu du jour" : fini ? "Prochain chantier" : "Chantier du jour") + '</em><h2>' + tEsc(x.nom || "Aucun chantier prévu") + '</h2>' + (vrai ? '<p>' + (i.adresse ? '<a target="_blank" rel="noopener" href="' + tEsc(apGps(i.adresse)) + '">' + tEsc(i.rue) + '</a>' : "Adresse non renseignée") + (i.code ? " • " : "") + psCodeHtml(i) + '</p>' : "") + choix + '</div>' + (fini || bureau ? "" : psDepartHtml()) + (fini ? "" : psCamionHtml(false)) +
         '<button type="button" class="ps-b ps-go' + (fini ? " sec" : "") + '" onclick="psCommencer()">' + ptIco(PT_HORLOGE, 21) + '<div>' + (fini ? "Nouvelle prise de poste" : 'Commencer ma journée <span id="ps-go-h">(' + d.debut_prevu + ')</span>') + '</div></button>' +
         (!fini && ckD && d.regime === "chantier" && !psCamionEtat().sig.length ? '<p class="ps-note">En commençant, vous confirmez que le camion et l\'outillage sont prêts.</p>' : "") + (fini ? psTuiles() : "");
 }
@@ -168,13 +169,22 @@ function psCamionHtml(poste) {
 }
 
 /* ---------- Actions ---------- */
-function psPointer(a) { if (ckOccupe) return; document.querySelectorAll("#ps-haut button").forEach(b => b.disabled = true); ckEl("ps-haut").psHtml = null; ptPointer(a); if (!ckOccupe) psRendre(); }   // un refus immédiat rend la main ; sinon la réponse du serveur redessine
+function psPointer(a, trajet) { if (ckOccupe) return; document.querySelectorAll("#ps-haut button").forEach(b => b.disabled = true); ckEl("ps-haut").psHtml = null; ptPointer(a, trajet); if (!ckOccupe) psRendre(); }   // un refus immédiat rend la main ; sinon la réponse du serveur redessine
 function psCommencer() {
     if (!psChoix().v) { toast("Choisissez votre chantier."); return; }
-    psConfirme = Date.now(); psPointer("debut");
+    psConfirme = Date.now(); psPointer("debut", ckEl("ps-dep") ? psDepart() : null);
 }
+/* D'où part la journée : dernier choix gardé sur le téléphone, car il change rarement */
+const psDepart = () => { if (psChoix().v === "depot") return "depot"; try { return localStorage.getItem("assawin_depart") === "depot" ? "depot" : "chantier"; } catch (e) { return "chantier"; } };
+function psPartir(k) { bioSet("assawin_depart", k); psRendre(); }
+const psDepartHtml = () => { const v = psDepart(), seul = psChoix().v === "depot"; return '<div class="ps-tr" id="ps-dep" role="group" aria-label="Lieu de départ"><span>Je pars du</span>' + ["depot", "chantier"].map(k => '<button type="button" aria-pressed="' + (v === k) + '"' + (seul && k !== "depot" ? " disabled" : "") + ' onclick="psPartir(\'' + k + '\')">' + PT_TRAJET[k] + '</button>').join("") + '</div>'; };
+function psRetour(k) { ckFermer(); psPointer("sortie", k); }
 function psFinir() {
     const c = ptD.pointages.find(p => p.id === ptD.courant); if (!c) return;
+    if (ptD.regime !== "bureau") {   // le choix du lieu vaut confirmation
+        ckModal("Fin de journée", '<p style="margin:0">Il est ' + psHeure() + '. Où terminez-vous ?</p><div class="ps-choix">' + [["depot", "Retour au dépôt", "Je suis revenu au dépôt"], ["chantier", "Depuis le chantier", "Je rentre directement"]].map(x => '<button type="button" class="ps-b" onclick="psRetour(\'' + x[0] + '\')">' + ptIco(PS_LIEU, 24) + '<span>' + x[1] + '<small>' + x[2] + '</small></span>' + ptIco(PS_CHEVRON, 19) + '</button>').join("") + '</div>');
+        return;
+    }
     if ((c.pause || ptD.minutes_jour < 300) && !confirm("Terminer la journée à " + psHeure() + " ?")) return;   // sans pause après 5 h, pointage.js pose déjà sa question
     psPointer("sortie");
 }
