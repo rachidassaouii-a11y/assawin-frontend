@@ -244,7 +244,7 @@
     return undefined;
   };
   /* Pôle Clients : trois demandes fictives, l'une rattachée à un devis de la démonstration */
-  var DM = null;
+  var DM = null, DMT = { taux_standard_ht: 55, taux_intervention_ht: 150, confirmes: true };
   function demandes(p, me, b) {
     var x, d, v = D["/api/v1/devis/"].find(function (z) { return z.statut === "BROUILLON"; }) || D["/api/v1/devis/"][0];
     if (!DM) { var dem = function (o) { return Object.assign({ id: id(), created_at: now(), statut: "nouveau", profil_client: "particulier", code_postal: "39100", ville: "Dole", telephone: "06 00 00 00 00", analyse_statut: "terminee", resume_ia: [], alertes_ia: { informations_manquantes: [], questions_client: [], motif_coherence: "", chiffrage: [] }, score_coherence_budget: null, devis_brouillon_id: null, devis_total_ht: null, lignes_total: 0, lignes_a_chiffrer: 0 }, o); };
@@ -253,7 +253,8 @@
           alertes_ia: { informations_manquantes: ["Accès au chantier et stationnement", "Surface des combles à isoler", "État du tableau électrique"], questions_client: ["Le logement sera-t-il occupé pendant les travaux ?", "Des murs porteurs sont-ils concernés ?"], motif_coherence: "Le budget couvre une rénovation de cette surface.", chiffrage: ["TVA réduite proposée : à confirmer selon l'âge du logement (plus de 2 ans) et les travaux."] } }),
         dem({ type_projet: "renovation_complete", profil_client: "investisseur", surface_m2: 210, budget_estime: "moins_20k", delai_souhaite: "6_mois", prenom: "Alex", nom: "Modèle", email: "alex@example.com", statut: "en_etude", analyse_statut: "erreur", description_projet: "Immeuble ancien à diviser en quatre appartements destinés à la location." }),
         dem({ type_projet: "extension", surface_m2: 30, budget_estime: "inconnu", delai_souhaite: "renseignement", prenom: "Dominique", nom: "Essai", email: "dominique@example.com", analyse_statut: "en_cours", description_projet: "Agrandir le séjour côté jardin, avec une grande baie vitrée." })]; }
-    if (p === "" || p === "/") return { entreprise_id: "essai", demandes: DM };
+    if (p === "" || p === "/") return { entreprise_id: "essai", tarifs: DMT, demandes: DM };
+    if (p === "/tarifs") return DMT = Object.assign({ confirmes: true }, b);
     x = p.match(/^\/([\w-]+)(\/[\w-]+)?$/); d = DM.find(function (z) { return z.id === x[1]; });
     if (me === "DELETE") { DM = DM.filter(function (z) { return z !== d; }); return {}; }
     if (me === "PATCH") { d.statut = b.statut; return d; }

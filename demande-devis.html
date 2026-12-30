@@ -66,7 +66,9 @@ legend{padding:0;margin-bottom:10px}
 <label><input type="radio" name="type_projet" value="construction">Construction</label>
 <label><input type="radio" name="type_projet" value="renovation_complete">Rénovation complète</label>
 <label><input type="radio" name="type_projet" value="renovation_partielle">Rénovation partielle</label>
-<label><input type="radio" name="type_projet" value="extension">Extension</label></div></fieldset>
+<label><input type="radio" name="type_projet" value="extension">Extension</label>
+<label><input type="radio" name="type_projet" value="intervention">Intervention rapide, dépannage</label></div></fieldset>
+<p class="recap tarif" hidden></p>
 </section>
 <section data-e="2" hidden>
 <h1 tabindex="-1">Où, combien, quand ?</h1>
@@ -89,6 +91,7 @@ legend{padding:0;margin-bottom:10px}
 <label class="champ">Adresse e-mail<input name="email" type="email" maxlength="254" autocomplete="email"></label>
 <div class="piege" aria-hidden="true"><label>Ne pas remplir<input name="site_web" tabindex="-1" autocomplete="off"></label></div>
 <div class="recap"><b id="r1"></b><span id="r2"></span></div>
+<p class="recap tarif" hidden></p>
 <p class="mentions">Vos informations servent uniquement à répondre à votre demande. Elles sont transmises à <span class="soc">l'entreprise</span>, qui les conserve au plus 3 ans après votre dernier contact. Votre projet, sans vos coordonnées, est analysé par une intelligence artificielle (Anthropic) pour préparer la réponse ; l'entreprise vérifie tout. Pour consulter ou supprimer vos données, écrivez à l'entreprise. <a href="confidentialite.html" target="_blank" rel="noopener" style="color:#8DB8FF">Confidentialité</a></p>
 </section>
 <p class="err" id="err" role="alert"></p>
@@ -104,10 +107,11 @@ legend{padding:0;margin-bottom:10px}
 <script>
 (function () {
   var API = "https://assawin-backend.onrender.com/api/v1/public", E = new URLSearchParams(location.search).get("e") || "", essai = E === "essai";
-  var f = document.getElementById("f"), $ = function (i) { return document.getElementById(i); }, n = 1, envoi = false;
+  var f = document.getElementById("f"), $ = function (i) { return document.getElementById(i); }, n = 1, envoi = false, tarif = null;
   var ch = function (k) { return f.elements[k]; }, v = function (k) { return String(ch(k).value || "").trim(); };
   function bloquer(t) { f.hidden = true; $("etape").textContent = ""; document.querySelector(".piste").hidden = true; var p = document.createElement("p"); p.setAttribute("role", "alert"); p.textContent = t; f.after(p); }
   function nommer(nom) { $("societe").textContent = nom; document.title = "Demande de devis – " + nom; document.querySelectorAll(".soc").forEach(function (s) { s.textContent = nom; }); }
+  function montrerTarif() { var ok = tarif && v("type_projet") === "intervention"; document.querySelectorAll(".tarif").forEach(function (z) { z.hidden = !ok; if (ok) z.textContent = "Intervention rapide : " + tarif.toLocaleString("fr-FR", { minimumFractionDigits: tarif % 1 ? 2 : 0 }) + " € hors taxes l'heure de main-d'œuvre. La TVA et les fournitures s'ajoutent ; le devis précise le total TTC."; }); }
   function erreur(t, champ) { $("err").textContent = t; if (champ) { var c = ch(champ); if (c.setAttribute) { c.setAttribute("aria-invalid", "true"); c.setAttribute("aria-describedby", "err"); c.focus(); } else c[0].focus(); } return false; }
   function surface() { var s = v("surface_m2").replace(/\s|m²|m2/gi, "").replace(",", "."); return s === "" ? null : /^\d+(\.\d+)?$/.test(s) ? Number(s) : NaN; }
   function valide(e) {
@@ -144,13 +148,13 @@ legend{padding:0;margin-bottom:10px}
     erreur(msg);
   }
   f.addEventListener("submit", function (e) { e.preventDefault(); if (!valide(n)) return; if (n < 4) afficher(n + 1, true); else envoyer(); });
-  f.addEventListener("input", function (e) { $("err").textContent = ""; e.target.removeAttribute("aria-invalid"); });
+  f.addEventListener("input", function (e) { montrerTarif(); $("err").textContent = ""; e.target.removeAttribute("aria-invalid"); });
   $("retour").addEventListener("click", function () { history.back(); });
   window.addEventListener("popstate", function (e) { if (envoi || !$("fin").hidden) return; afficher(e.state && e.state.n || 1); });
   history.replaceState({ n: 1 }, "");
-  if (essai) { nommer("Bâti Exemple"); var p = document.createElement("p"); p.className = "aide"; p.textContent = "Démonstration : rien n'est envoyé."; document.querySelector(".piste").after(p); return; }
+  if (essai) { nommer("Bâti Exemple"); tarif = 150; var p = document.createElement("p"); p.className = "aide"; p.textContent = "Démonstration : rien n'est envoyé."; document.querySelector(".piste").after(p); return; }
   if (!/^[\w-]{36}$/.test(E)) { bloquer("Ce lien est incomplet. Demandez à l'entreprise de vous le renvoyer."); return; }
-  fetch(API + "/entreprises/" + E).then(function (r) { return r.json().then(function (j) { if (r.ok) nommer(j.nom); else if (r.status === 404) bloquer(j.detail); }); }).catch(function () {});
+  fetch(API + "/entreprises/" + E).then(function (r) { return r.json().then(function (j) { if (r.ok) { nommer(j.nom); tarif = j.taux_intervention_ht; montrerTarif(); } else if (r.status === 404) bloquer(j.detail); }); }).catch(function () {});
 })();
 </script>
 </body>

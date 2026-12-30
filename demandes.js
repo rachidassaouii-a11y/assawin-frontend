@@ -3,7 +3,7 @@
 let dmD = null, dmFiltre = null, dmProfil = null, dmVu = null, dmSuivi = null;
 const DM_ICO = '<path d="M4 5h16v12H9l-5 4z"/><path d="M8 9h8M8 13h5"/>';
 const DM_ST = { nouveau: ["Nouveau", "bleu"], en_etude: ["En étude", "mod"], converti: ["Converti", "ok"], archive: ["Archivé", "gris"] };
-const DM_TYPE = { construction: "Construction", renovation_complete: "Rénovation complète", renovation_partielle: "Rénovation partielle", extension: "Extension" };
+const DM_TYPE = { construction: "Construction", renovation_complete: "Rénovation complète", renovation_partielle: "Rénovation partielle", extension: "Extension", intervention: "Intervention rapide" };
 const DM_BUD = { inconnu: "Non précisé", moins_20k: "Moins de 20 000 €", "20k_50k": "20 000 à 50 000 €", "50k_150k": "50 000 à 150 000 €", plus_150k: "Plus de 150 000 €" };
 const DM_DEL = { des_que_possible: "Dès que possible", "3_mois": "Dans les 3 mois", "6_mois": "Dans les 6 mois", renseignement: "Simple renseignement" };
 const DM_COH = { "cohérent": ["Budget cohérent", "ok"], "sous-estimé": ["Budget sous-estimé", "crit"], "à préciser": ["Budget à préciser", "mod"] };
@@ -44,7 +44,8 @@ function dmRendre() {
         (A.length ? '<div class="sk-puces" role="group" aria-label="Filtrer par statut">' + f(null, "Toutes") + f("nouveau", "Nouvelles") + f("en_etude", "En étude") + f("converti", "Converties") + f("archive", "Archivées") + '</div>' +
             '<div class="po-vue dm-prof" role="group" aria-label="Filtrer par profil">' + p(null, "Tous") + p("particulier", "Particuliers") + p("investisseur", "Investisseurs") + '</div>' +
             '<div class="sk-liste">' + (l.length ? l.map(dmLigne).join("") : '<p class="hint-line">Aucune demande avec ces filtres.</p>') + '</div>' :
-            '<div class="po-carte sk-vide">' + urIco(DM_ICO, 40) + '<b>Aucune demande pour le moment</b><p>' + (dmD.entreprise_id ? "Partagez votre lien sur votre site, vos réseaux ou par message : le client décrit son projet, sans créer de compte." : "Enregistrez d'abord votre société dans l'onglet Entreprise.") + '</p></div>') + '</div>';
+            '<div class="po-carte sk-vide">' + urIco(DM_ICO, 40) + '<b>Aucune demande pour le moment</b><p>' + (dmD.entreprise_id ? "Partagez votre lien sur votre site, vos réseaux ou par message : le client décrit son projet, sans créer de compte." : "Enregistrez d'abord votre société dans l'onglet Entreprise.") + '</p></div>') +
+        (dmD.entreprise_id && dmD.tarifs ? '<button type="button" class="sk-ajout" onclick="dmTarifs()">Main-d\'œuvre : ' + dmTx(dmD.tarifs.taux_standard_ht) + ' €/h, intervention ' + dmTx(dmD.tarifs.taux_intervention_ht) + ' €/h</button>' : "") + '</div>';
 }
 const dmEtat = d => dmEnCours(d) ? dmPuce("Analyse en cours…", "bleu") : d.analyse_statut === "erreur" ? dmPuce("Analyse à relancer", "crit") : d.score_coherence_budget ? dmPuce.apply(null, DM_COH[d.score_coherence_budget]) : "";
 const dmLigne = d => '<button type="button" class="sk-c dm-l ' + DM_ST[d.statut][1] + '" onclick="dmVoir(\'' + d.id + '\')"><span><b>' + dmTitre(d) + '</b><small>' + tEsc(dmNom(d)) + (d.profil_client === "investisseur" ? ", investisseur" : "") + " · " + tEsc(d.ville) + '</small><small class="dm-puces">' + dmPuce(DM_ST[d.statut][0], DM_ST[d.statut][1]) + dmEtat(d) + '</small></span>' + urIco('<path d="m9.5 6 6 6-6 6"/>', 20) + '</button>';
@@ -73,6 +74,16 @@ function dmFiche(d) {
         bloc("Sa demande", '<p class="dm-texte">' + tEsc(d.description_projet) + '</p><dl>' + info("Lieu", tEsc(d.code_postal + " " + d.ville)) + info("Budget", DM_BUD[d.budget_estime]) + info("Démarrage", DM_DEL[d.delai_souhaite]) + info("Téléphone", lien("tel:", d.telephone)) + info("E-mail", lien("mailto:", d.email)) + info("Reçue le", new Date(d.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })) + '</dl>') +
         '<div class="sk-act deux">' + st("en_etude", "En étude") + st("converti", "Converti") + st("archive", "Archiver") + (cours ? "" : b("Relancer l'analyse", "dmRelancer('" + d.id + "')")) + '</div><button type="button" class="sk-lien" onclick="dmSupprimer(\'' + d.id + '\')">Supprimer la demande</button></div>';
 }
+/* ---------- Tarifs horaires de la société ---------- */
+const dmTx = v => Number(v).toLocaleString("fr-FR", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+function dmTarifs(avantLien) {
+    const c = (id, t, v) => '<label>' + t + '<input id="' + id + '" inputmode="decimal" maxlength="7" value="' + dmTx(v).replace(/\s/g, "") + '"></label>';
+    ckModal("Tarifs de main-d'œuvre", '<div class="ck-champs"><p>Prix facturé au client pour une heure, hors taxes. Aucun coefficient n\'est ajouté.' + (avantLien ? " Vérifiez ces deux prix avant de partager votre lien : le client qui demande une intervention rapide voit le second." : " Le client qui demande une intervention rapide voit le second prix.") + '</p>' + c("dm-t1", "Travaux courants (€ HT l'heure)", dmD.tarifs.taux_standard_ht) + c("dm-t2", "Intervention rapide, dépannage (€ HT l'heure)", dmD.tarifs.taux_intervention_ht) + '<p>Ces tarifs servent aux prochains brouillons. Les devis déjà créés ne changent pas.</p></div>', '<button type="button" class="btn-primary" onclick="dmTarifsOk()">' + (avantLien ? "Valider ces tarifs" : "Enregistrer") + '</button>');
+}
+const dmTarifsOk = () => dmFaire(async () => {
+    const v = id => { const t = ckEl(id).value.replace(/[\s€]/g, "").replace(",", "."), n = /^\d+(\.\d+)?$/.test(t) ? Number(t) : 0; if (!(n > 0 && n <= 1000)) throw new Error("Indiquez un prix entre 1 et 1 000 €."); return n; };
+    dmD.tarifs = await dmApi("/tarifs", "PUT", { taux_standard_ht: v("dm-t1"), taux_intervention_ht: v("dm-t2") }); ckFermer(); dmRendre(); toast("Tarifs enregistrés : vous pouvez partager votre lien");
+});
 let dmOccupe = false;
 async function dmFaire(f) { if (dmOccupe) return; dmOccupe = true; try { await f(); } catch (e) { toast(e.message); } finally { dmOccupe = false; } }
 function dmPoser(n) { dmD.demandes = dmD.demandes.map(d => d.id === n.id ? n : d); dmBadge(); if (window.acMaj) acMaj(); if (dmVisible()) dmRendre(); }
@@ -89,6 +100,7 @@ function dmRelancer(id) {
 const dmLancer = (id, refaire) => dmFaire(async () => { dmPoser(await dmApi("/" + id + "/relancer-ia", "POST", { refaire_brouillon: refaire })); dmCharger().catch(() => {}); });
 const dmSupprimer = id => { if (window.confirm("Supprimer définitivement cette demande et ses coordonnées ? Le client, le chantier et le devis déjà créés sont conservés.")) dmFaire(async () => { await dmApi("/" + id, "DELETE"); dmD.demandes = dmD.demandes.filter(d => d.id !== id); dmBadge(); if (window.acMaj) acMaj(); toast("Demande supprimée"); if (dmVu) history.back(); }); };
 async function dmPartager() {
+    if (!dmD.tarifs.confirmes) { dmTarifs(true); return; }   // le client voit le tarif d'intervention : l'entreprise le valide avant de diffuser son lien
     const u = APP_URL + "demande-devis.html?e=" + encodeURIComponent(dmD.entreprise_id);
     if (navigator.share) { try { await navigator.share({ title: "Demande de devis", url: u }); return; } catch (e) { if (e.name === "AbortError") return; } }
     try { await navigator.clipboard.writeText(u); toast("Lien copié : collez-le où vous voulez"); } catch (e) { window.prompt("Copiez votre lien :", u); }
