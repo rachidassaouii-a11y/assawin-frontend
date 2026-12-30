@@ -2129,7 +2129,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
 <script>try { if (localStorage.getItem('assawin_terrain') === 'clair') document.documentElement.dataset.terrain = 'clair'; } catch (e) {}</script>
 </head>
 <body>
-<script src="logo-anime.js?v=84"></script>
+<script src="logo-anime.js?v=88"></script>
 <div class="aurora"><i></i><i></i><i></i><i></i></div>
 <div id="msg-flash" role="status" aria-live="polite"></div>
 
@@ -2140,6 +2140,9 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
         <span class="company-name" id="company-name">Assawin</span>
     </div>
     <div class="header-right">
+        <button type="button" class="bell-btn th-btn" id="btn-theme" onclick="terrainBasculer()" aria-label="Passer en mode clair">
+            <svg class="th-soleil" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300 7 7M17 17l1.700 1.700M18.700 5.300 17 7M7 17l-1.700 1.700"/></svg><svg class="th-lune" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>
+        </button>
         <button class="bell-btn" onclick="toggleNotifs()" aria-label="Notifications">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4s2-1.500 2-6.500"/><path d="M10.200 19.500a2 2 0 0 0 3.600 0"/></svg><span class="bell-dot" id="bell-dot"></span>
         </button>
@@ -5035,13 +5038,14 @@ function toggleArchives() {
 function terrainMaj() {
     const clair = document.documentElement.dataset.terrain === 'clair', b = document.getElementById('btn-terrain');
     if (b) { b.setAttribute('aria-checked', clair); document.getElementById('terrain-etat').textContent = clair ? "oui" : "non"; }
+    const t = document.getElementById('btn-theme'); if (t) t.setAttribute('aria-label', clair ? "Passer en mode sombre" : "Passer en mode clair");
     document.querySelector('meta[name="theme-color"]').content = "#101B36";
 }
 function terrainBasculer() {
     const clair = document.documentElement.dataset.terrain !== 'clair';
     if (clair) document.documentElement.dataset.terrain = 'clair'; else delete document.documentElement.dataset.terrain;
     lsSet('assawin_terrain', clair ? 'clair' : 'sombre'); terrainMaj();
-    toast(clair ? "Mode Clair Terrain activé" : "Mode sombre rétabli");
+    toast(clair ? "Mode clair activé" : "Mode sombre activé");
 }
 terrainMaj();
 
@@ -7606,35 +7610,35 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=84"></script>
-<script src="ressort.js?v=84"></script>
+<script src="laser.js?v=88"></script>
+<script src="ressort.js?v=88"></script>
 <script>
 msgDemanderPermission=function(){}; msgPoller=function(){}; proposerBiometrie=function(){};
 apresConnexion("demo",false);
 (function(){var d=document.createElement("div");d.textContent="Démonstration : données fictives";d.style.cssText="margin:-4px 0 8px;font-size:.82rem;text-align:center;color:var(--c4-txt2)";var h=document.getElementById("view-home");h.insertBefore(d,h.firstChild)})();
 </script>
-<script src="voix.js?v=84"></script>
-<script src="checking.js?v=84"></script>
-<script src="depenses.js?v=84"></script>
-<script src="lignes.js?v=84"></script>
-<script src="interventions.js?v=84"></script>
-<script src="budget.js?v=84"></script>
-<script src="delais.js?v=84"></script>
-<script src="pointage.js?v=84"></script>
-<script src="appro.js?v=84"></script>
-<script src="urgence.js?v=84"></script>
-<script src="stock.js?v=84"></script>
-<script src="materiel.js?v=84"></script>
-<script src="checkup.js?v=84"></script>
-<script src="camion.js?v=84"></script>
-<script src="epi.js?v=84"></script>
-<script src="effectif.js?v=84"></script>
-<script src="demandes.js?v=84"></script>
-<script src="fiche-client.js?v=84"></script>
-<script src="parcours.js?v=84"></script>
-<script src="notes.js?v=84"></script>
-<script src="facturx.js?v=84"></script>
-<script src="accueil.js?v=84"></script>
-<script src="poste.js?v=84"></script>
+<script src="voix.js?v=88"></script>
+<script src="checking.js?v=88"></script>
+<script src="depenses.js?v=88"></script>
+<script src="lignes.js?v=88"></script>
+<script src="interventions.js?v=88"></script>
+<script src="budget.js?v=88"></script>
+<script src="delais.js?v=88"></script>
+<script src="pointage.js?v=88"></script>
+<script src="appro.js?v=88"></script>
+<script src="urgence.js?v=88"></script>
+<script src="stock.js?v=88"></script>
+<script src="materiel.js?v=88"></script>
+<script src="checkup.js?v=88"></script>
+<script src="camion.js?v=88"></script>
+<script src="epi.js?v=88"></script>
+<script src="effectif.js?v=88"></script>
+<script src="demandes.js?v=88"></script>
+<script src="fiche-client.js?v=88"></script>
+<script src="parcours.js?v=88"></script>
+<script src="notes.js?v=88"></script>
+<script src="facturx.js?v=88"></script>
+<script src="accueil.js?v=88"></script>
+<script src="poste.js?v=88"></script>
 </body>
 </html>

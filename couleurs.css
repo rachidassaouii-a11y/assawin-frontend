@@ -11,7 +11,7 @@
     --k-bleu:#6FB0FF; --k-cyan:#4FD2F2; --k-violet:#B79CFF; --k-orange:#FFA05C; --k-vert:#4FE3A1; --k-rose:#FF9CC8;
     --cv-carte:linear-gradient(165deg, #1D2E54, #152140 72%); --cv-bord:rgba(141,184,255,.2); --cv-relief:inset 0 1px 0 rgba(190,215,255,.1), 0 10px 24px rgba(2,8,24,.34);
     --cv-page:radial-gradient(100% 440px at 60% 0, #1C3A70 0%, rgba(22,42,82,.5) 55%, transparent 100%) no-repeat, linear-gradient(180deg, #0E1830, #0B1326 520px);
-    --cv-hero:linear-gradient(125deg, #1366E5 0%, #0F4DBB 55%, #0C3488 100%);
+    --cv-tuile:#1E2A40; --cv-hero:linear-gradient(125deg, #1366E5 0%, #0F4DBB 55%, #0C3488 100%);
     --cv-barre:#111C36; --cv-act:linear-gradient(120deg, #1366E5, #0F52C4); --cv-act-ombre:inset 0 1px 0 rgba(255,255,255,.22), 0 6px 16px rgba(19,102,229,.34);
 }
 :root[data-terrain="clair"] {
@@ -21,6 +21,7 @@
     --c4-bleu:#1A4FB4; --c4-bleu-voile:rgba(26,115,232,.13); --c4-violet:#5B2FB8; --c4-violet-voile:rgba(109,63,209,.13); --c4-ombre:0 4px 14px rgba(24,48,90,.1);
     --k-bleu:#1A5FD0; --k-cyan:#0A6A9C; --k-violet:#6A3BC8; --k-orange:#B4460A; --k-vert:#08703F; --k-rose:#B02A6C;
     --cv-carte:#FFFFFF; --cv-bord:#C0CEE6; --cv-relief:0 4px 14px rgba(24,48,90,.1); --cv-barre:#FFFFFF;
+    --cv-tuile:#FFFFFF;
     --cv-page:linear-gradient(180deg, #D3E3FD 0, #EEF3FC 420px);
 }
 
@@ -60,15 +61,21 @@ body #view-home .ac-dock .hm-act svg { stroke:var(--k, var(--k-bleu))!important;
 .dm-hero::before { background:radial-gradient(circle at 82% 40%, rgba(120,180,255,.34), transparent 52%), repeating-linear-gradient(0deg, rgba(255,255,255,.045) 0 1px, transparent 1px 22px), repeating-linear-gradient(90deg, rgba(255,255,255,.045) 0 1px, transparent 1px 22px); }
 .dm-decor, .dm-f .dm-decor { right:-34px; width:min(68%, 330px); filter:none; opacity:.62; -webkit-mask:linear-gradient(90deg, transparent 4%, #000 48%); mask:linear-gradient(90deg, transparent 4%, #000 48%); } .dm-f .dm-decor { top:-4px; width:min(64%, 310px); opacity:.5; }
 .dm-decor .dm-pf { fill:rgba(120,175,255,.16); } .dm-decor .dm-pw { opacity:.34; }
-/* Fiche de détail : tuiles teintées et boutons francs, sans brun ni gris */
+/* Fiche de détail : tuiles à fond uni, couleur sur les seules pastilles d'icônes */
 .dm-f dl > div { --tt:#8B6BFF; } .dm-f .dm-t-lieu, .dm-f .dm-t-age { --tt:#18A8F0; } .dm-f .dm-t-budget { --tt:#10C98A; } .dm-f .dm-t-delai { --tt:#FF9A1F; }
-.dm-f dl > .dm-t-lieu, .dm-f dl > div:not(.large) { background:linear-gradient(120deg, color-mix(in srgb, var(--tt) 28%, transparent), color-mix(in srgb, var(--tt) 7%, transparent) 78%) var(--d2); border-color:color-mix(in srgb, var(--t) 34%, transparent); }
+.dm-f dl > .dm-t-lieu, .dm-f dl > div:not(.large) { padding-left:11px; background:var(--cv-tuile); } .dm-f dl > .dm-t-lieu::before, .dm-f dl > div:not(.large)::before { content:none; } .dm-f dl > div { background:var(--cv-tuile); }
+/* L'e-mail tient sur une ligne ; au-delà il se termine par « … », l'adresse entière reste dans l'infobulle et dans « Écrire » */
+.dm-f .dm-t-mail { gap:0 9px; } .dm-f .dm-t-mail dd { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.88rem; letter-spacing:-.01em; } .dm-t-mail .dm-g { padding:0 10px; } @media (max-width:379px) { .dm-f dl .dm-t-mail dd { font-size:.78rem; } .dm-t-mail .dm-g .ic-t { display:none; } }
 .dm-h i, .dm-f dl i { background:color-mix(in srgb, var(--tt, var(--t)) 24%, transparent); border-color:color-mix(in srgb, var(--t) 55%, transparent); }
 .dm-gestes .ic-t { background:linear-gradient(145deg, #3B8BFF, #1366E5); }
 .dm-f .pt-go, .team-module .sk-act .dm-converti { background:var(--cv-act); box-shadow:var(--cv-act-ombre); }
 :root:not([data-terrain="clair"]) .team-module .sk-act .dm-en_etude { border-color:rgba(255,200,87,.7); background:linear-gradient(170deg, rgba(255,200,87,.2), rgba(255,200,87,.1)) #172441; color:#FFD98A; }
 
 /* La fenêtre Ponctualité (.po) garde ses propres couleurs. */
+/* Bascule Clair / Sombre de l'en-tête : le soleil propose le mode clair, la lune le mode sombre */
+.header-right { gap:0; } .th-btn { margin-right:-4px; } .th-btn .th-lune, :root[data-terrain="clair"] .th-btn .th-soleil { display:none; } :root[data-terrain="clair"] .th-btn .th-lune { display:block; } body:not(.logged) .th-btn { display:none; }
+@media (max-width:379px) { header .nom-aw { font-size:1rem; } header .logo-aw { height:22px; } header > .hdr-ch { max-width:88px; } }
+@media (max-width:349px) { header .nom-aw { display:none; } .dm-f dl .dm-t-mail dd { font-size:.74rem; } }
 @media print { body.logged { background:#FFFFFF!important; } }
 /* Initiale d'un chantier : pastille bleue au lieu du gris */
 #view-chantiers .projet-card .projet-thumb { background:var(--cv-act); color:#FFFFFF; border-color:transparent; }
