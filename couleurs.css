@@ -1,8 +1,9 @@
-/* ===== COULEURS ASSAWIN : bleu nuit, bleu vif et orange chantier =====
+/* ===== COULEURS ASSAWIN : bleu nuit, bleu cobalt #1366E5 et orange chantier =====
    Chargé après les styles d'index.html : redéfinit les jetons --c4-* et donne du relief aux cartes.
    Base : palette « Home Services » du skill ui-ux-pro-max (bleu professionnel + orange), accordée à l'écran Demandes Clients.
    Rouge, ambre et vert restent réservés aux états. --k : teinte d'une icône de rubrique, sans valeur d'état. */
 :root {
+    --c4-act:#1366E5; --c4-em:#1366E5;
     --c4-fond:#0B1326; --c4-surf:#172441; --c4-surf2:#223357; --c4-trait:#2D4270; --c4-trait2:#6079AC; --c4-txt:#F5F8FF; --c4-txt2:#BAC8E3;
     --c4-em-txt:#93BEFF; --c4-em-vif:#62A3FF; --c4-em-voile:rgba(84,148,255,.2); --c4-or:#BAC8E3; --c4-or-voile:rgba(150,180,235,.15);
     --c4-ok:#4FE3A1; --c4-ok-voile:rgba(52,211,146,.18); --c4-moyen:#FFC857; --c4-alerte:#FF9D94; --c4-alerte-voile:rgba(255,96,84,.18);
@@ -10,7 +11,8 @@
     --k-bleu:#6FB0FF; --k-cyan:#4FD2F2; --k-violet:#B79CFF; --k-orange:#FFA05C; --k-vert:#4FE3A1; --k-rose:#FF9CC8;
     --cv-carte:linear-gradient(165deg, #1D2E54, #152140 72%); --cv-bord:rgba(141,184,255,.2); --cv-relief:inset 0 1px 0 rgba(190,215,255,.1), 0 10px 24px rgba(2,8,24,.34);
     --cv-page:radial-gradient(100% 440px at 60% 0, #1C3A70 0%, rgba(22,42,82,.5) 55%, transparent 100%) no-repeat, linear-gradient(180deg, #0E1830, #0B1326 520px);
-    --cv-barre:#111C36; --cv-act:linear-gradient(120deg, #1A73E8, #2F5BDB); --cv-act-ombre:inset 0 1px 0 rgba(255,255,255,.22), 0 6px 16px rgba(26,100,230,.32);
+    --cv-hero:linear-gradient(125deg, #1366E5 0%, #0F4DBB 55%, #0C3488 100%);
+    --cv-barre:#111C36; --cv-act:linear-gradient(120deg, #1366E5, #0F52C4); --cv-act-ombre:inset 0 1px 0 rgba(255,255,255,.22), 0 6px 16px rgba(19,102,229,.34);
 }
 :root[data-terrain="clair"] {
     --c4-fond:#EEF3FC; --c4-surf:#FFFFFF; --c4-surf2:#E3ECFB; --c4-trait:#B9C9E4; --c4-trait2:#7C90B5; --c4-txt:#0D1A33; --c4-txt2:#40516F;
@@ -22,8 +24,8 @@
     --cv-page:linear-gradient(180deg, #D3E3FD 0, #EEF3FC 420px);
 }
 
-/* Fonds : lueur bleue en haut de page. L'écran Demandes Clients garde le sien. */
-body.logged:not(:has(#view-demandes.active)) { background:var(--cv-page); background-color:var(--c4-fond); }
+/* Fonds : lueur bleue en haut de page. */
+body.logged, body.logged:has(#view-demandes.active), :root[data-terrain="clair"] body.logged:has(#view-demandes.active) { background:var(--cv-page); background-color:var(--c4-fond); }
 body.logged .aurora { background:none; }
 body.logged header:has(> .hdr-ch), :root[data-terrain="clair"] body.logged header:has(> .hdr-ch) { background:linear-gradient(180deg, #101B36, #0D162C)!important; border-bottom-color:#2D4270; }
 .hdr-ch-t small { color:#BAC8E3; } .hdr-ch select option { background:#172441; }
@@ -39,7 +41,7 @@ body #view-home :is(.hm-card, .hm-act), .ac-devis, #ac-site,
 
 /* Accueil : le suivi financier devient le bandeau de couleur de la page */
 body #view-home .sf.on, body #view-home .sf.on h3 { color:#FFFFFF; }
-body #view-home .sf.on { background:linear-gradient(125deg, #1A60CC 0%, #234DBE 58%, #3D3BA8 100%); border-color:rgba(255,255,255,.2); box-shadow:inset 0 1px 0 rgba(255,255,255,.26), 0 14px 30px rgba(24,72,190,.32); --c4-txt:#FFFFFF; --c4-txt2:#E4EDFF; --c4-trait:rgba(255,255,255,.24); --c4-ok:#A9FFD6; --c4-alerte:#FFDAD5; --c4-moyen:#FFE3A3; --c4-em-txt:#FFFFFF; color:#FFFFFF; }
+body #view-home .sf.on { background:var(--cv-hero); border-color:rgba(255,255,255,.2); box-shadow:inset 0 1px 0 rgba(255,255,255,.26), 0 14px 30px rgba(24,72,190,.32); --c4-txt:#FFFFFF; --c4-txt2:#E4EDFF; --c4-trait:rgba(255,255,255,.24); --c4-ok:#A9FFD6; --c4-alerte:#FFDAD5; --c4-moyen:#FFE3A3; --c4-em-txt:#FFFFFF; color:#FFFFFF; }
 
 /* Icônes : une teinte par rubrique */
 .ac-dock .hm-act:nth-of-type(1) { --k:var(--k-violet); } .ac-dock .hm-act:nth-of-type(2) { --k:var(--k-cyan); } .ac-dock .hm-act:nth-of-type(3) { --k:var(--k-orange); } .ac-dock .hm-act:nth-of-type(4) { --k:var(--k-bleu); }
@@ -48,9 +50,23 @@ body #view-home .ac-dock .hm-act svg { stroke:var(--k, var(--k-bleu))!important;
 .wl-card { --k:var(--k-bleu); } .wl-card.c-art { --k:var(--k-violet); } .wl-card.c-ach { --k:var(--k-orange); } .wl-card.c-fic, .wl-card.c-dro { --k:var(--k-cyan); } .wl-card.c-rap, .wl-card.c-ar { --k:var(--k-rose); } .wl-card.c-equ { --k:var(--k-vert); }
 #view-entreprise .wl-ico { background:color-mix(in srgb, var(--k) 20%, transparent); border-color:color-mix(in srgb, var(--k) 45%, transparent); }
 #view-entreprise .wl-ico svg { stroke:var(--k)!important; }
-#view-entreprise .wl-pass { background:repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px), linear-gradient(140deg, #2458B8 0%, #1C3576 52%, #2B2466 100%); border-color:#5B8FE8; box-shadow:0 14px 30px rgba(20,60,160,.3); }
+#view-entreprise .wl-pass { background:repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px), linear-gradient(140deg, #1557C0 0%, #123E92 52%, #0D2560 100%); border-color:#5B8FE8; box-shadow:0 14px 30px rgba(20,60,160,.3); }
 
 #view-entreprise .wl-pass { --c4-txt:#FFFFFF; --c4-txt2:#DCE7FF; color:#FFFFFF; } #view-entreprise .wl-pass :is(.wl-pass-nom, .wl-pass-id) { color:#FFFFFF; } #view-entreprise .wl-pass .wl-pass-forme { color:#C5DBFF; }
+
+/* Demandes Clients : bannière cobalt, plan d'architecte en filigrane qui déborde du cadre et s'efface vers le texte */
+#view-demandes { --d1:var(--cv-carte); --d2:rgba(110,160,245,.12); --db:var(--cv-bord); --cyan-d:var(--k-cyan); } :root[data-terrain="clair"] #view-demandes { --d1:#FFFFFF; --d2:#F1F6FF; --db:#C0CEE6; --cyan-d:var(--k-cyan); }
+.dm-hero { background:var(--cv-hero); box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 0 1px rgba(255,255,255,.1), 0 14px 34px rgba(12,70,180,.36); }
+.dm-hero::before { background:radial-gradient(circle at 82% 40%, rgba(120,180,255,.34), transparent 52%), repeating-linear-gradient(0deg, rgba(255,255,255,.045) 0 1px, transparent 1px 22px), repeating-linear-gradient(90deg, rgba(255,255,255,.045) 0 1px, transparent 1px 22px); }
+.dm-decor, .dm-f .dm-decor { right:-34px; width:min(68%, 330px); filter:none; opacity:.62; -webkit-mask:linear-gradient(90deg, transparent 4%, #000 48%); mask:linear-gradient(90deg, transparent 4%, #000 48%); } .dm-f .dm-decor { top:-4px; width:min(64%, 310px); opacity:.5; }
+.dm-decor .dm-pf { fill:rgba(120,175,255,.16); } .dm-decor .dm-pw { opacity:.34; }
+/* Fiche de détail : tuiles teintées et boutons francs, sans brun ni gris */
+.dm-f dl > div { --tt:#8B6BFF; } .dm-f .dm-t-lieu, .dm-f .dm-t-age { --tt:#18A8F0; } .dm-f .dm-t-budget { --tt:#10C98A; } .dm-f .dm-t-delai { --tt:#FF9A1F; }
+.dm-f dl > .dm-t-lieu, .dm-f dl > div:not(.large) { background:linear-gradient(120deg, color-mix(in srgb, var(--tt) 28%, transparent), color-mix(in srgb, var(--tt) 7%, transparent) 78%) var(--d2); border-color:color-mix(in srgb, var(--t) 34%, transparent); }
+.dm-h i, .dm-f dl i { background:color-mix(in srgb, var(--tt, var(--t)) 24%, transparent); border-color:color-mix(in srgb, var(--t) 55%, transparent); }
+.dm-gestes .ic-t { background:linear-gradient(145deg, #3B8BFF, #1366E5); }
+.dm-f .pt-go, .team-module .sk-act .dm-converti { background:var(--cv-act); box-shadow:var(--cv-act-ombre); }
+:root:not([data-terrain="clair"]) .team-module .sk-act .dm-en_etude { border-color:rgba(255,200,87,.7); background:linear-gradient(170deg, rgba(255,200,87,.2), rgba(255,200,87,.1)) #172441; color:#FFD98A; }
 
 /* La fenêtre Ponctualité (.po) garde ses propres couleurs. */
 @media print { body.logged { background:#FFFFFF!important; } }
