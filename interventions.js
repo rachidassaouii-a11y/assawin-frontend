@@ -65,8 +65,41 @@ function ivRendre() {   // la semaine affichée et la suite ; un jour touché da
     const a = agISO(agEtat.lundi), l = ivD ? ivD.interventions.filter(x => ivJour ? ivTouche(x, ivJour, ivJour) : x.date_fin >= a) : [];
     agEl("ag-jourtitre").innerHTML = ivJour ? '<div>' + ivD0(ivJour).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + '</div><button type="button" class="ag-bascule" onclick="ivVoirTout()">Voir tout</button>' : "";
     const seuls = ivD ? apSeuls(new Set(l.map(x => x.projet_id || "u-" + x.urgence_id)), ivJour) : "";
-    agEl("ag-frise").innerHTML = l.length || seuls ? (l.length ? ivChantiers(l) : "") + (seuls ? '<div class="iv-liste ap-seuls">' + seuls + '</div>' : "") : '<div class="ag-vide">' + (ivD ? "Aucune équipe programmée" + (ivJour ? " ce jour-là." : ". Touchez « + Programmer » pour placer la première.") : "Chargement…") + '</div>';
+    agEl("ag-frise").innerHTML = moDuJour(ivJour || agISO(new Date())) + (l.length || seuls ? (l.length ? ivChantiers(l) : "") + (seuls ? '<div class="iv-liste ap-seuls">' + seuls + '</div>' : "") : '<div class="ag-vide">' + (ivD ? "Aucune équipe programmée" + (ivJour ? " ce jour-là." : ". Touchez « + Programmer » pour placer la première.") : "Chargement…") + '</div>');
 }
+/* ---------- Départs et retours des équipes : vue du mois et détail du jour, une couleur par équipe ---------- */
+let moT = [];   // une ligne par jour et par équipe, calculée par le serveur à partir des pointages
+const moLundi = n => agEtat.mois ? agLundi(agEtat.mois = new Date(n.getFullYear(), n.getMonth(), 1)) : agLundi(n);
+async function moCharger() {
+    if (demoOn) { moT = []; return; }
+    const z = new Date(agEtat.lundi); z.setDate(z.getDate() + 41);
+    try { moT = await ptApi("/trajets?debut=" + agISO(agEtat.lundi) + "&fin=" + agISO(z)); } catch (e) { moT = []; }
+}
+function moVue(mois) {
+    if (!agEtat.jour || !!agEtat.mois === mois) return;
+    agEtat.mois = mois ? agEtat.jour : null; agEtat.lundi = moLundi(agEtat.jour); document.querySelectorAll(".mo-vue button").forEach(b => b.setAttribute("aria-pressed", (b.dataset.m === "1") === mois)); agCharger();
+}
+function moDecaler(n) {
+    const m = agEtat.mois, d = new Date(m.getFullYear(), m.getMonth() + n, 1), auj = new Date();
+    agEtat.lundi = moLundi(d); agEtat.jour = d.getFullYear() === auj.getFullYear() && d.getMonth() === auj.getMonth() ? new Date(auj.getFullYear(), auj.getMonth(), auj.getDate()) : d; agCharger();
+}
+const moVus = () => ivMode() || agEtat.filtre === "all" ? moT : [];
+const moStyle = t => ' style="--e:' + ivCouleur({ couleur: t.cle }) + '"', moCourt = t => /^equipe:/.test(t.cle) ? "Éq." + t.cle.slice(7) : t.nom.slice(0, 4);
+function moGrille(z) {
+    const m = agEtat.mois.getMonth(), auj = agISO(new Date()), choisi = ivMode() ? ivJour || auj : agISO(agEtat.jour), l = moVus(); let h = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"].map(x => '<div class="mo-t">' + x + '</div>').join("");
+    for (let i = 0; i < 42; i++) {
+        const d = new Date(agEtat.lundi); d.setDate(d.getDate() + i); if (i && i % 7 === 0 && d.getMonth() !== m) break;
+        const iso = agISO(d), e = l.filter(t => t.jour === iso), max = e.length > 3 ? 2 : 3, r = agDuJour(d).length;
+        h += '<button type="button" class="mo-j' + (d.getMonth() !== m ? " hors" : "") + (iso === auj ? " auj" : "") + (iso === choisi ? " sel" : "") + '" aria-label="' + d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + (e.length ? ", " + tEsc(e.map(t => t.nom).join(", ")) : "") + (r ? ", " + r + " RDV" : "") + '" onclick="agChoisirJour(\'' + iso + '\')"><b>' + d.getDate() + '</b>' +
+            e.slice(0, max).map(t => '<span class="mo-e"' + moStyle(t) + '>' + tEsc(moCourt(t)) + '</span>').join("") + (e.length > max ? '<small>+' + (e.length - max) + '</small>' : "") + '<span class="ag-points">' + [...new Set(agDuJour(d).map(agCat))].map(c => '<i class="' + c[0] + '"></i>').join("") + ivPoints(iso) + '</span></button>';
+    }
+    z.style.gridTemplateColumns = "repeat(7,minmax(0,1fr))"; z.innerHTML = h;
+}
+function moLegende() {
+    const g = new Map(moVus().map(t => [t.cle, t])); agEl("ag-semaine").classList.toggle("mo", !!agEtat.mois);
+    agEl("mo-leg").innerHTML = agEtat.mois ? [...g.values()].sort((a, b) => a.nom.localeCompare(b.nom, "fr")).map(t => '<span' + moStyle(t) + '><i></i>' + tEsc(t.nom) + '</span>').join("") : "";
+}
+const moDuJour = iso => moVus().filter(t => t.jour === iso).map(t => '<div class="mo-c"' + moStyle(t) + '><b>' + tEsc(t.nom) + '</b><small>' + tEsc((t.membres.length === 1 && t.membres[0] === t.nom ? [] : [t.membres.join(", ")]).concat(t.chantiers.join(", ")).join(" · ")) + '</small>' + ptHeures([{ debut: t.depart, fin: t.retour, depart_lieu: t.depart_lieu, retour_lieu: t.retour_lieu, oubli: t.oubli }]) + '</div>').join("");
 function ivVoirTout() { ivJour = null; agRendre(); }
 
 /* ---------- Saisie ---------- */

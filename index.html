@@ -1337,6 +1337,11 @@ body:not(.logged)::after{content:"";position:fixed;inset:0;z-index:0;pointer-eve
 .ag-points { display:flex; justify-content:center; gap:3px; height:6px; }
 .ag-points i { width:6px; height:6px; border-radius:50%; display:block; }
 .ag-points .p { background:var(--ag-priv); } .ag-points .d { background:var(--ag-dir); } .ag-points .c { background:var(--ag-chan); }
+.mo-vue { display:grid; grid-template-columns:1fr 1fr; gap:3px; margin-bottom:10px; padding:3px; border:1px solid var(--c4-trait); border-radius:11px; } .mo-vue button { min-height:40px; border:0; border-radius:8px; background:transparent; color:var(--c4-txt2); font:inherit; font-size:.92rem; font-weight:600; cursor:pointer; } .mo-vue button[aria-pressed="true"] { background:var(--c4-surf2); color:var(--c4-txt); }
+.ag-semaine.mo { gap:3px; } .mo-t { font-size:.7rem; font-weight:700; color:var(--c4-txt2); } .mo-j { display:flex; flex-direction:column; align-items:stretch; gap:2px; min-width:0; min-height:58px; padding:4px 2px; border:1px solid transparent; border-radius:9px; background:transparent; color:var(--c4-txt); font:inherit; cursor:pointer; } .mo-j b { font-size:.9rem; text-align:center; } .mo-j.hors { opacity:.4; } .mo-j.auj b { color:var(--c4-em-txt); } .mo-j.sel { border-color:var(--c4-em-vif); background:var(--c4-em-voile); }
+.mo-e { display:block; overflow:hidden; padding:1px 2px; border-left:3px solid var(--e); border-radius:3px; background:color-mix(in srgb, var(--e) 38%, var(--c4-surf)); color:var(--c4-txt); font-size:.68rem; font-weight:700; line-height:1.35; text-align:center; white-space:nowrap; } .mo-j small { font-size:.66rem; color:var(--c4-txt2); }
+.mo-leg { display:flex; flex-wrap:wrap; gap:6px 14px; } .mo-leg:not(:empty) { margin-top:10px; } .mo-leg span, .pt-eq { display:inline-flex; align-items:center; gap:6px; font-size:.82rem; color:var(--c4-txt2); } .mo-leg i, .pt-eq i { flex:none; width:10px; height:10px; border-radius:50%; background:var(--e); }
+.mo-c { margin-bottom:8px; padding:11px 13px; border:1px solid var(--c4-trait); border-left:5px solid var(--e); border-radius:12px; background:var(--c4-surf); } .mo-c b { font-weight:700; } .mo-c small { display:block; margin-top:2px; font-size:.86rem; color:var(--c4-txt2); overflow-wrap:anywhere; } .notif-item[data-eq] { border-left:5px solid var(--e); padding-left:10px; }
 .ag-jourtitre { font-size:.95rem; font-weight:800; margin:14px 2px 8px; text-transform:capitalize; display:flex; justify-content:space-between; align-items:baseline; }
 .ag-jourtitre span { font-size:.78rem; font-weight:600; color:var(--c4-txt2); text-transform:none; }
 .ag-frise { display:flex; flex-direction:column; }
@@ -2075,7 +2080,9 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
                 <div class="ag-mois" id="ag-mois"></div>
                 <div class="ag-nav"><button type="button" aria-label="Semaine précédente" onclick="agSemaine(-1)"><svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button><button type="button" class="ag-auj" onclick="agAujourdhui()">Aujourd'hui</button><button type="button" aria-label="Semaine suivante" onclick="agSemaine(1)"><svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button></div>
             </div>
+            <div class="mo-vue" role="group" aria-label="Période affichée"><button type="button" data-m="0" aria-pressed="true" onclick="moVue(false)">Semaine</button><button type="button" data-m="1" aria-pressed="false" onclick="moVue(true)">Mois</button></div>
             <div class="ag-semaine" id="ag-semaine"></div>
+            <div class="mo-leg" id="mo-leg"></div>
         </div>
         <div class="ag-jourtitre" id="ag-jourtitre"></div>
         <div class="ag-frise" id="ag-frise"></div>
@@ -5853,7 +5860,7 @@ async function loadNotifications() {
         const listDiv = document.getElementById('notif-list');
         if (data.length === 0) { listDiv.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem;'>Aucune notification.</p>"; }
         else {
-            listDiv.innerHTML = data.map(n => '<div class="notif-item">' + n.message + '<div class="notif-date">' + new Date(n.created_at).toLocaleString('fr-FR') + '</div></div>').join('');
+            listDiv.innerHTML = data.map(n => '<div class="notif-item"' + ptTeinteNotif(n.message) + '>' + tEsc(n.message) + '<div class="notif-date">' + new Date(n.created_at).toLocaleString('fr-FR') + '</div></div>').join('');
         }
         const nonLues = data.filter(n => n.lu === 'non').length, bd = document.getElementById('bell-dot');
         _nbNotif = nonLues; window._notifNonLues = data.filter(n => n.lu === 'non').map(n => n.id); majPastilles();
@@ -6814,10 +6821,11 @@ async function agCharger() {
         agEtat.rdv = d.rdv || []; agEtat.direction = d.direction || []; agEtat.sources = d.sources || []; agEtat.charge = true;
     } catch (e) { toast(e.message); }
     try { await ivCharger(); } catch (e) { if (ivMode()) toast(e.message); }
+    await moCharger();
     agRendre();
 }
-function agAujourdhui(silencieux) { const n = new Date(); ivJour = null; agEtat.lundi = agLundi(n); agEtat.jour = new Date(n.getFullYear(), n.getMonth(), n.getDate()); if (!silencieux) agCharger(); }
-function agSemaine(n) { ivJour = null; agEtat.lundi.setDate(agEtat.lundi.getDate() + 7 * n); agEtat.jour = new Date(agEtat.lundi); agCharger(); }
+function agAujourdhui(silencieux) { const n = new Date(); ivJour = null; agEtat.lundi = moLundi(n); agEtat.jour = new Date(n.getFullYear(), n.getMonth(), n.getDate()); if (!silencieux) agCharger(); }
+function agSemaine(n) { ivJour = null; if (agEtat.mois) { moDecaler(n); return; } agEtat.lundi.setDate(agEtat.lundi.getDate() + 7 * n); agEtat.jour = new Date(agEtat.lundi); agCharger(); }
 function agFiltre(f) { agEtat.filtre = f; ivJour = null; agEl("view-planning").classList.toggle("iv", f === "equipes"); document.querySelectorAll(".ag-filtre").forEach(b => { b.classList.toggle("on", b.dataset.f === f); b.setAttribute("aria-pressed", b.dataset.f === f); }); agRendre(); }
 function agChoisirJour(iso) { const p = iso.split("-"); ivJour = ivMode() && ivJour !== iso ? iso : null; agEtat.jour = new Date(+p[0], +p[1] - 1, +p[2]); agRendre(); }
 function agRendre() {
@@ -6825,13 +6833,14 @@ function agRendre() {
     for (let i = 0; i < 7; i++) { const d = new Date(lundi); d.setDate(d.getDate() + i); jours.push(d); }
     const dim = jours[6], avecDim = agDuJour(dim).length > 0 || ivDuJour(agISO(dim)).length > 0 || +dim === +agEtat.jour, aff = avecDim ? jours : jours.slice(0, 6);
     const auj = agISO(new Date());
-    agEl("ag-mois").textContent = (agEtat.jour || lundi).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+    agEl("ag-mois").textContent = (agEtat.mois || agEtat.jour || lundi).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
     const sem = agEl("ag-semaine"); sem.style.gridTemplateColumns = "repeat(" + aff.length + ",1fr)";
     sem.innerHTML = aff.map(d => {
         const l = agDuJour(d), cats = new Set(l.map(agCat));
         const pts = (cats.has("private") ? '<i class="p"></i>' : "") + (cats.has("direction") ? '<i class="d"></i>' : "") + (cats.has("chantier") ? '<i class="c"></i>' : "") + ivPoints(agISO(d));
         return '<div class="ag-jour' + (agISO(d) === auj ? " auj" : "") + ((ivMode() ? agISO(d) === (ivJour || auj) : +d === +agEtat.jour) ? " sel" : "") + '" onclick="agChoisirJour(\'' + agISO(d) + '\')"><small>' + AG_JOURS[d.getDay()] + '</small><b>' + d.getDate() + '</b><div class="ag-points">' + pts + '</div></div>';
     }).join("");
+    if (agEtat.mois) moGrille(sem); moLegende();
     if (ivMode()) { ivRendre(); return; }
     const jour = agEtat.jour, equipes = ivDuJour(agISO(jour)), liste = agDuJour(jour).sort((a, b) => new Date(a.debut) - new Date(b.debut));
     agEl("ag-jourtitre").innerHTML = jour.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, c => c.toUpperCase()) + '<span>' + [liste.length ? liste.length + " RDV" : "", equipes.length ? ckS(equipes.length, "équipe") : ""].filter(Boolean).join(" · ") + '</span>';
@@ -6848,7 +6857,7 @@ function agRendre() {
         html += '<div class="ag-h' + (estAuj && maintenant.getHours() === h ? " ag-maint" : "") + '"><em>' + h + ':00</em><div>' + ici.map(r => renderAgendaCard(r, moi)).join("") + '</div></div>';
     }
     if (!liste.length) html = '<div class="ag-vide">' + (agEtat.charge ? "Aucun rendez-vous ce jour-là" + (agEtat.filtre !== "all" ? " dans ce filtre" : "") + "." : "Chargement…") + '</div>' + html;
-    agEl("ag-frise").innerHTML = html;
+    agEl("ag-frise").innerHTML = moDuJour(agISO(jour)) + html;
 }
 function agVisDefaut(v) { agEtat.visDef = v; document.querySelectorAll("#ag-vis-def button").forEach(b => b.classList.toggle("on", b.dataset.vis === v)); }
 function agFormVis(v) {

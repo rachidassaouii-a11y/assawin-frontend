@@ -42,6 +42,7 @@ function acPointages() { acAller("equipe"); setTimeout(() => ckEl("pt-dir").scro
 async function acCharger() {
     if (typeof token === "undefined" || !token) return;
     if (demoOn) { acPt = null; acMaj(); acSite(); return; }
+    loadNotifications();   // un départ ou un retour d'équipe arrive dans la cloche sans recharger
     const l = agISO(agLundi(new Date()));
     const [p, i] = await Promise.all([ptApi("/jour").catch(() => acPt), ivApi("?debut=" + l).catch(() => null)]);
     acPt = p; if (i) acIv = i.interventions; if (i) acJalons = i.interventions.filter(x => x.jalon && x.jalon_ok); acMaj(); acSite();
