@@ -1392,7 +1392,7 @@ textarea { width: 100%; box-sizing: border-box; border-radius: 14px; padding: 12
 .nav-plus.active { background: none !important; box-shadow: none !important; } .nav-plus.active .plus-rond { box-shadow: none; }
 .plus-menu button { display: block; width: 100%; text-align: left; background: var(--c4-surf2); border: 1px solid var(--c4-trait); border-radius: 16px; padding: 14px; margin-bottom: 10px; color: var(--c4-txt); cursor: pointer; } .plus-menu b { display: block; color: var(--c4-txt); } .plus-menu span { font-size: .78rem; color: var(--c4-txt2); }
 .sv-actions { margin: 4px 0 12px; }
-.cr-form { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; display: block !important; } .cr-form .df-btn { width: 100%; } .cr-form .btn-row { display: block; }
+.cr-form { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; display: block !important; } .cr-form .df-btn { width: 100%; } .cr-form .btn-row { display: block; } .cr-qui { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; } .cr-qui button { min-height:48px; border:1px solid var(--c4-trait2); border-radius:12px; background:transparent; color:var(--c4-txt); font-family:inherit; font-size:.95rem; font-weight:600; } .cr-qui [aria-pressed="true"] { background:#1A73E8; border-color:#1A73E8; color:#FFF; } .cr-form [hidden] { display:none !important; }
 .soc-compact{display:flex;align-items:center;gap:10px;cursor:pointer;padding:12px 14px}
 .soc-compact .preview{flex:1;min-width:0;margin:0}
 .soc-compact .preview img.pv{max-height:44px}
@@ -2128,7 +2128,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
 <script>try { if (localStorage.getItem('assawin_terrain') === 'clair') document.documentElement.dataset.terrain = 'clair'; } catch (e) {}</script>
 </head>
 <body>
-<script src="logo-anime.js?v=78"></script>
+<script src="logo-anime.js?v=83"></script>
 <div class="aurora"><i></i><i></i><i></i><i></i></div>
 <div id="msg-flash" role="status" aria-live="polite"></div>
 
@@ -4611,20 +4611,40 @@ function ouvrirMenuPlus() {
         '<button onclick="closeDetail();showView(\'devis\')"><b>Devis &amp; factures</b><span>Liste, PDF, facturation</span></button></div>';
     m.classList.add('open');
 }
-/* Création rapide : client + chantier */
+/* Création rapide : client + chantier, ou nouveau chantier d'un client déjà enregistré */
+let crClient = false;
+function crMode(existant, id) {
+    crClient = existant; const e = i => document.getElementById(i);
+    e('cr-m-neuf').setAttribute("aria-pressed", !existant); e('cr-m-exist').setAttribute("aria-pressed", existant);
+    e('cr-neuf').hidden = existant; e('cr-neuf2').hidden = existant; e('cr-exist').hidden = !existant;
+    e('detail-titre').textContent = existant ? "Nouveau chantier" : "Nouveau client & projet";
+    e('cr-ok').textContent = existant ? "Créer le chantier" : "Créer le client et le projet"; e('cr-status').textContent = "";
+    if (existant) crListe(id);
+}
+function crListe(id) {
+    const s = document.getElementById('cr-client'); if (!s) return; const v = id || s.value;
+    s.innerHTML = '<option value="">' + (cachedClients.length ? "Choisir le client" : "Aucun client enregistré") + '</option>' + cachedClients.slice().sort((a, b) => String(a.nom || "").localeCompare(String(b.nom || ""), "fr")).map(c => '<option value="' + esc(c.id) + '">' + esc([c.nom, c.numero_client].filter(Boolean).join(" · ")) + '</option>').join("");
+    s.value = v; if (!s.value) s.value = "";
+}
+function crClientChoisi() {   // l'adresse connue est proposée, sans écraser une adresse déjà tapée
+    const c = cachedClients.find(x => String(x.id) === document.getElementById('cr-client').value), a = document.getElementById('cr-adresse'); document.getElementById('cr-status').textContent = "";
+    if (!a.value.trim() || a.value === a.dataset.auto) { a.value = c && c.adresse || ""; a.dataset.auto = a.value; }
+}
 function ouvrirCreationRapide() {
     const m = document.getElementById('detail-modal'), c = document.getElementById('detail-content');
     document.getElementById('detail-titre').textContent = "Nouveau client & projet";
-    c.innerHTML = '<div class="form-card cr-form"><details class="cr-coller"><summary>&#128203; Coller une fiche client</summary><textarea id="cr-colle" rows="5" placeholder="Collez ici : nom, téléphone, e-mail, adresse du chantier, budget…"></textarea><button type="button" class="btn" onclick="remplirDepuisTexte()">Remplir le formulaire</button><div id="cr-colle-st" class="hint-line"></div></details><label>Type de client</label><select id="cr-type" onchange="document.getElementById(\'cr-siren-w\').style.display=estPro(this.value)?\'block\':\'none\'"><option value="particulier">Particulier</option><option value="investisseur">Investisseur</option><option value="professionnel">Pro (entreprise)</option><option value="public">Public</option></select>' +
+    c.innerHTML = '<div class="form-card cr-form"><div class="cr-qui" role="group" aria-label="Pour quel client ?"><button type="button" id="cr-m-neuf" aria-pressed="true" onclick="crMode(false)">Nouveau client</button><button type="button" id="cr-m-exist" aria-pressed="false" onclick="crMode(true)">Client existant</button></div>' +
+        '<div id="cr-exist" hidden><label>Client *</label><select id="cr-client" onchange="crClientChoisi()"></select><label>Nom du chantier *</label><input type="text" id="cr-chantier" maxlength="120" placeholder="Ex : Salle de bain"></div>' +
+        '<div id="cr-neuf"><details class="cr-coller"><summary>&#128203; Coller une fiche client</summary><textarea id="cr-colle" rows="5" placeholder="Collez ici : nom, téléphone, e-mail, adresse du chantier, budget…"></textarea><button type="button" class="btn" onclick="remplirDepuisTexte()">Remplir le formulaire</button><div id="cr-colle-st" class="hint-line"></div></details><label>Type de client</label><select id="cr-type" onchange="document.getElementById(\'cr-siren-w\').style.display=estPro(this.value)?\'block\':\'none\'"><option value="particulier">Particulier</option><option value="investisseur">Investisseur</option><option value="professionnel">Pro (entreprise)</option><option value="public">Public</option></select>' +
         '<label>Nom / raison sociale *</label><input type="text" id="cr-nom" placeholder="Ex : Mme Dupont">' +
         '<div id="cr-siren-w" style="display:none"><label>SIRET ou SIREN</label><input type="text" id="cr-siret" inputmode="numeric" placeholder="9 ou 14 chiffres"></div>' +
-        '<div class="row2"><div><label>Téléphone</label><input type="tel" id="cr-tel"></div><div><label>Email</label><input type="email" id="cr-email"></div></div>' +
+        '<div class="row2"><div><label>Téléphone</label><input type="tel" id="cr-tel"></div><div><label>Email</label><input type="email" id="cr-email"></div></div></div>' +
         '<label>Adresse du chantier *</label><input type="text" id="cr-adresse" placeholder="Rue, code postal, ville">' +
-        '<label>Adresse du client (facultatif)</label><input type="text" id="cr-adresse-cl" placeholder="Si différente du chantier">' +
+        '<div id="cr-neuf2"><label>Adresse du client (facultatif)</label><input type="text" id="cr-adresse-cl" placeholder="Si différente du chantier"></div>' +
         '<div class="row2"><div><label>Date de réalisation</label><input type="date" id="cr-date"></div><div><label>Budget estimé HT (€)</label><input type="number" id="cr-budget" inputmode="decimal" placeholder="0"></div></div>' +
         '<label class="file-btn">&#128206; Plans (photo, facultatif)<input type="file" accept="image/*" id="cr-plan"></label>' +
         '<div class="btn-row"><button class="btn df-btn" id="cr-ok" onclick="enregistrerCreationRapide()">Créer le client et le projet</button></div><div id="cr-status" class="hint-line" style="text-align:center"></div></div>';
-    document.getElementById('detail-modal').classList.add('open');
+    document.getElementById('detail-modal').classList.add('open'); crClient = false; loadClients().then(() => crListe());
 }
 
 /* Remplissage du formulaire client depuis un texte collé */
@@ -4657,20 +4677,29 @@ function remplirDepuisTexte() {
 async function enregistrerCreationRapide() {
     const g = id => (document.getElementById(id).value || "").trim(), st = document.getElementById('cr-status'), btn = document.getElementById('cr-ok');
     const nom = g('cr-nom'), adresse = g('cr-adresse'), type = g('cr-type');
-    if (!nom || !adresse) { st.textContent = "Le nom et l'adresse du chantier sont obligatoires."; return; }
+    const choisi = crClient && cachedClients.find(x => String(x.id) === g('cr-client')), chantier = crClient ? g('cr-chantier') : nom;
+    if (crClient && !choisi) { st.textContent = "Choisissez le client."; return; }
+    if (!chantier || !adresse) { st.textContent = "Le nom et l'adresse du chantier sont obligatoires."; return; }
     const siret = g('cr-siret').replace(/\D/g, "");
-    if (estPro(type) && siret && siret.length !== 9 && siret.length !== 14) { st.textContent = "Le SIREN compte 9 chiffres, le SIRET 14."; return; }
+    if (!crClient && estPro(type) && siret && siret.length !== 9 && siret.length !== 14) { st.textContent = "Le SIREN compte 9 chiffres, le SIRET 14."; return; }
     btn.disabled = true; st.textContent = "Création en cours...";
     try {
-        const rc = await fetch(API_URL + "/api/v1/clients/", { method: "POST", headers: authHeaders(), body: JSON.stringify({ nom, type_client: type, telephone: g('cr-tel') || null, email: g('cr-email') || null, adresse: g('cr-adresse-cl') || adresse, siret: estPro(type) ? siret || null : null }) });
-        const cl = await rc.json().catch(() => ({})); if (!rc.ok) { st.textContent = "Erreur : " + msgErreur(cl, "client refusé", rc.status); btn.disabled = false; return; }
-        const rp = await fetch(API_URL + "/api/v1/projets/", { method: "POST", headers: authHeaders(), body: JSON.stringify({ nom_projet: nom, budget_initial_ht: parseFloat(g('cr-budget')) || 0, marge_cible_pct: 30, statut: "EN_COURS", adresse, client_id: cl.id }) });
-        const pj = await rp.json().catch(() => ({})); if (!rp.ok) { st.textContent = "Client créé, mais le projet a échoué : " + msgErreur(pj, "refusé", rp.status); btn.disabled = false; return; }
+        let cl = choisi;
+        if (!cl) {
+            const rc = await fetch(API_URL + "/api/v1/clients/", { method: "POST", headers: authHeaders(), body: JSON.stringify({ nom, type_client: type, telephone: g('cr-tel') || null, email: g('cr-email') || null, adresse: g('cr-adresse-cl') || adresse, siret: estPro(type) ? siret || null : null }) });
+            const nv = await rc.json().catch(() => ({})); if (!rc.ok) { st.textContent = "Erreur : " + msgErreur(nv, "client refusé", rc.status); btn.disabled = false; return; }
+            cl = nv; cachedClients.push(cl);
+        }
+        const rp = await fetch(API_URL + "/api/v1/projets/", { method: "POST", headers: authHeaders(), body: JSON.stringify({ nom_projet: chantier, budget_initial_ht: parseFloat(g('cr-budget')) || 0, marge_cible_pct: 30, statut: "EN_COURS", adresse, client_id: cl.id }) });
+        const pj = await rp.json().catch(() => ({})); if (!rp.ok) {   // le client vient d'être créé : on le garde choisi pour ne pas le créer deux fois
+            if (!choisi) { crMode(true, cl.id); document.getElementById('cr-chantier').value = chantier; }
+            st.textContent = (choisi ? "Le chantier n'est pas créé : " : "Client créé, mais le chantier a échoué : ") + msgErreur(pj, "refusé", rp.status); btn.disabled = false; return;
+        }
         const pid = pj.id_projet || pj.id;
         if (g('cr-date') && pid) await fetch(API_URL + "/api/v1/suivi/" + pid + "/planning", { method: "PUT", headers: authHeaders(), body: JSON.stringify({ date_debut: g('cr-date'), date_livraison: null }) }).catch(() => {});
         const f = document.getElementById('cr-plan').files[0];
         if (f && pid) await new Promise(res => { const r = new FileReader(); r.onload = async () => { try { await fetch(API_URL + "/api/v1/photos/", { method: "POST", headers: authHeaders(), body: JSON.stringify({ projet_id: pid, image_base64: r.result }) }); } catch (e) {} res(); }; r.readAsDataURL(f); });
-        closeDetail(); toast("Client et projet créés"); if (demoOn) demoOn = false; loadDashboard(); loadClients(); if (document.getElementById("view-chantiers").classList.contains("active")) loadProjectsDetail();
+        closeDetail(); toast(choisi ? "Chantier créé" : "Client et projet créés"); if (demoOn) demoOn = false; loadDashboard(); loadClients(); if (document.getElementById("view-chantiers").classList.contains("active")) loadProjectsDetail();
     } catch (e) { st.textContent = msgReseau(e); btn.disabled = false; }
 }
 
@@ -5402,7 +5431,9 @@ function relancerDevis(id, canal) {
 }
 
 /* ---------- Statuts / facture ---------- */
+const FACTURES = ['FACTURE', 'PAYEE', 'RETARD'];   // statuts réservés à un devis qui porte un numéro de facture
 async function setStatut(id, statut) {
+    if (statut === 'FACTURE' && !(((dashDetails && dashDetails.devis) || []).find(x => x.id_devis === id) || {}).numero_facture) { renderDevisList(); facturerDevis(id); return false; }   // seule l'émission donne un numéro et le statut « Facturé »
     try {
         const r = await fetch(API_URL + "/api/v1/devis/" + id + "/statut", { method: "PUT", headers: authHeaders(), body: JSON.stringify({ statut }) });
         const d = await r.json();
@@ -5556,11 +5587,11 @@ function renderDevisList() {
     if (!list.length) { c.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem;'>Aucun devis dans cette catégorie.</p>"; return; }
     c.innerHTML = list.map(d => {
         const edit = (window._devisCache || []).some(x => x.id_devis === d.id_devis);
-        const opts = Object.keys(STATUT_LABEL).filter(k => k === d.statut || d.statut !== 'ANNULEE' && k !== 'ANNULEE' && (!d.numero_facture || ['FACTURE', 'PAYEE', 'RETARD'].includes(k))).map(k => '<option value="' + k + '"' + (k === d.statut ? ' selected' : '') + '>' + STATUT_LABEL[k] + '</option>').join("");
+        const opts = Object.keys(STATUT_LABEL).filter(k => k === d.statut || d.statut !== 'ANNULEE' && k !== 'ANNULEE' && (d.numero_facture ? FACTURES.includes(k) : k === 'FACTURE' || !FACTURES.includes(k))).map(k => '<option value="' + k + '"' + (k === d.statut ? ' selected' : '') + '>' + (k === 'FACTURE' && k !== d.statut && !d.numero_facture ? "Facturer…" : STATUT_LABEL[k]) + '</option>').join("");
         return '<div class="card devis-card"><div class="devis-header"><span class="devis-titre">' + esc((d.numero_devis ? "N° " + d.numero_devis + " · " : "") + (d.client || d.projet)) + '</span><span class="devis-montant">' + eur(d.total_ttc) + '</span></div>' +
             '<div class="dv-sous"><span>' + esc(d.reference) + (d.numero_facture ? " · Facture " + esc(d.numero_facture) : "") + (d.avoirs_ttc ? " · Avoirs : -" + eur(d.avoirs_ttc) : "") + (d.date ? " · " + new Date(d.date).toLocaleDateString("fr-FR") : "") + '</span><select class="dv-statut" data-s="' + d.statut + '" onchange="setStatut(\'' + d.id_devis + '\', this.value)" aria-label="Statut">' + opts + '</select></div>' +
             '<div class="row-actions">' + '<button class="mini-btn" onclick="ouvrirDevisFact(\'' + d.id_devis + '\')">Détail</button><button class="mini-btn" onclick="telechargerPdfDevis(\'' + d.id_devis + '\')">PDF</button>' + (edit && !d.numero_facture ? '<button class="mini-btn" onclick="chargerDevisPourModification(\'' + d.id_devis + '\')">Modifier</button>' : '') +
-            (d.statut === 'SIGNE' && !d.numero_facture ? '<button class="mini-btn" onclick="facturerDevis(\'' + d.id_devis + '\')">Facturer</button>' : '') + (d.numero_facture ? '<button class="mini-btn" onclick="telechargerPdfDevis(\'' + d.id_devis + '\', true)">Facture PDF</button><button class="mini-btn" title="Télécharger en Factur-X (PDF/A-3)" aria-label="Télécharger en Factur-X (PDF/A-3)" onclick="telechargerFacturx(\'' + d.id_devis + '\', this)">Factur-X</button>' : '') +
+            (!d.numero_facture && (d.statut === 'SIGNE' || FACTURES.includes(d.statut)) ? '<button class="mini-btn" onclick="facturerDevis(\'' + d.id_devis + '\')">Facturer</button>' : '') + (d.numero_facture ? '<button class="mini-btn" onclick="telechargerPdfDevis(\'' + d.id_devis + '\', true)">Facture PDF</button><button class="mini-btn" title="Télécharger en Factur-X (PDF/A-3)" aria-label="Télécharger en Factur-X (PDF/A-3)" onclick="telechargerFacturx(\'' + d.id_devis + '\', this)">Factur-X</button>' : '') +
             (d.statut === 'ENVOYE' || d.statut === 'RETARD' ? '<button class="mini-btn" onclick="relancerDevis(\'' + d.id_devis + '\',\'wa\')">Relancer</button>' : '') +
             (d.numero_facture ? '' : '<button class="mini-btn dv-suppr" aria-label="Supprimer le devis" title="Supprimer" onclick="supprimerDevis(\'' + d.id_devis + '\')">' + IC_CORBEILLE + '</button>') + '</div></div>';
     }).join("");
@@ -7574,35 +7605,35 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=78"></script>
-<script src="ressort.js?v=78"></script>
+<script src="laser.js?v=83"></script>
+<script src="ressort.js?v=83"></script>
 <script>
 msgDemanderPermission=function(){}; msgPoller=function(){}; proposerBiometrie=function(){};
 apresConnexion("demo",false);
 (function(){var d=document.createElement("div");d.textContent="Démonstration : données fictives";d.style.cssText="margin:-4px 0 8px;font-size:.82rem;text-align:center;color:var(--c4-txt2)";var h=document.getElementById("view-home");h.insertBefore(d,h.firstChild)})();
 </script>
-<script src="voix.js?v=78"></script>
-<script src="checking.js?v=78"></script>
-<script src="depenses.js?v=78"></script>
-<script src="lignes.js?v=78"></script>
-<script src="interventions.js?v=78"></script>
-<script src="budget.js?v=78"></script>
-<script src="delais.js?v=78"></script>
-<script src="pointage.js?v=78"></script>
-<script src="appro.js?v=78"></script>
-<script src="urgence.js?v=78"></script>
-<script src="stock.js?v=78"></script>
-<script src="materiel.js?v=78"></script>
-<script src="checkup.js?v=78"></script>
-<script src="camion.js?v=78"></script>
-<script src="epi.js?v=78"></script>
-<script src="effectif.js?v=78"></script>
-<script src="demandes.js?v=78"></script>
-<script src="fiche-client.js?v=78"></script>
-<script src="parcours.js?v=78"></script>
-<script src="notes.js?v=78"></script>
-<script src="facturx.js?v=78"></script>
-<script src="accueil.js?v=78"></script>
-<script src="poste.js?v=78"></script>
+<script src="voix.js?v=83"></script>
+<script src="checking.js?v=83"></script>
+<script src="depenses.js?v=83"></script>
+<script src="lignes.js?v=83"></script>
+<script src="interventions.js?v=83"></script>
+<script src="budget.js?v=83"></script>
+<script src="delais.js?v=83"></script>
+<script src="pointage.js?v=83"></script>
+<script src="appro.js?v=83"></script>
+<script src="urgence.js?v=83"></script>
+<script src="stock.js?v=83"></script>
+<script src="materiel.js?v=83"></script>
+<script src="checkup.js?v=83"></script>
+<script src="camion.js?v=83"></script>
+<script src="epi.js?v=83"></script>
+<script src="effectif.js?v=83"></script>
+<script src="demandes.js?v=83"></script>
+<script src="fiche-client.js?v=83"></script>
+<script src="parcours.js?v=83"></script>
+<script src="notes.js?v=83"></script>
+<script src="facturx.js?v=83"></script>
+<script src="accueil.js?v=83"></script>
+<script src="poste.js?v=83"></script>
 </body>
 </html>

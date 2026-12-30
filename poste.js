@@ -163,7 +163,7 @@ const psTuiles = () => '<div class="ps-2"><button type="button" class="ps-b haut
 function psCamionHtml(poste) {
     if (!ckD || ptD.regime !== "chantier") return ""; const e = psCamionEtat(), v = e.v, nom = v ? tEsc([v.nom, v.immatriculation].filter(Boolean).join(" ")) : "", imm = v && v.immobilise;
     const [t, p, ton] = imm ? [nom + " • Ne pas utiliser", "Immobilisé", "ko"] : e.sig.length ? ["Camion • " + tEsc(e.sig.slice(0, 2).map(s => s.t + " : " + CK_ETATS[s.e].toLowerCase()).join(", ")) + (e.sig.length > 2 ? " et " + (e.sig.length - 2) + " de plus" : ""), "Signalé", "ko"]
-        : !poste ? ["Camion OK <u>• Outillage complet</u>", "Prêt", ""] : e.fait ? ["Camion OK <u>• " + (v && tEsc(v.immatriculation || v.nom) || "Outillage complet") + "</u>", "Vérifié", ""] : ["Camion • " + (nom || "Outillage"), "À vérifier", "moyen"];
+        : e.fait ? ["Camion OK <u>• " + (v && tEsc(v.immatriculation || v.nom) || "Outillage complet") + "</u>", "Vérifié", ""] : ["Camion • " + (!poste && v && tEsc(v.immatriculation || "") || nom || "Outillage"), poste ? "À vérifier" : "À confirmer", "moyen"];
     return '<button type="button" class="ps-b" onclick="psCamion()">' + ptIco(PS_CAMION, 23) + '<span>' + t + '</span>' + psPas(p, ton) + (poste ? "" : ptIco(PS_CHEVRON, 17)) + '</button>';
 }
 
@@ -200,7 +200,7 @@ function psCocher(iv, id) {   // la case change tout de suite ; elle revient en 
     });
 }
 function psCamion() {
-    const e = psCamionEtat(), revoir = e.sig.length || ptD.courant && !e.fait;
+    const e = psCamionEtat(), revoir = e.sig.length || !e.fait;
     ckModal("Camion et outillage", (e.sig.length ? '<div class="ck-sec"><h3>Déjà signalé aujourd\'hui</h3>' + e.sig.map(s => '<div class="ck-dt"><span>' + tEsc(s.t) + '</span><span class="ck-dr"><b class="ko">' + CK_ETATS[s.e] + '</b></span></div>').join("") + '</div>' : "") +
         (revoir ? '<button type="button" class="chip-btn" style="min-height:52px" onclick="psToutPret()">' + (e.sig.length ? "C'est réglé, tout est prêt" : "Tout est prêt") + '</button>' : "") +
         '<div class="ck-champs"><label>Que voulez-vous signaler ?<input type="text" id="ps-quoi" maxlength="160" placeholder="Ex. perforateur, pneu avant" autocomplete="off"></label></div><div class="ck-choix" id="ps-etat" role="group" aria-label="État">' + ["manquant", "remplacer", "revoir"].map((k, i) => '<button type="button" data-e="' + k + '" aria-pressed="' + !i + '" onclick="psEtat(this)">' + CK_ETATS[k] + '</button>').join("") + '</div>' +
