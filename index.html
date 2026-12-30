@@ -1707,6 +1707,11 @@ body #view-home .hm-card { border-radius:14px; margin-bottom:12px; } body #view-
 /* Pôle Clients (demandes.js) */
 .dm-puce { flex:none; display:inline-block; padding:3px 9px; border-radius:6px; background:color-mix(in srgb, var(--po-c) 18%, transparent); color:var(--c4-txt); font-size:.86rem; font-style:normal; font-weight:600; white-space:nowrap; } .dm-puces { display:flex!important; flex-wrap:wrap; gap:6px; margin-top:8px!important; } .team-module .dm-l > span { flex:1; min-width:0; } .dm-l b, .dm-l small { overflow-wrap:anywhere; } .dm-l .ic-t { flex:none; color:var(--c4-txt2); } .dm-l:active { background:var(--c4-surf2); }
 .dm-prof button { flex:1; } .dm-f h3 { margin:0; font-size:1.05rem; } .dm-f h4 { margin:12px 0 0; font-size:.92rem; color:var(--c4-txt2); } .dm-f ul { margin:8px 0 0; padding-left:20px; line-height:1.45; } .dm-f li + li { margin-top:6px; } .dm-f li, .dm-texte, .dm-f .sk-tete h2 { overflow-wrap:anywhere; } .dm-f .po-carte p { font-size:1rem; line-height:1.45; } .dm-f .dm-texte { white-space:pre-line; color:var(--c4-txt); } .dm-tot b { margin-right:6px; font-size:1.3rem; color:var(--c4-txt); font-variant-numeric:tabular-nums; }
+.tv-l { display:flex; align-items:center; gap:8px; min-height:58px; padding:6px 10px; margin-bottom:8px; border:1px solid var(--c4-trait); border-radius:12px; background:var(--c4-surf); } .tv-l > b { flex:1; min-width:0; font-size:.95rem; font-weight:600; line-height:1.25; color:var(--c4-txt2); overflow-wrap:anywhere; } .tv-l.on { border-color:var(--c4-trait2); background:var(--c4-surf2); } .tv-l.on > b { flex:0 0 86px; font-size:.88rem; color:var(--c4-txt); } .tv-l.tv-urg > b { flex:1; font-size:.95rem; } .tv-l.tv-urg.on { border-color:#DC2626; } .tv-l.tv-urg .switch input:checked + i { background:#DC2626; border-color:#DC2626; }
+.tv-l .switch { margin:0; } .tv-l .switch i { background:var(--c4-trait2); } .tv-l .switch input:checked + i { background:#1A73E8; border-color:#1A73E8; } .tv-l .switch i::before { background:#FFFFFF; } .tv-l .switch input:focus-visible + i { outline:3px solid #8DB8FF; outline-offset:2px; }
+.tv-s { flex:1; min-width:0; display:flex; align-items:center; border:1px solid var(--c4-trait2); border-radius:10px; background:var(--c4-surf); } #client-travaux .tv-s input#tv-nom, #client-travaux .tv-s input[id] { flex:1; min-width:0; width:100%; min-height:44px; margin:0; padding:0 0 0 10px; border:0; border-radius:10px; box-shadow:none; background:transparent!important; color:var(--c4-txt); font:inherit; font-size:1rem; } .tv-s button { flex:none; width:36px; height:44px; padding:0; border:0; background:transparent; color:var(--c4-em-txt); cursor:pointer; display:grid; place-items:center; } .tv-s button.ecoute { color:#DC2626; animation:micpulse 1s infinite alternate; } .tv-nouv { display:flex; gap:8px; margin-bottom:8px; } .tv-nouv .tv-s { flex:1; } #tv-etat { min-height:20px; margin:8px 0; font-size:.88rem; color:var(--c4-txt2); text-align:center; } #client-travaux .btn { min-height:50px; border:0; border-radius:12px; background:#1A73E8; color:#FFFFFF; font-size:1rem; font-weight:600; letter-spacing:0; text-transform:none; } #client-travaux .btn:disabled { opacity:.65; } #client-travaux .sk-lien { min-height:44px; padding:0; border:0; background:none; color:var(--c4-em-txt); font:inherit; font-weight:600; cursor:pointer; }
+.tv-l { flex-wrap:wrap; } .tv-ph { flex:0 0 100%; display:flex; align-items:center; gap:8px; overflow-x:auto; padding-bottom:4px; } .tv-ph img, .tv-ph button { flex:none; border-radius:8px; } .tv-ph button { padding:0; border:0; background:none; cursor:pointer; } .tv-ph img { display:block; width:48px; height:48px; object-fit:cover; } .tv-ph label { flex:none; display:inline-flex; align-items:center; gap:6px; min-height:40px; margin:0; color:var(--c4-em-txt); font-size:.88rem; font-weight:600; cursor:pointer; } .tv-ph label input { position:absolute; opacity:0; width:1px; height:1px; } .tv-ph label:focus-within { outline:3px solid #8DB8FF; outline-offset:2px; border-radius:8px; }
+.tv-tva { margin-top:14px; } .tv-tva p { margin:6px 0 0; font-size:.86rem; line-height:1.4; color:var(--c4-txt2); } .tv-tva > b { display:block; margin-bottom:6px; font-size:.95rem; } .tv-tva .po-vue button { flex:1; } #tv-grande { display:block; width:100%; max-height:62vh; object-fit:contain; border-radius:12px; }
 .dm-f dl { display:grid; grid-template-columns:auto minmax(0,1fr); gap:0 16px; margin:12px 0 0; } .dm-f dt, .dm-f dd { margin:0; padding:9px 0; border-top:1px solid var(--c4-trait); } .dm-f dt { color:var(--c4-txt2); } .dm-f dd { font-weight:600; text-align:right; overflow-wrap:anywhere; } .dm-f dd a { color:var(--c4-em-txt); }
 /* Retour vocal terrain (voix.js) */
 .wl-quick .wl-chip[role="switch"] { gap:5px; padding:0 9px; font-size:13px; letter-spacing:-.01em; } .wl-chip.vx-on { border-color:var(--c4-em-vif)!important; } .vx-carte { margin:-6px 0 18px; padding:14px; border:1px solid var(--c4-trait2); border-radius:14px; background:var(--c4-surf); color:var(--c4-txt); } .vx-haut { display:flex; align-items:center; justify-content:space-between; gap:12px; } .vx-haut div { min-width:0; } .vx-haut b { display:block; font-size:1.02rem; font-weight:600; } .vx-haut small { display:block; margin-top:3px; color:var(--c4-txt2); font-size:.88rem; overflow-wrap:anywhere; }
@@ -1755,7 +1760,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
 <script>try { if (localStorage.getItem('assawin_terrain') === 'clair') document.documentElement.dataset.terrain = 'clair'; } catch (e) {}</script>
 </head>
 <body>
-<script src="logo-anime.js?v=70"></script>
+<script src="logo-anime.js?v=71"></script>
 <div class="aurora"><i></i><i></i><i></i><i></i></div>
 <div id="msg-flash" role="status" aria-live="polite"></div>
 
@@ -2522,8 +2527,10 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
             <span style="font-weight:800; font-size:1.1rem; color:var(--text-main);" id="client-modal-titre">Client</span>
             <button class="modal-close" onclick="closeClientModal()">&#10005;</button>
         </div>
+        <div class="tabs-row" id="client-onglets"><button type="button" class="tab-btn active" onclick="tvOnglet('fiche')">Fiche</button><button type="button" class="tab-btn" onclick="tvOnglet('travaux')">Travaux</button></div>
         <div id="client-modal-content">Chargement...</div>
-        <div class="btn-row">
+        <div id="client-travaux" hidden></div>
+        <div class="btn-row" id="client-actions">
             <button class="btn btn-secondary" onclick="editClient()">Modifier</button>
             <button class="btn btn-danger" onclick="deleteClient()">Supprimer</button>
         </div>
@@ -2968,7 +2975,7 @@ async function openClientModal(id) {
     document.getElementById('client-modal-titre').textContent = c ? c.nom : "Client";
     document.getElementById('client-modal-status').textContent = "";
     const el = document.getElementById('client-modal-content');
-    el.innerHTML = "Chargement...";
+    el.innerHTML = "Chargement..."; tvOnglet('fiche');
     document.getElementById('client-modal').classList.add('open');
     try {
         const res = await fetch(API_URL + "/api/v1/clients/" + id + "/detail", { headers: authHeaders() });
@@ -3096,6 +3103,7 @@ async function ficheContactEnregistrer(id) {
     } catch (e) { toast("Échec de l'enregistrement de la fiche."); }
 }
 function closeClientModal() {
+    tvFermer();
     document.getElementById('client-modal').classList.remove('open');
     currentClientId = null;
 }
@@ -7291,26 +7299,26 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=70"></script>
-<script src="ressort.js?v=70"></script>
-<script src="voix.js?v=70"></script>
-<script src="checking.js?v=70"></script>
-<script src="depenses.js?v=70"></script>
-<script src="lignes.js?v=70"></script>
-<script src="interventions.js?v=70"></script>
-<script src="budget.js?v=70"></script>
-<script src="delais.js?v=70"></script>
-<script src="pointage.js?v=70"></script>
-<script src="appro.js?v=70"></script>
-<script src="urgence.js?v=70"></script>
-<script src="stock.js?v=70"></script>
-<script src="materiel.js?v=70"></script>
-<script src="checkup.js?v=70"></script>
-<script src="camion.js?v=70"></script>
-<script src="epi.js?v=70"></script>
-<script src="effectif.js?v=70"></script>
-<script src="demandes.js?v=70"></script>
-<script src="accueil.js?v=70"></script>
-<script src="poste.js?v=70"></script>
+<script src="laser.js?v=71"></script>
+<script src="ressort.js?v=71"></script>
+<script src="voix.js?v=71"></script>
+<script src="checking.js?v=71"></script>
+<script src="depenses.js?v=71"></script>
+<script src="lignes.js?v=71"></script>
+<script src="interventions.js?v=71"></script>
+<script src="budget.js?v=71"></script>
+<script src="delais.js?v=71"></script>
+<script src="pointage.js?v=71"></script>
+<script src="appro.js?v=71"></script>
+<script src="urgence.js?v=71"></script>
+<script src="stock.js?v=71"></script>
+<script src="materiel.js?v=71"></script>
+<script src="checkup.js?v=71"></script>
+<script src="camion.js?v=71"></script>
+<script src="epi.js?v=71"></script>
+<script src="effectif.js?v=71"></script>
+<script src="demandes.js?v=71"></script>
+<script src="accueil.js?v=71"></script>
+<script src="poste.js?v=71"></script>
 </body>
 </html>
