@@ -227,10 +227,14 @@
     if ((x = p.match(/^\/api\/v1\/achats\/([\w-]*)$/)) && x[1] !== "scan") return achat("/" + x[1], me, b);
     if ((x = p.match(/^\/api\/v1\/projets\/([\w-]+)\/budget$/)) && me === "PUT") { var pr = D["/api/v1/projets/"].find(function (z) { return z.id_projet === x[1]; }), de = D["/api/v1/projets/" + x[1] + "/detail"]; pr.budget_initial_ht = b.budget_initial_ht; if (de) de.budget_initial_ht = b.budget_initial_ht; return pr; }
     if (p === "/api/v1/articles/lot") { var AR = D["/api/v1/articles/"].articles, bl = { crees: 0, modifies: 0, ignores: 0 }; b.articles.forEach(function (a) { var v = AR.find(function (z) { return laCle(z.designation, z.unite) === laCle(a.designation, a.unite); }); if (!v) { AR.push(Object.assign({ id: id(), description: null, marge_pct: a.prix_vente_ht && a.prix_revient_ht !== null ? Math.round((a.prix_vente_ht - a.prix_revient_ht) / a.prix_vente_ht * 1000) / 10 : null }, a)); bl.crees++; } else if (b.maj_existants) { Object.keys(a).forEach(function (k) { if (a[k] !== null && a[k] !== "" && k !== "designation") v[k] = a[k]; }); bl.modifies++; } else bl.ignores++; }); AR.sort(function (y, z) { return y.designation.localeCompare(z.designation); }); return bl; }
+    if ((x = p.match(/^\/api\/v1\/devis\/([\w-]+)\/facturer$/)) && me === "PUT") {   /* facturation fictive : même série que le serveur */
+      var an = now().slice(0, 4), no = D["/api/v1/devis/"].filter(function (z) { return (z.numero_facture || "").indexOf("FAC-" + an) === 0; }).length + 1, maj = { numero_facture: "FAC-" + an + "-" + ("000" + no).slice(-4), statut: "FACTURE", date_facture: now(), date_echeance: b && b.date_echeance || now().slice(0, 10), categorie_operation: b && b.categorie_operation || "SERVICES", autoliquidation: !!(b && b.autoliquidation) };
+      D["/api/v1/devis/"].concat(D["/api/v1/dashboard/details"].devis).forEach(function (z) { if (z.id_devis === x[1]) Object.assign(z, maj); }); return maj;
+    }
     if ((x = p.match(/^\/api\/v1\/devis\/([\w-]+)\/detail$/)) && me === "GET") {   /* détail fictif, aux mêmes totaux que la liste */
       var dv = D["/api/v1/devis/"].find(function (z) { return z.id_devis === x[1]; }), ds = D["/api/v1/dashboard/details"].devis.find(function (z) { return z.id_devis === x[1]; }) || {}; if (!dv) return undefined;
       var li = function (nom, des, q, pu, db) { var ht = q * pu, tv = ht / 10; return { nom_lot: nom, total_ht: ht, total_tva: tv, total_ttc: ht + tv, lignes: [{ designation: des, unite: "m²", quantite: q, prix_unitaire_ht: pu, debourse_sec_unitaire: db, taux_tva: 10, total_ht: ht, total_tva: tv, total_ttc: ht + tv }] }; };
-      return { id_devis: dv.id_devis, numero_devis: dv.numero_devis, numero_facture: dv.numero_facture, entreprise_id: null, reference: dv.reference, statut: ds.statut || dv.statut, date: ds.date || null, acompte_pct: 30, client: { nom: ds.client || "Client exemple", adresse: null, telephone: null, email: null, type_client: "particulier", siret: null }, date_facture: null, categorie_operation: "SERVICES", autoliquidation: false, id_projet: dv.id_projet, chantier: { nom: ds.projet || null, adresse: null }, lignes_detaillees: true, lots: [li("LOT 01 Maçonnerie", "Mur en agglomérés de 20 cm", 40, 85, 52), li("LOT 02 Peinture", "Peinture murs et plafonds, 2 couches", 120, 28, 15)], tva: [{ taux: 10, base_ht: 6760, montant_tva: 676 }], total_ht: 6760, total_tva: 676, total_ttc: 7436, acompte_montant: 2230.8 };
+      return { id_devis: dv.id_devis, numero_devis: dv.numero_devis, numero_facture: dv.numero_facture, entreprise_id: null, reference: dv.reference, statut: ds.statut || dv.statut, date: ds.date || null, acompte_pct: 30, client: { nom: ds.client || "Client exemple", adresse: null, telephone: null, email: null, type_client: "particulier", siret: null }, date_facture: dv.date_facture || null, date_echeance: dv.date_echeance || null, franchise_tva: false, categorie_operation: dv.categorie_operation || "SERVICES", autoliquidation: !!dv.autoliquidation, id_projet: dv.id_projet, chantier: { nom: ds.projet || null, adresse: null }, lignes_detaillees: true, lots: [li("LOT 01 Maçonnerie", "Mur en agglomérés de 20 cm", 40, 85, 52), li("LOT 02 Peinture", "Peinture murs et plafonds, 2 couches", 120, 28, 15)], tva: [{ taux: 10, base_ht: 6760, montant_tva: 676 }], total_ht: 6760, total_tva: 676, total_ttc: 7436, acompte_montant: 2230.8 };
     }
     if (p === "/api/v1/equipe/alertes" && me === "POST") {   /* envoi fictif : l'historique se remplit, personne n'est prévenu */
       var k = b.dest.split(":"), v2 = b.dest.slice(k[0].length + 1), ci = M.filter(function (z) { return k[0] === "membres" ? v2.split(",").indexOf(z.id) >= 0 : ivVise(z, b.dest) && (k[0] !== "corps" || z.corps === v2); }), eqn = AL_EQUIPES.find(function (z) { return z[0] === v2; });
@@ -2044,7 +2048,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
 <script>try { if (localStorage.getItem('assawin_terrain') === 'clair') document.documentElement.dataset.terrain = 'clair'; } catch (e) {}</script>
 </head>
 <body>
-<script src="logo-anime.js?v=73"></script>
+<script src="logo-anime.js?v=74"></script>
 <div class="aurora"><i></i><i></i><i></i><i></i></div>
 <div id="msg-flash" role="status" aria-live="polite"></div>
 
@@ -2535,6 +2539,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
                 <label>Code APE</label><input type="text" id="co-ape" placeholder="Ex: 4332B" />
                 <label>Mentions légales <span class="opt">(imprimées sur les devis)</span></label><input type="text" id="co-mentions" placeholder="Ex: capital, RCS, assurance décennale…" />
                 <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="co-debits" style="width:auto;height:auto"> Option pour le paiement de la TVA sur les débits <span class="opt">(mention des factures)</span></label>
+                <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="co-franchise" style="width:auto;height:auto"> Franchise en base de TVA <span class="opt">(art. 293 B : aucune TVA facturée)</span></label>
                 <label>Coordonnées bancaires <span class="opt">(facultatif, devis et factures)</span></label><input type="text" id="co-banque" placeholder="Facultatif" />
                 <button type="button" class="file-btn" onclick="choisirLogo('company')">&#128444;&#65039; Logo : importer ou remplacer</button>
                 <div class="hint-line" id="co-logo-etat"></div>
@@ -3893,7 +3898,7 @@ function ouvrirFormSociete(mode) {
     if (mode === 'edit' && !company) formMode = 'new';
     [["co-nom", c.nom], ["co-forme", c.forme_juridique], ["co-adresse", c.adresse], ["co-tel", c.telephone], ["co-mobile", c.mobile], ["co-email", c.email], ["co-siret", c.siret], ["co-tva", c.tva_intra], ["co-ape", c.code_ape], ["co-mentions", c.mentions], ["co-banque", c.coordonnees_bancaires]]
         .forEach(([id, v]) => { document.getElementById(id).value = v || ""; });
-    document.getElementById('co-debits').checked = !!c.tva_debits;
+    document.getElementById('co-debits').checked = !!c.tva_debits; document.getElementById('co-franchise').checked = !!c.franchise_tva;
     document.getElementById('co-form-titre').textContent = formMode === 'new' ? "Nouvelle société" : "Modifier la société";
     document.getElementById('btn-save-societe').textContent = formMode === 'new' ? "Ajouter cette société" : "Enregistrer";
     document.getElementById('btn-del-societe').style.display = formMode === 'edit' && companies.length > 1 ? "block" : "none";
@@ -3909,14 +3914,14 @@ function ouvrirFicheSociete() { const m = document.getElementById('societe-modal
 function fermerFicheSociete() { const m = document.getElementById('societe-modal'); if (m) m.classList.remove('open'); fermerFormSociete(); }
 function corpsSociete(c, extra) {
     return Object.assign({ nom: c.nom, forme_juridique: c.forme_juridique, code: c.code, adresse: c.adresse, telephone: c.telephone, mobile: c.mobile, email: c.email,
-        siret: c.siret, tva_intra: c.tva_intra, code_ape: c.code_ape, mentions: c.mentions, coordonnees_bancaires: c.coordonnees_bancaires, tva_debits: !!c.tva_debits }, extra || {});
+        siret: c.siret, tva_intra: c.tva_intra, code_ape: c.code_ape, mentions: c.mentions, coordonnees_bancaires: c.coordonnees_bancaires, tva_debits: !!c.tva_debits, franchise_tva: !!c.franchise_tva }, extra || {});
 }
 async function saveCompany() {
     const st = document.getElementById('co-status'), g = id => (document.getElementById(id).value || "").trim();
     if (!g('co-nom')) { st.textContent = "La raison sociale est obligatoire."; return; }
     const base = corpsSociete(formMode === 'edit' && company ? company : {}, {});
     const body = Object.assign(base, { nom: g('co-nom'), forme_juridique: g('co-forme'), adresse: g('co-adresse'), telephone: g('co-tel'), mobile: g('co-mobile'), email: g('co-email'),
-        siret: g('co-siret'), tva_intra: g('co-tva'), code_ape: g('co-ape'), mentions: g('co-mentions'), coordonnees_bancaires: g('co-banque'), tva_debits: document.getElementById('co-debits').checked });
+        siret: g('co-siret'), tva_intra: g('co-tva'), code_ape: g('co-ape'), mentions: g('co-mentions'), coordonnees_bancaires: g('co-banque'), tva_debits: document.getElementById('co-debits').checked, franchise_tva: document.getElementById('co-franchise').checked });
     if (pendingLogo !== undefined) body.logo_data = pendingLogo;
     if (pendingSig !== undefined) body.signature_data = pendingSig;
     const creation = formMode === 'new';
@@ -4423,21 +4428,14 @@ function rendreDevisFact() {
         '<div class="df-bud"><div><small>CA Total</small><b>' + eur(ca) + '</b></div><div style="text-align:right"><small>Coûts</small><b>' + (cout === null ? "—" : eur(cout)) + '</b></div></div>' +
         (cout === null ? '<div class="hint-line" style="text-align:center">Coûts à renseigner (déboursé sec des lignes du devis).</div>' : '') +
         '<button class="btn df-btn" onclick="actionFacturation()">' + (signe || factured ? "Facturer / Générer PDF" : "Générer le PDF du devis") + '</button>' +
-        (factured ? '<div class="df-opt"><label>Catégorie de l\'opération</label><select id="fac-cat" onchange="majOptionsFacture(\'' + d.id_devis + '\')">' + [["SERVICES", "Prestation de services"], ["BIENS", "Livraison de biens"], ["MIXTE", "Biens et services"]].map(([v, l]) => '<option value="' + v + '"' + (d.categorie_operation === v ? ' selected' : '') + '>' + l + '</option>').join("") + '</select>' +
-            '<label style="display:flex;align-items:center;gap:10px;margin-top:8px"><input type="checkbox" id="fac-auto" style="width:auto;height:auto"' + (d.autoliquidation ? ' checked' : '') + ' onchange="majOptionsFacture(\'' + d.id_devis + '\')"> Sous-traitance : TVA autoliquidée par le client</label></div>' : '');
+        (factured ? boutonFacturx(d.id_devis) + '<div class="df-opt">' + blocFacture(d) + '</div>' : '');
 }
 function dfDetails(i) { const e = document.getElementById('df-l' + i); e.style.display = e.style.display === "none" ? "block" : "none"; }
-async function actionFacturation() {
+function actionFacturation() {
     const d = dfDet;
     if (d.numero_facture) { telechargerPdfDevis(d.id_devis, true); return; }
     if (d.statut !== 'SIGNE') { telechargerPdfDevis(d.id_devis); return; }
-    if (!confirm("Transformer le devis " + (d.numero_devis || "") + " en facture ?")) return;
-    try {
-        const r = await fetch(API_URL + "/api/v1/devis/" + d.id_devis + "/facturer", { method: "PUT", headers: authHeaders() });
-        const j = await r.json().catch(() => ({})); if (!r.ok) { toast("Erreur : " + msgErreur(j, "facturation impossible", r.status)); return; }
-        toast("Facture " + j.numero_facture + " créée"); loadDashboard();
-        dfDet = await chargerDetailDevis(d.id_devis); rendreDevisFact(); telechargerPdfDevis(d.id_devis, true);
-    } catch (e) { toast(msgReseau(e)); }
+    ouvrirFacturation(d.id_devis, d.numero_devis, async () => { dfDet = await chargerDetailDevis(d.id_devis); rendreDevisFact(); telechargerPdfDevis(d.id_devis, true); }, d);
 }
 
 
@@ -5334,14 +5332,9 @@ async function setStatut(id, statut) {
         return true;
     } catch (e) { toast("Erreur réseau"); renderDevisList(); return false; }
 }
-async function facturerDevis(id) {
-    try {
-        const r = await fetch(API_URL + "/api/v1/devis/" + id + "/facturer", { method: "PUT", headers: authHeaders() });
-        const d = await r.json();
-        if (!r.ok) { toast("Erreur : " + (d.detail || r.status)); return; }
-        toast("Facture " + d.numero_facture + " créée");
-        loadDashboard(); if (document.getElementById('view-devis').classList.contains('active')) loadDevisList();
-    } catch (e) { toast("Erreur réseau"); }
+function facturerDevis(id) {
+    const d = (window._devisCache || []).concat(dashDetails && dashDetails.devis || []).find(x => x.id_devis === id) || {};
+    ouvrirFacturation(id, d.numero_devis);
 }
 
 /* ---------- Chantier actif ---------- */
@@ -5407,7 +5400,7 @@ function facturerChantier() {
     const p = chantierActif(); if (!p) return;
     const d = dashDetails.devis.find(x => x.id_projet === p.id_projet && x.statut === 'SIGNE' && !x.numero_facture);
     if (!d) { toast("Aucun devis signé à facturer pour ce chantier."); return; }
-    if (confirm("Transformer le devis " + (d.numero_devis || "") + " en facture ?")) facturerDevis(d.id_devis);
+    facturerDevis(d.id_devis);
 }
 
 /* ---------- Signature tactile + PDF d'accord ---------- */
@@ -5482,13 +5475,13 @@ function renderDevisList() {
     if (!list.length) { c.innerHTML = "<p style='color:var(--text-muted); font-size:0.85rem;'>Aucun devis dans cette catégorie.</p>"; return; }
     c.innerHTML = list.map(d => {
         const edit = (window._devisCache || []).some(x => x.id_devis === d.id_devis);
-        const opts = Object.keys(STATUT_LABEL).map(k => '<option value="' + k + '"' + (k === d.statut ? ' selected' : '') + '>' + STATUT_LABEL[k] + '</option>').join("");
+        const opts = Object.keys(STATUT_LABEL).filter(k => !d.numero_facture || k === d.statut || ['FACTURE', 'PAYEE', 'RETARD'].includes(k)).map(k => '<option value="' + k + '"' + (k === d.statut ? ' selected' : '') + '>' + STATUT_LABEL[k] + '</option>').join("");
         return '<div class="card devis-card"><div class="devis-header"><span class="devis-titre">' + esc((d.numero_devis ? "N° " + d.numero_devis + " · " : "") + (d.client || d.projet)) + '</span><span class="devis-montant">' + eur(d.total_ttc) + '</span></div>' +
             '<div class="dv-sous"><span>' + esc(d.reference) + (d.numero_facture ? " · Facture " + esc(d.numero_facture) : "") + (d.date ? " · " + new Date(d.date).toLocaleDateString("fr-FR") : "") + '</span><select class="dv-statut" data-s="' + d.statut + '" onchange="setStatut(\'' + d.id_devis + '\', this.value)" aria-label="Statut">' + opts + '</select></div>' +
-            '<div class="row-actions">' + '<button class="mini-btn" onclick="ouvrirDevisFact(\'' + d.id_devis + '\')">Détail</button><button class="mini-btn" onclick="telechargerPdfDevis(\'' + d.id_devis + '\')">PDF</button>' + (edit ? '<button class="mini-btn" onclick="chargerDevisPourModification(\'' + d.id_devis + '\')">Modifier</button>' : '') +
-            (d.statut === 'SIGNE' && !d.numero_facture ? '<button class="mini-btn" onclick="facturerDevis(\'' + d.id_devis + '\')">Facturer</button>' : '') + (d.numero_facture ? '<button class="mini-btn" onclick="telechargerPdfDevis(\'' + d.id_devis + '\', true)">Facture PDF</button>' : '') +
+            '<div class="row-actions">' + '<button class="mini-btn" onclick="ouvrirDevisFact(\'' + d.id_devis + '\')">Détail</button><button class="mini-btn" onclick="telechargerPdfDevis(\'' + d.id_devis + '\')">PDF</button>' + (edit && !d.numero_facture ? '<button class="mini-btn" onclick="chargerDevisPourModification(\'' + d.id_devis + '\')">Modifier</button>' : '') +
+            (d.statut === 'SIGNE' && !d.numero_facture ? '<button class="mini-btn" onclick="facturerDevis(\'' + d.id_devis + '\')">Facturer</button>' : '') + (d.numero_facture ? '<button class="mini-btn" onclick="telechargerPdfDevis(\'' + d.id_devis + '\', true)">Facture PDF</button><button class="mini-btn" title="Télécharger en Factur-X (PDF/A-3)" aria-label="Télécharger en Factur-X (PDF/A-3)" onclick="telechargerFacturx(\'' + d.id_devis + '\', this)">Factur-X</button>' : '') +
             (d.statut === 'ENVOYE' || d.statut === 'RETARD' ? '<button class="mini-btn" onclick="relancerDevis(\'' + d.id_devis + '\',\'wa\')">Relancer</button>' : '') +
-            '<button class="mini-btn dv-suppr" aria-label="Supprimer le devis" title="Supprimer" onclick="supprimerDevis(\'' + d.id_devis + '\')">' + IC_CORBEILLE + '</button></div></div>';
+            (d.numero_facture ? '' : '<button class="mini-btn dv-suppr" aria-label="Supprimer le devis" title="Supprimer" onclick="supprimerDevis(\'' + d.id_devis + '\')">' + IC_CORBEILLE + '</button>') + '</div></div>';
     }).join("");
 }
 function setDevisFilter(k) { devisFilter = k; renderDevisList(); }
@@ -6487,21 +6480,12 @@ async function voirDevisDetail(id) {
              '<div class="result-line"><span>Acompte ' + nbPdf(d.acompte_pct) + ' %</span><span>' + eur(d.acompte_montant) + '</span></div>' +
              '<div class="btn-row"><button class="btn btn-gold" onclick="telechargerPdfDevis(\'' + d.id_devis + '\')">Télécharger le devis (PDF)</button></div>';
         if (d.numero_facture) h += '<div class="lot-titre" style="color:var(--c4-txt)">Facture ' + esc(d.numero_facture) + '</div>' +
-            '<label>Catégorie de l\'opération</label><select id="fac-cat" onchange="majOptionsFacture(\'' + d.id_devis + '\')">' + [["SERVICES", "Prestation de services"], ["BIENS", "Livraison de biens"], ["MIXTE", "Biens et services"]].map(([v, l]) => '<option value="' + v + '"' + (d.categorie_operation === v ? ' selected' : '') + '>' + l + '</option>').join("") + '</select>' +
-            '<label style="display:flex;align-items:center;gap:10px;margin-top:8px"><input type="checkbox" id="fac-auto" style="width:auto;height:auto"' + (d.autoliquidation ? ' checked' : '') + ' onchange="majOptionsFacture(\'' + d.id_devis + '\')"> Sous-traitance : TVA autoliquidée par le client</label>' +
-            '<div class="hint-line">Travaux immobiliers : « Prestation de services » en principe ; autoliquidation seulement pour la sous-traitance. À valider avec votre expert-comptable.</div>' +
-            '<div class="btn-row"><button class="btn btn-gold" onclick="telechargerPdfDevis(\'' + d.id_devis + '\', true)">Télécharger la facture (PDF)</button></div>';
+            blocFacture(d) +
+            '<div class="btn-row"><button class="btn btn-gold" onclick="telechargerPdfDevis(\'' + d.id_devis + '\', true)">Télécharger la facture (PDF)</button></div>' + boutonFacturx(d.id_devis);
         c.innerHTML = h;
     } catch (e) { c.innerHTML = "Erreur : " + esc(e.message); }
 }
 
-async function majOptionsFacture(id) {
-    try {
-        const r = await fetch(API_URL + "/api/v1/devis/" + id + "/options-facture", { method: "PUT", headers: authHeaders(), body: JSON.stringify({ categorie_operation: document.getElementById('fac-cat').value, autoliquidation: document.getElementById('fac-auto').checked }) });
-        if (!r.ok) { const d = await r.json().catch(() => ({})); toast("Erreur : " + msgErreur(d, "enregistrement impossible", r.status)); return; }
-        toast("Options de facture enregistrées");
-    } catch (e) { toast(msgReseau(e)); }
-}
 function nbPdf(n) { return String(Math.round((+n || 0) * 100) / 100).replace(".", ","); }
 function mPdf(n) {   // espaces normaux (les espaces insécables fines ne s'impriment pas en PDF)
     const v = (Math.round(((+n) || 0) * 100) / 100).toFixed(2), neg = v[0] === "-", [e, d] = v.replace("-", "").split(".");
@@ -6520,13 +6504,14 @@ function sirenClient(cli) { const n = String((cli && cli.siret) || "").replace(/
 function sansTva(det) {   // autoliquidation : aucune TVA facturée
     const d = JSON.parse(JSON.stringify(det));
     d.lots.forEach(lot => { lot.lignes.forEach(l => { l.taux_tva = 0; l.total_tva = 0; l.total_ttc = l.total_ht; }); lot.total_tva = 0; lot.total_ttc = lot.total_ht; });
-    d.tva = [{ taux: 0, base_ht: d.total_ht, montant_tva: 0 }]; d.total_tva = 0; d.total_ttc = d.total_ht; return d;
+    d.tva = [{ taux: 0, base_ht: d.total_ht, montant_tva: 0 }]; d.total_tva = 0; d.total_ttc = d.total_ht; d.acompte_montant = Math.round(d.total_ttc * (d.acompte_pct || 0)) / 100; return d;
 }
 /* La police du PDF ne connaît pas ces signes : ils sortiraient illisibles */
 const pdfSignes = v => typeof v === "string" ? v.replace(/≈\s*/g, "env. ").replace(/≤/g, "<=").replace(/≥/g, ">=").replace(/≠/g, "différent de").replace(/[→⇒]/g, "->").replace(/₂/g, "2").replace(/Ω/g, "ohms") : Array.isArray(v) ? v.map(pdfSignes) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([c, x]) => [c, pdfSignes(x)])) : v;
 function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
     det = pdfSignes(det);
-    if (facture && det.autoliquidation) det = sansTva(det);
+    const franchise = facture ? det.franchise_tva : soc.franchise_tva;   // facture : régime figé à l'émission
+    if (franchise || facture && det.autoliquidation) det = sansTva(det);
     const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: "a4" });
     const W = 210, H = 297, M = 12, CW = W - 2 * M, BAS = H - 26, HAUT2 = 22;
     const RED = facture ? [46, 111, 94] : [185, 28, 28], GRIS = facture ? [238, 245, 242] : [232, 233, 236], TXT = [20, 24, 32], MUTED = [90, 98, 110];
@@ -6549,7 +6534,7 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
     doc.setFont("helvetica", "normal"); fs(8); doc.setTextColor(...TXT);
     let yr = y + 10; const dPdf = (facture && det.date_facture) ? det.date_facture : det.date; doc.text((facture ? "Date d'émission : " : "Date : ") + (dPdf ? new Date(dPdf).toLocaleDateString("fr-FR") : new Date().toLocaleDateString("fr-FR")), rx, yr); yr += 4.6 * k;
     if (facture) { doc.text("Devis d'origine : " + (det.numero_devis || "—"), rx, yr); yr += 4.2 * k; }
-    if (facture) { doc.text("Échéance : à réception de facture", rx, yr); yr += 4.2 * k; }
+    if (facture) { doc.text("Échéance : " + fxEcheance(det), rx, yr); yr += 4.2 * k; }
     if (!facture) {
     doc.setFont("helvetica", "bold"); fs(9); doc.text(doc.splitTextToSize(cli.nom || "Client", 84), rx, yr); yr += 4.4 * k;
     doc.setFont("helvetica", "normal"); fs(8);
@@ -6654,8 +6639,8 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
     const catLib = { SERVICES: "Prestation de services", BIENS: "Livraison de biens", MIXTE: "Livraison de biens et prestation de services" };
     const clauses = facture ? [
         "Catégorie de l'opération : " + (catLib[det.categorie_operation] || catLib.SERVICES) + ".",
-        det.autoliquidation ? "Autoliquidation : TVA due par le preneur (article 283-2 nonies du CGI) — TVA non facturée." : (soc.tva_debits ? "Option pour le paiement de la taxe d'après les débits." : "TVA exigible à l'encaissement (prestations de services)."),
-        "Règlement : à réception de facture" + (soc.coordonnees_bancaires ? ", par virement (coordonnées bancaires ci-dessous)" : "") + ".",
+        franchise ? "TVA non applicable, art. 293 B du CGI." : det.autoliquidation ? "Autoliquidation : TVA due par le preneur (article 283-2 nonies du CGI) — TVA non facturée." : (soc.tva_debits ? "Option pour le paiement de la taxe d'après les débits." : "TVA exigible à l'encaissement (prestations de services)."),
+        "Règlement : " + fxEcheance(det) + (soc.coordonnees_bancaires ? ", par virement (coordonnées bancaires ci-dessous)" : "") + ".",
         "Pénalités de retard : 3 fois le taux d'intérêt légal ; indemnité forfaitaire de recouvrement de 40 € (professionnels). Pas d'escompte pour paiement anticipé."
     ] : [
         "Validité du devis : 30 jours à compter de sa date d'émission.",
@@ -6663,6 +6648,7 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
         "L'eau et l'électricité nécessaires au chantier sont à la charge du client.",
         "Les autorisations administratives (déclaration préalable, permis, accords de copropriété…) sont à la charge du maître d'ouvrage."
     ];
+    if (franchise && !facture) clauses.push("TVA non applicable, art. 293 B du CGI.");
     if (a10 && facture) clauses.push("TVA à 10 % : le client a certifié sur le devis signé que les travaux se rapportent à des locaux à usage d'habitation achevés depuis plus de 2 ans.");
     else if (a10) clauses.push("TVA à 10 % : le client certifie, par sa signature, que les travaux se rapportent à des locaux à usage d'habitation achevés depuis plus de 2 ans.");
     doc.setFont("helvetica", "normal"); fs(7.5);
@@ -6719,21 +6705,25 @@ function construireDevisPdf(det, soc, logo, sigImg, k, facture) {
     return { doc, pages: n };
 }
 
+async function fabriquerPdfDevis(id, facture) {
+    const det = await chargerDetailDevis(id);
+    if (facture && !det.numero_facture) throw new Error("ce devis n'est pas encore facturé");
+    if (!company) await loadCompany();
+    let soc = company || {};
+    if (det.entreprise_id && (!company || company.id !== det.entreprise_id)) {   // devis émis sous une autre société
+        try { const rs = await fetch(API_URL + "/api/v1/entreprise/" + det.entreprise_id, { headers: authHeaders() }); if (rs.ok) soc = (await rs.json()).entreprise || soc; } catch (e) {}
+    }
+    const logo = soc.logo_data ? await imagePourPdf(soc.logo_data) : null, sig = soc.signature_data ? await imagePourPdf(soc.signature_data) : null;
+    let res = null;
+    for (const k of [1, 0.93, 0.86, 0.8]) { res = construireDevisPdf(det, soc, logo, sig, k, facture); if (res.pages <= 3) break; }
+    const nomC = ((det.client && det.client.nom) || "client").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "");
+    return { res, nom: (facture ? "Facture_" + (det.numero_facture || "facture") : "Devis_" + (det.numero_devis || "devis")) + "_" + nomC + ".pdf" };
+}
 async function telechargerPdfDevis(id, facture) {
     try {
         toast("Préparation du PDF…");
-        const det = await chargerDetailDevis(id);
-        if (facture && !det.numero_facture) throw new Error("ce devis n'est pas encore facturé");
-        if (!company) await loadCompany();
-        let soc = company || {};
-        if (det.entreprise_id && (!company || company.id !== det.entreprise_id)) {   // devis émis sous une autre société
-            try { const rs = await fetch(API_URL + "/api/v1/entreprise/" + det.entreprise_id, { headers: authHeaders() }); if (rs.ok) soc = (await rs.json()).entreprise || soc; } catch (e) {}
-        }
-        const logo = soc.logo_data ? await imagePourPdf(soc.logo_data) : null, sig = soc.signature_data ? await imagePourPdf(soc.signature_data) : null;
-        let res = null;
-        for (const k of [1, 0.93, 0.86, 0.8]) { res = construireDevisPdf(det, soc, logo, sig, k, facture); if (res.pages <= 3) break; }
-        const nomC = ((det.client && det.client.nom) || "client").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "");
-        res.doc.save((facture ? "Facture_" + (det.numero_facture || "facture") : "Devis_" + (det.numero_devis || "devis")) + "_" + nomC + ".pdf");
+        const { res, nom } = await fabriquerPdfDevis(id, facture);
+        res.doc.save(nom);
         toast(res.pages > 3 ? "PDF de " + res.pages + " pages : le devis dépasse les 3 pages prévues, à alléger." : "PDF téléchargé (" + res.pages + " page" + (res.pages > 1 ? "s" : "") + ")");
     } catch (e) { toast("PDF impossible : " + e.message); signalerErreur("pdf", "Génération du PDF de devis : " + e.message, e.stack); }
 }
@@ -7489,32 +7479,33 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=73"></script>
-<script src="ressort.js?v=73"></script>
+<script src="laser.js?v=74"></script>
+<script src="ressort.js?v=74"></script>
 <script>
 msgDemanderPermission=function(){}; msgPoller=function(){}; proposerBiometrie=function(){};
 apresConnexion("demo",false);
 (function(){var d=document.createElement("div");d.textContent="Démonstration : données fictives";d.style.cssText="margin:-4px 0 8px;font-size:.82rem;text-align:center;color:var(--c4-txt2)";var h=document.getElementById("view-home");h.insertBefore(d,h.firstChild)})();
 </script>
-<script src="voix.js?v=73"></script>
-<script src="checking.js?v=73"></script>
-<script src="depenses.js?v=73"></script>
-<script src="lignes.js?v=73"></script>
-<script src="interventions.js?v=73"></script>
-<script src="budget.js?v=73"></script>
-<script src="delais.js?v=73"></script>
-<script src="pointage.js?v=73"></script>
-<script src="appro.js?v=73"></script>
-<script src="urgence.js?v=73"></script>
-<script src="stock.js?v=73"></script>
-<script src="materiel.js?v=73"></script>
-<script src="checkup.js?v=73"></script>
-<script src="camion.js?v=73"></script>
-<script src="epi.js?v=73"></script>
-<script src="effectif.js?v=73"></script>
-<script src="demandes.js?v=73"></script>
-<script src="fiche-client.js?v=73"></script>
-<script src="accueil.js?v=73"></script>
-<script src="poste.js?v=73"></script>
+<script src="voix.js?v=74"></script>
+<script src="checking.js?v=74"></script>
+<script src="depenses.js?v=74"></script>
+<script src="lignes.js?v=74"></script>
+<script src="interventions.js?v=74"></script>
+<script src="budget.js?v=74"></script>
+<script src="delais.js?v=74"></script>
+<script src="pointage.js?v=74"></script>
+<script src="appro.js?v=74"></script>
+<script src="urgence.js?v=74"></script>
+<script src="stock.js?v=74"></script>
+<script src="materiel.js?v=74"></script>
+<script src="checkup.js?v=74"></script>
+<script src="camion.js?v=74"></script>
+<script src="epi.js?v=74"></script>
+<script src="effectif.js?v=74"></script>
+<script src="demandes.js?v=74"></script>
+<script src="fiche-client.js?v=74"></script>
+<script src="facturx.js?v=74"></script>
+<script src="accueil.js?v=74"></script>
+<script src="poste.js?v=74"></script>
 </body>
 </html>
