@@ -1,0 +1,58 @@
+/* ===== COULEURS ASSAWIN : bleu nuit, bleu vif et orange chantier =====
+   Chargé après les styles d'index.html : redéfinit les jetons --c4-* et donne du relief aux cartes.
+   Base : palette « Home Services » du skill ui-ux-pro-max (bleu professionnel + orange), accordée à l'écran Demandes Clients.
+   Rouge, ambre et vert restent réservés aux états. --k : teinte d'une icône de rubrique, sans valeur d'état. */
+:root {
+    --c4-fond:#0B1326; --c4-surf:#172441; --c4-surf2:#223357; --c4-trait:#2D4270; --c4-trait2:#6079AC; --c4-txt:#F5F8FF; --c4-txt2:#BAC8E3;
+    --c4-em-txt:#93BEFF; --c4-em-vif:#62A3FF; --c4-em-voile:rgba(84,148,255,.2); --c4-or:#BAC8E3; --c4-or-voile:rgba(150,180,235,.15);
+    --c4-ok:#4FE3A1; --c4-ok-voile:rgba(52,211,146,.18); --c4-moyen:#FFC857; --c4-alerte:#FF9D94; --c4-alerte-voile:rgba(255,96,84,.18);
+    --c4-bleu:#93BEFF; --c4-bleu-voile:rgba(84,148,255,.2); --c4-violet:#C4AEFF; --c4-violet-voile:rgba(150,110,255,.22); --c4-ombre:0 10px 24px rgba(2,8,24,.36);
+    --k-bleu:#6FB0FF; --k-cyan:#4FD2F2; --k-violet:#B79CFF; --k-orange:#FFA05C; --k-vert:#4FE3A1; --k-rose:#FF9CC8;
+    --cv-carte:linear-gradient(165deg, #1D2E54, #152140 72%); --cv-bord:rgba(141,184,255,.2); --cv-relief:inset 0 1px 0 rgba(190,215,255,.1), 0 10px 24px rgba(2,8,24,.34);
+    --cv-page:radial-gradient(100% 440px at 60% 0, #1C3A70 0%, rgba(22,42,82,.5) 55%, transparent 100%) no-repeat, linear-gradient(180deg, #0E1830, #0B1326 520px);
+    --cv-barre:#111C36; --cv-act:linear-gradient(120deg, #1A73E8, #2F5BDB); --cv-act-ombre:inset 0 1px 0 rgba(255,255,255,.22), 0 6px 16px rgba(26,100,230,.32);
+}
+:root[data-terrain="clair"] {
+    --c4-fond:#EEF3FC; --c4-surf:#FFFFFF; --c4-surf2:#E3ECFB; --c4-trait:#B9C9E4; --c4-trait2:#7C90B5; --c4-txt:#0D1A33; --c4-txt2:#40516F;
+    --c4-em-txt:#1A4FB4; --c4-em-vif:#1A66DB; --c4-em-voile:rgba(26,115,232,.13); --c4-or:#40516F; --c4-or-voile:rgba(64,81,111,.11);
+    --c4-ok:#08663B; --c4-ok-voile:rgba(10,140,80,.14); --c4-moyen:#7F5000; --c4-alerte:#AE2118; --c4-alerte-voile:rgba(200,40,28,.11);
+    --c4-bleu:#1A4FB4; --c4-bleu-voile:rgba(26,115,232,.13); --c4-violet:#5B2FB8; --c4-violet-voile:rgba(109,63,209,.13); --c4-ombre:0 4px 14px rgba(24,48,90,.1);
+    --k-bleu:#1A5FD0; --k-cyan:#0A6A9C; --k-violet:#6A3BC8; --k-orange:#B4460A; --k-vert:#08703F; --k-rose:#B02A6C;
+    --cv-carte:#FFFFFF; --cv-bord:#C0CEE6; --cv-relief:0 4px 14px rgba(24,48,90,.1); --cv-barre:#FFFFFF;
+    --cv-page:linear-gradient(180deg, #D3E3FD 0, #EEF3FC 420px);
+}
+
+/* Fonds : lueur bleue en haut de page. L'écran Demandes Clients garde le sien. */
+body.logged:not(:has(#view-demandes.active)) { background:var(--cv-page); background-color:var(--c4-fond); }
+body.logged .aurora { background:none; }
+body.logged header:has(> .hdr-ch), :root[data-terrain="clair"] body.logged header:has(> .hdr-ch) { background:linear-gradient(180deg, #101B36, #0D162C)!important; border-bottom-color:#2D4270; }
+.hdr-ch-t small { color:#BAC8E3; } .hdr-ch select option { background:#172441; }
+body.logged .nav-bottom.bottom-nav-bar { background:var(--cv-barre)!important; }
+body.logged .bottom-nav-bar .nav-btn.active:not(.nav-plus) { font-weight:600; }
+body.logged .nav-plus .plus-rond { background:var(--cv-act); box-shadow:var(--cv-act-ombre); }
+
+/* Cartes : dégradé bleu nuit et relief */
+body.logged .view:not(#view-demandes) :is(.card, .devis-card, .client-card, .team-card, .st-carte), #view-chantiers .projet-card,
+body #view-home :is(.hm-card, .hm-act), .ac-devis, #ac-site,
+#view-entreprise .wl-card, #view-entreprise .wl-labo .wl-card { background:var(--cv-carte); border-color:var(--cv-bord); box-shadow:var(--cv-relief); }
+.btn-gold, .df-btn, .btn-small.prim, .ur-go.bleu { background:var(--cv-act)!important; box-shadow:var(--cv-act-ombre); }
+
+/* Accueil : le suivi financier devient le bandeau de couleur de la page */
+body #view-home .sf.on, body #view-home .sf.on h3 { color:#FFFFFF; }
+body #view-home .sf.on { background:linear-gradient(125deg, #1A60CC 0%, #234DBE 58%, #3D3BA8 100%); border-color:rgba(255,255,255,.2); box-shadow:inset 0 1px 0 rgba(255,255,255,.26), 0 14px 30px rgba(24,72,190,.32); --c4-txt:#FFFFFF; --c4-txt2:#E4EDFF; --c4-trait:rgba(255,255,255,.24); --c4-ok:#A9FFD6; --c4-alerte:#FFDAD5; --c4-moyen:#FFE3A3; --c4-em-txt:#FFFFFF; color:#FFFFFF; }
+
+/* Icônes : une teinte par rubrique */
+.ac-dock .hm-act:nth-of-type(1) { --k:var(--k-violet); } .ac-dock .hm-act:nth-of-type(2) { --k:var(--k-cyan); } .ac-dock .hm-act:nth-of-type(3) { --k:var(--k-orange); } .ac-dock .hm-act:nth-of-type(4) { --k:var(--k-bleu); }
+body #view-home .ac-dock .hm-act svg { stroke:var(--k, var(--k-bleu))!important; }
+.ac-devis .ic-t:first-child { color:var(--k-orange); }
+.wl-card { --k:var(--k-bleu); } .wl-card.c-art { --k:var(--k-violet); } .wl-card.c-ach { --k:var(--k-orange); } .wl-card.c-fic, .wl-card.c-dro { --k:var(--k-cyan); } .wl-card.c-rap, .wl-card.c-ar { --k:var(--k-rose); } .wl-card.c-equ { --k:var(--k-vert); }
+#view-entreprise .wl-ico { background:color-mix(in srgb, var(--k) 20%, transparent); border-color:color-mix(in srgb, var(--k) 45%, transparent); }
+#view-entreprise .wl-ico svg { stroke:var(--k)!important; }
+#view-entreprise .wl-pass { background:repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px), linear-gradient(140deg, #2458B8 0%, #1C3576 52%, #2B2466 100%); border-color:#5B8FE8; box-shadow:0 14px 30px rgba(20,60,160,.3); }
+
+#view-entreprise .wl-pass { --c4-txt:#FFFFFF; --c4-txt2:#DCE7FF; color:#FFFFFF; } #view-entreprise .wl-pass :is(.wl-pass-nom, .wl-pass-id) { color:#FFFFFF; } #view-entreprise .wl-pass .wl-pass-forme { color:#C5DBFF; }
+
+/* La fenêtre Ponctualité (.po) garde ses propres couleurs. */
+@media print { body.logged { background:#FFFFFF!important; } }
+/* Initiale d'un chantier : pastille bleue au lieu du gris */
+#view-chantiers .projet-card .projet-thumb { background:var(--cv-act); color:#FFFFFF; border-color:transparent; }

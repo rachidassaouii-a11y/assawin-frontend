@@ -321,7 +321,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
-<meta name="theme-color" content="#10171B">
+<meta name="theme-color" content="#101B36">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 /* ===== PALETTE CENTRALE : toutes les couleurs fixes des feuilles de style (du plus foncé au plus clair) ===== */
@@ -2125,6 +2125,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
 @media (max-width:480px) { header > .hdr-ch { max-width:min(calc(100% - 10px), 115px); } header > .brand { gap:7px; } header .nom-aw { font-size:1.15rem; } header .logo-aw { height:26px; } }
 @media (min-width:640px) { .hdr-ch-t { flex-direction:row; align-items:baseline; gap:6px; } .hdr-ch-t small { font-size:.9rem; } .hdr-ch > svg { align-self:center; margin:0; } }
 </style>
+<link rel="stylesheet" href="couleurs.css?v=88">
 <script>try { if (localStorage.getItem('assawin_terrain') === 'clair') document.documentElement.dataset.terrain = 'clair'; } catch (e) {}</script>
 </head>
 <body>
@@ -5034,7 +5035,7 @@ function toggleArchives() {
 function terrainMaj() {
     const clair = document.documentElement.dataset.terrain === 'clair', b = document.getElementById('btn-terrain');
     if (b) { b.setAttribute('aria-checked', clair); document.getElementById('terrain-etat').textContent = clair ? "oui" : "non"; }
-    document.querySelector('meta[name="theme-color"]').content = "#10171B";
+    document.querySelector('meta[name="theme-color"]').content = "#101B36";
 }
 function terrainBasculer() {
     const clair = document.documentElement.dataset.terrain !== 'clair';
