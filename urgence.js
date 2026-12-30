@@ -42,7 +42,19 @@ function urMaj() {
     const e = ckEl("ur-err"), m = e && q.find(x => x[0] === e.dataset.pour); if (m) e.textContent = m[2]; else if (e) urErreur(null);
 }
 /* Sans l'application Android ouverte à son nom, un salarié ne reçoit aucune notification : la direction doit le savoir avant de compter dessus */
-const urSansTel = l => { const s = l.filter(m => m.telephone === false).map(m => m.nom); return s.length ? '<div class="ck-alerte">' + tEsc(s.length > 3 ? s.slice(0, 3).join(", ") + " et " + (s.length - 3) + (s.length > 4 ? " autres" : " autre") : s.join(", ")) + " : aucun téléphone relié, donc pas de notification. L'alerte s'affichera à l'ouverture de l'espace salarié. Appelez aussi.</div>" : ""; };
+const urSansTel = l => {
+    const s = l.filter(m => m.telephone === false), n = s.map(m => m.nom); if (!n.length) return "";
+    return '<div class="ck-alerte">' + tEsc(n.length > 3 ? n.slice(0, 3).join(", ") + " et " + (n.length - 3) + (n.length > 4 ? " autres" : " autre") : n.join(", ")) + " : aucun téléphone relié, donc pas de notification. L'alerte s'affichera à l'ouverture de l'espace salarié. Appelez aussi." +
+        (n.length === 1 && window.ASSAWIN_NATIF ? '<button type="button" class="chip-btn" style="display:block;width:100%;margin-top:10px;min-height:48px" onclick="urRelier(\'' + tEsc(s[0].membre_id || s[0].id) + '\')">Relier ce téléphone</button>' : "") + '</div>';
+};
+/* Application Android : ce téléphone passe à l'espace du salarié, sans lien à copier. Le redémarrage l'enregistre au nom du salarié. */
+async function urRelier(id) {
+    try {
+        const m = (await eqApi("/")).membres.find(x => x.id === id); if (!m || !m.token) { toast("Ce salarié n'est plus dans l'équipe."); return; }
+        if (!confirm("Relier ce téléphone à " + m.nom + " ?\n\nIl recevra ses alertes, et non plus celles de la direction. Pour revenir : « Messages, heures et profil », « Quitter ce profil », puis reconnectez-vous.")) return;
+        bioSet(OUV_CLE, m.token); location.href = location.pathname;
+    } catch (e) { toast(e.message); }
+}
 const urNom = n => (n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).sort().join(" ");
 function urManque() {   // [case, nom court, phrase], dans l'ordre de l'écran
     const l = ckEl("ur-lieu").value, d = ckEl("ur-dest").value, q = [];

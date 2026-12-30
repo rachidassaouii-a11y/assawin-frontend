@@ -1819,7 +1819,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
 <script>try { if (localStorage.getItem('assawin_terrain') === 'clair') document.documentElement.dataset.terrain = 'clair'; } catch (e) {}</script>
 </head>
 <body>
-<script src="logo-anime.js?v=84"></script>
+<script src="logo-anime.js?v=85"></script>
 <div class="aurora"><i></i><i></i><i></i><i></i></div>
 <div id="msg-flash" role="status" aria-live="polite"></div>
 
@@ -4509,7 +4509,7 @@ function equipeRender() {
     const $ = id => document.getElementById(id), ms = teamState.membres;
     $("member-count").textContent = ms.length + " membre" + (ms.length > 1 ? "s" : "") + " · " + ms.filter(m => m.en_ligne).length + " en ligne · " + ms.filter(m => m.statut === "Actif").length + " ont ouvert leur lien";
     $("member-list").innerHTML = ms.length ? ms.map(m => '<li class="member-item" style="border-left:4px solid ' + eqCouleur(m) + '"><div class="item-top"><strong>' + tEsc(m.nom) + '</strong><span class="status-badge" style="margin-left:auto;margin-right:6px;' + (eqEstChef(m) ? 'background:#B4261C;color:#fff' : m.niveau === "direction" ? 'background:#F59E0B;color:#111' : '') + '">' + (eqEstChef(m) ? "Chef d'équipe" : m.niveau === "direction" ? "Direction" : "Lecture seule") + '</span><span class="status-badge ' + (m.en_ligne ? "done" : "") + '">' + (m.en_ligne ? "● En ligne" : m.vu_il_y_s != null ? "Vu il y a " + dureeFr(m.vu_il_y_s) : "Invité, pas encore ouvert") + '</span></div><small>' + tEsc(m.role || "") + (m.tel ? ' · <a href="tel:' + tEsc(eqTelIntl(m.tel)) + '" style="color:var(--c4-em-txt)">' + tEsc(m.tel) + '</a>' : '') + (m.corps ? ' · ' + tEsc(teamLibCorps(m.corps)) : '') + (m.equipe ? ' · Équipe ' + tEsc(m.equipe) : '') + (m.regime === "aucun" ? ' · non soumis au pointage' : m.regime ? ' · début ' + (m.regime === "bureau" ? '08h00' : '07h00') : '') + '</small>' +
-        '<div class="actions-row"><button type="button" class="chip-btn" onclick="ptFiche(\'' + m.id + '\')">Modifier</button><a class="chip-btn" href="sms:' + tEsc(eqTelIntl(m.tel)) + '?body=' + encodeURIComponent(eqTexteInvit(m)) + '">SMS</a><a class="chip-btn" target="_blank" rel="noopener" href="https://wa.me/' + tEsc(eqTelIntl(m.tel).replace("+", "")) + '?text=' + encodeURIComponent(eqTexteInvit(m)) + '">WhatsApp</a><button type="button" class="chip-btn" onclick="eqQr(\'' + m.id + '\')">QR code</button><button type="button" class="chip-btn" onclick="eqCopier(\'' + m.id + '\')">Copier le lien</button><button type="button" class="chip-btn" onclick="eqNiveau(\'' + m.id + '\',\'' + (m.niveau === "direction" ? "lecture" : "direction") + '\')">' + (m.niveau === "direction" ? "Retirer l'accès direction" : "Donner l'accès direction") + '</button><button type="button" class="chip-btn" onclick="eqRegenerer(\'' + m.id + '\')">Nouveau lien</button><button type="button" class="chip-btn" onclick="eqRetirer(\'' + m.id + '\')">Retirer</button></div></li>').join("") : '<li class="vide">Aucun employé pour l\'instant.</li>';
+        '<div class="actions-row"><button type="button" class="chip-btn" onclick="ptFiche(\'' + m.id + '\')">Modifier</button><a class="chip-btn" href="sms:' + tEsc(eqTelIntl(m.tel)) + '?body=' + encodeURIComponent(eqTexteInvit(m)) + '">SMS</a><a class="chip-btn" target="_blank" rel="noopener" href="https://wa.me/' + tEsc(eqTelIntl(m.tel).replace("+", "")) + '?text=' + encodeURIComponent(eqTexteInvit(m)) + '">WhatsApp</a><button type="button" class="chip-btn" onclick="eqQr(\'' + m.id + '\')">QR code</button><button type="button" class="chip-btn" onclick="eqCopier(\'' + m.id + '\')">Copier le lien</button>' + (window.ASSAWIN_NATIF ? '<button type="button" class="chip-btn" onclick="urRelier(\'' + m.id + '\')">Relier ce téléphone</button>' : '') + '<button type="button" class="chip-btn" onclick="eqNiveau(\'' + m.id + '\',\'' + (m.niveau === "direction" ? "lecture" : "direction") + '\')">' + (m.niveau === "direction" ? "Retirer l'accès direction" : "Donner l'accès direction") + '</button><button type="button" class="chip-btn" onclick="eqRegenerer(\'' + m.id + '\')">Nouveau lien</button><button type="button" class="chip-btn" onclick="eqRetirer(\'' + m.id + '\')">Retirer</button></div></li>').join("") : '<li class="vide">Aucun employé pour l\'instant.</li>';
     $("corps-pastilles").innerHTML = eqPastilles();
     $("member-corps").innerHTML = '<option value="">Corps d\'état</option>' + teamOptGroupes();
     $("member-equipe").innerHTML = '<option value="">Équipe (1 à ' + TEAM_NB + ')</option>' + Array.from({ length: TEAM_NB }, (_, i) => '<option value="' + (i + 1) + '">Équipe ' + (i + 1) + '</option>').join("");
@@ -7279,30 +7279,30 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=84"></script>
-<script src="ressort.js?v=84"></script>
-<script src="voix.js?v=84"></script>
-<script src="checking.js?v=84"></script>
-<script src="depenses.js?v=84"></script>
-<script src="lignes.js?v=84"></script>
-<script src="interventions.js?v=84"></script>
-<script src="budget.js?v=84"></script>
-<script src="delais.js?v=84"></script>
-<script src="pointage.js?v=84"></script>
-<script src="appro.js?v=84"></script>
-<script src="urgence.js?v=84"></script>
-<script src="stock.js?v=84"></script>
-<script src="materiel.js?v=84"></script>
-<script src="checkup.js?v=84"></script>
-<script src="camion.js?v=84"></script>
-<script src="epi.js?v=84"></script>
-<script src="effectif.js?v=84"></script>
-<script src="demandes.js?v=84"></script>
-<script src="fiche-client.js?v=84"></script>
-<script src="parcours.js?v=84"></script>
-<script src="notes.js?v=84"></script>
-<script src="facturx.js?v=84"></script>
-<script src="accueil.js?v=84"></script>
-<script src="poste.js?v=84"></script>
+<script src="laser.js?v=85"></script>
+<script src="ressort.js?v=85"></script>
+<script src="voix.js?v=85"></script>
+<script src="checking.js?v=85"></script>
+<script src="depenses.js?v=85"></script>
+<script src="lignes.js?v=85"></script>
+<script src="interventions.js?v=85"></script>
+<script src="budget.js?v=85"></script>
+<script src="delais.js?v=85"></script>
+<script src="pointage.js?v=85"></script>
+<script src="appro.js?v=85"></script>
+<script src="urgence.js?v=85"></script>
+<script src="stock.js?v=85"></script>
+<script src="materiel.js?v=85"></script>
+<script src="checkup.js?v=85"></script>
+<script src="camion.js?v=85"></script>
+<script src="epi.js?v=85"></script>
+<script src="effectif.js?v=85"></script>
+<script src="demandes.js?v=85"></script>
+<script src="fiche-client.js?v=85"></script>
+<script src="parcours.js?v=85"></script>
+<script src="notes.js?v=85"></script>
+<script src="facturx.js?v=85"></script>
+<script src="accueil.js?v=85"></script>
+<script src="poste.js?v=85"></script>
 </body>
 </html>
