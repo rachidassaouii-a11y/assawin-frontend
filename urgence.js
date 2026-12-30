@@ -16,12 +16,12 @@ function urOuvrir(dest) {
     ckFaire(async () => {
         urD = await urApi("/choix"); urVue = null; const opt = (v, l) => '<option value="' + tEsc(v) + '">' + tEsc(l) + '</option>', gr = (t, l) => l.length ? '<optgroup label="' + t + '">' + l.join("") + '</optgroup>' : "";
         const sec = (t, h) => '<section class="ur-sec"><h3>' + t + '</h3>' + h + '</section>';
-        ckModal("Intervention rapide", '<div class="ur-form ck-champs" oninput="apMaj(event);urMaj()">' + sec("Chantier et équipe", '<label>Client ou chantier<select id="ur-lieu"><option value="">Choisir</option>' + opt("libre", "Autre adresse…") + gr("Chantiers", urD.chantiers.map(c => opt("p:" + c.id, c.nom))) + gr("Clients", urD.clients.map(c => opt("c:" + c.id, c.nom))) + '</select></label>' +
-            '<div id="ur-adr" class="ur-adr"></div><label id="ur-libre-l" style="display:none">Adresse de l\'urgence<input type="text" id="ur-libre" maxlength="200" autocomplete="street-address" placeholder="N°, rue, ville"></label><label>Équipe, métier ou salarié<select id="ur-dest"></select></label><div id="ur-qui" class="hint-line" aria-live="polite"></div>') +
+        ckModal("Intervention rapide", '<div class="ur-form ck-champs" oninput="apMaj(event);urMaj()">' + sec("Lieu et salariés à prévenir", '<label>Lieu de l\'intervention (client ou chantier)<select id="ur-lieu"><option value="">Choisir</option>' + opt("libre", "Autre adresse…") + gr("Chantiers", urD.chantiers.map(c => opt("p:" + c.id, c.nom))) + gr("Clients", urD.clients.map(c => opt("c:" + c.id, c.nom))) + '</select></label>' +
+            '<div id="ur-adr" class="ur-adr"></div><label id="ur-libre-l" style="display:none">Adresse de l\'urgence<input type="text" id="ur-libre" maxlength="200" autocomplete="street-address" placeholder="N°, rue, ville"></label><label>Salariés à prévenir<select id="ur-dest"></select></label><div id="ur-qui" class="hint-line" aria-live="polite"></div>') +
             sec("Degré d'urgence et consigne", '<div class="ur-delais" role="group" aria-label="Degré d\'urgence">' + UR_DELAIS.map((d, i) => '<button type="button" data-d="' + d[0] + '" aria-pressed="' + !i + '" onclick="urDelai(this)">' + d[1] + '</button>').join("") + '</div><label>Consigne<textarea id="ur-consigne" rows="2" maxlength="500" placeholder="Ex. fuite d\'eau chaude, couper l\'arrivée"></textarea></label>') +
             sec("Matériel et appro", apChamps(null, true)) + '</div>',
-            '<button type="button" class="btn-primary ur-rouge" id="ur-ok" onclick="urDeclencher()">' + urIco(UR_TRI, 20) + 'Envoyer l\'alerte urgente</button>');
-        apSite = null; urEquipes(); if (dest && [...ckEl("ur-dest").options].some(o => o.value === dest)) ckEl("ur-dest").value = dest; apMaj(); urMaj(); setTimeout(urMaj, 0);   // ckFaire réactive les boutons en sortant
+            '<div class="ur-envoi"><div id="ur-reste" aria-live="polite"></div><button type="button" class="btn-primary ur-rouge" id="ur-ok" onclick="urDeclencher()">' + urIco(UR_TRI, 20) + 'Envoyer l\'alerte urgente</button></div>');
+        apSite = null; urEquipes(); if (dest && [...ckEl("ur-dest").options].some(o => o.value === dest)) ckEl("ur-dest").value = dest; apMaj(); urMaj();
     });
 }
 const urDemain = () => ckEl("ck-modal").querySelector('.ur-delais [aria-pressed="true"]').dataset.d === "demain", urLibre = m => !(urDemain() ? m.absent_demain : m.absent), urVises = dest => urD.membres.filter(m => ivVise(m, dest) && (/^membre:/.test(dest) || urLibre(m)));
@@ -36,13 +36,33 @@ function urMaj() {
     const l = ckEl("ur-lieu").value, d = ckEl("ur-dest").value, x = l && l !== "libre" ? (l[0] === "p" ? urD.chantiers : urD.clients).find(c => c.id === l.slice(2)) : null, v = d ? urVises(d) : [];
     ckEl("ur-libre-l").style.display = l === "libre" || (x && !x.adresse) ? "" : "none"; ckEl("ur-adr").innerHTML = x && x.adresse ? urIco(UR_LIEU, 16) + tEsc(x.adresse) : "";
     const site = l === "libre" ? ckEl("ur-libre").value.trim() : x ? x.adresse || ckEl("ur-libre").value.trim() : ""; if ((site || null) !== apSite) apChantierChange(site);
-    ckEl("ur-qui").textContent = !d ? "" : v.length ? "Prévenus : " + v.map(m => m.nom).join(", ") : "Aucun salarié disponible dans cette équipe."; ckEl("ur-ok").disabled = !(l && d && v.length && ckEl("ur-consigne").value.trim().length > 2 && (l !== "libre" || ckEl("ur-libre").value.trim().length > 3) && (!apAttendu() || apValide()));
+    const nc = new Set(urD.clients.map(c => urNom(c.nom))), dbl = v.filter(m => nc.has(urNom(m.nom)));   // un client inscrit par erreur dans l'équipe recevrait l'alerte
+    ckEl("ur-qui").innerHTML = !d ? "Seuls les salariés choisis ici sont prévenus, pas le client." : v.length ? "Prévenus : " + tEsc(v.map(m => m.nom).join(", ")) + (dbl.length ? "" : ". Le client n'est pas prévenu.") + (dbl.length ? '<div class="ck-alerte">' + tEsc(dbl.map(m => m.nom).join(", ")) + " : ce nom est aussi dans vos clients. Si c'est le client, retirez-le de l'équipe avant d'envoyer.</div>" : "") : "Aucun salarié disponible dans cette équipe.";
+    const q = urManque(); ckEl("ur-reste").textContent = q.length ? "Il manque : " + q.map(x => x[1]).join(", ") : "";
+    const e = ckEl("ur-err"), m = e && q.find(x => x[0] === e.dataset.pour); if (m) e.textContent = m[2]; else if (e) urErreur(null);
+}
+const urNom = n => (n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).sort().join(" ");
+function urManque() {   // [case, nom court, phrase], dans l'ordre de l'écran
+    const l = ckEl("ur-lieu").value, d = ckEl("ur-dest").value, q = [];
+    if (!l) q.push(["ur-lieu", "le lieu", "Choisissez le client ou le chantier où intervenir."]);
+    if (l === "libre" && ckEl("ur-libre").value.trim().length < 4) q.push(["ur-libre", "l'adresse", "Écrivez l'adresse de l'urgence."]);
+    if (!d) q.push(["ur-dest", "les salariés à prévenir", urD.membres.length ? "Choisissez les salariés à prévenir." : "Aucun salarié : ajoutez-en dans Entreprise, Équipe."]);
+    else if (!urVises(d).length) q.push(["ur-dest", "un salarié disponible", "Personne n'est disponible ici. Choisissez une autre équipe ou un salarié."]);
+    if (ckEl("ur-consigne").value.trim().length < 3) q.push(["ur-consigne", "la consigne", "Écrivez ce qu'il faut faire, par exemple « Apporter l'enduit »."]);
+    if (apAttendu() && !apValide()) q.push(["ap-adr", "l'adresse de retrait", "Écrivez où récupérer le matériel."]);
+    return q;
+}
+function urErreur(m) {   // une seule case signalée à la fois, avec sa phrase juste au-dessus
+    const v = ckEl("ur-err"); if (v) { const c = ckEl(v.dataset.pour); if (c) { c.removeAttribute("aria-invalid"); c.removeAttribute("aria-describedby"); } v.remove(); }
+    if (!m) return; const c = ckEl(m[0]), e = document.createElement("span"); e.id = "ur-err"; e.dataset.pour = m[0]; e.setAttribute("role", "alert"); e.textContent = m[2];
+    c.before(e); c.setAttribute("aria-invalid", "true"); c.setAttribute("aria-describedby", "ur-err"); c.focus({ preventScroll: true }); c.closest("label").scrollIntoView({ block: "center" });
 }
 function urDeclencher() {
+    const q = urManque(); if (q.length) { urErreur(q[0]); return; }
     const l = ckEl("ur-lieu").value, id = l.slice(2);
     ckFaire(async () => {
         const u = await urApi("/", "POST", { projet_id: l[0] === "p" ? id : null, client_id: l[0] === "c" ? id : null, adresse: ckEl("ur-libre").value.trim() || null, dest: ckEl("ur-dest").value, delai: ckEl("ck-modal").querySelector('.ur-delais [aria-pressed="true"]').dataset.d, consigne: ckEl("ur-consigne").value.trim(), materiel: apAttendu() ? apLire() : null });
-        urL = [u].concat(urL); vxConfirmer("Intervention envoyée à " + ckS(u.reponses.length, "personne") + (u.lieu ? " • " + u.lieu : "") + "."); urSuivi(u.id); urBandeau(); urRythme(); apCharger();
+        urL = [u].concat(urL); vxConfirmer("Alerte envoyée à " + (u.reponses.length > 3 ? ckS(u.reponses.length, "salarié") : u.reponses.map(r => r.nom).join(", ")) + (u.lieu ? ". Lieu : " + u.lieu : "") + "."); urSuivi(u.id); urBandeau(); urRythme(); apCharger();
     });
 }
 
@@ -50,8 +70,8 @@ function urDeclencher() {
 const urQuand = iso => new Date(iso).toLocaleString("fr-FR", { weekday: "short", hour: "2-digit", minute: "2-digit" });
 function urSuiviHtml(u) {
     const o = u.reponses.filter(r => r.reponse === "oui"), att = u.reponses.filter(r => !r.reponse), fin = u.statut !== "ouverte", l = r => '<div class="ur-rep ' + (r.reponse || "att") + '">' + urIco(r.reponse === "oui" ? UR_OUI : r.reponse === "non" ? UR_NON : '<circle cx="12" cy="12" r="8"/><path d="M12 8v4.500l2.500 1.500"/>') + '<b>' + tEsc(r.nom) + '</b><span>' + (r.reponse === "oui" ? "Intervient" : r.reponse === "non" ? "Indisponible" : fin ? "Sans réponse" : r.vu ? "Alerte reçue" : "En attente") + (r.minutes !== null ? (!r.reponse ? "" : r.minutes ? " · répondu en " + r.minutes + " min" : " · répondu en moins d'une minute") : "") + '</span></div>';
-    return '<div class="ur-carte"><div class="pt-tete"><b>' + tEsc(u.lieu) + '</b><span class="pl-u">' + (u.statut === "annulee" ? "Annulée" : fin ? "Terminée" : tEsc(u.delai_libelle)) + '</span></div>' + (u.adresse && u.adresse !== u.lieu ? '<div class="ur-adr">' + urIco(UR_LIEU, 16) + tEsc(u.adresse) + '</div>' : "") + '<p>' + tEsc(u.consigne) + '</p><small>' + tEsc(u.equipe) + " · déclenchée " + urQuand(u.created_at) + '</small></div>' + (u.materiel || []).map(a => apCarte(a, u.statut === "annulee" ? "" : "dir")).join("") +
-        '<h3 class="ur-h">' + (o.length ? ckS(o.length, "salarié") + (o.length > 1 ? " interviennent" : " intervient") : fin ? "Personne n'est intervenu" : "Réponses du terrain") + '</h3>' + u.reponses.map(l).join("") + (!fin && !o.length && !att.length ? '<div class="ck-alerte">Tout le monde est indisponible. Mobilisez une autre équipe ou appelez.</div>' : "") + (o.length && u.statut !== "annulee" ? '<p class="hint-line">Inscrit au planning Équipes et chantiers.</p>' : "") +
+    return '<div class="ur-carte"><small>Lieu de l\'intervention</small><div class="pt-tete"><b>' + tEsc(u.lieu) + '</b><span class="pl-u">' + (u.statut === "annulee" ? "Annulée" : fin ? "Terminée" : tEsc(u.delai_libelle)) + '</span></div>' + (u.adresse && u.adresse !== u.lieu ? '<div class="ur-adr">' + urIco(UR_LIEU, 16) + tEsc(u.adresse) + '</div>' : "") + '<p>' + tEsc(u.consigne) + '</p><small>' + tEsc(u.equipe) + " · déclenchée " + urQuand(u.created_at) + '</small></div>' + (u.materiel || []).map(a => apCarte(a, u.statut === "annulee" ? "" : "dir")).join("") +
+        '<h3 class="ur-h">' + (o.length ? ckS(o.length, "salarié") + (o.length > 1 ? " interviennent" : " intervient") : fin ? "Personne n'est intervenu" : "Salariés prévenus") + '</h3>' + u.reponses.map(l).join("") + (!fin && !o.length && !att.length ? '<div class="ck-alerte">Tout le monde est indisponible. Mobilisez une autre équipe ou appelez.</div>' : "") + (o.length && u.statut !== "annulee" ? '<p class="hint-line">Inscrit au planning Équipes et chantiers.</p>' : "") +
         (u.statut !== "annulee" ? '<button type="button" class="chip-btn iv-suppr" onclick="urClore(\'' + u.id + '\',true)">Annuler l\'intervention</button>' : "");
 }
 function urSuivi(id) {
