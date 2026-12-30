@@ -244,7 +244,7 @@
     return undefined;
   };
   /* Pôle Clients : trois demandes fictives, l'une rattachée à un devis de la démonstration */
-  var DM = null, DMC = {}, DMT = { taux_standard_ht: 55, taux_intervention_ht: 150, confirmes: true };
+  var DML = true, DM = null, DMC = {}, DMT = { taux_standard_ht: 55, taux_intervention_ht: 150, confirmes: true };
   function demandes(p, me, b) {
     var x, d, v = D["/api/v1/devis/"].find(function (z) { return z.statut === "BROUILLON"; }) || D["/api/v1/devis/"][0];
     if (!DM) { var dem = function (o) { return Object.assign({ id: id(), created_at: now(), statut: "nouveau", travaux: [], profil_client: "particulier", code_postal: "39100", ville: "Dole", telephone: "06 00 00 00 00", analyse_statut: "terminee", resume_ia: [], alertes_ia: { informations_manquantes: [], questions_client: [], motif_coherence: "", chiffrage: [] }, score_coherence_budget: null, devis_brouillon_id: null, devis_total_ht: null, lignes_total: 0, lignes_a_chiffrer: 0 }, o); };
@@ -253,7 +253,8 @@
           alertes_ia: { informations_manquantes: ["Accès au chantier et stationnement", "Surface des combles à isoler", "État du tableau électrique"], questions_client: ["Le logement sera-t-il occupé pendant les travaux ?", "Des murs porteurs sont-ils concernés ?"], motif_coherence: "Le budget couvre une rénovation de cette surface.", chiffrage: ["TVA réduite proposée : à confirmer selon l'âge du logement (plus de 2 ans) et les travaux."] } }),
         dem({ type_projet: "renovation_complete", profil_client: "investisseur", surface_m2: 210, budget_estime: "moins_20k", delai_souhaite: "6_mois", prenom: "Alex", nom: "Modèle", email: "alex@example.com", statut: "en_etude", analyse_statut: "erreur", description_projet: "Immeuble ancien à diviser en quatre appartements destinés à la location." }),
         dem({ type_projet: "extension", surface_m2: 30, budget_estime: "inconnu", delai_souhaite: "renseignement", prenom: "Dominique", nom: "Essai", email: "dominique@example.com", analyse_statut: "en_cours", description_projet: "Agrandir le séjour côté jardin, avec une grande baie vitrée." })]; }
-    if (p === "" || p === "/") return { entreprise_id: "essai", tarifs: DMT, demandes: DM };
+    if (p === "" || p === "/") return { entreprise_id: "essai", is_premium: true, lien_actif: DML, tarifs: DMT, demandes: DM };
+    if (p === "/lien") { DML = b.actif; return { is_premium: true, lien_actif: DML }; }
     if (p === "/tarifs") return DMT = Object.assign({ confirmes: true }, b);
     if (x = p.match(/^\/client\/([\w-]+)(\/generer|\/photos)?$/)) { if (x[2]) return { __st: 409, detail: x[2] === "/photos" ? "Démonstration : la photo n'est pas enregistrée." : "Démonstration : l'analyse n'est pas lancée." }; if (me === "PUT") DMC[x[1]] = Object.assign({ photos: [] }, b); return DMC[x[1]] || { intervention: false, taux_tva: null, photos: [], travaux: [{ lot: "isolation", nom: "", note: "Extérieure (ITE), 135 m²" }, { lot: "menuiseries_ext", nom: "", note: "10 fenêtres alu" }] }; }
     x = p.match(/^\/([\w-]+)(\/[\w-]+)?$/); d = DM.find(function (z) { return z.id === x[1]; });
@@ -2029,7 +2030,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
 <script>try { if (localStorage.getItem('assawin_terrain') === 'clair') document.documentElement.dataset.terrain = 'clair'; } catch (e) {}</script>
 </head>
 <body>
-<script src="logo-anime.js?v=71"></script>
+<script src="logo-anime.js?v=72"></script>
 <div class="aurora"><i></i><i></i><i></i><i></i></div>
 <div id="msg-flash" role="status" aria-live="polite"></div>
 
@@ -4285,7 +4286,7 @@ async function rendreComptes() {
     const compte = c => '<div class="compte' + (c.suspendu ? ' susp' : '') + '" style="padding:10px 0;border-top:1px solid var(--c4-trait)"><div class="devis-header"><span class="devis-titre" style="font-size:.92rem">' + esc(c.nom || c.email) + '</span>' +
         (c.proprietaire ? '<span class="st st-FACTURE">Propriétaire</span>' : c.suspendu ? '<span class="st st-RETARD">Suspendu</span>' : '<span class="st st-SIGNE">Actif</span>') + '</div>' +
         '<div class="row-sub">' + esc(c.email) + '</div>' +
-        '<div class="row-sub">Inscrit le ' + dateFr(c.inscrit_le).split(" ")[0] + ' · actif ' + ilYa(c.derniere_activite) + ' · ' + c.devis + ' devis · ' + c.chantiers + ' chantiers · ' + c.clients + ' clients</div>' +
+        '<div class="row-sub">Inscrit le ' + dateFr(c.inscrit_le).split(" ")[0] + ' · actif ' + ilYa(c.derniere_activite) + ' · ' + c.devis + ' devis · ' + c.chantiers + ' chantiers · ' + c.clients + ' clients</div>' + (c.societes || []).map(s => '<div class="row-item"><div class="row-main"><div class="row-title" id="pr-' + s.id + '">Premium : ' + esc(s.nom) + '</div><div class="row-sub">Lien public et demandes de devis</div></div><label class="switch"><input type="checkbox" role="switch" aria-labelledby="pr-' + s.id + '"' + (s.is_premium ? ' checked' : '') + ' onchange="reglerPremium(\'' + s.id + '\',this)"><i></i></label></div>').join("") +
         '<div class="row-actions"><button class="mini-btn" onclick="apercuCompte(\'' + c.id + '\')">Assister</button>' +
         (c.proprietaire ? '' : c.suspendu ? '<button class="mini-btn" onclick="changerCompte(\'' + c.id + '\',\'reactiver\')">Réactiver</button>' : '<button class="mini-btn" style="color:var(--red)" onclick="changerCompte(\'' + c.id + '\',\'suspendre\')">Suspendre</button>') + '</div></div>';
     document.getElementById('admin-body').innerHTML = barre + (d.societes.length ? '' : '<p style="color:var(--text-muted)">Aucun compte suspendu.</p>') + d.societes.map(g => '<div class="card"><div class="devis-header"><span class="devis-titre">' + esc(g.nom) + '</span><span class="st st-SIGNE">' + g.comptes.length + ' compte' + (g.comptes.length > 1 ? 's' : '') + '</span></div>' +
@@ -4296,6 +4297,13 @@ async function rendreComptes() {
 async function changerCompte(id, action) {
     if (action === 'suspendre' && !confirm("Suspendre ce compte ? L'utilisateur sera déconnecté et ne pourra plus se connecter.")) return;
     try { await adminGet("/comptes/" + id + "/" + action, { method: "POST" }); toast(action === 'suspendre' ? "Compte suspendu" : "Compte réactivé"); rendreComptes(); } catch (e) { toast(e.message); }
+}
+async function reglerPremium(id, z) {
+    const oui = z.checked;
+    if (!oui && !confirm("Retirer l'offre Premium ? Le lien public de cette société ne recevra plus de demandes. Celles déjà reçues sont conservées.")) { z.checked = true; return; }
+    z.disabled = true;
+    try { await adminGet("/societes/" + id + "/premium", { method: "PUT", headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()), body: JSON.stringify({ is_premium: oui }) }); toast(oui ? "Premium activé" : "Premium retiré"); }
+    catch (e) { z.checked = !oui; toast(e.message); } finally { z.disabled = false; }
 }
 async function apercuCompte(id) {
     const m = document.getElementById('detail-modal'), c = document.getElementById('detail-content'), t = document.getElementById('detail-titre');
@@ -7568,31 +7576,31 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=71"></script>
-<script src="ressort.js?v=71"></script>
+<script src="laser.js?v=72"></script>
+<script src="ressort.js?v=72"></script>
 <script>
 msgDemanderPermission=function(){}; msgPoller=function(){}; proposerBiometrie=function(){};
 apresConnexion("demo",false);
 (function(){var d=document.createElement("div");d.textContent="Démonstration : données fictives";d.style.cssText="margin:-4px 0 8px;font-size:.82rem;text-align:center;color:var(--c4-txt2)";var h=document.getElementById("view-home");h.insertBefore(d,h.firstChild)})();
 </script>
-<script src="voix.js?v=71"></script>
-<script src="checking.js?v=71"></script>
-<script src="depenses.js?v=71"></script>
-<script src="lignes.js?v=71"></script>
-<script src="interventions.js?v=71"></script>
-<script src="budget.js?v=71"></script>
-<script src="delais.js?v=71"></script>
-<script src="pointage.js?v=71"></script>
-<script src="appro.js?v=71"></script>
-<script src="urgence.js?v=71"></script>
-<script src="stock.js?v=71"></script>
-<script src="materiel.js?v=71"></script>
-<script src="checkup.js?v=71"></script>
-<script src="camion.js?v=71"></script>
-<script src="epi.js?v=71"></script>
-<script src="effectif.js?v=71"></script>
-<script src="demandes.js?v=71"></script>
-<script src="accueil.js?v=71"></script>
-<script src="poste.js?v=71"></script>
+<script src="voix.js?v=72"></script>
+<script src="checking.js?v=72"></script>
+<script src="depenses.js?v=72"></script>
+<script src="lignes.js?v=72"></script>
+<script src="interventions.js?v=72"></script>
+<script src="budget.js?v=72"></script>
+<script src="delais.js?v=72"></script>
+<script src="pointage.js?v=72"></script>
+<script src="appro.js?v=72"></script>
+<script src="urgence.js?v=72"></script>
+<script src="stock.js?v=72"></script>
+<script src="materiel.js?v=72"></script>
+<script src="checkup.js?v=72"></script>
+<script src="camion.js?v=72"></script>
+<script src="epi.js?v=72"></script>
+<script src="effectif.js?v=72"></script>
+<script src="demandes.js?v=72"></script>
+<script src="accueil.js?v=72"></script>
+<script src="poste.js?v=72"></script>
 </body>
 </html>

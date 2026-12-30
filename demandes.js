@@ -40,13 +40,25 @@ function dmRendre() {
     const f = (k, t) => '<button type="button" aria-pressed="' + (dmFiltre === k) + '" onclick="dmFiltrer(' + (k ? "'" + k + "'" : "null") + ')">' + (k ? '<i class="' + DM_ST[k][1] + '"></i>' : "") + t + " (" + nb(k) + ')</button>';
     const p = (k, t) => '<button type="button" aria-pressed="' + (dmProfil === k) + '" onclick="dmProfiler(' + (k ? "'" + k + "'" : "null") + ')">' + t + '</button>';
     const l = A.filter(d => (dmFiltre ? d.statut === dmFiltre : d.statut !== "archive") && (!dmProfil || d.profil_client === dmProfil));
-    z.innerHTML = '<div class="po sk"><div class="sk-tete"><div><h2>Demandes Clients</h2><p>Particuliers et investisseurs</p></div>' + (dmD.entreprise_id ? '<button type="button" class="btn-primary" onclick="dmPartager()">Partager mon lien</button>' : "") + '</div>' +
+    z.innerHTML = '<div class="po sk"><div class="sk-tete"><div><h2>Demandes Clients</h2><p>Particuliers et investisseurs</p></div>' + (!dmD.entreprise_id || !dmPremium() ? "" : dmOuvert() ? '<button type="button" class="btn-primary" onclick="dmPartager()">Partager mon lien</button>' : '<button type="button" class="btn-primary" onclick="dmActiver()">Activer mon lien</button>') + '</div>' + dmOffre() +
         (A.length ? '<div class="sk-puces" role="group" aria-label="Filtrer par statut">' + f(null, "Toutes") + f("nouveau", "Nouvelles") + f("en_etude", "En étude") + f("converti", "Converties") + f("archive", "Archivées") + '</div>' +
             '<div class="po-vue dm-prof" role="group" aria-label="Filtrer par profil">' + p(null, "Tous") + p("particulier", "Particuliers") + p("investisseur", "Investisseurs") + '</div>' +
             '<div class="sk-liste">' + (l.length ? l.map(dmLigne).join("") : '<p class="hint-line">Aucune demande avec ces filtres.</p>') + '</div>' :
-            '<div class="po-carte sk-vide">' + urIco(DM_ICO, 40) + '<b>Aucune demande pour le moment</b><p>' + (dmD.entreprise_id ? "Partagez votre lien sur votre site, vos réseaux ou par message : le client décrit son projet, sans créer de compte." : "Enregistrez d'abord votre société dans l'onglet Entreprise.") + '</p></div>') +
-        (dmD.entreprise_id && dmD.tarifs ? '<button type="button" class="sk-ajout" onclick="dmTarifs()">Main-d\'œuvre : ' + dmTx(dmD.tarifs.taux_standard_ht) + ' €/h, intervention ' + dmTx(dmD.tarifs.taux_intervention_ht) + ' €/h</button>' : "") + '</div>';
+            dmD.entreprise_id && !dmPremium() ? "" : '<div class="po-carte sk-vide">' + urIco(DM_ICO, 40) + '<b>Aucune demande pour le moment</b><p>' + (dmD.entreprise_id ? (dmOuvert() ? "Partagez" : "Activez puis partagez") + " votre lien sur votre site, vos réseaux ou par message : le client décrit son projet, sans créer de compte." : "Enregistrez d'abord votre société dans l'onglet Entreprise.") + '</p></div>') +
+        (dmD.entreprise_id && dmD.tarifs ? '<button type="button" class="sk-ajout" onclick="dmTarifs()">Main-d\'œuvre : ' + dmTx(dmD.tarifs.taux_standard_ht) + ' €/h, intervention ' + dmTx(dmD.tarifs.taux_intervention_ht) + ' €/h</button>' : "") + (dmD.entreprise_id && dmD.is_premium && dmD.lien_actif ? '<button type="button" class="sk-lien" onclick="dmDesactiver()">Désactiver mon lien</button>' : "") + '</div>';
 }
+/* ---------- Offre Premium : réception des demandes et lien public. Le serveur vérifie, l'écran ne fait qu'expliquer. ---------- */
+const dmPremium = () => dmD.is_premium !== false, dmOuvert = () => dmPremium() && dmD.lien_actif !== false;   // serveur plus ancien : champs absents, lien ouvert comme avant
+function dmOffre() {
+    if (!dmD.entreprise_id || dmPremium()) return "";
+    return '<div class="po-carte sk-vide">' + urIco('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 40) + '<b>Réservé à l\'offre Premium</b><p>Avec Premium, votre société a son propre lien public et reçoit ici les demandes de devis des particuliers et des investisseurs.' + (dmD.demandes.length ? " Les demandes déjà reçues restent consultables." : "") + '</p><a class="btn-primary" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;text-decoration:none" href="mailto:contact@assawin.fr?subject=Offre%20Premium%20Assawin">Demander l\'offre Premium</a></div>';
+}
+const dmLien = async actif => { Object.assign(dmD, await dmApi("/lien", "PUT", { actif })); dmRendre(); };
+function dmActiver() {
+    if (!dmD.tarifs.confirmes) { dmTarifs(true); return; }
+    dmFaire(async () => { await dmLien(true); toast("Lien activé : vous pouvez le partager"); });
+}
+const dmDesactiver = () => { if (window.confirm("Désactiver votre lien ? Les personnes qui l'ouvrent ne pourront plus vous envoyer de demande. Vous pourrez le réactiver.")) dmFaire(async () => { await dmLien(false); toast("Lien désactivé"); }); };
 const dmEtat = d => dmEnCours(d) ? dmPuce("Analyse en cours…", "bleu") : d.analyse_statut === "erreur" ? dmPuce("Analyse à relancer", "crit") : d.score_coherence_budget ? dmPuce.apply(null, DM_COH[d.score_coherence_budget]) : "";
 const dmLigne = d => '<button type="button" class="sk-c dm-l ' + DM_ST[d.statut][1] + '" onclick="dmVoir(\'' + d.id + '\')"><span><b>' + dmTitre(d) + '</b><small>' + tEsc(dmNom(d)) + (d.profil_client === "investisseur" ? ", investisseur" : "") + (d.ville ? " · " + tEsc(d.ville) : "") + '</small><small class="dm-puces">' + dmPuce(DM_ST[d.statut][0], DM_ST[d.statut][1]) + dmEtat(d) + '</small></span>' + urIco('<path d="m9.5 6 6 6-6 6"/>', 20) + '</button>';
 function dmFiltrer(k) { dmFiltre = k; dmRendre(); }
@@ -78,11 +90,11 @@ function dmFiche(d) {
 const dmTx = v => Number(v).toLocaleString("fr-FR", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
 function dmTarifs(avantLien) {
     const c = (id, t, v) => '<label>' + t + '<input id="' + id + '" inputmode="decimal" maxlength="7" value="' + dmTx(v).replace(/\s/g, "") + '"></label>';
-    ckModal("Tarifs de main-d'œuvre", '<div class="ck-champs"><p>Prix facturé au client pour une heure, hors taxes. Aucun coefficient n\'est ajouté.' + (avantLien ? " Vérifiez ces deux prix avant de partager votre lien : le client qui demande une intervention rapide voit le second." : " Le client qui demande une intervention rapide voit le second prix.") + '</p>' + c("dm-t1", "Travaux courants (€ HT l'heure)", dmD.tarifs.taux_standard_ht) + c("dm-t2", "Intervention rapide, dépannage (€ HT l'heure)", dmD.tarifs.taux_intervention_ht) + '<p>Ces tarifs servent aux prochains brouillons. Les devis déjà créés ne changent pas.</p></div>', '<button type="button" class="btn-primary" onclick="dmTarifsOk()">' + (avantLien ? "Valider ces tarifs" : "Enregistrer") + '</button>');
+    ckModal("Tarifs de main-d'œuvre", '<div class="ck-champs"><p>Prix facturé au client pour une heure, hors taxes. Aucun coefficient n\'est ajouté.' + (avantLien ? " Vérifiez ces deux prix avant d\'ouvrir votre lien : le client qui demande une intervention rapide voit le second." : " Le client qui demande une intervention rapide voit le second prix.") + '</p>' + c("dm-t1", "Travaux courants (€ HT l'heure)", dmD.tarifs.taux_standard_ht) + c("dm-t2", "Intervention rapide, dépannage (€ HT l'heure)", dmD.tarifs.taux_intervention_ht) + '<p>Ces tarifs servent aux prochains brouillons. Les devis déjà créés ne changent pas.</p></div>', '<button type="button" class="btn-primary" onclick="dmTarifsOk()">' + (avantLien ? "Valider ces tarifs" : "Enregistrer") + '</button>');
 }
 const dmTarifsOk = () => dmFaire(async () => {
     const v = id => { const t = ckEl(id).value.replace(/[\s€]/g, "").replace(",", "."), n = /^\d+(\.\d+)?$/.test(t) ? Number(t) : 0; if (!(n > 0 && n <= 1000)) throw new Error("Indiquez un prix entre 1 et 1 000 €."); return n; };
-    dmD.tarifs = await dmApi("/tarifs", "PUT", { taux_standard_ht: v("dm-t1"), taux_intervention_ht: v("dm-t2") }); ckFermer(); dmRendre(); toast("Tarifs enregistrés : vous pouvez partager votre lien");
+    dmD.tarifs = await dmApi("/tarifs", "PUT", { taux_standard_ht: v("dm-t1"), taux_intervention_ht: v("dm-t2") }); ckFermer(); dmRendre(); toast(!dmPremium() ? "Tarifs enregistrés" : "Tarifs enregistrés : vous pouvez " + (dmOuvert() ? "partager" : "activer") + " votre lien");
 });
 let dmOccupe = false;
 async function dmFaire(f) { if (dmOccupe) return; dmOccupe = true; try { await f(); } catch (e) { toast(e.message); } finally { dmOccupe = false; } }
