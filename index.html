@@ -1691,7 +1691,7 @@ body #view-home .hm-card { border-radius:14px; margin-bottom:12px; } body #view-
 .sk-act { display:grid; gap:8px; } .sk-act.quatre { grid-template-columns:1fr 1fr; } .sk-act.deux { grid-template-columns:1.25fr 1fr; } .team-module .sk-act button { width:100%; min-width:0; min-height:52px; margin:0; padding:0 6px; border-radius:12px; font-size:.98rem; font-weight:600; } .mt-t { quotes:none; display:inline-block; margin-left:4px; padding:1px 8px; border-radius:6px; background:var(--c4-em-voile); color:var(--c4-em-txt); font-size:.88rem; white-space:nowrap; } #ck-modal small.mt-tard { color:var(--c4-alerte)!important; font-weight:600; }
 /* Stock et matériel, d'après la maquette : bande de couleur à gauche, un geste à droite */
 .sk { gap:14px; } .sk-tete { display:flex; align-items:center; justify-content:space-between; gap:12px; } .sk-tete > div { min-width:0; } .team-module .sk-tete h2 { margin:0; font-size:1.42rem; font-weight:700; line-height:1.2; letter-spacing:-.01em; color:var(--c4-txt); } .sk-tete p { margin:3px 0 0; font-size:.92rem; color:var(--c4-txt2); } .team-module .sk-tete button { flex:none; display:flex; align-items:center; gap:8px; min-height:46px; margin:0; padding:0 15px; border-radius:9px; font-size:1rem; } .sk-tete button span { font-size:1.35rem; font-weight:400; line-height:1; }
-.sk-r { scroll-margin:90px 0; } #view-entreprise #wl-stock { padding:3px 8px; border-color:var(--c4-alerte); background:var(--c4-alerte-voile); color:var(--c4-alerte); font-weight:600; letter-spacing:0; text-transform:none; white-space:nowrap; } #wl-stock:not([style*="none"]) + .wl-fl { display:none; }
+.sk-r { scroll-margin:90px 0; } #view-entreprise #wl-stock, #view-entreprise #wl-demandes { padding:3px 8px; border-color:var(--c4-alerte); background:var(--c4-alerte-voile); color:var(--c4-alerte); font-weight:600; letter-spacing:0; text-transform:none; white-space:nowrap; } #wl-stock:not([style*="none"]) + .wl-fl, #wl-demandes:not([style*="none"]) + .wl-fl { display:none; }
 .sk-puces { display:flex; gap:6px; margin:0 -16px; padding:0 16px; overflow-x:auto; scrollbar-width:none; } .sk-puces button { flex:none; display:flex; align-items:center; gap:8px; min-height:44px; padding:0 11px; border:1px solid var(--c4-trait2); border-radius:22px; background:var(--c4-surf); color:var(--c4-txt); font-size:.88rem; cursor:pointer; } .sk-puces button[aria-pressed="true"] { border-color:var(--c4-em-vif); background:var(--c4-em-voile); font-weight:600; } .sk-puces i { width:10px; height:10px; border-radius:50%; background:var(--po-c); }
 .sk-loupe { position:relative; } .sk-loupe .ic-t { position:absolute; left:14px; top:14px; color:var(--c4-txt2); pointer-events:none; } .team-module .sk-loupe input { width:100%; box-sizing:border-box; height:48px; margin:0; padding:0 14px 0 44px; border:1px solid var(--c4-trait2); border-radius:9px; background:var(--c4-surf); color:var(--c4-txt); font-size:1rem; }
 .sk-liste { display:flex; flex-direction:column; gap:11px; } .sk-r { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:0 8px; min-height:74px; padding:0 12px 0 18px; border:1px solid var(--c4-trait2); border-radius:9px; background:var(--c4-surf); transform-origin:0 50%; } .sk-r::before { content:""; position:absolute; left:-1px; top:-1px; bottom:-1px; width:4px; border-radius:9px 0 0 9px; background:var(--po-c); } .po .bleu { --po-c:#1A66D0; } .ck-tabs { flex-wrap:wrap; margin-top:8px; } .ck-tabs .chip { min-height:40px; } .po .gris { --po-c:var(--c4-trait2); }
@@ -1704,6 +1704,10 @@ body #view-home .hm-card { border-radius:14px; margin-bottom:12px; } body #view-
 .sk-choix { display:flex; flex-direction:column; gap:11px; } .sk-choix .ok { --po-c:var(--c4-ok); } .sk-choix .mod { --po-c:var(--c4-moyen); } .sk-choix .bleu { --po-c:var(--c4-em); } .sk-choix .gris { --po-c:var(--c4-trait2); } .sk-c { display:flex; align-items:center; gap:14px; min-height:76px; padding:10px 14px; border:1px solid var(--c4-trait2); border-left:6px solid var(--po-c); border-radius:9px; background:var(--c4-surf); color:var(--c4-txt); text-align:left; font-size:1.05rem; cursor:pointer; transform-origin:0 50%; } .sk-c b, .sk-c small { display:block; } .sk-c small { margin-top:2px; font-size:.92rem; color:var(--c4-txt2); }
 #nav-stock.nav-bottom { display:none!important; } body.logged:has(#view-stock.active):not(:has(.modal-overlay.open)) #nav-stock.nav-bottom { display:grid!important; grid-template-columns:repeat(5,1fr); } body.logged:has(#view-stock.active) #nav-bottom { display:none!important; } body:has(#view-stock.active) header .hdr-ch, body:has(#view-stock.active) header .header-right { visibility:hidden; }
 @media (max-width:374px) { .sk-puces { margin:0 -14px; padding:0 14px; } .team-module .sk-tete h2 { font-size:1.2rem; } .team-module .sk-tete button { padding:0 11px; } .mt-cpt { gap:6px; } .mt-cpt button { font-size:.74rem; } .sk-pas { gap:2px; } .sk-pas button { width:38px; } .sk-pas b { min-width:32px; } .sk-r { gap:0 6px; padding:0 6px 0 13px; } .sk-a .btn-primary { padding:0 10px!important; } .sk-a em { font-size:.82rem; } }
+/* Pôle Clients (demandes.js) */
+.dm-puce { flex:none; display:inline-block; padding:3px 9px; border-radius:6px; background:color-mix(in srgb, var(--po-c) 18%, transparent); color:var(--c4-txt); font-size:.86rem; font-style:normal; font-weight:600; white-space:nowrap; } .dm-puces { display:flex!important; flex-wrap:wrap; gap:6px; margin-top:8px!important; } .team-module .dm-l > span { flex:1; min-width:0; } .dm-l b, .dm-l small { overflow-wrap:anywhere; } .dm-l .ic-t { flex:none; color:var(--c4-txt2); } .dm-l:active { background:var(--c4-surf2); }
+.dm-prof button { flex:1; } .dm-f h3 { margin:0; font-size:1.05rem; } .dm-f h4 { margin:12px 0 0; font-size:.92rem; color:var(--c4-txt2); } .dm-f ul { margin:8px 0 0; padding-left:20px; line-height:1.45; } .dm-f li + li { margin-top:6px; } .dm-f li, .dm-texte, .dm-f .sk-tete h2 { overflow-wrap:anywhere; } .dm-f .po-carte p { font-size:1rem; line-height:1.45; } .dm-f .dm-texte { white-space:pre-line; color:var(--c4-txt); } .dm-tot b { margin-right:6px; font-size:1.3rem; color:var(--c4-txt); font-variant-numeric:tabular-nums; }
+.dm-f dl { display:grid; grid-template-columns:auto minmax(0,1fr); gap:0 16px; margin:12px 0 0; } .dm-f dt, .dm-f dd { margin:0; padding:9px 0; border-top:1px solid var(--c4-trait); } .dm-f dt { color:var(--c4-txt2); } .dm-f dd { font-weight:600; text-align:right; overflow-wrap:anywhere; } .dm-f dd a { color:var(--c4-em-txt); }
 /* Retour vocal terrain (voix.js) */
 .wl-quick .wl-chip[role="switch"] { gap:5px; padding:0 9px; font-size:13px; letter-spacing:-.01em; } .wl-chip.vx-on { border-color:var(--c4-em-vif)!important; } .vx-carte { margin:-6px 0 18px; padding:14px; border:1px solid var(--c4-trait2); border-radius:14px; background:var(--c4-surf); color:var(--c4-txt); } .vx-haut { display:flex; align-items:center; justify-content:space-between; gap:12px; } .vx-haut div { min-width:0; } .vx-haut b { display:block; font-size:1.02rem; font-weight:600; } .vx-haut small { display:block; margin-top:3px; color:var(--c4-txt2); font-size:.88rem; overflow-wrap:anywhere; }
 .vx-test { flex:none; min-height:44px; padding:0 15px; border:0; border-radius:10px; background:var(--c4-act); color:var(--c4-act-txt); font:inherit; font-size:.98rem; font-weight:600; cursor:pointer; } .vx-carte summary { display:flex; align-items:center; justify-content:space-between; min-height:44px; margin:8px 0 -8px; color:var(--c4-txt2); font-size:.95rem; cursor:pointer; list-style:none; } .vx-carte summary::-webkit-details-marker { display:none; }
@@ -1751,7 +1755,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
 <script>try { if (localStorage.getItem('assawin_terrain') === 'clair') document.documentElement.dataset.terrain = 'clair'; } catch (e) {}</script>
 </head>
 <body>
-<script src="logo-anime.js?v=69"></script>
+<script src="logo-anime.js?v=70"></script>
 <div class="aurora"><i></i><i></i><i></i><i></i></div>
 <div id="msg-flash" role="status" aria-live="polite"></div>
 
@@ -2064,6 +2068,10 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
         <div id="devfact-body"><p style="color:var(--text-muted)">Chargement...</p></div>
     </section>
 
+    <section class="view" id="view-demandes">
+        <span class="back-link" id="dm-retour" onclick="dmRetour()">&lsaquo; Entreprise</span>
+        <section class="team-module" id="dm-contenu" aria-label="Demandes de devis des clients"></section>
+    </section>
     <section class="view" id="view-checking">
         <span class="back-link" onclick="showView('entreprise')">&lsaquo; Entreprise</span>
         <div class="view-title">Checking</div>
@@ -2258,6 +2266,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
             <div class="wl-head"><span class="wl-title">Gestion &amp; Commerce</span><button type="button" class="wl-toggle">Réduire</button></div>
             <div class="wl-pile">
                 <article class="wl-card c-cli" data-action="clientsOuvrir()"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17a3.5 3.5 0 0 1 7 0M14 9h4M14 13h4"/></svg></div><div class="wl-ttl">Clients</div><span class="wl-badge" id="wl-clients-nb" style="display:none"></span><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub"><span id="wl-clients-resume">Rechercher, ajouter, fiches clients</span></div></div></article>
+                <article class="wl-card c-art" data-action="showView('demandes')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4z"/><path d="M8 9h8M8 13h5"/></svg></div><div class="wl-ttl">Demandes Clients</div><span class="wl-badge" id="wl-demandes" style="display:none"></span><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Demandes de devis reçues par votre lien, résumées et pré-chiffrées</div></div></article>
                 <article class="wl-card c-ach" data-action="showView('achats')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></div><div class="wl-ttl">Achats / factures fournisseurs</div><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Scan, saisie et suivi des coûts par chantier</div></div></article>
                 <article class="wl-card c-art" data-action="showView('articles')"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></div><div class="wl-ttl">Articles &amp; unités de vente</div><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Prix de vente, prix de revient, TVA</div></div></article>
                 <article class="wl-card c-fic" data-action="ficheContactVierge()"><div class="wl-band"><div class="wl-ico"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v8H6z"/></svg></div><div class="wl-ttl">Fiche contact à imprimer</div><span class="wl-fl"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="wl-body"><div class="wl-sub">Modèle vierge A4 à votre en-tête · la fiche préremplie est dans chaque fiche client</div></div></article>
@@ -3133,7 +3142,7 @@ function rendreProjetsDetail(details) {
                 '<div class="projet-info">' +
                 '<div class="projet-nom">' + d.nom_projet + '</div>' +
                 '<div class="projet-adresse">' + (d.adresse || 'Adresse non renseignée') + '</div>' +
-                '<span class="badge ' + (d.statut === 'ARCHIVE' ? 'badge-attente">Archivé' : 'badge-actif">Actif') + '</span>' +
+                '<span class="badge ' + (d.statut === 'ARCHIVE' ? 'badge-attente">Archivé' : d.statut === 'PROSPECT' ? 'badge-attente">Demande' : 'badge-actif">Actif') + '</span>' +
                 '<span class="projet-budget">Budget : ' + formatMoney(d.budget_initial_ht) + '</span>' +
                 '<div class="projet-metrics"><div>CA<b>' + formatMoney(d.chiffre_affaires) + '</b></div><div>Marge<b>' + (connue ? formatMoney(d.marge_brute_eur) : "—") + '</b></div><div>Devis<b>' + d.nombre_devis + '</b></div></div>' +
                 '</div>' +
@@ -4692,7 +4701,7 @@ function showView(name) {
     if (ouvJeton) return;
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById('view-' + name).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (name === 'devfact' ? 'devis' : name === 'suivi' ? 'chantiers' : name === 'articles' || name === 'admin' || name === 'equipe' || name === 'checking' || name === 'depenses' || name === 'stock' ? 'entreprise' : name === 'alertes' ? 'home' : name)));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === (name === 'devfact' ? 'devis' : name === 'suivi' ? 'chantiers' : name === 'articles' || name === 'admin' || name === 'equipe' || name === 'checking' || name === 'depenses' || name === 'stock' || name === 'demandes' ? 'entreprise' : name === 'alertes' ? 'home' : name)));
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (name === 'home') { window._cibleId = null; loadDashboard(); if (typeof acCharger === "function") acCharger(); }
     if (name === 'chantiers') { loadProjectsDetail(); if (typeof acCharger === "function") acCharger(); }
@@ -4705,6 +4714,7 @@ function showView(name) {
     if (name === 'checking') ckOuvrir();
     if (name === 'depenses') dpOuvrir();
     if (name === 'stock') skOngletChoisir(skOnglet);
+    if (name === 'demandes') dmOuvrir();
     if (name === 'alertes') { alertesOuvrir(); ptDirCharger(); }
     if (name === 'planning') agCharger();
 }
@@ -7281,25 +7291,26 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=69"></script>
-<script src="ressort.js?v=69"></script>
-<script src="voix.js?v=69"></script>
-<script src="checking.js?v=69"></script>
-<script src="depenses.js?v=69"></script>
-<script src="lignes.js?v=69"></script>
-<script src="interventions.js?v=69"></script>
-<script src="budget.js?v=69"></script>
-<script src="delais.js?v=69"></script>
-<script src="pointage.js?v=69"></script>
-<script src="appro.js?v=69"></script>
-<script src="urgence.js?v=69"></script>
-<script src="stock.js?v=69"></script>
-<script src="materiel.js?v=69"></script>
-<script src="checkup.js?v=69"></script>
-<script src="camion.js?v=69"></script>
-<script src="epi.js?v=69"></script>
-<script src="effectif.js?v=69"></script>
-<script src="accueil.js?v=69"></script>
-<script src="poste.js?v=69"></script>
+<script src="laser.js?v=70"></script>
+<script src="ressort.js?v=70"></script>
+<script src="voix.js?v=70"></script>
+<script src="checking.js?v=70"></script>
+<script src="depenses.js?v=70"></script>
+<script src="lignes.js?v=70"></script>
+<script src="interventions.js?v=70"></script>
+<script src="budget.js?v=70"></script>
+<script src="delais.js?v=70"></script>
+<script src="pointage.js?v=70"></script>
+<script src="appro.js?v=70"></script>
+<script src="urgence.js?v=70"></script>
+<script src="stock.js?v=70"></script>
+<script src="materiel.js?v=70"></script>
+<script src="checkup.js?v=70"></script>
+<script src="camion.js?v=70"></script>
+<script src="epi.js?v=70"></script>
+<script src="effectif.js?v=70"></script>
+<script src="demandes.js?v=70"></script>
+<script src="accueil.js?v=70"></script>
+<script src="poste.js?v=70"></script>
 </body>
 </html>

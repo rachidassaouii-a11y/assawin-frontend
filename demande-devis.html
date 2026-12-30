@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Demande de devis</title>
+<meta name="description" content="Décrivez votre projet de construction ou de rénovation en quatre étapes.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#10171B">
+<link rel="icon" href="favicon.ico?v=3" sizes="48x48">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10171B;color:#F3F6F6;font:16px/1.45 Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:520px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:24px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:20px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #8DB8FF;outline-offset:2px}
+[hidden]{display:none!important}
+.tete{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.tete b{font-weight:600;overflow-wrap:anywhere}
+.tete span,.aide,legend{color:#B4C1C6}
+.tete span{font-size:14px;white-space:nowrap}
+.piste{height:6px;border-radius:3px;background:#2A373D}
+.piste i{display:block;height:6px;border-radius:3px;background:#1A73E8;transition:width .25s}
+h1{margin:0;font-size:28px;line-height:1.15;outline:0}
+p{margin:0}
+form{display:flex;flex-direction:column;gap:20px;flex:1}
+section{display:flex;flex-direction:column;gap:14px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0;margin-bottom:10px}
+.choix{display:grid;gap:10px}
+.deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.choix label{display:flex;align-items:center;min-height:60px;padding:10px 16px;border:2px solid #2E3C42;border-radius:14px;background:#202B30;font-size:17px;font-weight:600;cursor:pointer}
+.choix input{position:absolute;opacity:0;pointer-events:none}
+.choix label:has(:checked){border-color:#5B9BFF;background:#1B355C}
+.choix label:has(:focus-visible){outline:3px solid #8DB8FF;outline-offset:2px}
+.champ{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:500;color:#B4C1C6}
+.champ input,.champ select,.champ textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid #51636B;border-radius:12px;background:#202B30;color:#F3F6F6;font-size:16px;font-weight:400}
+.champ textarea{min-height:240px;line-height:1.5;resize:vertical}
+.champ [aria-invalid="true"]{border-color:#FF8A80}
+.err{color:#FFB4AB;font-size:15px;font-weight:500}
+.err:empty{display:none}
+.recap{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:14px;background:#202B30}
+.recap span,.mentions{font-size:14px;color:#B4C1C6}
+.bas{margin-top:auto;display:flex;gap:10px}
+.bas button{min-height:52px;padding:0 18px;border-radius:14px;font-weight:600;cursor:pointer}
+#retour{border:1px solid #51636B;background:transparent}
+#suite{flex:1;border:0;background:#1A73E8;color:#FFF;font-size:17px}
+#suite:disabled{opacity:.65;cursor:default}
+.piege{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#fin{padding-top:40px;gap:18px}
+@media(prefers-reduced-motion:reduce){.piste i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="tete"><b id="societe">Demande de devis</b><span id="etape">Étape 1 sur 4</span></div>
+<div class="piste" aria-hidden="true"><i id="barre" style="width:25%"></i></div>
+<form id="f" novalidate>
+<section data-e="1">
+<h1 tabindex="-1">Quel est votre projet ?</h1>
+<fieldset><legend>Vous êtes</legend><div class="choix deux">
+<label><input type="radio" name="profil_client" value="particulier">Particulier</label>
+<label><input type="radio" name="profil_client" value="investisseur">Investisseur</label></div></fieldset>
+<fieldset><legend>Type de travaux</legend><div class="choix">
+<label><input type="radio" name="type_projet" value="construction">Construction</label>
+<label><input type="radio" name="type_projet" value="renovation_complete">Rénovation complète</label>
+<label><input type="radio" name="type_projet" value="renovation_partielle">Rénovation partielle</label>
+<label><input type="radio" name="type_projet" value="extension">Extension</label></div></fieldset>
+</section>
+<section data-e="2" hidden>
+<h1 tabindex="-1">Où, combien, quand ?</h1>
+<div class="deux"><label class="champ">Code postal<input name="code_postal" inputmode="numeric" maxlength="5" autocomplete="postal-code"></label>
+<label class="champ">Ville<input name="ville" maxlength="80" autocomplete="address-level2"></label></div>
+<label class="champ">Surface en m² (facultatif)<input name="surface_m2" inputmode="decimal" maxlength="9"></label>
+<label class="champ">Budget envisagé<select name="budget_estime"><option value="inconnu">Je ne sais pas encore</option><option value="moins_20k">Moins de 20 000 €</option><option value="20k_50k">20 000 à 50 000 €</option><option value="50k_150k">50 000 à 150 000 €</option><option value="plus_150k">Plus de 150 000 €</option></select></label>
+<label class="champ">Démarrage souhaité<select name="delai_souhaite"><option value="des_que_possible">Dès que possible</option><option value="3_mois">Dans les 3 mois</option><option value="6_mois">Dans les 6 mois</option><option value="renseignement">Je me renseigne</option></select></label>
+</section>
+<section data-e="3" hidden>
+<h1 tabindex="-1">Décrivez votre besoin</h1>
+<label class="champ">État actuel, travaux souhaités, contraintes<textarea name="description_projet" maxlength="3000"></textarea></label>
+<p class="aide">Les dimensions, l'année du logement et l'accès au chantier aident à préparer votre devis.</p>
+</section>
+<section data-e="4" hidden>
+<h1 tabindex="-1">Comment vous joindre ?</h1>
+<div class="deux"><label class="champ">Prénom<input name="prenom" maxlength="80" autocomplete="given-name"></label>
+<label class="champ">Nom<input name="nom" maxlength="80" autocomplete="family-name"></label></div>
+<label class="champ">Téléphone<input name="telephone" type="tel" maxlength="20" autocomplete="tel"></label>
+<label class="champ">Adresse e-mail<input name="email" type="email" maxlength="254" autocomplete="email"></label>
+<div class="piege" aria-hidden="true"><label>Ne pas remplir<input name="site_web" tabindex="-1" autocomplete="off"></label></div>
+<div class="recap"><b id="r1"></b><span id="r2"></span></div>
+<p class="mentions">Vos informations servent uniquement à répondre à votre demande. Elles sont transmises à <span class="soc">l'entreprise</span>, qui les conserve au plus 3 ans après votre dernier contact. Votre projet, sans vos coordonnées, est analysé par une intelligence artificielle (Anthropic) pour préparer la réponse ; l'entreprise vérifie tout. Pour consulter ou supprimer vos données, écrivez à l'entreprise. <a href="confidentialite.html" target="_blank" rel="noopener" style="color:#8DB8FF">Confidentialité</a></p>
+</section>
+<p class="err" id="err" role="alert"></p>
+<div class="bas"><button type="button" id="retour" hidden>Retour</button><button type="submit" id="suite">Continuer</button></div>
+</form>
+<section id="fin" hidden>
+<svg viewBox="0 0 24 24" width="72" height="72" fill="none" stroke="#5BDB9C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>
+<h1 tabindex="-1">Votre demande est envoyée</h1>
+<p id="r3"></p>
+<p class="aide"><span class="soc maj">L'entreprise</span> vous recontacte pour préciser votre projet. Le devis est établi ensuite.</p>
+</section>
+</main>
+<script>
+(function () {
+  var API = "https://assawin-backend.onrender.com/api/v1/public", E = new URLSearchParams(location.search).get("e") || "", essai = E === "essai";
+  var f = document.getElementById("f"), $ = function (i) { return document.getElementById(i); }, n = 1, envoi = false;
+  var ch = function (k) { return f.elements[k]; }, v = function (k) { return String(ch(k).value || "").trim(); };
+  function bloquer(t) { f.hidden = true; $("etape").textContent = ""; document.querySelector(".piste").hidden = true; var p = document.createElement("p"); p.setAttribute("role", "alert"); p.textContent = t; f.after(p); }
+  function nommer(nom) { $("societe").textContent = nom; document.title = "Demande de devis – " + nom; document.querySelectorAll(".soc").forEach(function (s) { s.textContent = nom; }); }
+  function erreur(t, champ) { $("err").textContent = t; if (champ) { var c = ch(champ); if (c.setAttribute) { c.setAttribute("aria-invalid", "true"); c.setAttribute("aria-describedby", "err"); c.focus(); } else c[0].focus(); } return false; }
+  function surface() { var s = v("surface_m2").replace(/\s|m²|m2/gi, "").replace(",", "."); return s === "" ? null : /^\d+(\.\d+)?$/.test(s) ? Number(s) : NaN; }
+  function valide(e) {
+    $("err").textContent = ""; f.querySelectorAll("[aria-invalid]").forEach(function (c) { c.removeAttribute("aria-invalid"); });
+    if (e === 1) { if (!v("profil_client")) return erreur("Indiquez si vous êtes particulier ou investisseur.", "profil_client"); if (!v("type_projet")) return erreur("Choisissez le type de travaux.", "type_projet"); }
+    if (e === 2) { if (!/^\d{5}$/.test(v("code_postal"))) return erreur("Le code postal comporte 5 chiffres.", "code_postal"); if (!v("ville")) return erreur("Indiquez la ville du chantier.", "ville"); var s = surface(); if (s !== null && !(s > 0 && s <= 100000)) return erreur("Indiquez la surface en chiffres, ou laissez la case vide.", "surface_m2"); }
+    if (e === 3 && v("description_projet").length < 20) return erreur("Décrivez votre projet en une phrase au moins (20 caractères).", "description_projet");
+    if (e === 4) {
+      if (!v("prenom")) return erreur("Indiquez votre prénom.", "prenom"); if (!v("nom")) return erreur("Indiquez votre nom.", "nom");
+      if (!/^\+?[\d .()-]{9,20}$/.test(v("telephone")) || v("telephone").replace(/\D/g, "").length < 9) return erreur("Ce numéro de téléphone semble incomplet.", "telephone");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v("email"))) return erreur("Cette adresse e-mail semble incorrecte.", "email");
+    }
+    return true;
+  }
+  function choisi(k) { var c = ch(k); if (c.options) return c.options[c.selectedIndex].text; return f.querySelector('[name="' + k + '"]:checked').parentNode.textContent.trim(); }
+  function afficher(k, pose) {
+    n = k; f.querySelectorAll("section").forEach(function (s) { s.hidden = Number(s.dataset.e) !== n; });
+    $("etape").textContent = "Étape " + n + " sur 4"; $("barre").style.width = n * 25 + "%"; $("retour").hidden = n === 1; $("suite").textContent = n === 4 ? "Envoyer ma demande" : "Continuer"; $("err").textContent = "";
+    if (n === 4) { var s = surface(); $("r1").textContent = choisi("type_projet") + (s ? ", " + s.toLocaleString("fr-FR") + " m²" : "") + ", " + v("ville"); $("r2").textContent = "Budget : " + choisi("budget_estime").toLowerCase() + ". Démarrage : " + choisi("delai_souhaite").toLowerCase() + "."; }
+    if (pose) history.pushState({ n: n }, ""); window.scrollTo(0, 0); f.querySelector("section:not([hidden]) h1").focus({ preventScroll: true });
+  }
+  async function envoyer() {
+    if (envoi) return; envoi = true; var b = $("suite"); b.disabled = true; b.textContent = "Envoi en cours…";
+    var lent = setTimeout(function () { b.textContent = "Encore quelques secondes…"; }, 6000), msg = "";
+    try {
+      var d = { entreprise_id: E, surface_m2: surface() };
+      ["profil_client", "type_projet", "code_postal", "ville", "budget_estime", "delai_souhaite", "description_projet", "nom", "prenom", "email", "telephone", "site_web"].forEach(function (k) { d[k] = v(k); });
+      var r = essai ? { ok: true } : await fetch(API + "/demandes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
+      if (r.ok) { $("r3").textContent = $("r1").textContent + "."; f.hidden = true; $("fin").hidden = false; $("etape").textContent = "Terminé"; $("barre").style.width = "100%"; history.replaceState({ fin: 1 }, ""); $("fin").querySelector("h1").focus(); return; }
+      var j = await r.json().catch(function () { return {}; });
+      msg = r.status === 422 ? "Une information n'est pas acceptée : vérifiez vos coordonnées et votre description." : typeof j.detail === "string" ? j.detail : "L'envoi n'a pas abouti. Vos réponses sont conservées : réessayez dans un instant.";
+    } catch (e) { msg = "Pas de réponse du serveur. Vos réponses sont conservées : réessayez dans un instant."; }
+    finally { clearTimeout(lent); envoi = false; b.disabled = false; b.textContent = "Envoyer ma demande"; }
+    erreur(msg);
+  }
+  f.addEventListener("submit", function (e) { e.preventDefault(); if (!valide(n)) return; if (n < 4) afficher(n + 1, true); else envoyer(); });
+  f.addEventListener("input", function (e) { $("err").textContent = ""; e.target.removeAttribute("aria-invalid"); });
+  $("retour").addEventListener("click", function () { history.back(); });
+  window.addEventListener("popstate", function (e) { if (envoi || !$("fin").hidden) return; afficher(e.state && e.state.n || 1); });
+  history.replaceState({ n: 1 }, "");
+  if (essai) { nommer("Bâti Exemple"); var p = document.createElement("p"); p.className = "aide"; p.textContent = "Démonstration : rien n'est envoyé."; document.querySelector(".piste").after(p); return; }
+  if (!/^[\w-]{36}$/.test(E)) { bloquer("Ce lien est incomplet. Demandez à l'entreprise de vous le renvoyer."); return; }
+  fetch(API + "/entreprises/" + E).then(function (r) { return r.json().then(function (j) { if (r.ok) nommer(j.nom); else if (r.status === 404) bloquer(j.detail); }); }).catch(function () {});
+})();
+</script>
+</body>
+</html>
