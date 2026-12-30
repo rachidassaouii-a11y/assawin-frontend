@@ -1705,6 +1705,11 @@ body #view-home .hm-card { border-radius:14px; margin-bottom:12px; } body #view-
 .sk-choix { display:flex; flex-direction:column; gap:11px; } .sk-choix .ok { --po-c:var(--c4-ok); } .sk-choix .mod { --po-c:var(--c4-moyen); } .sk-choix .bleu { --po-c:var(--c4-em); } .sk-choix .gris { --po-c:var(--c4-trait2); } .sk-c { display:flex; align-items:center; gap:14px; min-height:76px; padding:10px 14px; border:1px solid var(--c4-trait2); border-left:6px solid var(--po-c); border-radius:9px; background:var(--c4-surf); color:var(--c4-txt); text-align:left; font-size:1.05rem; cursor:pointer; transform-origin:0 50%; } .sk-c b, .sk-c small { display:block; } .sk-c small { margin-top:2px; font-size:.92rem; color:var(--c4-txt2); }
 #nav-stock.nav-bottom { display:none!important; } body.logged:has(#view-stock.active):not(:has(.modal-overlay.open)) #nav-stock.nav-bottom { display:grid!important; grid-template-columns:repeat(5,1fr); } body.logged:has(#view-stock.active) #nav-bottom { display:none!important; } body:has(#view-stock.active) header .hdr-ch, body:has(#view-stock.active) header .header-right { visibility:hidden; }
 @media (max-width:374px) { .sk-puces { margin:0 -14px; padding:0 14px; } .team-module .sk-tete h2 { font-size:1.2rem; } .team-module .sk-tete button { padding:0 11px; } .mt-cpt { gap:6px; } .mt-cpt button { font-size:.74rem; } .sk-pas { gap:2px; } .sk-pas button { width:38px; } .sk-pas b { min-width:32px; } .sk-r { gap:0 6px; padding:0 6px 0 13px; } .sk-a .btn-primary { padding:0 10px!important; } .sk-a em { font-size:.82rem; } }
+/* Fiche client (fiche-client.js) */
+#client-modal-content .po-carte { margin-bottom:12px; } .fc h3 { margin:0 0 10px; font-size:1.02rem; color:var(--c4-txt); } .fc-r { display:flex; gap:10px; } .fc-r > * { flex:1 1 0; min-width:0; } .fc-r > .x2 { flex-grow:1.7; } .fc label.fc-l { display:block; margin:0 0 10px; font-size:.86rem; font-weight:500; color:var(--c4-txt2); }
+#client-modal-content .fc-l input, #client-modal-content .fc-l textarea { display:block; width:100%; min-width:0; min-height:46px; margin:4px 0 0; padding:9px 11px; border:1px solid var(--c4-trait2); border-radius:10px; box-shadow:none; background:var(--c4-fond, #10171B)!important; color:var(--c4-txt); font:inherit; font-size:1rem; -webkit-appearance:none; appearance:none; } #client-modal-content .fc-l textarea { min-height:88px; line-height:1.45; resize:vertical; } #client-modal-content .fc-l :focus-visible { outline:3px solid #8DB8FF; outline-offset:1px; } :root[data-terrain="clair"] #client-modal-content .fc-l input, :root[data-terrain="clair"] #client-modal-content .fc-l textarea { background:#FFFFFF!important; }
+.fc-p { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; } .fc-p button, .fc-on button { min-height:44px; padding:0 14px; border:1px solid var(--c4-trait2); border-radius:10px; background:transparent; color:var(--c4-txt); font:inherit; font-size:.95rem; cursor:pointer; } .fc-p button[aria-pressed="true"], .fc-on button[aria-pressed="true"] { border-color:#5B9BFF; background:#1A5FC4; color:#FFFFFF; font-weight:600; } .fc-type { display:grid; grid-template-columns:1fr 1fr; } .fc-on { display:flex; align-items:center; gap:8px; margin-bottom:10px; } .fc-on b { flex:1; min-width:0; font-size:.95rem; font-weight:500; line-height:1.3; color:var(--c4-txt); }
+#fc-etat { min-height:20px; margin:4px 0 10px; font-size:.88rem; color:var(--c4-txt2); text-align:center; } .fc .tv-l { margin-bottom:10px; } .fc-lien { display:flex; gap:10px; margin-bottom:12px; } .fc-lien a { flex:1; display:grid; place-items:center; min-height:44px; border:1px solid var(--c4-trait2); border-radius:10px; color:var(--c4-em-txt); text-decoration:none; font-weight:600; }
 /* Pôle Clients (demandes.js) */
 .dm-puce { flex:none; display:inline-block; padding:3px 9px; border-radius:6px; background:color-mix(in srgb, var(--po-c) 18%, transparent); color:var(--c4-txt); font-size:.86rem; font-style:normal; font-weight:600; white-space:nowrap; } .dm-puces { display:flex!important; flex-wrap:wrap; gap:6px; margin-top:8px!important; } .team-module .dm-l > span { flex:1; min-width:0; } .dm-l b, .dm-l small { overflow-wrap:anywhere; } .dm-l .ic-t { flex:none; color:var(--c4-txt2); } .dm-l:active { background:var(--c4-surf2); }
 .dm-prof button { flex:1; } .dm-f h3 { margin:0; font-size:1.05rem; } .dm-f h4 { margin:12px 0 0; font-size:.92rem; color:var(--c4-txt2); } .dm-f ul { margin:8px 0 0; padding-left:20px; line-height:1.45; } .dm-f li + li { margin-top:6px; } .dm-f li, .dm-texte, .dm-f .sk-tete h2 { overflow-wrap:anywhere; } .dm-f .po-carte p { font-size:1rem; line-height:1.45; } .dm-f .dm-texte { white-space:pre-line; color:var(--c4-txt); } .dm-tot b { margin-right:6px; font-size:1.3rem; color:var(--c4-txt); font-variant-numeric:tabular-nums; }
@@ -1976,8 +1981,8 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
                 <div class="gb-t">Type de chantier</div>
                 <div class="gb-chips" id="type-chips"><button type="button" data-t="renovation" class="on" onclick="choisirTypeChantier('renovation')">Rénovation</button><button type="button" data-t="neuf" onclick="choisirTypeChantier('neuf')">Neuf / extension</button></div>
                 <div class="hint-line" id="type-hint" style="margin-bottom:6px"></div>
-                <div class="gb-t" style="margin-top:12px">Gamme des articles catalogue</div>
-                <div class="gb-chips" id="gamme-chips"><button type="button" data-g="eco" onclick="choisirGamme('eco')">Éco</button><button type="button" data-g="standard" class="on" onclick="choisirGamme('standard')">Standard</button><button type="button" data-g="premium" onclick="choisirGamme('premium')">Premium</button></div>
+                <div id="gamme-zone" style="display:none"><div class="gb-t" style="margin-top:12px">Gamme des articles catalogue</div>
+                <div class="gb-chips" id="gamme-chips"><button type="button" data-g="eco" onclick="choisirGamme('eco')">Éco</button><button type="button" data-g="standard" class="on" onclick="choisirGamme('standard')">Standard</button><button type="button" data-g="premium" onclick="choisirGamme('premium')">Premium</button></div></div>
                 <div class="gb-t" style="margin-top:12px">Budget du client</div>
                 <div class="gb-row ob-row"><input type="number" inputmode="decimal" id="budget-cible" placeholder="Montant (€)" aria-label="Budget du client en euros" /><div class="ob-base" id="budget-base" role="group" aria-label="Budget TTC ou HT"><button type="button" data-b="ttc" class="on" aria-pressed="true" onclick="obBaseChoisir('ttc')">TTC</button><button type="button" data-b="ht" aria-pressed="false" onclick="obBaseChoisir('ht')">HT</button></div><button type="button" class="ob-go" onclick="optimiserAuBudget()"><svg class="ic-t" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/></svg>Optimiser au budget</button></div>
                 <div class="hint-line" style="margin-top:8px">Les lignes verrouillées (cadenas) et les déboursés secs ne changent jamais. Vous voyez le résultat avant de l'appliquer.</div>
@@ -2167,7 +2172,6 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
         <button type="button" class="btn btn-secondary" style="margin:0 0 12px" onclick="laOuvrir()">Coller des articles (tableur)</button>
         <input type="text" id="art-recherche" placeholder="Rechercher un article…" autocomplete="off" oninput="filtrerArticles()" />
         <div class="chips" id="art-filtres"></div>
-        <div class="card" id="catalogue-card" style="padding:12px;display:none"><div class="row-sub" style="margin-bottom:8px">Catalogue revêtements 2026 : 10 articles en 3 gammes (Éco / Standard / Premium), TVA 10 % (20 % en neuf / extension), à valider.</div><button class="btn btn-secondary" onclick="importerCatalogueRevetements()">Ajouter les revêtements au catalogue</button><div id="catalogue-status" style="text-align:center; color:var(--text-muted); font-size:.8rem; margin-top:6px"></div></div>
         <div id="articles-list"><p style="color:var(--text-muted); font-size:.85rem;">Chargement...</p></div>
     </section>
 
@@ -2199,6 +2203,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
         <div class="wl-quick">
             <button type="button" class="wl-chip" id="btn-terrain" role="switch" aria-checked="false" onclick="terrainBasculer()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Mode Clair Terrain : <span id="terrain-etat">non</span></button>
             <button type="button" class="wl-chip" data-vx role="switch" aria-checked="true" onclick="vxBasculer()"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18V6L7.500 9.500z"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg>Retour vocal : <span>oui</span></button>
+            <button type="button" class="wl-chip" onclick="formuleVoir()"><svg viewBox="0 0 24 24"><path d="M12 3l2.700 5.600 6.100.8-4.500 4.200 1.100 6.100L12 16.800l-5.400 2.900 1.100-6.100L3.200 9.400l6.100-.8z"/></svg>Formule<span id="ma-formule"></span></button>
             <button type="button" class="wl-chip" onclick="mdpOuvrir(true)"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Mot de passe</button>
             <button type="button" class="wl-chip" onclick="majApp()"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>Mettre à jour <span class="wl-ver" id="app-version"></span></button>
             <button type="button" class="wl-chip" onclick="walletPlus(true)"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Plus</button>
@@ -2312,19 +2317,17 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
             <label>Nom / Raison sociale</label>
             <input type="text" id="cli-nom" placeholder="Ex: Mme Dupont" />
             <label>Type</label>
-            <select id="cli-type">
-                <option value="particulier">Particulier</option>
-                <option value="professionnel">Professionnel</option>
-                <option value="public">Collectivité / client public</option>
-            </select>
+            <select id="cli-type" onchange="document.getElementById('cli-siret-w').style.display = estPro(this.value) ? '' : 'none'"><option value="particulier">Particulier</option><option value="investisseur">Investisseur</option><option value="professionnel">Pro (entreprise)</option><option value="public">Public</option></select>
             <div class="row2">
                 <div><label>Téléphone</label><input type="tel" id="cli-tel" placeholder="06 ..." /></div>
                 <div><label>Email</label><input type="email" id="cli-email" placeholder="nom@mail.fr" /></div>
             </div>
             <label>Adresse</label>
             <input type="text" id="cli-adresse" placeholder="Adresse du client" />
+            <div id="cli-siret-w" style="display:none">
             <label>SIRET <span class="opt">(professionnels : le SIREN figure sur la facture électronique)</span></label>
             <input type="text" id="cli-siret" placeholder="Professionnels uniquement" />
+            </div>
             <button class="btn btn-gold" id="btn-save-client" onclick="saveClient()">Enregistrer le client</button>
             <button class="btn btn-secondary" onclick="toggleClientForm(false)" style="margin-top:6px">Annuler</button>
             <div id="client-status"></div>
@@ -2532,8 +2535,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
         <div id="client-modal-content">Chargement...</div>
         <div id="client-travaux" hidden></div>
         <div class="btn-row" id="client-actions">
-            <button class="btn btn-secondary" onclick="editClient()">Modifier</button>
-            <button class="btn btn-danger" onclick="deleteClient()">Supprimer</button>
+            <button class="btn btn-danger" onclick="deleteClient()">Supprimer ce client</button>
         </div>
         <div id="client-modal-status" style="text-align:center; color:var(--text-muted); font-size:0.8rem; margin-top:8px;"></div>
     </div>
@@ -2861,9 +2863,9 @@ async function createProject() {
 
 /* ===== CLIENTS ===== */
 let cachedClients = [];
-let editingClientId = null;
 let currentClientId = null;
-const TYPES_CLIENT = { particulier: "Particulier", professionnel: "Professionnel", public: "Client public" };
+const TYPES_CLIENT = { particulier: "Particulier", investisseur: "Investisseur", professionnel: "Pro (entreprise)", public: "Public" };
+const typeClient = t => TYPES_CLIENT[String(t || "").toLowerCase()] ? String(t).toLowerCase() : "particulier", estPro = t => ["professionnel", "public"].includes(typeClient(t));
 
 function esc(v) {
     return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -2899,7 +2901,7 @@ function renderClients() {
             '<div class="projet-info">' +
             '<div class="projet-nom">' + esc(c.nom) + '</div>' +
             '<div class="client-sub">' + esc(c.telephone || c.email || 'Coordonnées non renseignées') + '</div>' +
-            '<span class="badge badge-type">' + esc(TYPES_CLIENT[c.type_client] || c.type_client) + '</span>' +
+            '<span class="badge badge-type">' + esc(TYPES_CLIENT[typeClient(c.type_client)]) + '</span>' +
             (c.numero_client ? ' <span class="projet-budget">' + esc(c.numero_client) + '</span>' : '') +
             '</div></div>';
     }).join("");
@@ -2929,9 +2931,8 @@ function refreshClientSelect() {
     select.value = actuel;
 }
 function resetClientForm() {
-    editingClientId = null;
     ['cli-nom', 'cli-tel', 'cli-email', 'cli-adresse', 'cli-siret'].forEach(id => document.getElementById(id).value = "");
-    document.getElementById('cli-type').value = "particulier";
+    document.getElementById('cli-type').value = "particulier"; document.getElementById('cli-siret-w').style.display = "none";
     document.getElementById('btn-save-client').textContent = "Enregistrer le client";
     document.getElementById('client-status').textContent = "";
 }
@@ -2939,7 +2940,7 @@ function toggleClientForm(force) {
     const el = document.getElementById('client-form');
     const willShow = typeof force === "boolean" ? force : el.style.display !== "block";
     el.style.display = willShow ? "block" : "none";
-    if (willShow) { const fc = document.getElementById('clients-sheet'); if (fc) fc.classList.add('open'); if (!editingClientId) resetClientForm(); el.scrollIntoView({behavior:'smooth'}); }
+    if (willShow) { const fc = document.getElementById('clients-sheet'); if (fc) fc.classList.add('open'); resetClientForm(); el.scrollIntoView({behavior:'smooth'}); }
     else resetClientForm();
 }
 async function saveClient() {
@@ -2949,71 +2950,44 @@ async function saveClient() {
     const val = id => document.getElementById(id).value.trim() || null;
     const body = {
         nom, type_client: document.getElementById('cli-type').value,
-        telephone: val('cli-tel'), email: val('cli-email'), adresse: val('cli-adresse'), siret: val('cli-siret')
+        telephone: val('cli-tel'), email: val('cli-email'), adresse: val('cli-adresse'), siret: estPro(document.getElementById('cli-type').value) ? val('cli-siret') : null
     };
-    const modif = !!editingClientId;
     statusDiv.textContent = "Enregistrement...";
     try {
-        const res = await fetch(API_URL + "/api/v1/clients/" + (modif ? editingClientId : ""), {
-            method: modif ? "PUT" : "POST", headers: authHeaders(), body: JSON.stringify(body)
+        const res = await fetch(API_URL + "/api/v1/clients/", {
+            method: "POST", headers: authHeaders(), body: JSON.stringify(body)
         });
         const data = await res.json();
         if (!res.ok) {
             const d = Array.isArray(data.detail) ? "vérifie les champs (email invalide ?)" : msgErreur(data, res.status, res.status);
             statusDiv.textContent = "Erreur : " + d; return;
         }
-        statusDiv.textContent = modif ? "Client modifié !" : "Client créé !";
-        const id = modif ? editingClientId : null;
-        editingClientId = null;
-        await loadClients();
-        setTimeout(() => toggleClientForm(false), 600);
-        if (id && currentClientId === id) openClientModal(id);
+        toggleClientForm(false); await loadClients();
+        openClientModal(data.id);   // la suite se remplit dans sa fiche
     } catch (err) { statusDiv.textContent = "Erreur réseau : " + err.message; }
 }
-async function openClientModal(id) {
+function openClientModal(id) {
     currentClientId = id;
     const c = cachedClients.find(x => x.id === id);
     document.getElementById('client-modal-titre').textContent = c ? c.nom : "Client";
     document.getElementById('client-modal-status').textContent = "";
-    const el = document.getElementById('client-modal-content');
-    el.innerHTML = "Chargement..."; tvOnglet('fiche');
     document.getElementById('client-modal').classList.add('open');
-    try {
-        const res = await fetch(API_URL + "/api/v1/clients/" + id + "/detail", { headers: authHeaders() });
-        const d = await res.json();
-        if (!res.ok) { el.innerHTML = "Erreur de chargement."; return; }
-        const tel = d.telephone ? '<a class="client-link" href="tel:' + esc(d.telephone.replace(/\s/g, '')) + '">' + esc(d.telephone) + '</a>' : '—';
-        const mail = d.email ? '<a class="client-link" href="mailto:' + esc(d.email) + '">' + esc(d.email) + '</a>' : '—';
-        el.innerHTML =
-            '<div class="result-line"><span>N° client</span><span>' + esc(d.numero_client || '—') + '</span></div>' +
-            '<div class="result-line"><span>Type</span><span>' + esc(TYPES_CLIENT[d.type_client] || d.type_client) + '</span></div>' +
-            '<div class="result-line"><span>Téléphone</span><span>' + tel + '</span></div>' +
-            '<div class="result-line"><span>Email</span><span>' + mail + '</span></div>' +
-            '<div class="result-line"><span>Adresse</span><span>' + esc(d.adresse || '—') + '</span></div>' +
-            (d.siret ? '<div class="result-line"><span>SIRET</span><span>' + esc(d.siret) + '</span></div>' : '') +
-            '<div class="result-line"><span>Projets</span><span>' + d.nombre_projets + '</span></div>' +
-            '<div class="result-line"><span>Devis</span><span>' + d.nombre_devis + '</span></div>' +
-            '<div class="result-line total"><span>CA total HT</span><span>' + formatMoney(d.ca_total) + '</span></div>' +
-            '<div class="lot-titre" style="margin-top:14px">Devis du client (par n°)</div>' +
-            ((d.devis || []).length ? d.devis.map(x => '<div class="row-item" onclick="closeClientModal();clientsFermer();showView(\'devis\');chargerDevisPourModification(\'' + x.id_devis + '\')"><div class="row-main"><div class="row-title">' + esc(x.numero_devis || 'Sans n°') + ' · ' + esc(x.reference || '') + '</div><div class="row-sub">' + esc(x.projet || '') + ' · ' + esc(x.statut || '') + '</div></div><div class="row-amount">' + eur(x.total_ttc) + '</div></div>').join('') : '<p>Aucun devis.</p>') +
-            ((d.nombre_projets || 0) > 0 ? '<button class="btn" style="margin-top:10px" onclick="nouveauDevisPourClient(\'' + id + '\')">+ Nouveau devis pour ce client</button>' : '<p style="opacity:.7">Crée d\'abord un projet pour ce client.</p>') +
-            '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-secondary" style="flex:1" onclick="ficheContactModifier(\'' + id + '\')">Fiche contact : modifier</button><button class="btn btn-secondary" style="flex:1" onclick="ficheContactClient(\'' + id + '\')">Imprimer</button></div>';
-    } catch (err) { el.innerHTML = "Erreur réseau."; }
+    tvOnglet('fiche');
 }
 
-/* ---------- Fiche contact A4 par client : données enregistrées (fiche_contact), éditable, imprimable ---------- */
-function ficheContactHtml(c, soc, fiche, edit) {
+/* ---------- Fiche contact A4 par client : données enregistrées (fiche_contact), remplies dans fiche-client.js ---------- */
+function ficheContactHtml(c, soc, fiche) {
     const E = x => String(x == null ? "" : x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
     const F = (fiche && fiche.vals) || {}, K = new Set((fiche && fiche.checks) || []);
     let CUR = "";
     const adr = c.adresse || "", m = adr.match(/^(.*?)[,\s]*\b(\d{5})\s+(.+)$/), rue = m ? m[1] : adr, cp = m ? m[2] : "", ville = m ? m[3] : "";
-    const dflt = { "coord:NOM": c.nom, "coord:ADRESSE ACTUELLE (DOMICILE)": rue, "coord:C.P.": cp, "coord:VILLE": ville, "coord:TÉL. PORTABLE": c.telephone, "coord:EMAIL": c.email };
+    const dflt = { "coord:NOM": estPro(c.type_client) ? "" : c.nom, "pro:SIRET": c.siret, "coord:ADRESSE ACTUELLE (DOMICILE)": rue, "coord:C.P.": cp, "coord:VILLE": ville, "coord:TÉL. PORTABLE": c.telephone, "coord:EMAIL": c.email };
     const gv = k => (k in F) ? F[k] : (dflt[k] || "");
-    const V = (l, f) => { const k = CUR + ":" + l, v = gv(k); return '<div class="field" style="flex:' + (f || 1) + '"><label>' + l + ' :</label><div class="line">' + (edit ? '<input data-k="' + E(k) + '" value="' + E(v) + '">' : '<b class="h">' + E(v) + '</b>') + '</div></div>'; };
+    const V = (l, f) => { const k = CUR + ":" + l, v = gv(k); return '<div class="field" style="flex:' + (f || 1) + '"><label>' + l + ' :</label><div class="line">' + '<b class="h">' + E(v) + '</b>' + '</div></div>'; };
     const R = (...a) => '<div class="field-row">' + a.join("") + '</div>';
-    const box = (k, g) => { const on = K.has(k); return '<span class="checkbox' + (on ? ' on' : '') + '"' + (edit ? ' data-c="' + E(k) + '"' + (g ? ' data-g="' + E(g) + '"' : '') : '') + '>' + (on ? '✕' : '') + '</span>'; };
+    const box = k => { const on = K.has(k); return '<span class="checkbox' + (on ? ' on' : '') + '">' + (on ? '✕' : '') + '</span>'; };
     const cb = t => '<span class="check-label">' + box(CUR + ":" + t) + ' ' + t + '</span>';
-    const pair = (t, key, a, b) => '<div class="inline-checks' + (key ? ' tight' : '') + '"><span class="lbl">' + t + ' :</span>' + [a, b].map(x => '<span class="check-label">' + x + ' ' + box(CUR + ":" + (key || "") + (key ? "=" : "") + x, CUR + ":" + t) + '</span>').join("") + '</div>';
+    const pair = (t, key, a, b) => '<div class="inline-checks' + (key ? ' tight' : '') + '"><span class="lbl">' + t + ' :</span>' + [a, b].map(x => '<span class="check-label">' + x + ' ' + box(CUR + ":" + (key || "") + (key ? "=" : "") + x) + '</span>').join("") + '</div>';
     const yn = (t, key) => pair(t, key, "OUI", "NON");
     const S = (t, body) => '<fieldset class="section"><legend>' + t + '</legend>' + body + '</fieldset>';
     const grid = (arr, cols, cls) => '<div class="' + (cls || "works-grid") + '"' + (cols ? ' style="grid-template-columns:' + cols + '"' : '') + '>' + arr.map(t => '<div class="work-item">' + cb(t) + '</div>').join("") + '</div>';
@@ -3022,13 +2996,13 @@ function ficheContactHtml(c, soc, fiche, edit) {
     const nomId = F["id:CLIENT"] || c.nom || "", nom = nomId.toUpperCase();
     const tel = F["id:TEL"] || gv("coord:TÉL. PORTABLE");
     const taille = nom.length <= 13 ? 34 : nom.length <= 18 ? 28 : 22;
-    const left = S("Coordonnées", (CUR = "coord", "") + R(V("CIVILITÉ")) + R(V("NOM"), V("PRÉNOM")) + R(V("ADRESSE ACTUELLE (DOMICILE)")) + R(V("C.P.", .75), V("VILLE", 1.25)) +
+    const left = S("Coordonnées", (CUR = "coord", "") + (estPro(c.type_client) ? (CUR = "pro", R(V("SIRET", 1.3), V("N° TVA"))) + (CUR = "coord", R(V("CIVILITÉ"), (CUR = "pro", V("FONCTION", 1.6)))) + (CUR = "coord", "") : R(V("CIVILITÉ"))) + R(V("NOM"), V("PRÉNOM")) + R(V("ADRESSE ACTUELLE (DOMICILE)")) + R(V("C.P.", .75), V("VILLE", 1.25)) +
             R(V("DIGICODE"), V("ÉTAGE"), V("PORTE")) + '<hr class="divider">' + R(V("TÉL. PORTABLE")) + R(V("TÉL. FIXE")) + R(V("EMAIL"))) +
         S("Chantier", (CUR = "chantier", "") + yn("ADRESSE IDENTIQUE AU DOMICILE", "") + R(V("ADRESSE DU CHANTIER")) + R(V("C.P.", .75), V("VILLE", 1.25)) + R(V("ACCÈS / ÉTAGE")) + R(V("SURFACE (m²)")) + R(V("NOM DU CONTACT SUR PLACE")) + R(V("N° DE TÉLÉPHONE DU CONTACT"))) +
         S("Menuiseries – voir détails", (CUR = "menu", "") + grid(["Fenêtres", "Portes", "Boiserie", "Escalier", "Parquet", "Garde-corps", "Porte de garage", "Portail", "Clôture"], "1fr 1fr 1.5fr") + '<div class="sub-title">NATURE DES TRAVAUX :</div>' + (CUR = "menunat", "") + grid(["Réfection", "Rénovation", "Dépose totale"], "1fr 1fr 1.2fr", "problems-grid") + '<div style="margin-top:2.4mm">' + (CUR = "menu", "") + R(V("DÉTAILS")) + '</div>') +
         S("Rendez-vous", (CUR = "rdv", "") + R(V("DATE"), V("HEURE")) + yn("À CONFIRMER", "") + yn("COUPLE PRÉSENT", "couple"));
-    const right = S("Préqualification", (CUR = "preq", "") + ["LOCATAIRE", "PROPRIÉTAIRE", "APPARTEMENT", "MAISON INDIV.", "ANCIEN CLIENT"].map(t => '<div class="prequal-row"><span>' + t + ' :</span>' + box("preq:" + t) + '</div>').join("") +
-            pair("NIVEAU", "niveau", "Plain-pied", "Étage") + yn("COPROPRIÉTÉ", "copro") + yn("LOGEMENT > 2 ANS (TVA 10 %)", "tva") + R(V("DATE DE DÉBUT DES TRAVAUX")) + R(V("DATE DE FIN DE CHANTIER")) + R(V("DATE DE LA RÉCEPTION"))) +
+    const right = S("Préqualification", (CUR = "preq", "") + '<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:5mm">' + ["LOCATAIRE", "PROPRIÉTAIRE", "APPARTEMENT", "MAISON INDIV.", "LOCAL PROFESSIONNEL", "ANCIEN CLIENT"].map(t => '<div class="prequal-row"><span>' + t + ' :</span>' + box("preq:" + t) + '</div>').join("") + '</div>' +
+            pair("NIVEAU", "niveau", "Plain-pied", "Étage") + yn("COPROPRIÉTÉ", "copro") + '<div style="zoom:.92">' + yn("LOGEMENT D'HABITATION &gt; 2 ANS (TVA RÉDUITE)", "tva") + '</div>' + R(V("DATE DE DÉBUT DES TRAVAUX")) + R(V("DATE DE FIN DE CHANTIER")) + R(V("DATE DE LA RÉCEPTION", 1.5), V("SOLDÉ LE"))) +
         S("Intérêt principal<br>Travaux envisagés", (CUR = "travaux", "") + grid(TRAV) + (CUR = "problemes", "") + '<div class="sub-title">PROBLÈMES À RÉSOUDRE :</div>' + grid(["THERMIQUE", "PHONIQUE", "SÉCURITÉ", "VÉTUSTÉ"], "", "problems-grid")) +
         S("Informations complémentaires", (CUR = "info", "") + R(V("AUTRES TRAVAUX / PROBLÈMES")) + '<div class="sub-title" style="margin-top:0">DOCUMENTS REÇUS :</div>' + (CUR = "docs", "") + grid(["Photos", "Plans / croquis", "Relevé de cotes", "Permis / DP", "Étude BET", "Devis tiers"], "", "docs-grid") + (CUR = "info", "") + R(V("AUTRES DOCUMENTS")) + R(V("SOURCE / APPORTEUR")));
     const forme = soc.forme_juridique ? soc.forme_juridique + " " : "";
@@ -3052,76 +3026,23 @@ function ficheContactHtml(c, soc, fiche, edit) {
         '.obs-section{margin-top:2mm}.oline{border-bottom:.8px solid #8a8a8a;height:3mm;margin-top:4.4mm}' +
         '.footer{position:absolute;left:12mm;right:12mm;bottom:7mm;text-align:center;font-size:8pt;font-weight:700;border-top:1px solid #d4d4d4;padding-top:2mm}.footer small{display:block;font-size:6.4pt;font-weight:400;color:#555;margin-top:.6mm;line-height:1.35}' +
         '.checkbox.on{background:#fff;color:#b3202a;font-weight:900;text-align:center;line-height:3.2mm;font-size:9pt}.problems-grid,.docs-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9mm 2mm}.docs-grid{grid-template-columns:1fr 1fr 1fr}.inline-checks.tight{gap:3mm}.obs{font-size:10pt;white-space:pre-wrap;position:relative;min-height:6mm;margin-bottom:-1mm}' +
-        (edit ? '.line input,.id-cli input,.id-num input{border:0;background:#fff8cc;font:inherit;color:#2f6fe0;font-weight:700;width:100%}.line input{position:absolute;left:0;bottom:0;height:5.6mm;font-size:10pt;font-family:"Segoe Script","Bradley Hand",cursive}.id-num input{font-size:17pt;background:#fff8cc}.id-cli input{font-size:16pt;text-transform:uppercase}.checkbox{cursor:pointer;width:4.6mm;height:4.6mm;line-height:4.4mm}.checkbox.on{background:#fff8cc}.obs-section textarea{width:100%;height:16mm;border:0;background:#fff8cc;font:inherit;font-size:10pt;color:#2f6fe0;resize:none}body{overflow:auto}' : '') +
-        
         '@media screen{body{margin:0 auto}}</style></head><body>' +
         '<div class="header">' + (soc.logo_data ? '<img src="' + E(soc.logo_data) + '" alt="">' : '<div class="nm">' + E((forme + (soc.nom || "")).trim()) + '</div>') +
         '<div class="nom-geant"><small>FICHE CONTACT</small><b style="font-size:' + taille + 'pt">' + E(nom) + '</b></div></div>' +
-        '<div class="ident"><div class="id-num"><small>N° D\'ATTRIBUTION / DOSSIER</small>' + (edit ? '<input data-k="id:DOSSIER" value="' + E(num) + '">' : '<b>' + E(num) + '</b>') + '</div><div class="id-cli"><small>CLIENT</small>' + (edit ? '<input data-k="id:CLIENT" value="' + E(nomId) + '">' : '<b>' + E(nomId) + '</b>') + '<span>' + (tel ? "Tél. " + E(tel) : "Tél. : ______________________") + '</span></div></div>' +
+        '<div class="ident"><div class="id-num"><small>N° D\'ATTRIBUTION / DOSSIER</small>' + '<b>' + E(num) + '</b>' + '</div><div class="id-cli"><small>CLIENT</small>' + '<b>' + E(nomId) + '</b>' + '<span>' + (tel ? "Tél. " + E(tel) : "Tél. : ______________________") + '</span></div></div>' +
         '<div class="main-grid"><div class="col">' + left + '</div><div class="col">' + right + '</div></div>' +
-        '<fieldset class="section obs-section"><legend>Observations complémentaires</legend>' + (edit ? '<textarea data-k="obs">' + E(obs) + '</textarea>' : '<div class="obs-lines"><div class="h obs">' + E(obs) + '</div><div class="oline"></div><div class="oline"></div></div>') + '</fieldset>' +
+        '<fieldset class="section obs-section"><legend>Observations complémentaires</legend>' + '<div class="obs-lines"><div class="h obs">' + E(obs) + '</div><div class="oline"></div><div class="oline"></div></div>' + '</fieldset>' +
         '<div class="footer">' + ligne + '<small>' + legal + (legal ? ". " : "") + 'Les informations recueillies servent uniquement à l\'établissement du devis et au suivi du chantier ; droit d\'accès, de rectification et de suppression' + (soc.email ? " : " + E(soc.email) : " auprès de l'entreprise") + '.</small></div>' +
-        (edit ? '<script>document.addEventListener("click",function(e){var b=e.target.closest(".checkbox[data-c]");if(!b)return;var on=!b.classList.contains("on");if(on&&b.dataset.g){document.querySelectorAll(".checkbox[data-g]").forEach(function(o){if(o.dataset.g===b.dataset.g){o.classList.remove("on");o.textContent=""}})}b.classList.toggle("on",on);b.textContent=on?"✕":""})<\/script>'
-              : '<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script>') + '</body></html>';
-}
-async function ficheContactCharger(id) {
-    try {
-        const r = await fetch(API_URL + "/api/v1/clients/" + id + "/fiche-contact", { headers: authHeaders() });
-        if (r.ok) return (await r.json()).fiche || null;
-    } catch (e) {}
-    return null;
-}
-async function ficheContactClient(id) {
-    const c = cachedClients.find(x => x.id === id); if (!c) return;
-    const fiche = await ficheContactCharger(id);
-    const w = window.open(URL.createObjectURL(new Blob([ficheContactHtml(c, company || {}, fiche, false)], { type: "text/html" })), "_blank");
-    if (!w) toast("Autorisez l'ouverture de fenêtres pour imprimer la fiche.");
+        '<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script>' + '</body></html>';
 }
 function ficheContactVierge() {
-    const w = window.open(URL.createObjectURL(new Blob([ficheContactHtml({}, company || {}, null, false)], { type: "text/html" })), "_blank");
+    const w = window.open(URL.createObjectURL(new Blob([ficheContactHtml({}, company || {}, null)], { type: "text/html" })), "_blank");
     if (!w) toast("Autorisez l'ouverture de fenêtres pour imprimer la fiche.");
 }
-async function ficheContactModifier(id) {
-    const c = cachedClients.find(x => x.id === id); if (!c) return;
-    const fiche = await ficheContactCharger(id);
-    let m = document.getElementById("fc-modal");
-    if (!m) { m = document.createElement("div"); m.id = "fc-modal"; m.style.cssText = "position:fixed;inset:0;z-index:10000;background:#1f2937;display:flex;flex-direction:column"; document.body.appendChild(m); }
-    const w = Math.min(window.innerWidth, 794);
-    m.innerHTML = '<div style="display:flex;gap:8px;padding:8px;background:#111827"><button class="btn" style="flex:1" onclick="ficheContactEnregistrer(\'' + id + '\')">Enregistrer</button><button class="btn btn-secondary" style="flex:1" onclick="ficheContactFermer()">Fermer</button></div>' +
-        '<div id="fc-wrap" style="flex:1;overflow:auto"><iframe id="fc-frame" style="border:0;width:794px;height:1123px;background:#fff;transform-origin:0 0;transform:scale(' + (w / 794) + ');margin-bottom:' + (-(1123 * (1 - w / 794))) + 'px"></iframe></div>';
-    document.getElementById("fc-frame").srcdoc = ficheContactHtml(c, company || {}, fiche, true);
-    m.style.display = "flex";
-}
-function ficheContactFermer() { const m = document.getElementById("fc-modal"); if (m) m.style.display = "none"; }
-async function ficheContactEnregistrer(id) {
-    const d = document.getElementById("fc-frame").contentDocument, vals = {}, checks = [];
-    d.querySelectorAll("[data-k]").forEach(i => { if (i.value !== "") vals[i.dataset.k] = i.value; });
-    d.querySelectorAll(".checkbox.on[data-c]").forEach(b => checks.push(b.dataset.c));
-    try {
-        const r = await fetch(API_URL + "/api/v1/clients/" + id + "/fiche-contact", { method: "PUT", headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()), body: JSON.stringify({ vals, checks }) });
-        if (!r.ok) throw 0;
-        toast("Fiche contact enregistrée"); ficheContactFermer();
-    } catch (e) { toast("Échec de l'enregistrement de la fiche."); }
-}
 function closeClientModal() {
-    tvFermer();
+    tvFermer(); fcFermer();
     document.getElementById('client-modal').classList.remove('open');
     currentClientId = null;
-}
-function editClient() {
-    const c = cachedClients.find(x => x.id === currentClientId);
-    if (!c) return;
-    const id = c.id;
-    closeClientModal();
-    toggleClientForm(true);
-    editingClientId = id;
-    document.getElementById('cli-nom').value = c.nom || "";
-    document.getElementById('cli-type').value = c.type_client || "particulier";
-    document.getElementById('cli-tel').value = c.telephone || "";
-    document.getElementById('cli-email').value = c.email || "";
-    document.getElementById('cli-adresse').value = c.adresse || "";
-    document.getElementById('cli-siret').value = c.siret || "";
-    document.getElementById('btn-save-client').textContent = "Enregistrer les modifications";
 }
 async function deleteClient() {
     const c = cachedClients.find(x => x.id === currentClientId);
@@ -3223,7 +3144,7 @@ function addLigne(lotInitial) {
         <label>Lot</label>
         <select data-field="lot_sel" onchange="lotChange(${id})">${LOTS.map(l => '<option>' + esc(l) + '</option>').join("")}<option value="__libre__">Autre lot (saisir un nom)…</option></select>
         <input type="text" data-field="lot_libre" placeholder="Nom du lot" style="display:none; margin-top:6px" oninput="majRecapDevis()" />
-        <div class="cat-row"><select data-field="article_cat" onchange="choisirArticleCatalogue(${id}, this.value)"><option value="">Article catalogue (facultatif)</option>${CATALOGUE_REVETEMENTS_2026.map((a, i) => '<option value="' + i + '">' + esc(a.designation) + '</option>').join("")}</select><button type="button" class="lock-btn" id="lock-${id}" title="Verrouiller le prix" onclick="basculerVerrou(${id})">${IC_OUVERT}</button></div>
+        <div class="cat-row"><select data-field="article_cat" onchange="choisirArticleCatalogue(${id}, this.value)"></select><button type="button" class="lock-btn" id="lock-${id}" title="Verrouiller le prix" onclick="basculerVerrou(${id})">${IC_OUVERT}</button></div>
         <input type="text" placeholder="Désignation" data-field="designation" style="margin:8px 0 6px" oninput="majRecapDevis()" />
         <div class="row2">
             <input type="text" placeholder="Unité" value="u" data-field="unite" />
@@ -3257,7 +3178,7 @@ function addLigne(lotInitial) {
         <button type="button" class="mini-btn sep-btn" onclick="separerFourniturePose(${id})">Séparer fourniture / pose</button>
         <button type="button" class="btn-remove" onclick="removeLigne(${id})">Retirer cette intervention</button>
     `;
-    container.appendChild(block);
+    container.appendChild(block); catalogueMaj();
     fixerLot(block, lotInitial || (precedent ? lotDuBloc(precedent) : LOTS[0]));
     recalc(id);
 }
@@ -3323,47 +3244,30 @@ async function separerFourniturePose(id) {
     b.remove(); majRecapDevis();
     toast("Ouvrage séparé : prix du catalogue proposés s'ils existent, sinon à saisir. Une partie peut rester sans prix.");
 }
-/* ---------- Catalogue revêtements 2026 (gammes Éco / Standard / Premium), budget client, verrou de prix ---------- */
+/* ---------- Articles à gammes (Éco / Standard / Premium), budget client, verrou de prix ---------- */
 const NOTE_GAMMES = "À valider — gammes : ";
-const CATALOGUE_REVETEMENTS_2026 = [
-    { designation: "Carrelage grès cérame 60x60", unite: "m²", taux_tva: 10, prix_gammes: { eco: 75, standard: 95, premium: 120 } },      // grille 2026 : 80–120 €/m²
-    { designation: "Parquet contrecollé chêne", unite: "m²", taux_tva: 10, prix_gammes: { eco: 70, standard: 90, premium: 110 } },       // grille 2026 : 70–110 €/m²
-    { designation: "Parquet massif chêne", unite: "m²", taux_tva: 10, prix_gammes: { eco: 95, standard: 135, premium: 185 } },
-    { designation: "Sol vinyle / LVT (lames ou dalles)", unite: "m²", taux_tva: 10, prix_gammes: { eco: 35, standard: 50, premium: 70 } },
-    { designation: "Sol stratifié", unite: "m²", taux_tva: 10, prix_gammes: { eco: 30, standard: 45, premium: 60 } },
-    { designation: "Pierre naturelle (travertin / ardoise)", unite: "m²", taux_tva: 10, prix_gammes: { eco: 65, standard: 105, premium: 150 } },
-    { designation: "Terre cuite / tomettes", unite: "m²", taux_tva: 10, prix_gammes: { eco: 70, standard: 115, premium: 165 } },
-    { designation: "Carreaux de ciment", unite: "m²", taux_tva: 10, prix_gammes: { eco: 70, standard: 110, premium: 150 } },
-    { designation: "Béton ciré", unite: "m²", taux_tva: 10, prix_gammes: { eco: 105, standard: 145, premium: 195 } },
-    { designation: "Ragréage de sol", unite: "m²", taux_tva: 10, lotNeuf: 2, prix_gammes: { eco: 25, standard: 30, premium: 40 } }                  // grille 2026 : ~30 €/m²
-];
+/* Aucun prix dans l'application : le catalogue à gammes vient des articles de la société dont la note porte ses trois prix */
+function catalogueGammes() {
+    return articlesCache.map(a => { const m = (a.note || "").startsWith(NOTE_GAMMES) && /Éco ([\d.,]+) € · Standard ([\d.,]+) € · Premium ([\d.,]+) €/.exec(a.note), n = i => parseFloat(m[i].replace(",", ".")); return m && { id: a.id, designation: a.designation, unite: a.unite, taux_tva: a.tva_pct, prix_gammes: { eco: n(1), standard: n(2), premium: n(3) } }; }).filter(Boolean);
+}
+const articleCatalogue = b => catalogueGammes().find(a => a.id === b.dataset.catalogue);
+function catalogueMaj() {
+    const c = catalogueGammes(), o = '<option value="">Article catalogue (facultatif)</option>' + c.map(a => '<option value="' + esc(a.id) + '">' + esc(a.designation) + '</option>').join("");
+    document.querySelectorAll('#lignes-container [data-field="article_cat"]').forEach(s => { const v = s.value; s.innerHTML = o; s.value = v; if (s.selectedIndex < 0) s.value = ""; s.style.visibility = c.length ? "" : "hidden"; });
+    document.getElementById('gamme-zone').style.display = c.length ? "" : "none";
+}
+const REVETEMENTS = /^(carrelage gres|parquet|sol vinyle|sol stratifie|pierre naturelle|terre cuite|carreaux de ciment|beton cire|ragreage)/;   // TVA à 20 % en neuf ou extension
 const GAMME_LIB = { eco: "Éco", standard: "Standard", premium: "Premium" };
 let gammeDevis = "standard";
 let typeChantier = "renovation";   // renovation | neuf
 /* Lot d'un article catalogue : revêtements = LOT 10 ; le ragréage suit le type de chantier (rénovation : préparation du support, LOT 10 ; neuf / extension : gros œuvre, LOT 03) */
-const lotCatalogue = (a, type) => (type || typeChantier) === "neuf" && a.lotNeuf !== undefined ? LOTS[a.lotNeuf] : LOTS[9];
+const lotCatalogue = (a, type) => /ragr[ée]age/i.test(a.designation) ? lotRagreage(type) : LOTS[9];
 const lotRagreage = type => (type || typeChantier) === "neuf" ? LOTS[2] : LOTS[9];
 
-/* Import dans Articles : un article par revêtement (prix de vente = gamme Standard, TVA 10 %, « à valider »). Jamais de doublon, jamais de prix existant écrasé. */
-async function importerCatalogueRevetements() {
-    const st = document.getElementById('catalogue-status'); st.textContent = "Import en cours…";
-    await loadArticles();
-    let ajoutes = 0, presents = 0, erreurs = 0;
-    for (const a of CATALOGUE_REVETEMENTS_2026) {
-        if (articlesCache.some(x => normalizeForMatch(x.designation) === normalizeForMatch(a.designation))) { presents++; continue; }
-        const g = a.prix_gammes, note = NOTE_GAMMES + "Éco " + g.eco + " € · Standard " + g.standard + " € · Premium " + g.premium + " € / " + a.unite + " HT";
-        try {
-            const r = await fetch(API_URL + "/api/v1/articles/", { method: "POST", headers: authHeaders(), body: JSON.stringify({ designation: a.designation, unite: a.unite, prix_vente_ht: g.standard, prix_revient_ht: null, tva_pct: a.taux_tva, categorie: "Revêtements", note }) });
-            r.ok ? ajoutes++ : erreurs++;
-        } catch (e) { erreurs++; }
-    }
-    await loadArticles();
-    st.textContent = ajoutes + " article(s) ajouté(s), " + presents + " déjà présent(s) (prix conservés)" + (erreurs ? ", " + erreurs + " en erreur" : "") + ". Tous à valider.";
-}
-/* TVA des 10 revêtements : 20 % en neuf / extension ; retour à 10 % en rénovation seulement pour les lignes basculées automatiquement */
+/* TVA des revêtements : 20 % en neuf / extension ; retour à 10 % en rénovation seulement pour les lignes basculées automatiquement */
 function tvaRevetement(b, designationArticle) {
     const des = normalizeForMatch(designationArticle || b.querySelector('[data-field="designation"]').value).replace(/^(fourniture|pose)\s*:\s*/, "");
-    if (b.dataset.catalogue === undefined && !CATALOGUE_REVETEMENTS_2026.some(c => des.startsWith(normalizeForMatch(c.designation)))) return;
+    if (b.dataset.catalogue === undefined && !REVETEMENTS.test(des)) return;
     const t = b.querySelector('[data-field="taux_tva"]');
     if (typeChantier === "neuf" && +t.value === 10) { t.value = 20; b.dataset.tvaNeuf = "1"; }
     else if (typeChantier === "renovation" && b.dataset.tvaNeuf === "1") { if (+t.value === 20) t.value = 10; delete b.dataset.tvaNeuf; }
@@ -3373,13 +3277,13 @@ function choisirArticleCatalogue(id, idx) {
     const b = document.getElementById('ligne-' + id); if (!b) return;
     const hint = b.querySelector('.cat-hint'); if (hint) hint.remove();
     if (idx === "") { delete b.dataset.catalogue; delete b.dataset.prixCat; return; }
-    const a = CATALOGUE_REVETEMENTS_2026[+idx], set = (f, v) => { b.querySelector('[data-field="' + f + '"]').value = v; };
+    const a = catalogueGammes().find(x => x.id === idx), set = (f, v) => { b.querySelector('[data-field="' + f + '"]').value = v; };
     if (!b.querySelector('[data-field="designation"]').value.trim()) set('designation', a.designation);   // les mots dictés sont conservés
     set('unite', a.unite); set('taux_tva', a.taux_tva); delete b.dataset.tvaNeuf; fixerLot(b, lotCatalogue(a));
     b.dataset.catalogue = String(idx); tvaRevetement(b); appliquerGammeLigne(b, true); majRecapDevis();
 }
 function appliquerGammeLigne(b, avecMessage) {
-    const a = CATALOGUE_REVETEMENTS_2026[+b.dataset.catalogue]; if (!a) return false;
+    const a = articleCatalogue(b); if (!a) return false;
     const id = +b.id.replace("ligne-", ""), pi = b.querySelector('[data-field="prix_manuel"]');
     const protege = b.dataset.prixVerrouille === "1" || b.dataset.prixSaisi === "1";   // verrou ou prix saisi à la main : jamais écrasé
     if (!protege) {
@@ -3660,7 +3564,7 @@ function appliquerEtat(d) {
     company = d.entreprise || null; companies = d.entreprises || [];
     if (d.utilisateur) utilisateurCourant = d.utilisateur;
     afficherBienvenue(utilisateurCourant && utilisateurCourant.nom, "Direction", company && company.nom, utilisateurCourant && utilisateurCourant.email);
-    applyCompany();
+    applyCompany(); formuleMaj();
     if (d.onboarding_requis) showOnboarding(); else hideOnboarding();
 }
 async function loadCompany() {
@@ -4017,7 +3921,7 @@ async function rendreComptes() {
     const compte = c => '<div class="compte' + (c.suspendu ? ' susp' : '') + '" style="padding:10px 0;border-top:1px solid var(--c4-trait)"><div class="devis-header"><span class="devis-titre" style="font-size:.92rem">' + esc(c.nom || c.email) + '</span>' +
         (c.proprietaire ? '<span class="st st-FACTURE">Propriétaire</span>' : c.suspendu ? '<span class="st st-RETARD">Suspendu</span>' : '<span class="st st-SIGNE">Actif</span>') + '</div>' +
         '<div class="row-sub">' + esc(c.email) + '</div>' +
-        '<div class="row-sub">Inscrit le ' + dateFr(c.inscrit_le).split(" ")[0] + ' · actif ' + ilYa(c.derniere_activite) + ' · ' + c.devis + ' devis · ' + c.chantiers + ' chantiers · ' + c.clients + ' clients</div>' + (c.societes || []).map(s => '<div class="row-item"><div class="row-main"><div class="row-title" id="pr-' + s.id + '">Premium : ' + esc(s.nom) + '</div><div class="row-sub">Lien public et demandes de devis</div></div><label class="switch"><input type="checkbox" role="switch" aria-labelledby="pr-' + s.id + '"' + (s.is_premium ? ' checked' : '') + ' onchange="reglerPremium(\'' + s.id + '\',this)"><i></i></label></div>').join("") +
+        '<div class="row-sub">Inscrit le ' + dateFr(c.inscrit_le).split(" ")[0] + ' · actif ' + ilYa(c.derniere_activite) + ' · ' + c.devis + ' devis · ' + c.chantiers + ' chantiers · ' + c.clients + ' clients</div>' + (c.societes || []).map(s => '<div class="row-item"><div class="row-main"><div class="row-title" id="pr-' + s.id + '">' + esc(s.nom) + '</div><div class="row-sub">Formule</div></div><select aria-labelledby="pr-' + s.id + '" data-avant="' + esc(s.plan_abonnement) + '" onchange="reglerPlan(\'' + s.id + '\',this)" style="width:auto;min-height:44px;margin:0">' + Object.entries(FORMULES).map(([k, n]) => '<option value="' + k + '"' + (s.plan_abonnement === k ? ' selected' : '') + '>' + n + '</option>').join("") + '</select></div>').join("") +
         '<div class="row-actions"><button class="mini-btn" onclick="apercuCompte(\'' + c.id + '\')">Assister</button>' +
         (c.proprietaire ? '' : c.suspendu ? '<button class="mini-btn" onclick="changerCompte(\'' + c.id + '\',\'reactiver\')">Réactiver</button>' : '<button class="mini-btn" style="color:var(--red)" onclick="changerCompte(\'' + c.id + '\',\'suspendre\')">Suspendre</button>') + '</div></div>';
     document.getElementById('admin-body').innerHTML = barre + (d.societes.length ? '' : '<p style="color:var(--text-muted)">Aucun compte suspendu.</p>') + d.societes.map(g => '<div class="card"><div class="devis-header"><span class="devis-titre">' + esc(g.nom) + '</span><span class="st st-SIGNE">' + g.comptes.length + ' compte' + (g.comptes.length > 1 ? 's' : '') + '</span></div>' +
@@ -4029,12 +3933,12 @@ async function changerCompte(id, action) {
     if (action === 'suspendre' && !confirm("Suspendre ce compte ? L'utilisateur sera déconnecté et ne pourra plus se connecter.")) return;
     try { await adminGet("/comptes/" + id + "/" + action, { method: "POST" }); toast(action === 'suspendre' ? "Compte suspendu" : "Compte réactivé"); rendreComptes(); } catch (e) { toast(e.message); }
 }
-async function reglerPremium(id, z) {
-    const oui = z.checked;
-    if (!oui && !confirm("Retirer l'offre Premium ? Le lien public de cette société ne recevra plus de demandes. Celles déjà reçues sont conservées.")) { z.checked = true; return; }
+async function reglerPlan(id, z) {
+    const avant = z.dataset.avant, plan = z.value;
+    if (Object.keys(FORMULES).indexOf(plan) < Object.keys(FORMULES).indexOf(avant) && !confirm("Passer de " + FORMULES[avant] + " à " + FORMULES[plan] + " ? Les fonctions de la formule " + FORMULES[avant] + " se ferment tout de suite. Les données sont conservées.")) { z.value = avant; return; }
     z.disabled = true;
-    try { await adminGet("/societes/" + id + "/premium", { method: "PUT", headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()), body: JSON.stringify({ is_premium: oui }) }); toast(oui ? "Premium activé" : "Premium retiré"); }
-    catch (e) { z.checked = !oui; toast(e.message); } finally { z.disabled = false; }
+    try { await adminGet("/societes/" + id + "/plan", { method: "PUT", headers: authHeaders(), body: JSON.stringify({ plan_abonnement: plan }) }); z.dataset.avant = plan; toast("Formule " + FORMULES[plan] + " enregistrée"); if (company && company.id === id) loadCompany(); }
+    catch (e) { z.value = avant; toast(e.message); } finally { z.disabled = false; }
 }
 async function apercuCompte(id) {
     const m = document.getElementById('detail-modal'), c = document.getElementById('detail-content'), t = document.getElementById('detail-titre');
@@ -4354,7 +4258,7 @@ function ouvrirMenuPlus() {
 function ouvrirCreationRapide() {
     const m = document.getElementById('detail-modal'), c = document.getElementById('detail-content');
     document.getElementById('detail-titre').textContent = "Nouveau client & projet";
-    c.innerHTML = '<div class="form-card cr-form"><details class="cr-coller"><summary>&#128203; Coller une fiche client</summary><textarea id="cr-colle" rows="5" placeholder="Collez ici : nom, téléphone, e-mail, adresse du chantier, budget…"></textarea><button type="button" class="btn" onclick="remplirDepuisTexte()">Remplir le formulaire</button><div id="cr-colle-st" class="hint-line"></div></details><label>Type de client</label><select id="cr-type" onchange="document.getElementById(\'cr-siren-w\').style.display=this.value===\'particulier\'?\'none\':\'block\'"><option value="particulier">Particulier</option><option value="professionnel">Professionnel</option></select>' +
+    c.innerHTML = '<div class="form-card cr-form"><details class="cr-coller"><summary>&#128203; Coller une fiche client</summary><textarea id="cr-colle" rows="5" placeholder="Collez ici : nom, téléphone, e-mail, adresse du chantier, budget…"></textarea><button type="button" class="btn" onclick="remplirDepuisTexte()">Remplir le formulaire</button><div id="cr-colle-st" class="hint-line"></div></details><label>Type de client</label><select id="cr-type" onchange="document.getElementById(\'cr-siren-w\').style.display=estPro(this.value)?\'block\':\'none\'"><option value="particulier">Particulier</option><option value="investisseur">Investisseur</option><option value="professionnel">Pro (entreprise)</option><option value="public">Public</option></select>' +
         '<label>Nom / raison sociale *</label><input type="text" id="cr-nom" placeholder="Ex : Mme Dupont">' +
         '<div id="cr-siren-w" style="display:none"><label>SIRET ou SIREN</label><input type="text" id="cr-siret" inputmode="numeric" placeholder="9 ou 14 chiffres"></div>' +
         '<div class="row2"><div><label>Téléphone</label><input type="tel" id="cr-tel"></div><div><label>Email</label><input type="email" id="cr-email"></div></div>' +
@@ -4398,10 +4302,10 @@ async function enregistrerCreationRapide() {
     const nom = g('cr-nom'), adresse = g('cr-adresse'), type = g('cr-type');
     if (!nom || !adresse) { st.textContent = "Le nom et l'adresse du chantier sont obligatoires."; return; }
     const siret = g('cr-siret').replace(/\D/g, "");
-    if (type !== "particulier" && siret && siret.length !== 9 && siret.length !== 14) { st.textContent = "Le SIREN compte 9 chiffres, le SIRET 14."; return; }
+    if (estPro(type) && siret && siret.length !== 9 && siret.length !== 14) { st.textContent = "Le SIREN compte 9 chiffres, le SIRET 14."; return; }
     btn.disabled = true; st.textContent = "Création en cours...";
     try {
-        const rc = await fetch(API_URL + "/api/v1/clients/", { method: "POST", headers: authHeaders(), body: JSON.stringify({ nom, type_client: type, telephone: g('cr-tel') || null, email: g('cr-email') || null, adresse: g('cr-adresse-cl') || adresse, siret: type === "particulier" ? null : (siret || null) }) });
+        const rc = await fetch(API_URL + "/api/v1/clients/", { method: "POST", headers: authHeaders(), body: JSON.stringify({ nom, type_client: type, telephone: g('cr-tel') || null, email: g('cr-email') || null, adresse: g('cr-adresse-cl') || adresse, siret: estPro(type) ? siret || null : null }) });
         const cl = await rc.json().catch(() => ({})); if (!rc.ok) { st.textContent = "Erreur : " + msgErreur(cl, "client refusé", rc.status); btn.disabled = false; return; }
         const rp = await fetch(API_URL + "/api/v1/projets/", { method: "POST", headers: authHeaders(), body: JSON.stringify({ nom_projet: nom, budget_initial_ht: parseFloat(g('cr-budget')) || 0, marge_cible_pct: 30, statut: "EN_COURS", adresse, client_id: cl.id }) });
         const pj = await rp.json().catch(() => ({})); if (!rp.ok) { st.textContent = "Client créé, mais le projet a échoué : " + msgErreur(pj, "refusé", rp.status); btn.disabled = false; return; }
@@ -4721,7 +4625,7 @@ function showView(name) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (name === 'home') { window._cibleId = null; loadDashboard(); if (typeof acCharger === "function") acCharger(); }
     if (name === 'chantiers') { loadProjectsDetail(); if (typeof acCharger === "function") acCharger(); }
-    if (name === 'devis') loadDevisList();
+    if (name === 'devis') { loadDevisList(); if (!articlesCache.length) loadArticles(); }
     if (name === 'entreprise') { loadCompany(); loadClients(); verifierImportPdf(); verifierAdmin(); }
     if (name === 'admin') ouvrirAdmin();
     if (name === 'achats') loadAchats();
@@ -5041,8 +4945,7 @@ async function loadArticles() {
         document.getElementById('articles-list').innerHTML = d.articles.length ? '<div class="card menu-list">' + d.articles.map(a =>
             '<div class="row-item" onclick="editArticle(\'' + a.id + '\')"><div class="row-main"><div class="row-title">' + esc(a.designation) + (/hypoth[èe]se/i.test(a.note || "") ? ' <span class="art-averifier">À vérifier</span>' : '') + '</div><div class="row-sub">' + esc([a.categorie, "TVA " + a.tva_pct + " %", a.marge_pct !== null ? "marge " + a.marge_pct + " %" : null, notePublique(a.note)].filter(Boolean).join(" · ")) + '</div></div><div class="row-amount">' + (a.prix_vente_ht === null ? "Prix à saisir" : eur(a.prix_vente_ht) + " / " + esc(a.unite)) + '</div></div>').join("") + '</div>'
             : "<p style='color:var(--text-muted);font-size:.85rem'>Aucun article.</p>";
-        const manquants = CATALOGUE_REVETEMENTS_2026.some(c => !d.articles.some(x => normalizeForMatch(x.designation) === normalizeForMatch(c.designation)));
-        document.getElementById('catalogue-card').style.display = manquants ? "" : "none";
+        catalogueMaj();
         filtrerArticles();
     } catch (e) {}
 }
@@ -5407,7 +5310,7 @@ function stopDictation() {   // bouton « Fin »
     if (dictEtat === 'rec' && recog) { dictEtat = "idle"; const r = recog; recog = null; try { r.stop(); } catch (_) {} majBoutonsDictee(); setTimeout(terminerDictee, 600); return; }
     terminerDictee();
 }
-function voiceDevis() { showView('home'); toggleDictation(); }
+function voiceDevis() { if (!formuleOk('pro', "Le Mode Chantier Vocal")) return; showView('home'); toggleDictation(); }
 /* ---------- Dictée → lignes de devis (relecture, analyse, ré-analyse) ---------- */
 let lastVoiceTranscript = "", voiceBatch = 0;
 function normalizeForMatch(str) { return String(str || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim(); }
@@ -5656,6 +5559,7 @@ function majHud(id) {
     document.getElementById('hud-total-devis').textContent = eur(round2(ht)) + " HT · " + eur(round2(round2(ht) + round2(tva))) + " TTC" + (taux.size === 1 ? " (TVA " + String([...taux][0]).replace(".", ",") + " %)" : taux.size > 1 ? " (TVA mixte)" : "");
 }
 async function ouvrirModeLunettesAR() {
+    if (!formuleOk('pro', "Le Mode Chantier Vocal")) return;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     hudActif = true; hudPause = false; hudMicRefuse = false; hudLignes = 0; voiceBatch = Date.now();
     arBtnEtat('actif'); navPoserCouche();
@@ -7326,6 +7230,7 @@ async function rattacherClient(id, btn) {
 <script src="epi.js?v=72"></script>
 <script src="effectif.js?v=72"></script>
 <script src="demandes.js?v=72"></script>
+<script src="fiche-client.js?v=72"></script>
 <script src="accueil.js?v=72"></script>
 <script src="poste.js?v=72"></script>
 </body>

@@ -18,7 +18,7 @@ function obPoste(des, lot) {
 function obLire() {
     return Array.from(document.querySelectorAll("#lignes-container .ligne-block")).map(b => {
         const v = f => b.querySelector('[data-field="' + f + '"]').value, inverse = b.dataset.mode === "inverse", pu = round2(prixUnitaireLigne(b)), des = v("designation"), lot = lotDuBloc(b);
-        const nom = normalizeForMatch(des).replace(/^fourniture et pose (de |d'|du )?/, ""), cat = b.dataset.split ? null : CATALOGUE_REVETEMENTS_2026[b.dataset.catalogue !== undefined ? +b.dataset.catalogue : CATALOGUE_REVETEMENTS_2026.findIndex(a => nom.startsWith(normalizeForMatch(a.designation)))] || null;
+        const nom = normalizeForMatch(des).replace(/^fourniture et pose (de |d'|du )?/, ""), cat = b.dataset.split ? null : articleCatalogue(b) || catalogueGammes().find(a => nom.startsWith(normalizeForMatch(a.designation))) || null;
         const g = cat ? OB_GAMMES.find(k => cat.prix_gammes[k] === pu) : null;   // un prix hors catalogue n'a pas de gamme : l'étape A ne le concerne pas
         return { id: +b.id.replace("ligne-", ""), des: des || "(sans nom)", lot, unite: v("unite"), q: parseFloat(v("quantite")) || 1, pu, deb: parseFloat(v(inverse ? "debourse_sec_unitaire" : "debourse_sec_unitaire_direct")) || 0,
             tva: parseFloat(v("taux_tva")) || 20, verrou: b.dataset.prixVerrouille === "1", option: b.querySelector('[data-field="en_option"]').checked, cat: g ? cat : null, gamme: g || null, poste: obPoste(des, lot) };

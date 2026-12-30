@@ -34,6 +34,8 @@ legend{padding:0;margin-bottom:10px}
 .choix input{position:absolute;opacity:0;pointer-events:none}
 .choix label:has(:checked){border-color:#5B9BFF;background:#1B355C}
 .choix label:has(:focus-visible){outline:3px solid #8DB8FF;outline-offset:2px}
+.choix .large{grid-column:1/-1}.trois{grid-template-columns:repeat(3,minmax(0,1fr))}.trois label{justify-content:center;padding:8px;text-align:center;font-size:16px;line-height:1.2}
+#pro{display:flex;flex-direction:column;gap:14px}.lot.urg b{flex:1;font-size:17px;color:#F3F6F6}.urg small{display:block;font-size:14px;font-weight:400;color:#B4C1C6}.urg:has(:checked){border-color:#FF8A80}.urg .inter :checked+i{background:#D32F2F}
 .champ{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:500;color:#B4C1C6}
 .champ input,.champ select,.champ textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid #51636B;border-radius:12px;background:#202B30;color:#F3F6F6;font-size:16px;font-weight:400}
 .champ textarea{min-height:120px;line-height:1.5;resize:vertical}
@@ -74,30 +76,41 @@ legend{padding:0;margin-bottom:10px}
 <h1 tabindex="-1">Quel est votre projet ?</h1>
 <fieldset><legend>Vous êtes</legend><div class="choix deux">
 <label><input type="radio" name="profil_client" value="particulier">Particulier</label>
-<label><input type="radio" name="profil_client" value="investisseur">Investisseur</label></div></fieldset>
-<fieldset><legend>Type de travaux</legend><div class="choix">
-<label><input type="radio" name="type_projet" value="construction">Construction</label>
-<label><input type="radio" name="type_projet" value="renovation_complete">Rénovation complète</label>
-<label><input type="radio" name="type_projet" value="renovation_partielle">Rénovation partielle</label>
-<label><input type="radio" name="type_projet" value="extension">Extension</label>
-<label><input type="radio" name="type_projet" value="intervention">Intervention rapide, dépannage</label></div></fieldset>
+<label><input type="radio" name="profil_client" value="investisseur">Investisseur</label>
+<label class="large"><input type="radio" name="profil_client" value="entreprise">Entreprise (Pro)</label></div></fieldset>
+<div id="pro" hidden><label class="champ">Nom de l'entreprise<input name="raison_sociale" maxlength="120" autocomplete="organization"></label>
+<label class="champ">Numéro SIRET (facultatif)<input name="siret" inputmode="numeric" maxlength="20"></label></div>
+<div class="lot urg"><b id="urg-t">Intervention rapide / Urgence<small id="urg-p"></small></b><label class="inter"><input type="checkbox" name="urgence" role="switch" aria-labelledby="urg-t"><i></i></label></div>
+<fieldset id="types"><legend>Que souhaitez-vous faire ?</legend><div class="choix">
+<label><input type="radio" name="type_projet" value="renovation_complete">Tout rénover</label>
+<label><input type="radio" name="type_projet" value="renovation_partielle">Rénover une partie</label>
+<label><input type="radio" name="type_projet" value="extension">Agrandir</label>
+<label><input type="radio" name="type_projet" value="construction">Construire du neuf</label></div></fieldset>
 <p class="recap tarif" hidden></p>
 </section>
 <section data-e="2" hidden>
-<h1 tabindex="-1">Où, combien, quand ?</h1>
+<h1 tabindex="-1">Parlez-nous du bien</h1>
+<fieldset><legend>Type de bien</legend><div class="choix deux">
+<label><input type="radio" name="type_bien" value="maison">Maison</label>
+<label><input type="radio" name="type_bien" value="appartement">Appartement</label>
+<label class="large"><input type="radio" name="type_bien" value="local_professionnel">Local professionnel</label></div></fieldset>
+<fieldset id="age"><legend>Le logement a-t-il plus de 2 ans ?</legend><div class="choix trois">
+<label><input type="radio" name="plus_de_2_ans" value="oui">Oui</label>
+<label><input type="radio" name="plus_de_2_ans" value="non">Non</label>
+<label><input type="radio" name="plus_de_2_ans" value="inconnu">Je ne sais pas</label></div></fieldset>
 <div class="deux"><label class="champ">Code postal<input name="code_postal" inputmode="numeric" maxlength="5" autocomplete="postal-code"></label>
 <label class="champ">Ville<input name="ville" maxlength="80" autocomplete="address-level2"></label></div>
-<label class="champ">Surface en m² (facultatif)<input name="surface_m2" inputmode="decimal" maxlength="9"></label>
-<label class="champ">Budget envisagé<select name="budget_estime"><option value="inconnu">Je ne sais pas encore</option><option value="moins_20k">Moins de 20 000 €</option><option value="20k_50k">20 000 à 50 000 €</option><option value="50k_150k">50 000 à 150 000 €</option><option value="plus_150k">Plus de 150 000 €</option></select></label>
+<label class="champ">Surface en m², même approximative (facultatif)<input name="surface_m2" inputmode="decimal" maxlength="9"></label>
+<label class="champ">Budget estimé<select name="budget_estime"><option value="inconnu">Je ne sais pas encore</option><option value="moins_20k">Moins de 20 000 €</option><option value="20k_50k">20 000 à 50 000 €</option><option value="50k_150k">50 000 à 150 000 €</option><option value="plus_150k">Plus de 150 000 €</option></select></label>
 <label class="champ">Démarrage souhaité<select name="delai_souhaite"><option value="des_que_possible">Dès que possible</option><option value="3_mois">Dans les 3 mois</option><option value="6_mois">Dans les 6 mois</option><option value="renseignement">Je me renseigne</option></select></label>
 </section>
 <section data-e="3" hidden>
 <h1 tabindex="-1">Quels travaux ?</h1>
-<p class="aide">Activez les lots concernés et notez l'essentiel.</p>
+<p class="aide">Activez ce qui vous concerne et dites-nous l'essentiel en quelques mots.</p>
 <div class="lots" id="lots"></div>
-<div id="plus"><button type="button" class="plus" id="ajout">+ Ajouter un autre lot</button></div>
-<label class="champ">État actuel, contraintes, précisions<textarea name="description_projet" maxlength="3000"></textarea></label>
-<p class="aide">Les dimensions, l'année du logement et l'accès au chantier aident à préparer votre devis.</p>
+<div id="plus"><button type="button" class="plus" id="ajout">+ Ajouter d'autres travaux</button></div>
+<label class="champ">Votre projet en quelques phrases<textarea name="description_projet" maxlength="3000"></textarea></label>
+<p class="aide">Les dimensions, l'état actuel et l'accès au logement nous aident à préparer votre devis.</p>
 </section>
 <section data-e="4" hidden>
 <h1 tabindex="-1">Comment vous joindre ?</h1>
@@ -105,6 +118,8 @@ legend{padding:0;margin-bottom:10px}
 <label class="champ">Nom<input name="nom" maxlength="80" autocomplete="family-name"></label></div>
 <label class="champ">Téléphone<input name="telephone" type="tel" maxlength="20" autocomplete="tel"></label>
 <label class="champ">Adresse e-mail<input name="email" type="email" maxlength="254" autocomplete="email"></label>
+<label class="champ">Adresse des travaux (facultatif)<input name="adresse_chantier" maxlength="160" autocomplete="street-address"></label>
+<label class="champ">Vous êtes (facultatif)<select name="occupation"><option value="">Non précisé</option><option value="proprietaire">Propriétaire</option><option value="locataire">Locataire</option></select></label>
 <div class="piege" aria-hidden="true"><label>Ne pas remplir<input name="site_web" tabindex="-1" autocomplete="off"></label></div>
 <div class="recap"><b id="r1"></b><span id="r2"></span></div>
 <p class="recap tarif" hidden></p>
@@ -127,8 +142,13 @@ legend{padding:0;margin-bottom:10px}
   var ch = function (k) { return f.elements[k]; }, v = function (k) { return String(ch(k).value || "").trim(); };
   function bloquer(t) { f.hidden = true; $("etape").textContent = ""; document.querySelector(".piste").hidden = true; var p = document.createElement("p"); p.setAttribute("role", "alert"); p.textContent = t; f.after(p); }
   function nommer(nom) { $("societe").textContent = nom; document.title = "Demande de devis – " + nom; document.querySelectorAll(".soc").forEach(function (s) { s.textContent = nom; }); }
-  function montrerTarif() { var ok = tarif && v("type_projet") === "intervention"; document.querySelectorAll(".tarif").forEach(function (z) { z.hidden = !ok; if (ok) z.textContent = "Intervention rapide : " + tarif.toLocaleString("fr-FR", { minimumFractionDigits: tarif % 1 ? 2 : 0 }) + " € hors taxes l'heure de main-d'œuvre. La TVA et les fournitures s'ajoutent ; le devis précise le total TTC."; }); }
-  var LOTS = [["isolation", "Isolation", "ITE, 135 m²"], ["menuiseries_ext", "Menuiseries extérieures", "10 fenêtres alu"], ["electricite", "Électricité & VMC", "Tableau, VMC"], ["maconnerie", "Maçonnerie / Gros œuvre", "Ouverture 3 m"], ["plomberie", "Plomberie / Chauffage", "Salle de bain"], ["peinture", "Peinture / Finitions", "Murs, 80 m²"]].map(function (l) { return { lot: l[0], nom: l[1], ex: l[2], on: false, note: "" }; });
+  var urgent = function () { return ch("urgence").checked; }, projet = function () { return urgent() ? "intervention" : v("type_projet"); }, neuf = function () { return projet() === "construction" || v("type_bien") === "local_professionnel"; };
+  function suivre() {      // n'affiche que les questions utiles
+    $("pro").hidden = v("profil_client") !== "entreprise"; $("types").hidden = urgent(); $("age").hidden = neuf();
+    $("urg-p").textContent = tarif ? tarif.toLocaleString("fr-FR", { minimumFractionDigits: tarif % 1 ? 2 : 0 }) + " € HT/h" : ""; montrerTarif();
+  }
+  function montrerTarif() { var ok = tarif && urgent(); document.querySelectorAll(".tarif").forEach(function (z) { z.hidden = !ok; if (ok) z.textContent = "Intervention rapide : " + tarif.toLocaleString("fr-FR", { minimumFractionDigits: tarif % 1 ? 2 : 0 }) + " € hors taxes l'heure de main-d'œuvre. La TVA et les fournitures s'ajoutent ; le devis précise le total TTC."; }); }
+  var LOTS = [["isolation", "Isolation", "Combles, murs…"], ["menuiseries_ext", "Fenêtres, portes, volets", "3 fenêtres"], ["electricite", "Électricité, ventilation", "Prises, tableau"], ["maconnerie", "Maçonnerie, murs", "Ouvrir un mur"], ["plomberie", "Plomberie, chauffage", "Salle de bains"], ["peinture", "Peinture, sols", "Murs, 80 m²"]].map(function (l) { return { lot: l[0], nom: l[1], ex: l[2], on: false, note: "" }; });
   function balise(t, o) { return Object.assign(document.createElement(t), o); }
   function ligneLot(l, i) {
     var d = balise("div", { className: "lot" }), b = balise("b", { id: "lot" + i, textContent: l.nom }), n = balise("input", { type: "text", maxLength: 120, placeholder: l.ex, value: l.note }), s = balise("label", { className: "inter" }), c = balise("input", { type: "checkbox", checked: l.on });
@@ -139,7 +159,7 @@ legend{padding:0;margin-bottom:10px}
   }
   function ajouterLot() {
     var z = $("plus"), d = balise("div", { className: "nouveau" }), n = balise("input", { type: "text", maxLength: 40, placeholder: "Toiture, terrassement…" }), b = balise("button", { type: "button", textContent: "Ajouter" });
-    n.setAttribute("aria-label", "Nom du lot"); z.firstElementChild.hidden = true; d.append(n, b); z.append(d); n.focus();
+    n.setAttribute("aria-label", "Nom des travaux"); z.firstElementChild.hidden = true; d.append(n, b); z.append(d); n.focus();
     b.onclick = function () { var nom = n.value.replace(/\s+/g, " ").trim(); if (!nom) { n.focus(); return; } d.remove(); z.firstElementChild.hidden = LOTS.length >= 19;
       var k = LOTS.findIndex(function (l) { return l.nom.toLowerCase() === nom.toLowerCase(); }); if (k >= 0) { var c = $("lots").children[k].querySelector("[type=checkbox]"); if (!c.checked) c.click(); return; }
       var l = { lot: "autre", nom: nom, ex: "L'essentiel", on: true, note: "" }; LOTS.push(l); ligneLot(l, LOTS.length - 1).focus(); };
@@ -150,9 +170,9 @@ legend{padding:0;margin-bottom:10px}
   function surface() { var s = v("surface_m2").replace(/\s|m²|m2/gi, "").replace(",", "."); return s === "" ? null : /^\d+(\.\d+)?$/.test(s) ? Number(s) : NaN; }
   function valide(e) {
     $("err").textContent = ""; f.querySelectorAll("[aria-invalid]").forEach(function (c) { c.removeAttribute("aria-invalid"); });
-    if (e === 1) { if (!v("profil_client")) return erreur("Indiquez si vous êtes particulier ou investisseur.", "profil_client"); if (!v("type_projet")) return erreur("Choisissez le type de travaux.", "type_projet"); }
-    if (e === 2) { if (!/^\d{5}$/.test(v("code_postal"))) return erreur("Le code postal comporte 5 chiffres.", "code_postal"); if (!v("ville")) return erreur("Indiquez la ville du chantier.", "ville"); var s = surface(); if (s !== null && !(s > 0 && s <= 100000)) return erreur("Indiquez la surface en chiffres, ou laissez la case vide.", "surface_m2"); }
-    if (e === 3 && v("description_projet").length < 20 && !travaux().some(function (t) { return t.note; })) return erreur("Notez l'essentiel sur un lot, ou décrivez votre projet en une phrase (20 caractères).", "description_projet");
+    if (e === 1) { if (!v("profil_client")) return erreur("Indiquez qui vous êtes.", "profil_client"); if (v("profil_client") === "entreprise") { if (!v("raison_sociale")) return erreur("Indiquez le nom de votre entreprise.", "raison_sociale"); if (!/^(\d{14})?$/.test(v("siret").replace(/\s/g, ""))) return erreur("Le SIRET comporte 14 chiffres. Vous pouvez aussi laisser la case vide.", "siret"); } if (!projet()) return erreur("Dites-nous ce que vous souhaitez faire.", "type_projet"); }
+    if (e === 2) { if (!v("type_bien")) return erreur("Choisissez le type de bien.", "type_bien"); if (!neuf() && !v("plus_de_2_ans")) return erreur("Indiquez si le logement a plus de 2 ans, ou « Je ne sais pas ».", "plus_de_2_ans"); if (!/^\d{5}$/.test(v("code_postal"))) return erreur("Le code postal comporte 5 chiffres.", "code_postal"); if (!v("ville")) return erreur("Indiquez la ville du chantier.", "ville"); var s = surface(); if (s !== null && !(s > 0 && s <= 100000)) return erreur("Indiquez la surface en chiffres, ou laissez la case vide.", "surface_m2"); }
+    if (e === 3 && v("description_projet").length < 20 && !travaux().some(function (t) { return t.note; })) return erreur("Dites-nous l'essentiel sur les travaux, ou décrivez votre projet en une phrase.", "description_projet");
     if (e === 4) {
       if (!v("prenom")) return erreur("Indiquez votre prénom.", "prenom"); if (!v("nom")) return erreur("Indiquez votre nom.", "nom");
       if (!/^\+?[\d .()-]{9,20}$/.test(v("telephone")) || v("telephone").replace(/\D/g, "").length < 9) return erreur("Ce numéro de téléphone semble incomplet.", "telephone");
@@ -164,15 +184,15 @@ legend{padding:0;margin-bottom:10px}
   function afficher(k, pose) {
     n = k; f.querySelectorAll("section").forEach(function (s) { s.hidden = Number(s.dataset.e) !== n; });
     $("etape").textContent = "Étape " + n + " sur 4"; $("barre").style.width = n * 25 + "%"; $("retour").hidden = n === 1; $("suite").textContent = n === 4 ? "Envoyer ma demande" : "Continuer"; $("err").textContent = "";
-    if (n === 4) { var s = surface(); $("r1").textContent = choisi("type_projet") + (s ? ", " + s.toLocaleString("fr-FR") + " m²" : "") + ", " + v("ville"); $("r2").textContent = "Budget : " + choisi("budget_estime").toLowerCase() + ". Démarrage : " + choisi("delai_souhaite").toLowerCase() + "." + (travaux().length ? " Travaux : " + LOTS.filter(function (l) { return l.on; }).map(function (l) { return l.nom; }).join(", ") + "." : ""); }
+    if (n === 4) { var s = surface(); $("r1").textContent = (urgent() ? "Intervention rapide" : choisi("type_projet")) + ", " + choisi("type_bien").toLowerCase() + (s ? ", " + s.toLocaleString("fr-FR") + " m²" : "") + ", " + v("ville"); $("r2").textContent = "Budget : " + choisi("budget_estime").toLowerCase() + ". Démarrage : " + choisi("delai_souhaite").toLowerCase() + "." + (travaux().length ? " Travaux : " + LOTS.filter(function (l) { return l.on; }).map(function (l) { return l.nom; }).join(", ") + "." : ""); }
     if (pose) history.pushState({ n: n }, ""); window.scrollTo(0, 0); f.querySelector("section:not([hidden]) h1").focus({ preventScroll: true });
   }
   async function envoyer() {
     if (envoi) return; envoi = true; var b = $("suite"); b.disabled = true; b.textContent = "Envoi en cours…";
     var lent = setTimeout(function () { b.textContent = "Encore quelques secondes…"; }, 6000), msg = "";
     try {
-      var d = { entreprise_id: E, surface_m2: surface(), travaux: travaux() };
-      ["profil_client", "type_projet", "code_postal", "ville", "budget_estime", "delai_souhaite", "description_projet", "nom", "prenom", "email", "telephone", "site_web"].forEach(function (k) { d[k] = v(k); });
+      var pro = v("profil_client") === "entreprise", d = { entreprise_id: E, surface_m2: surface(), travaux: travaux(), type_projet: projet(), plus_de_2_ans: neuf() ? "inconnu" : v("plus_de_2_ans"), raison_sociale: pro ? v("raison_sociale") : "", siret: pro ? v("siret") : "" };
+      ["profil_client", "type_bien", "occupation", "adresse_chantier", "code_postal", "ville", "budget_estime", "delai_souhaite", "description_projet", "nom", "prenom", "email", "telephone", "site_web"].forEach(function (k) { d[k] = v(k); });
       var r = essai ? { ok: true } : await fetch(API + "/demandes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
       if (r.ok) { $("r3").textContent = $("r1").textContent + "."; f.hidden = true; $("fin").hidden = false; $("etape").textContent = "Terminé"; $("barre").style.width = "100%"; history.replaceState({ fin: 1 }, ""); $("fin").querySelector("h1").focus(); return; }
       var j = await r.json().catch(function () { return {}; });
@@ -182,14 +202,14 @@ legend{padding:0;margin-bottom:10px}
     erreur(msg);
   }
   f.addEventListener("submit", function (e) { e.preventDefault(); if (!valide(n)) return; if (n < 4) afficher(n + 1, true); else envoyer(); });
-  f.addEventListener("input", function (e) { montrerTarif(); $("err").textContent = ""; e.target.removeAttribute("aria-invalid"); });
+  f.addEventListener("input", function (e) { suivre(); $("err").textContent = ""; e.target.removeAttribute("aria-invalid"); });
   $("retour").addEventListener("click", function () { history.back(); });
   window.addEventListener("popstate", function (e) { if (envoi || !$("fin").hidden) return; afficher(e.state && e.state.n || 1); });
   history.replaceState({ n: 1 }, "");
-  LOTS.forEach(ligneLot); $("ajout").onclick = ajouterLot;
-  if (essai) { nommer("Bâti Exemple"); tarif = 150; var p = document.createElement("p"); p.className = "aide"; p.textContent = "Démonstration : rien n'est envoyé."; document.querySelector(".piste").after(p); return; }
+  LOTS.forEach(ligneLot); suivre(); $("ajout").onclick = ajouterLot;
+  if (essai) { nommer("Bâti Exemple"); tarif = 150; suivre(); var p = document.createElement("p"); p.className = "aide"; p.textContent = "Démonstration : rien n'est envoyé."; document.querySelector(".piste").after(p); return; }
   if (!/^[\w-]{36}$/.test(E)) { bloquer("Ce lien est incomplet. Demandez à l'entreprise de vous le renvoyer."); return; }
-  fetch(API + "/entreprises/" + E).then(function (r) { return r.json().then(function (j) { if (r.ok) { nommer(j.nom); tarif = j.taux_intervention_ht; montrerTarif(); } else if (r.status === 404) bloquer(j.detail); }); }).catch(function () {});
+  fetch(API + "/entreprises/" + E).then(function (r) { return r.json().then(function (j) { if (r.ok) { nommer(j.nom); tarif = j.taux_intervention_ht; suivre(); } else if (r.status === 404) bloquer(j.detail); }); }).catch(function () {});
 })();
 </script>
 </body>
