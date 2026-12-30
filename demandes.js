@@ -124,7 +124,7 @@ function dmRdv(d) {
     else if (r.etat === "a_choisir") h += '<p>Le client n\'a pas encore choisi de date. Vous pouvez lui envoyer son lien :</p>' + dmEnvois(d);
     else if (r.etat === "a_reporter") h += '<p><b>À replacer</b>' + (r.ancien ? " : était prévu le " + dmQuand(r.ancien) : "") + '. Votre planning se mettra à jour dès que le client aura choisi.</p>' + (r.a_envoyer ? '<p>Envoyez-lui le message :</p>' : '<p>Message envoyé. Pour le relancer :</p>') + dmEnvois(d);
     else {
-        h += '<p class="dm-date">' + dmQuand(r.debut).replace(/^./, c => c.toUpperCase()) + '</p><p>' + [DM_PRES[r.presence], r.etat === "passe" ? "Rendez-vous passé" : r.present ? "Présence confirmée" : r.rappel_envoye ? "Confirmation demandée au client, en attente de sa réponse" : "Confirmation demandée au client 24 h avant"].filter(Boolean).map(tEsc).join("<br>") + '</p>';
+        h += '<p class="dm-date">' + dmQuand(r.debut).replace(/^./, c => c.toUpperCase()) + '</p><p>' + [DM_PRES[r.presence], r.etat === "passe" ? "Rendez-vous passé" : r.present ? "Présence confirmée" : r.rappel_envoye ? "Confirmation demandée au client, en attente de sa réponse" : r.auto ? "Confirmation demandée au client par e-mail 24 h avant" : "24 h avant, vous recevez une alerte pour lui envoyer le rappel"].filter(Boolean).map(tEsc).join("<br>") + '</p>';
         if (r.a_envoyer) h += '<div class="dm-alerte"><b>' + (r.a_envoyer === "horaire" ? "Vous avez changé l'heure : prévenez le client" : "Rendez-vous dans moins de 24 h : envoyez le rappel") + '</b>' + dmEnvois(d) + '</div>';
         if (r.etat === "confirme") h += b("Un imprévu : reporter", "dmRdvReporter");
     }
@@ -155,7 +155,8 @@ const dmTarifsOk = () => dmFaire(async () => {
 let dmOccupe = false;
 async function dmFaire(f) { if (dmOccupe) return; dmOccupe = true; try { await f(); } catch (e) { toast(e.message); } finally { dmOccupe = false; } }
 function dmPoser(n) { dmD.demandes = dmD.demandes.map(d => d.id === n.id ? n : d); dmBadge(); if (window.acMaj) acMaj(); if (dmVisible()) dmRendre(); }
-const dmStatut = (id, statut) => dmFaire(async () => { dmPoser(await dmApi("/" + id, "PATCH", { statut })); toast("Statut : " + DM_ST[statut][0].toLowerCase()); });
+const dmRdvAvenir = id => { const r = (dmD.demandes.find(x => x.id === id) || {}).rdv; return r && r.etat === "confirme" ? "Son rendez-vous du " + dmQuand(r.debut) + " sera retiré de votre planning. Le client n'est pas prévenu automatiquement : pensez à l'appeler.\n\n" : ""; };
+const dmStatut = (id, statut) => { const v = statut === "archive" ? dmRdvAvenir(id) : ""; if (!v || window.confirm(v + "Archiver cette demande ?")) dmFaire(async () => { dmPoser(await dmApi("/" + id, "PATCH", { statut })); toast("Statut : " + DM_ST[statut][0].toLowerCase()); }); };
 const dmDevis = id => dmFaire(async () => {
     const d = await dmApi("/" + id + "/convertir", "POST"); dmPoser(d);
     showView("devis"); await chargerDevisPourModification(d.devis_brouillon_id);
@@ -167,7 +168,7 @@ function dmRelancer(id) {
     ckModal("Relancer l'analyse", '<p>Le résumé et les points à vérifier seront refaits. Que faire des lignes du brouillon ?</p>', '<div class="sk-act" style="width:100%"><button type="button" class="btn-primary" onclick="ckFermer();dmLancer(\'' + id + '\',false)">Garder mes lignes</button><button type="button" class="chip-btn" onclick="ckFermer();dmLancer(\'' + id + '\',true)">Remplacer toutes les lignes</button></div>');
 }
 const dmLancer = (id, refaire) => dmFaire(async () => { dmPoser(await dmApi("/" + id + "/relancer-ia", "POST", { refaire_brouillon: refaire })); dmCharger().catch(() => {}); });
-const dmSupprimer = id => { if (window.confirm("Supprimer définitivement cette demande et ses coordonnées ? Le client, le chantier et le devis déjà créés sont conservés.")) dmFaire(async () => { await dmApi("/" + id, "DELETE"); dmD.demandes = dmD.demandes.filter(d => d.id !== id); dmBadge(); if (window.acMaj) acMaj(); toast("Demande supprimée"); if (dmVu) history.back(); }); };
+const dmSupprimer = id => { if (window.confirm(dmRdvAvenir(id) + "Supprimer définitivement cette demande et ses coordonnées ? Le client, le chantier et le devis déjà créés sont conservés.")) dmFaire(async () => { await dmApi("/" + id, "DELETE"); dmD.demandes = dmD.demandes.filter(d => d.id !== id); dmBadge(); if (window.acMaj) acMaj(); toast("Demande supprimée"); if (dmVu) history.back(); }); };
 async function dmPartager() {
     if (!dmD.tarifs.confirmes) { dmTarifs(true); return; }   // le client voit le tarif d'intervention : l'entreprise le valide avant de diffuser son lien
     const u = APP_URL + "demande-devis.html?e=" + encodeURIComponent(dmD.entreprise_id);
