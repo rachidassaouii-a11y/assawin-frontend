@@ -25,9 +25,11 @@ function pcOuvrir(id) {
 async function pcCharger() {
     const p = pc; p.erreur = ""; pcRendre();
     try {
-        const [, t] = await Promise.all([fcCharger(p.cid), tvLire(p.cid)]); if (pc !== p) return;
+        const [, t, l] = await Promise.all([fcCharger(p.cid), tvLire(p.cid), dmApi("/")]); if (pc !== p) return;
         if (!fcD) throw new Error(ckEl("client-modal-content").textContent || "Fiche indisponible.");
-        tvD = t;
+        tvD = t; dmD = l; dmBadge(); p.demande = pcRetrouver(p.cid, l.demandes);
+        if (p.demande && p.demande.devis_brouillon_id && !pcDevis()) { p.demande = null; await pcRafraichir(); if (pc !== p) return; p.demande = pcRetrouver(p.cid, l.demandes); if (!pcDevis()) p.demande = null; }   // analyse finie pendant le chargement
+        if (pcEnCours()) pcSuivre(p);
     } catch (e) { if (pc !== p) return; p.erreur = e.message; }
     if (!p.erreur && !pcCartes().includes(p.carte)) p.carte = "client";
     pcRendre();
@@ -52,10 +54,22 @@ const pcCartes = () => ["client"].concat(pcInter() ? [] : ["chantier", "bien"].c
 const pcEtape = c => c === "devis" ? 2 : c === "travaux" || c.startsWith("lot:") ? 1 : 0;
 const pcTitre = c => c.startsWith("lot:") ? tvD.lots[+c.slice(4)].nom : { client: "Qui est le client ?", chantier: "Le chantier", bien: "Le logement", acces: "L'accès", travaux: pcInter() ? "Quel est le problème ?" : "Quels travaux ?" }[c];
 const pcFait = () => { const l = pcLots(); return [!!pcNom() && pcLieu().ok, l.length > 0 && l.every(x => x.note.trim()), !!pcDevis()]; };
+const pcVivants = () => (fcD.d.devis || []).filter(d => d.statut !== "ANNULEE" && d.statut !== "REFUSE");
 /* Le devis à suivre : celui qui vient d'être créé, sinon le dernier du client */
 function pcDevis() {
     if (pc.nouveau) return null; const l = (fcD.d.devis || []), id = pc.demande && pc.demande.devis_brouillon_id;
-    return id ? l.find(d => d.id_devis === id) || null : pc.demande ? null : l.filter(d => d.statut !== "ANNULEE" && d.statut !== "REFUSE").slice(-1)[0] || null;
+    return id ? l.find(d => d.id_devis === id) || null : pc.demande ? null : pcVivants().slice(-1)[0] || null;
+}
+
+/* À la réouverture : l'analyse en cours ou manquée, sinon celle du devis affiché (lignes à chiffrer, questions au client).
+   Elle se reconnaît à son devis, à son numéro gardé sur l'appareil, ou au même client avec les mêmes lots. */
+function pcRetrouver(cid, l) {
+    const devis = pcVivants(), id = lsGet("pc-dem:" + cid), c = cachedClients.find(x => x.id === cid) || {}, lots = t => t.map(x => [x.lot, x.nom, x.note].join("|")).sort().join("#"), saisie = lots(tvCorps(tvD).travaux);
+    const meme = d => d.profil_client === "client" && d.nom === (c.nom || "").slice(0, 80) && d.telephone === (c.telephone || "").slice(0, 20) && d.email === (c.email || "") && lots(d.travaux) === saisie;
+    const a = l.filter(d => d.statut !== "archive" && (d.id === id || (d.devis_brouillon_id ? devis.some(v => v.id_devis === d.devis_brouillon_id) : meme(d)))).sort((x, y) => y.created_at.localeCompare(x.created_at));
+    const n = a[0], der = devis.slice(-1)[0], sien = der && a.find(d => d.devis_brouillon_id === der.id_devis);
+    if (n && (dmEnCours(n) || (n.analyse_statut === "erreur" && !n.devis_brouillon_id && (!der || sien)))) return n;
+    return sien || (n && n.id === id && n.devis_brouillon_id && !(fcD.d.devis || []).some(v => v.id_devis === n.devis_brouillon_id) ? n : null);
 }
 
 /* ---------- Déplacements : la carte sort d'un côté, la suivante entre de l'autre ---------- */
@@ -187,7 +201,7 @@ function pcAction(c) {
 const pcGenerer = () => formuleOk("pro", "Le devis IA") && dmFaire(async () => {
     const p = pc, d = tvD, corps = tvCorps(d); if (!corps.travaux.length) { toast("Activez au moins un lot."); return; }
     clearTimeout(tvT); tvT = null; if (fcT) fcEnvoyer(); const b = ckEl("pc-go"); b.disabled = true; b.textContent = "Envoi…";
-    try { await Promise.all([tvFile, fcFile]); const r = await dmApi("/client/" + d.cid + "/generer", "POST", corps); if (pc !== p) return; p.demande = r; p.nouveau = false; if (dmEnCours(r)) pcSuivre(p); else { await pcRafraichir(); if (r.devis_brouillon_id) toast("Ces travaux ont déjà leur devis : le voici"); } dmCharger().catch(() => {}); }
+    try { await Promise.all([tvFile, fcFile]); const r = await dmApi("/client/" + d.cid + "/generer", "POST", corps); lsSet("pc-dem:" + d.cid, r.id); if (pc !== p) return; p.demande = r; p.nouveau = false; if (dmEnCours(r)) pcSuivre(p); else { await pcRafraichir(); if (r.devis_brouillon_id) toast("Ces travaux ont déjà leur devis : le voici"); } dmCharger().catch(() => {}); }
     finally { if (pc === p) pcRendre(); }
 });
 function pcSuivre(p) {
@@ -200,6 +214,6 @@ function pcSuivre(p) {
 /* Le statut et le total viennent toujours du serveur */
 async function pcRafraichir() { const p = pc, f = fcD; try { const d = await fcApi(p.cid + "/detail"); if (pc !== p || fcD !== f) return; ["devis", "nombre_projets", "nombre_devis", "ca_total"].forEach(k => { f.d[k] = d[k]; }); } catch (e) { toast(e.message); } if (pc === p) pcRendre(); }
 function pcEditer() { const d = !pc.nouveau && pcDevis(), q = pc.demande; pcQuitter(() => { if (d) { showView("devis"); chargerDevisPourModification(d.id_devis); } else if (q) dmDevis(q.id); }); }
-const pcEnvoye = () => { const d = pcDevis(); if (d && window.confirm("Le devis " + (d.numero_devis || "") + " a bien été envoyé au client ? Son statut passera à « Envoyé ».")) setStatut(d.id_devis, "ENVOYE"); };
+const pcEnvoye = () => { const d = pcDevis(), n = pc.demande ? pc.demande.lignes_a_chiffrer : 0; if (d && window.confirm((n ? "Attention : " + n + (n > 1 ? " lignes restent" : " ligne reste") + " à chiffrer dans ce devis.\n\n" : "") + "Le devis " + (d.numero_devis || "") + " a bien été envoyé au client ? Son statut passera à « Envoyé ».")) setStatut(d.id_devis, "ENVOYE"); };
 async function pcSigner() { const d = pcDevis(), la = () => dashDetails && dashDetails.devis.some(x => x.id_devis === d.id_devis); if (!la()) await loadDashboard(); if (la()) openSign(d.id_devis); else toast("Devis introuvable : actualisez la liste."); }
 function pcFacturer() { const d = pcDevis(); ouvrirFacturation(d.id_devis, d.numero_devis, () => { if (pcActif()) pcRafraichir(); }); }
