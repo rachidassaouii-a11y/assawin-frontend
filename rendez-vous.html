@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Votre rendez-vous</title>
+<meta name="description" content="Choisissez, confirmez ou reportez votre rendez-vous.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#10171B">
+<link rel="icon" href="favicon.ico?v=3" sizes="48x48">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10171B;color:#F3F6F6;font:16px/1.45 Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:520px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:24px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:20px}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #8DB8FF;outline-offset:2px}
+[hidden]{display:none!important}
+.tete b{font-weight:600;overflow-wrap:anywhere}
+#vue{display:flex;flex-direction:column;gap:22px}
+h1{margin:0;font-size:28px;line-height:1.15;outline:0;text-wrap:balance}h1:focus-visible{outline:0}
+h2{margin:0 0 10px;font-size:17px;font-weight:600}
+p{margin:0}
+.aide{color:#B4C1C6}.petit{font-size:14px;color:#B4C1C6}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0;margin-bottom:10px;font-size:17px;font-weight:600}
+.choix{display:grid;gap:10px}
+.choix label{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:10px 16px;border:2px solid #2E3C42;border-radius:14px;background:#202B30;font-weight:600;cursor:pointer}
+.choix label small{font-size:15px;font-weight:400;color:#B4C1C6;white-space:nowrap}
+.choix input{position:absolute;opacity:0;pointer-events:none}
+.choix label:has(:checked){border-color:#5B9BFF;background:#1B355C}
+.choix label:has(:focus-visible){outline:3px solid #8DB8FF;outline-offset:2px}
+.choix label:has(:disabled){opacity:.45;cursor:default}
+.jours{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.jours label{flex-direction:column;justify-content:center;gap:0;min-height:76px;padding:6px 2px;line-height:1.2}
+.jours label span{font-size:22px}.jours label small{font-size:14px}
+.go,.sec{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:8px 18px;border-radius:14px;font-weight:600;text-align:center;text-decoration:none}
+.go{border:0;background:#1A73E8;color:#FFF;font-size:17px}
+.sec{border:1px solid #51636B;background:transparent;color:#F3F6F6}
+button:disabled{opacity:.65;cursor:default}
+.pile{display:flex;flex-direction:column;gap:10px}
+.carte{display:flex;flex-direction:column;gap:4px;padding:18px;border-radius:16px;background:#1B355C}
+.carte b{font-size:22px;line-height:1.25}
+.carte.ok{background:#17402F}
+.phrase{display:flex;gap:8px}
+.phrase input,textarea{flex:1;min-width:0;width:100%;min-height:48px;padding:10px 12px;border:1px solid #51636B;border-radius:12px;background:#202B30;font-size:16px}
+.phrase button{flex:none;min-height:48px;padding:0 16px;border:1px solid #51636B;border-radius:12px;background:none;font-weight:600}
+.champ{display:flex;flex-direction:column;gap:6px;font-weight:600}
+.err{color:#FFB4AB;font-weight:500}.err:empty{display:none}
+a{color:#8DB8FF}
+</style>
+</head>
+<body>
+<main>
+<div class="tete"><b id="societe">Votre rendez-vous</b></div>
+<div id="vue"><p class="aide" role="status">Chargement…</p></div>
+<p class="err" id="err" role="alert"></p>
+</main>
+<script>
+(function () {
+  var API = "https://assawin-backend.onrender.com/api/v1/public/rdv/", R = new URLSearchParams(location.search).get("r") || "", essai = R === "essai";
+  var $ = function (i) { return document.getElementById(i); }, V = null, S = { presence: "", date: "", plage: "" }, IA = [], occupe = false;
+  var PL = { matin: "Matin", debut_aprem: "Début d'après-midi", fin_aprem: "Fin d'après-midi" }, PLL = { matin: "le matin", debut_aprem: "en début d'après-midi", fin_aprem: "en fin d'après-midi", asap: "dès que possible" };
+  var esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
+  var jour = function (iso, o) { return new Date(iso.slice(0, 10) + "T12:00:00").toLocaleDateString("fr-FR", o || { weekday: "long", day: "numeric", month: "long" }); };
+  var maj = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); }, heure = function (iso) { var h = iso.slice(11, 16).split(":"); return Number(h[0]) + " h" + (h[1] !== "00" ? " " + h[1] : ""); };
+  var quand = function (iso) { return jour(iso) + " à " + heure(iso); }, btn = function (t, a, c) { return '<button type="button" class="' + (c || "sec") + '" data-a="' + a + '">' + t + "</button>"; };
+  function poser(h, sans) { $("vue").innerHTML = h; $("err").textContent = ""; if (!sans) { window.scrollTo(0, 0); var t = $("vue").querySelector("h1"); if (t) t.focus({ preventScroll: true }); } }
+  function radios(nom, l, choisi, cl) { return '<div class="choix ' + (cl || "") + '">' + l.map(function (x) { return '<label><input type="radio" name="' + nom + '" value="' + esc(x[0]) + '"' + (x[0] === choisi ? " checked" : "") + (x[2] ? " disabled" : "") + ">" + x[1] + "</label>"; }).join("") + "</div>"; }
+
+  function accueil(sans) {
+    if (V.etat === "confirme") return confirme();
+    if (V.etat === "passe") return poser('<h1 tabindex="-1">Ce rendez‑vous est passé</h1><p class="aide">Une question sur votre projet ? Demandez à être rappelé.</p>' + rappelLigne());
+    if (V.etat === "a_reporter" && V.propositions.length) return report();
+    choix(sans);
+  }
+  function rappelLigne() { return V.rappel ? '<p class="aide">Votre demande de rappel est bien reçue : ' + esc(V.entreprise) + " vous appelle " + PLL[V.rappel] + ".</p>" : btn("Je préfère être rappelé", "rappel"); }
+  function propositions(l) { return '<div class="pile">' + l.map(function (p) { return '<button type="button" class="sec" data-a="prendre" data-d="' + esc(p.date) + '" data-p="' + esc(p.plage) + '">' + maj(jour(p.date)) + ", " + esc(p.heure) + "</button>"; }).join("") + "</div>"; }
+  function report() {
+    poser('<h1 tabindex="-1">Votre rendez‑vous doit être déplacé</h1><p class="aide">' + esc(V.entreprise) + " a un imprévu" + (V.ancien ? " et ne pourra pas venir le " + quand(V.ancien) : "") + ". Choisissez une nouvelle date : elle est enregistrée aussitôt.</p>" + propositions(V.propositions) + '<div class="pile">' + btn("Voir d'autres dates", "autres") + rappelLigne() + "</div>");
+  }
+  function confirme() {
+    var h = '<h1 tabindex="-1">' + (V.present ? "Merci, à bientôt !" : V.a_confirmer ? "Serez-vous bien là ?" : "Votre rendez‑vous est noté") + '</h1><div class="carte' + (V.present ? " ok" : "") + '"><b>' + maj(quand(V.debut)) + "</b><span>avec " + esc(V.entreprise) + "</span>" + (V.lieu ? "<span>" + esc(V.lieu) + "</span>" : "") + "</div>";
+    if (V.couple && V.presence === "couple" && !V.present) h += '<p class="aide">Vous avez indiqué que vous serez présents tous les deux.</p>';
+    if (V.present) h += '<p class="aide">Votre présence est confirmée.</p>'; else if (!V.a_confirmer) h += '<p class="aide">Une confirmation vous sera demandée 24 h avant.</p>';
+    poser(h + '<div class="pile">' + (V.a_confirmer ? btn(V.presence === "couple" ? "Oui, nous serons là" : "Oui, je serai là", "present", "go") : "") + btn("Ajouter à mon agenda", "agenda", V.a_confirmer || V.present ? "sec" : "go") + btn("J'ai un imprévu : reporter", "reporter") + "</div>" + rappelLigne());
+  }
+  function choix(sans) {
+    var j = V.jours.find(function (x) { return x.date === S.date; }), change = V.etat === "confirme";
+    if (!V.jours.length) return poser('<h1 tabindex="-1">Aucune date libre pour le moment</h1><p class="aide">Demandez à être rappelé : ' + esc(V.entreprise) + " trouvera une date avec vous.</p>" + rappelLigne());
+    var h = '<h1 tabindex="-1">' + (change || V.etat === "a_reporter" ? "Choisissez une nouvelle date" : "Choisissez votre rendez‑vous") + '</h1><p class="aide">' + esc(V.projet) + (change ? ". Rendez-vous actuel : " + quand(V.debut) + ". Il reste valable tant que vous n'avez pas confirmé." : ", avec " + esc(V.entreprise) + ". Comptez une heure.") + "</p>";
+    if (V.couple) h += "<fieldset><legend>Serez-vous présents tous les deux ?</legend>" + radios("presence", [["couple", "Oui, tous les deux"], ["seul_decideur", "Je décide seul(e)"], ["un_seul", "Non, un seul de nous"]], S.presence) + '<p class="petit" id="conseil" style="margin-top:10px"' + (S.presence === "un_seul" ? "" : " hidden") + ">Si possible, choisissez une date où vous serez là tous les deux : vos questions et vos choix seront vus en une seule visite.</p></fieldset>";
+    if (V.ia) h += '<div><h2 id="t-ia">Dites-nous vos disponibilités</h2><form class="phrase" id="phrase"><input id="texte" maxlength="300" aria-labelledby="t-ia" placeholder="Mardi en fin de journée" value="' + esc(S.texte) + '"><button>Trouver</button></form><p class="petit" style="margin-top:6px">Votre phrase est lue par une intelligence artificielle (Anthropic), seulement pour trouver une date.</p><div id="trouve" role="status" style="margin-top:10px">' + trouve() + "</div></div>";
+    h += "<fieldset><legend>" + (V.ia ? "Ou choisissez un jour" : "Quel jour ?") + "</legend>" + radios("date", V.jours.map(function (x) { return [x.date, "<small>" + jour(x.date, { weekday: "short" }) + "</small><span>" + Number(x.date.slice(8)) + "</span><small>" + jour(x.date, { month: "short" }) + "</small>"]; }), S.date, "jours") + "</fieldset>";
+    if (j) h += "<fieldset><legend>À quel moment ?</legend>" + radios("plage", Object.keys(PL).map(function (p) { return [p, PL[p] + "<small>" + (j.plages[p] ? "vers " + esc(j.plages[p]) : "complet") + "</small>", !j.plages[p]]; }), S.plage) + "</fieldset>";
+    h += '<div class="pile">' + (S.date && S.plage ? btn("Confirmer : " + jour(S.date, { weekday: "long", day: "numeric", month: "long" }) + ", " + esc(j.plages[S.plage]), "valider", "go") : "") + (change ? btn("Garder mon rendez-vous", "retour") : rappelLigne()) + "</div>";
+    poser(h, sans);
+  }
+  function trouve() { return IA === null ? '<p class="aide">Aucune date libre ne correspond. Essayez autrement, ou choisissez un jour ci-dessous.</p>' : IA.length ? propositions(IA) : ""; }
+  function rappel() {
+    poser('<h1 tabindex="-1">Quand vous rappeler ?</h1><p class="aide">' + esc(V.entreprise) + ' vous appelle pour confirmer votre demande et parler de votre projet.</p><fieldset><legend>Le meilleur moment</legend>' + radios("quand", [["asap", "Dès que possible"], ["matin", "Le matin"], ["debut_aprem", "En début d'après-midi"], ["fin_aprem", "En fin d'après-midi"]], "asap") + '</fieldset><label class="champ">Une précision ? (facultatif)<textarea id="note" maxlength="300" rows="3"></textarea></label><div class="pile">' + btn("Demander un rappel", "appeler", "go") + btn("Retour", "retour") + "</div>");
+  }
+  async function appel(chemin, corps) {
+    if (essai) return demo(chemin, corps);
+    var r; try { r = await fetch(API + encodeURIComponent(R) + chemin, corps === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) }); }
+    catch (e) { throw new Error("Pas de réponse du serveur. Réessayez dans un instant."); }
+    var j = await r.json().catch(function () { return {}; });
+    if (!r.ok) { var x = new Error(typeof j.detail === "string" ? j.detail : "L'enregistrement n'a pas abouti. Réessayez dans un instant."); x.status = r.status; throw x; }
+    return j;
+  }
+  async function faire(b, f) {
+    if (occupe) return; occupe = true; $("err").textContent = ""; var t = b && b.textContent; if (b) { b.disabled = true; b.textContent = "Un instant…"; }
+    try { await f(); }
+    catch (e) {
+      if (e.status === 409) { try { V = await appel(""); S.date = S.plage = ""; IA = []; if (V.etat === "a_reporter" || V.etat === "a_choisir") choix(true); else accueil(); } catch (x) {} }
+      $("err").textContent = e.message; $("err").scrollIntoView({ block: "center" });
+    } finally { occupe = false; if (b && b.isConnected) { b.disabled = false; b.textContent = t; } }
+  }
+  function prendre(b, d, p) {
+    if (V.couple && !S.presence) { if (!document.querySelector('[name="presence"]')) { S.date = d; S.plage = p; choix(); } $("err").textContent = "Dites-nous d'abord si vous serez présents tous les deux."; var x = document.querySelector('[name="presence"]'); x.focus(); x.closest("fieldset").scrollIntoView({ block: "center" }); return; }
+    faire(b, async function () { V = await appel("/choisir", { date: d, plage: p, presence: S.presence }); S.date = S.plage = ""; IA = []; accueil(); });
+  }
+  function agenda() {      // fichier d'agenda avec une alerte 24 h avant, sur le téléphone du client
+    var c = function (s) { return s.replace(/[-:]/g, "").slice(0, 15); }, t = function (s) { return String(s).replace(/([\\;,])/g, "\\$1").replace(/\n/g, "\\n"); };
+    var l = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ASSAWIN//Rendez-vous//FR", "BEGIN:VTIMEZONE", "TZID:Europe/Paris", "BEGIN:DAYLIGHT", "DTSTART:19810329T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0200", "END:DAYLIGHT", "BEGIN:STANDARD", "DTSTART:19961027T030000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0100", "END:STANDARD", "END:VTIMEZONE", "BEGIN:VEVENT", "UID:" + c(V.debut) + "-rdv@assawin", "DTSTAMP:" + c(new Date().toISOString()) + "Z", "DTSTART;TZID=Europe/Paris:" + c(V.debut), "DTEND;TZID=Europe/Paris:" + c(V.fin || V.debut), "SUMMARY:" + t("Rendez-vous avec " + V.entreprise), "LOCATION:" + t(V.lieu || ""), "DESCRIPTION:" + t("Confirmer ou reporter : " + location.href.split("#")[0]), "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Rendez-vous dans 24 h", "TRIGGER:-P1D", "END:VALARM", "END:VEVENT", "END:VCALENDAR"];
+    var a = document.createElement("a"), u = URL.createObjectURL(new Blob([l.join("\r\n") + "\r\n"], { type: "text/calendar" })); a.href = u; a.download = "rendez-vous.ics"; document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 10000);
+  }
+  $("vue").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-a]"); if (!b) return; var a = b.dataset.a;
+    if (a === "prendre") prendre(b, b.dataset.d, b.dataset.p); else if (a === "valider") prendre(b, S.date, S.plage);
+    else if (a === "autres" || a === "reporter") { S.date = S.plage = ""; IA = []; choix(); } else if (a === "rappel") rappel(); else if (a === "retour") accueil(); else if (a === "agenda") agenda();
+    else if (a === "present") faire(b, async function () { V = await appel("/present", {}); accueil(); });
+    else if (a === "appeler") faire(b, async function () { V = await appel("/rappel", { plage: document.querySelector('[name="quand"]:checked').value, note: $("note").value.trim() }); poser('<h1 tabindex="-1">C\'est noté</h1><p class="aide">' + esc(V.entreprise) + " vous appelle " + PLL[V.rappel] + ".</p>" + (V.etat === "a_choisir" || V.etat === "a_reporter" ? btn("Choisir aussi une date", "autres") : V.etat === "confirme" ? btn("Voir mon rendez-vous", "retour") : "")); });
+  });
+  $("vue").addEventListener("change", function (e) {
+    var n = e.target.name; if (n !== "presence" && n !== "date" && n !== "plage") return; S[n] = e.target.value; $("err").textContent = "";
+    if ($("texte")) S.texte = $("texte").value;
+    if (n === "presence") { $("conseil").hidden = S.presence !== "un_seul"; return; }
+    if (n === "date" && S.plage && !V.jours.find(function (x) { return x.date === S.date; }).plages[S.plage]) S.plage = "";
+    var y = window.scrollY; choix(true); window.scrollTo(0, y); document.querySelector('[name="' + n + '"]:checked').focus({ preventScroll: true });
+  });
+  $("vue").addEventListener("submit", function (e) {
+    e.preventDefault(); S.texte = $("texte").value.trim(); if (S.texte.length < 3) { $("texte").focus(); return; }
+    faire(e.target.querySelector("button"), async function () { var r = await appel("/comprendre", { texte: S.texte }); IA = r.propositions.length ? r.propositions : null; $("trouve").innerHTML = trouve(); });
+  });
+  function demo(chemin, c) {      // démonstration : rien n'est envoyé
+    if (!V) { var l = [], d = new Date(); while (l.length < 10) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) l.push({ date: d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"), plages: l.length === 1 ? { matin: "10 h 30", fin_aprem: "16 h" } : { matin: "9 h", debut_aprem: "13 h 30", fin_aprem: "16 h" } }); }
+      return { entreprise: "Bâti Exemple", prenom: "Camille", projet: "Rénovation partielle à Dole", couple: true, etat: "a_choisir", presence: "", rappel: "", lieu: "39100 Dole", jours: l, propositions: [], ia: true }; }
+    var v = Object.assign({}, V);
+    if (chemin === "/comprendre") return { propositions: V.jours.slice(1, 3).map(function (j) { return { date: j.date, plage: "fin_aprem", heure: j.plages.fin_aprem }; }) };
+    if (chemin === "/choisir") { var h = V.jours.find(function (j) { return j.date === c.date; }).plages[c.plage].replace(" h", "").split(" "), t = function (n) { return c.date + "T" + String(n).padStart(2, "0") + ":" + (h[1] || "00") + ":00"; }; Object.assign(v, { etat: "confirme", debut: t(+h[0]), fin: t(+h[0] + 1), presence: c.presence, present: false, a_confirmer: false }); }
+    if (chemin === "/rappel") v.rappel = c.plage; if (chemin === "/present") { v.present = true; v.a_confirmer = false; } return v;
+  }
+  if (!essai && !/^[\w-]{20,48}$/.test(R)) { poser('<h1 tabindex="-1">Ce lien est incomplet</h1><p class="aide">Demandez à l\'entreprise de vous le renvoyer.</p>'); return; }
+  appel("").then(function (v) { V = v; S.presence = v.presence; $("societe").textContent = v.entreprise; document.title = "Votre rendez-vous – " + v.entreprise; if (essai) $("societe").textContent += " (démonstration : rien n'est envoyé)"; if (location.hash === "#rappel" && !v.rappel) rappel(); else accueil(); })
+    .catch(function (e) { poser('<h1 tabindex="-1">Votre rendez‑vous ne s\'affiche pas</h1><p class="aide">' + esc(e.message) + "</p>" + (e.status === 404 ? "" : '<a class="sec" href="">Réessayer</a>')); });
+})();
+</script>
+</body>
+</html>

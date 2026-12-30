@@ -1745,6 +1745,8 @@ body:has(#view-demandes.active) { background:radial-gradient(90% 420px at 60% 60
 .dm-f dl { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:16px 0 0; } .dm-f dl > div { --t:var(--c4-violet); position:relative; overflow:hidden; min-width:0; display:grid; grid-template-columns:auto minmax(0,1fr); align-content:center; gap:0 11px; padding:11px; border:1px solid var(--db); border-radius:14px; background:var(--d2); } .dm-f .dm-t-lieu, .dm-f .dm-t-age { --t:var(--cyan-d); } .dm-f .dm-t-budget { --t:var(--c4-ok); } .dm-f .dm-t-delai { --t:var(--c4-moyen); } .dm-f dl i { --t:inherit; grid-row:1/3; align-self:center; } .dm-f dt, .dm-f dd { margin:0; } .dm-f dt { align-self:end; font-size:.86rem; color:var(--c4-txt2); } .dm-f dd { font-weight:600; line-height:1.3; overflow-wrap:anywhere; text-wrap:balance; }
 .dm-f dl .large { grid-column:1/-1; } .dm-f dl > div:not(.large) { grid-template-columns:1fr; gap:3px; align-content:start; } .dm-f dl > div:not(.large) i { grid-row:auto; margin-bottom:6px; } .dm-f dl > .dm-t-lieu, .dm-f dl > div:not(.large) { padding-left:15px; background:linear-gradient(100deg, color-mix(in srgb, var(--t) 13%, transparent), transparent 65%) var(--d2); } .dm-f dl > .dm-t-lieu::before, .dm-f dl > div:not(.large)::before { content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--t); }
 .dm-f dl .large:has(.dm-g) { grid-template-columns:auto minmax(0,1fr) auto; } .dm-g { grid-column:3; grid-row:1/3; align-self:center; display:flex; align-items:center; gap:6px; min-height:44px; padding:0 12px; border:1px solid color-mix(in srgb, var(--c4-em-txt) 38%, transparent); border-radius:11px; background:var(--c4-em-voile); color:var(--c4-em-txt); font-size:.95rem; font-weight:600; text-decoration:none; } .dm-g:active { background:var(--c4-surf2); }
+/* Rendez-vous */
+.team-module .dm-f .dm-rdv p { margin:10px 0 0; } .team-module .dm-f .dm-rdv .dm-date { font-size:1.25rem; font-weight:700; line-height:1.3; color:var(--c4-txt); } .dm-rdv .pt-go2 { margin-top:14px; } .team-module .dm-f .dm-rdv .dm-msg { padding:12px; border:1px solid var(--db); border-radius:12px; background:var(--d2); } .dm-envois { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; } .dm-envois .dm-g { flex:1 1 auto; justify-content:center; font-family:inherit; cursor:pointer; } .dm-alerte { margin-top:12px; padding:12px; border:1px solid color-mix(in srgb, var(--c4-moyen) 60%, transparent); border-radius:14px; background:color-mix(in srgb, var(--c4-moyen) 12%, transparent); }
 /* Actions */
 .dm-f .pt-go { min-height:56px; border-radius:16px; background:linear-gradient(110deg, #1A73E8, #3A48C8); box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 10px 24px rgba(26,90,220,.35); } .team-module .dm-f .sk-act { grid-template-columns:1fr 1fr; gap:9px; } .team-module .sk-act .dm-st { gap:8px; min-height:56px; border:1px solid var(--db); border-radius:16px; background:var(--d1); box-shadow:var(--dh); color:var(--c4-txt); } .team-module .sk-act .dm-en_etude { border-color:rgba(240,190,90,.6); background:linear-gradient(170deg, #57431C, #3B2E16); color:#FFDC95; } .team-module .sk-act .dm-converti { border-color:transparent; background:linear-gradient(110deg, #1A73E8, #3A48C8); box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 8px 20px rgba(26,90,220,.32); color:#FFFFFF; } :root[data-terrain="clair"] .team-module .sk-act .dm-en_etude { border-color:#D29A35; background:#FDF1DA; color:#6B4300; }
 .dm-suppr { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; color:var(--c4-alerte); } @media (max-width:419px) { .team-module .dm-f .sk-act button { font-size:.93rem; gap:7px; } } @media (max-width:374px) { .team-module .dm-hero h2 { font-size:1.32rem; } .dm-g .ic-t { display:none; } .team-module .dm-f .po-carte { padding:12px; } .dm-g { padding:0 9px; } .dm-f dl > div { gap:0 9px; padding-right:7px; } .dm-f dl .large dd { font-size:.95rem; } .dm-f dl > div:not(.large) dd { font-size:.92rem; } }
@@ -1816,7 +1818,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
 <script>try { if (localStorage.getItem('assawin_terrain') === 'clair') document.documentElement.dataset.terrain = 'clair'; } catch (e) {}</script>
 </head>
 <body>
-<script src="logo-anime.js?v=78"></script>
+<script src="logo-anime.js?v=79"></script>
 <div class="aurora"><i></i><i></i><i></i><i></i></div>
 <div id="msg-flash" role="status" aria-live="polite"></div>
 
@@ -7245,30 +7247,30 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=78"></script>
-<script src="ressort.js?v=78"></script>
-<script src="voix.js?v=78"></script>
-<script src="checking.js?v=78"></script>
-<script src="depenses.js?v=78"></script>
-<script src="lignes.js?v=78"></script>
-<script src="interventions.js?v=78"></script>
-<script src="budget.js?v=78"></script>
-<script src="delais.js?v=78"></script>
-<script src="pointage.js?v=78"></script>
-<script src="appro.js?v=78"></script>
-<script src="urgence.js?v=78"></script>
-<script src="stock.js?v=78"></script>
-<script src="materiel.js?v=78"></script>
-<script src="checkup.js?v=78"></script>
-<script src="camion.js?v=78"></script>
-<script src="epi.js?v=78"></script>
-<script src="effectif.js?v=78"></script>
-<script src="demandes.js?v=78"></script>
-<script src="fiche-client.js?v=78"></script>
-<script src="parcours.js?v=78"></script>
-<script src="notes.js?v=78"></script>
-<script src="facturx.js?v=78"></script>
-<script src="accueil.js?v=78"></script>
-<script src="poste.js?v=78"></script>
+<script src="laser.js?v=79"></script>
+<script src="ressort.js?v=79"></script>
+<script src="voix.js?v=79"></script>
+<script src="checking.js?v=79"></script>
+<script src="depenses.js?v=79"></script>
+<script src="lignes.js?v=79"></script>
+<script src="interventions.js?v=79"></script>
+<script src="budget.js?v=79"></script>
+<script src="delais.js?v=79"></script>
+<script src="pointage.js?v=79"></script>
+<script src="appro.js?v=79"></script>
+<script src="urgence.js?v=79"></script>
+<script src="stock.js?v=79"></script>
+<script src="materiel.js?v=79"></script>
+<script src="checkup.js?v=79"></script>
+<script src="camion.js?v=79"></script>
+<script src="epi.js?v=79"></script>
+<script src="effectif.js?v=79"></script>
+<script src="demandes.js?v=79"></script>
+<script src="fiche-client.js?v=79"></script>
+<script src="parcours.js?v=79"></script>
+<script src="notes.js?v=79"></script>
+<script src="facturx.js?v=79"></script>
+<script src="accueil.js?v=79"></script>
+<script src="poste.js?v=79"></script>
 </body>
 </html>

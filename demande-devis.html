@@ -64,6 +64,8 @@ legend{padding:0;margin-bottom:10px}
 #suite:disabled{opacity:.65;cursor:default}
 .piege{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 #fin{padding-top:40px;gap:18px}
+#rdv{display:flex;flex-direction:column;gap:10px}#rdv p{margin-bottom:4px}
+.lien{display:flex;align-items:center;justify-content:center;min-height:52px;border:1px solid #51636B;border-radius:14px;color:#F3F6F6;font-weight:600;text-decoration:none}.lien.go{border:0;background:#1A73E8;font-size:17px}
 @media(prefers-reduced-motion:reduce){.piste i,.inter i:before{transition:none}}
 </style>
 </head>
@@ -133,6 +135,7 @@ legend{padding:0;margin-bottom:10px}
 <h1 tabindex="-1">Votre demande est envoyée</h1>
 <p id="r3"></p>
 <p class="aide"><span class="soc maj">L'entreprise</span> vous recontacte pour préciser votre projet. Le devis est établi ensuite.</p>
+<div id="rdv" hidden><p>Gagnez du temps : fixez votre rendez-vous maintenant, ou dites-nous quand vous rappeler.</p><a class="lien go">Choisir mon rendez-vous</a><a class="lien">Être rappelé</a></div>
 </section>
 </main>
 <script>
@@ -194,7 +197,9 @@ legend{padding:0;margin-bottom:10px}
       var pro = v("profil_client") === "entreprise", d = { entreprise_id: E, surface_m2: surface(), travaux: travaux(), type_projet: projet(), plus_de_2_ans: neuf() ? "inconnu" : v("plus_de_2_ans"), raison_sociale: pro ? v("raison_sociale") : "", siret: pro ? v("siret") : "" };
       ["profil_client", "type_bien", "occupation", "adresse_chantier", "code_postal", "ville", "budget_estime", "delai_souhaite", "description_projet", "nom", "prenom", "email", "telephone", "site_web"].forEach(function (k) { d[k] = v(k); });
       var r = essai ? { ok: true } : await fetch(API + "/demandes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
-      if (r.ok) { $("r3").textContent = $("r1").textContent + "."; f.hidden = true; $("fin").hidden = false; $("etape").textContent = "Terminé"; $("barre").style.width = "100%"; history.replaceState({ fin: 1 }, ""); $("fin").querySelector("h1").focus(); return; }
+      if (r.ok) { var q = essai ? { rdv: "essai" } : await r.json().catch(function () { return {}; });
+        if (q.rdv) { var u = "rendez-vous.html?r=" + encodeURIComponent(q.rdv), a = $("rdv").querySelectorAll("a"); a[0].href = u; a[1].href = u + "#rappel"; $("rdv").hidden = false; }
+        $("r3").textContent = $("r1").textContent + "."; f.hidden = true; $("fin").hidden = false; $("etape").textContent = "Terminé"; $("barre").style.width = "100%"; history.replaceState({ fin: 1 }, ""); $("fin").querySelector("h1").focus(); return; }
       var j = await r.json().catch(function () { return {}; });
       msg = r.status === 422 ? "Une information n'est pas acceptée : vérifiez vos coordonnées et votre description." : typeof j.detail === "string" ? j.detail : "L'envoi n'a pas abouti. Vos réponses sont conservées : réessayez dans un instant.";
     } catch (e) { msg = "Pas de réponse du serveur. Vos réponses sont conservées : réessayez dans un instant."; }

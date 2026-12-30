@@ -43,8 +43,10 @@ function dmOuvrir() {
 }
 function dmBadge() { const n = dmD ? dmD.demandes.filter(d => d.statut === "nouveau").length : 0, z = ckEl("wl-demandes"); if (z) { z.textContent = ckS(n, "nouvelle"); z.style.display = n ? "" : "none"; } }
 function dmAlertes() {
-    const l = dmD ? dmD.demandes.filter(d => d.statut === "nouveau") : []; if (!l.length) return [];
-    return [{ c: ckS(l.length, "demande") + " de devis", t: ckS(l.length, "demande") + " de devis à traiter", s: l.slice(0, 3).map(dmNom).join(", ") + (l.length > 3 ? " +" + (l.length - 3) : ""), f: "acAller('demandes')", i: DM_ICO }];
+    const l = dmD ? dmD.demandes.filter(d => d.statut === "nouveau") : [], s = dmD ? dmD.demandes.filter(d => d.statut !== "archive" && d.rdv && (d.rdv.tel_plage || d.rdv.a_envoyer)) : [];
+    const suivi = s.length ? [{ c: ckS(s.length, "client") + " à joindre", t: ckS(s.length, "client") + " à rappeler ou à prévenir", s: s.slice(0, 3).map(dmNom).join(", ") + (s.length > 3 ? " +" + (s.length - 3) : ""), f: "acAller('demandes')", i: DM_IC.tel }] : [];
+    if (!l.length) return suivi;
+    return [...suivi, { c: ckS(l.length, "demande") + " de devis", t: ckS(l.length, "demande") + " de devis à traiter", s: l.slice(0, 3).map(dmNom).join(", ") + (l.length > 3 ? " +" + (l.length - 3) : ""), f: "acAller('demandes')", i: DM_ICO }];
 }
 
 /* ---------- Liste ---------- */
@@ -77,7 +79,7 @@ function dmActiver() {
 }
 const dmDesactiver = () => { if (window.confirm("Désactiver votre lien ? Les personnes qui l'ouvrent ne pourront plus vous envoyer de demande. Vous pourrez le réactiver.")) dmFaire(async () => { await dmLien(false); toast("Lien désactivé"); }); };
 const dmEtat = d => dmEnCours(d) ? dmPuce("Analyse en cours…", "bleu") : d.analyse_statut === "erreur" ? dmPuce("Analyse à relancer", "crit") : d.score_coherence_budget ? dmPuce.apply(null, DM_COH[d.score_coherence_budget]) : "";
-const dmLigne = d => '<button type="button" class="sk-c dm-l ' + DM_ST[d.statut][1] + '" onclick="dmVoir(\'' + d.id + '\')"><i class="dm-ti">' + urIco(DM_TI[d.type_projet] || DM_IC.bien, 24) + '</i><span><b>' + dmTitre(d) + '</b><small>' + tEsc(dmNom(d)) + (d.profil_client === "investisseur" ? ", investisseur" : d.profil_client === "entreprise" ? ", pro" : "") + (d.ville ? " · " + tEsc(d.ville) : "") + '</small><small class="dm-puces">' + dmPuce(DM_ST[d.statut][0], DM_ST[d.statut][1]) + dmEtat(d) + '</small></span>' + urIco('<path d="m9.5 6 6 6-6 6"/>', 20) + '</button>';
+const dmLigne = d => '<button type="button" class="sk-c dm-l ' + DM_ST[d.statut][1] + '" onclick="dmVoir(\'' + d.id + '\')"><i class="dm-ti">' + urIco(DM_TI[d.type_projet] || DM_IC.bien, 24) + '</i><span><b>' + dmTitre(d) + '</b><small>' + tEsc(dmNom(d)) + (d.profil_client === "investisseur" ? ", investisseur" : d.profil_client === "entreprise" ? ", pro" : "") + (d.ville ? " · " + tEsc(d.ville) : "") + '</small><small class="dm-puces">' + dmPuce(DM_ST[d.statut][0], DM_ST[d.statut][1]) + dmEtat(d) + dmPuceRdv(d) + '</small></span>' + urIco('<path d="m9.5 6 6 6-6 6"/>', 20) + '</button>';
 function dmFiltrer(k) { dmFiltre = k; dmRendre(); }
 function dmProfiler(k) { dmProfil = k; dmRendre(); }
 function dmVoir(id) { dmVu = id; try { history.pushState({ v: 'demandes', m: 1, dm: id }, ""); } catch (e) {} dmRendre(); window.scrollTo(0, 0); }
@@ -101,11 +103,43 @@ function dmFiche(d) {
     const lieu = [d.adresse_chantier, ((d.code_postal || "") + " " + (d.ville || "")).trim()].filter(Boolean).join(", "), rang = { nouveau: 0, en_etude: 1, converti: 2 }[d.statut], client = d.profil_client === "client";
     const joindre = (h, i, t) => '<a href="' + tEsc(h) + '"' + (i === "lieu" ? ' target="_blank" rel="noopener"' : "") + '>' + urIco(DM_IC[i], 22) + t + '</a>', gestes = (d.telephone ? joindre("tel:" + d.telephone, "tel", "Appeler") : "") + (d.email ? joindre("mailto:" + d.email, "mail", "Écrire") : "") + (lieu ? joindre("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(lieu), "lieu", "Voir le lieu") : "");
     ckEl("dm-contenu").innerHTML = '<div class="po sk dm-f"><div class="dm-hero">' + DM_DECOR + '<span class="dm-chip">' + urIco(DM_TI[d.type_projet] || DM_IC.bien, 18) + (client ? "Depuis sa fiche client" : DM_PROFIL[d.profil_client]) + '</span><h2>' + dmTitre(d) + '</h2><p><b>' + tEsc(dmNom(d)) + '</b>' + (d.ville ? "<br>" + tEsc(d.ville) : "") + '</p>' +
-        (rang == null ? '<p class="dm-arch">' + urIco(DM_IC.boite, 18) + 'Demande archivée</p>' : '<ol class="dm-etapes">' + [client ? "Créée" : "Reçue", "En étude", "Converti"].map((t, i) => '<li class="' + (i <= rang ? "fait" : "") + '"' + (i === rang ? ' aria-current="step"' : "") + '>' + t + '</li>').join("") + '</ol>') + '</div>' + (gestes ? '<div class="dm-gestes">' + gestes + '</div>' : "") + ia + dv +
+        (rang == null ? '<p class="dm-arch">' + urIco(DM_IC.boite, 18) + 'Demande archivée</p>' : '<ol class="dm-etapes">' + [client ? "Créée" : "Reçue", "En étude", "Converti"].map((t, i) => '<li class="' + (i <= rang ? "fait" : "") + '"' + (i === rang ? ' aria-current="step"' : "") + '>' + t + '</li>').join("") + '</ol>') + '</div>' + (gestes ? '<div class="dm-gestes">' + gestes + '</div>' : "") + dmRdv(d) + ia + dv +
         (cours ? "" : b(d.devis_brouillon_id ? "Ouvrir le brouillon pré-chiffré" : "Créer le devis", "dmDevis('" + d.id + "')", "pt-go", "devis")) +
         bloc("Sa demande", ((d.travaux || []).length ? li(d.travaux.map(t => (t.nom || TV_NOM[t.lot]) + (t.note ? " : " + t.note : ""))) : "") + (d.description_projet ? '<p class="dm-texte">' + tEsc(d.description_projet) + '</p>' : "") + '<dl>' + info("lieu", "Lieu", tEsc(lieu || "Non renseigné"), true) + info("budget", "Budget", DM_BUD[d.budget_estime].replace(/(\d) (?=\d|€)/g, "$1\u00a0")) + info("delai", "Démarrage", DM_DEL[d.delai_souhaite]) + (DM_BIEN[d.type_bien] ? info("bien", "Bien", DM_BIEN[d.type_bien] + (d.occupation === "locataire" ? ", locataire" : d.occupation ? ", propriétaire" : "")) : "") + (d.type_bien && d.type_bien !== "local_professionnel" && d.type_projet !== "construction" ? info("age", "Plus de 2 ans", DM_AGE[d.plus_de_2_ans]) : "") + (d.raison_sociale && d.profil_client === "entreprise" ? info("pro", "Contact", tEsc((d.prenom + " " + d.nom).trim())) + (d.siret ? info("pro", "SIRET", tEsc(d.siret)) : "") : "") + info("tel", "Téléphone", tEsc(d.telephone || "Non renseigné"), true, d.telephone && geste("tel:" + d.telephone, "tel", "Appeler")) + info("mail", "E-mail", tEsc(d.email || "Non renseigné"), true, d.email && geste("mailto:" + d.email, "mail", "Écrire")) + info("recu", client ? "Créée le" : "Reçue le", new Date(d.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), true) + '</dl>', "bien") +
         '<div class="sk-act deux">' + st("en_etude", "En étude", "etude") + st("converti", "Converti" + urIco('<path d="M5 12h14M13 6l6 6-6 6"/>', 18), "ok") + st("archive", "Archiver", "boite") + (cours ? "" : b("Relancer l'analyse", "dmRelancer('" + d.id + "')", "pt-go2 dm-st", "ia")) + '</div><button type="button" class="sk-lien dm-suppr" onclick="dmSupprimer(\'' + d.id + '\')">' + urIco('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>', 20) + 'Supprimer la demande</button></div>';
 }
+/* ---------- Rendez-vous du client : le serveur tient le planning, prépare les messages et demande la confirmation 24 h avant ---------- */
+const DM_PRES = { couple: "Le couple sera présent", seul_decideur: "Décide seul(e)", un_seul: "Une seule personne du couple présente" }, DM_RAPPEL = { asap: "dès que possible", matin: "le matin", debut_aprem: "en début d'après-midi", fin_aprem: "en fin d'après-midi" };
+const dmQuand = iso => { const d = new Date(iso); return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " à " + d.getHours() + "\u00a0h" + (d.getMinutes() ? "\u00a0" + String(d.getMinutes()).padStart(2, "0") : ""); };
+const dmTelInter = t => { const n = String(t || "").replace(/[^\d+]/g, ""); return n.startsWith("+") ? n.slice(1) : n.startsWith("00") ? n.slice(2) : n.startsWith("0") ? "33" + n.slice(1) : n; };
+function dmEnvois(d) {
+    const m = encodeURIComponent(d.rdv.message), t = String(d.telephone || "").replace(/[^\d+]/g, ""), a = (h, x, ext) => '<a class="dm-g" href="' + tEsc(h) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ' onclick="dmRdvEnvoye(\'' + d.id + '\')">' + x + '</a>';
+    return '<p class="dm-texte dm-msg">' + tEsc(d.rdv.message) + '</p><div class="dm-envois">' + (t ? a("sms:" + t + "?body=" + m, "SMS") + a("https://wa.me/" + dmTelInter(t) + "?text=" + m, "WhatsApp", true) : "") + (d.email ? a("mailto:" + d.email + "?subject=" + encodeURIComponent("Votre rendez-vous") + "&body=" + m, "E-mail") : "") + '</div>';
+}
+function dmRdv(d) {
+    if (d.statut === "archive" || d.rdv === undefined) return "";      // serveur plus ancien : champ absent
+    const r = d.rdv, b = (t, f) => '<button type="button" class="pt-go2" onclick="' + f + '(\'' + d.id + '\')">' + t + '</button>'; let h = "";
+    if (r && r.tel_plage) h += '<div class="dm-alerte"><b>À rappeler ' + DM_RAPPEL[r.tel_plage] + '</b>' + (r.tel_note ? '<p>« ' + tEsc(r.tel_note) + ' »</p>' : "") + '<div class="dm-envois">' + (d.telephone ? '<a class="dm-g" href="' + tEsc("tel:" + d.telephone) + '">Appeler</a>' : "") + '<button type="button" class="dm-g" onclick="dmRdvRappele(\'' + d.id + '\')">C\'est fait</button></div></div>';
+    if (!r) h += '<p>Envoyez au client un lien pour choisir sa date selon votre planning.</p>' + b("Proposer un rendez-vous", "dmRdvLien");
+    else if (r.etat === "a_choisir") h += '<p>Le client n\'a pas encore choisi de date. Vous pouvez lui envoyer son lien :</p>' + dmEnvois(d);
+    else if (r.etat === "a_reporter") h += '<p><b>À replacer</b>' + (r.ancien ? " : était prévu le " + dmQuand(r.ancien) : "") + '. Votre planning se mettra à jour dès que le client aura choisi.</p>' + (r.a_envoyer ? '<p>Envoyez-lui le message :</p>' : '<p>Message envoyé. Pour le relancer :</p>') + dmEnvois(d);
+    else {
+        h += '<p class="dm-date">' + dmQuand(r.debut).replace(/^./, c => c.toUpperCase()) + '</p><p>' + [DM_PRES[r.presence], r.etat === "passe" ? "Rendez-vous passé" : r.present ? "Présence confirmée" : r.rappel_envoye ? "Confirmation demandée au client, en attente de sa réponse" : "Confirmation demandée au client 24 h avant"].filter(Boolean).map(tEsc).join("<br>") + '</p>';
+        if (r.a_envoyer) h += '<div class="dm-alerte"><b>' + (r.a_envoyer === "horaire" ? "Vous avez changé l'heure : prévenez le client" : "Rendez-vous dans moins de 24 h : envoyez le rappel") + '</b>' + dmEnvois(d) + '</div>';
+        if (r.etat === "confirme") h += b("Un imprévu : reporter", "dmRdvReporter");
+    }
+    return '<div class="po-carte dm-rdv"><h3 class="dm-h"><i class="dm-c-question">' + urIco(DM_IC.delai, 20) + '</i>Rendez-vous</h3>' + h + '</div>';
+}
+const dmRdvAppel = (id, quoi, corps) => dmApi("/" + id + "/rdv/" + quoi, "POST", corps || {});
+const dmRdvLien = id => dmFaire(async () => { dmPoser(await dmRdvAppel(id, "lien")); });
+const dmRdvRappele = id => dmFaire(async () => { dmPoser(await dmRdvAppel(id, "rappele")); toast("Rappel noté comme fait"); });
+const dmRdvEnvoye = id => { const d = dmD.demandes.find(x => x.id === id); if (d.rdv.a_envoyer) setTimeout(() => dmFaire(async () => dmPoser(await dmRdvAppel(id, "envoye"))), 400); };      // après l'ouverture des SMS
+function dmRdvReporter(id) {
+    const d = dmD.demandes.find(x => x.id === id);
+    ckModal("Reporter le rendez-vous", '<div class="ck-champs"><p>' + tEsc(dmNom(d)) + ', ' + dmQuand(d.rdv.debut) + '. Ce créneau est fermé dans votre planning, et trois nouvelles dates selon vos disponibilités sont proposées au client.</p><label>Raison, pour votre planning seulement (facultatif)<input id="dm-motif" maxlength="200" placeholder="Urgence sur un chantier"></label></div>', '<button type="button" class="btn-primary" onclick="dmRdvReporterOk(\'' + id + '\')">Reporter</button>');
+}
+const dmRdvReporterOk = id => dmFaire(async () => { const n = await dmRdvAppel(id, "reporter", { motif: ckEl("dm-motif").value.trim() }); ckFermer(); dmPoser(n); toast(n.rdv.a_envoyer ? "Reporté : envoyez le message au client" : "Reporté : le client a reçu les nouvelles dates par e-mail"); });
+const dmPuceRdv = d => { const r = d.rdv; return !r || d.statut === "archive" ? "" : (r.tel_plage ? dmPuce("À rappeler", "crit") : "") + (r.a_envoyer ? dmPuce("Message à envoyer", "crit") : "") + (r.etat === "confirme" ? dmPuce("RDV " + new Date(r.debut).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }), r.present ? "ok" : "bleu") : r.etat === "a_reporter" ? dmPuce("RDV à replacer", "mod") : ""); };
 /* ---------- Tarifs horaires de la société ---------- */
 const dmTx = v => Number(v).toLocaleString("fr-FR", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
 function dmTarifs(avantLien) {
