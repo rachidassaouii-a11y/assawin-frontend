@@ -46,6 +46,7 @@ function fcVal(z) {
     const k = z.dataset.k, v = z.type === "date" ? z.value.split("-").reverse().join("/") : z.value;
     if (k === "nom" || k === "siret") fcD[k] = v; else fcD.v[k] = v;
     if (FC_NOM.includes(k)) { fcD.touche.nom = 1; delete fcD.v["id:CLIENT"]; } if (FC_LIEU.includes(k)) fcD.touche.adr = 1;
+    if (k === "obs") ntObsBouton();
     fcPlusTard();
 }
 function fcCocher(z) {
@@ -77,7 +78,7 @@ function fcRendre(cible) {
         C("Dates du chantier", R(V("Début", "preq:DATE DE DÉBUT DES TRAVAUX", { t: "date" }), V("Fin", "preq:DATE DE FIN DE CHANTIER", { t: "date" })) + R(V("Réception", "preq:DATE DE LA RÉCEPTION", { t: "date" }), V("Soldé le", "preq:SOLDÉ LE", { t: "date" }))) +
         C("Problèmes à résoudre", P([["Thermique", "THERMIQUE"], ["Phonique", "PHONIQUE"], ["Sécurité", "SÉCURITÉ"], ["Vétusté", "VÉTUSTÉ"]].map(x => b(x[0], "problemes:" + x[1])))) +
         C("Documents reçus", P(["Photos", "Plans / croquis", "Relevé de cotes", "Permis / DP", "Étude BET", "Devis tiers"].map(x => b(x, "docs:" + x)))) +
-        C("", V("Source / apporteur", "info:SOURCE / APPORTEUR") + V("Observations", "obs", { zone: 1 })) +
+        C("", V("Source / apporteur", "info:SOURCE / APPORTEUR") + V("Observations", "obs", { zone: 1 }) + ntObsHtml(s)) +
         '<p id="fc-etat" role="status"></p><button type="button" class="btn btn-gold" onclick="fcImprimer()">Imprimer la fiche A4</button>' +
         '<div class="po-carte" style="margin-top:12px"><h3>Dossier ' + tEsc(d.numero_client || "") + '</h3><div class="result-line"><span>Chantiers</span><span>' + d.nombre_projets + '</span></div><div class="result-line"><span>Total des devis HT</span><span>' + formatMoney(d.ca_total) + '</span></div>' +
         (d.devis || []).map(x => '<div class="row-item" onclick="closeClientModal();clientsFermer();showView(\'devis\');chargerDevisPourModification(\'' + x.id_devis + '\')"><div class="row-main"><div class="row-title">' + tEsc(x.numero_devis || "Sans n°") + ' · ' + tEsc(x.reference || "") + '</div><div class="row-sub">' + tEsc(x.projet || "") + ' · ' + tEsc(x.statut || "") + '</div></div><div class="row-amount">' + eur(x.total_ttc) + '</div></div>').join("") +

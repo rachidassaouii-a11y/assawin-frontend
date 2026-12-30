@@ -1705,6 +1705,11 @@ body #view-home .hm-card { border-radius:14px; margin-bottom:12px; } body #view-
 .sk-choix { display:flex; flex-direction:column; gap:11px; } .sk-choix .ok { --po-c:var(--c4-ok); } .sk-choix .mod { --po-c:var(--c4-moyen); } .sk-choix .bleu { --po-c:var(--c4-em); } .sk-choix .gris { --po-c:var(--c4-trait2); } .sk-c { display:flex; align-items:center; gap:14px; min-height:76px; padding:10px 14px; border:1px solid var(--c4-trait2); border-left:6px solid var(--po-c); border-radius:9px; background:var(--c4-surf); color:var(--c4-txt); text-align:left; font-size:1.05rem; cursor:pointer; transform-origin:0 50%; } .sk-c b, .sk-c small { display:block; } .sk-c small { margin-top:2px; font-size:.92rem; color:var(--c4-txt2); }
 #nav-stock.nav-bottom { display:none!important; } body.logged:has(#view-stock.active):not(:has(.modal-overlay.open)) #nav-stock.nav-bottom { display:grid!important; grid-template-columns:repeat(5,1fr); } body.logged:has(#view-stock.active) #nav-bottom { display:none!important; } body:has(#view-stock.active) header .hdr-ch, body:has(#view-stock.active) header .header-right { visibility:hidden; }
 @media (max-width:374px) { .sk-puces { margin:0 -14px; padding:0 14px; } .team-module .sk-tete h2 { font-size:1.2rem; } .team-module .sk-tete button { padding:0 11px; } .mt-cpt { gap:6px; } .mt-cpt button { font-size:.74rem; } .sk-pas { gap:2px; } .sk-pas button { width:38px; } .sk-pas b { min-width:32px; } .sk-r { gap:0 6px; padding:0 6px 0 13px; } .sk-a .btn-primary { padding:0 10px!important; } .sk-a em { font-size:.82rem; } }
+/* Corbeille et historique des notes (notes.js) */
+#nt-toast { border:1px solid var(--c4-trait2); } #nt-toast span { white-space:nowrap; } #nt-toast button { min-height:44px; }
+.nt-act { display:flex; flex-wrap:wrap; gap:4px 18px; } .nt-b { min-height:44px; padding:0; border:0; background:transparent; color:var(--c4-em-txt); font:inherit; font-size:.86rem; font-weight:600; cursor:pointer; } .nt-b.ko { margin-left:auto; color:var(--c4-alerte); } .nt-b[hidden] { display:none; }
+.cr-contenu { white-space:pre-line; } .cr-titre, .cr-contenu, .nt-t, .nt-c { overflow-wrap:anywhere; } .nt-vide { margin:0; padding:10px 0; color:var(--c4-txt2); font-size:.92rem; }
+#nt-corps { display:flex; flex-direction:column; gap:14px; } #nt-corps .ck-sec { gap:8px; } #nt-corps small { color:var(--c4-txt2); font-size:.86rem; line-height:1.4; } .nt-c { margin:0; white-space:pre-line; line-height:1.45; } #nt-corps .ck-sec button { align-self:flex-start; min-height:44px; padding:0 16px; }
 /* Fiche client (fiche-client.js) */
 #client-modal-content .po-carte { margin-bottom:12px; } .fc h3 { margin:0 0 10px; font-size:1.02rem; color:var(--c4-txt); } .fc-r { display:flex; gap:10px; } .fc-r > * { flex:1 1 0; min-width:0; } .fc-r > .x2 { flex-grow:1.7; } .fc label.fc-l { display:block; margin:0 0 10px; font-size:.86rem; font-weight:500; color:var(--c4-txt2); }
 #client-modal-content .fc-l input, #client-modal-content .fc-l textarea { display:block; width:100%; min-width:0; min-height:46px; margin:4px 0 0; padding:9px 11px; border:1px solid var(--c4-trait2); border-radius:10px; box-shadow:none; background:var(--c4-fond, #10171B)!important; color:var(--c4-txt); font:inherit; font-size:1rem; -webkit-appearance:none; appearance:none; } #client-modal-content .fc-l textarea { min-height:88px; line-height:1.45; resize:vertical; } #client-modal-content .fc-l :focus-visible { outline:3px solid #8DB8FF; outline-offset:1px; } :root[data-terrain="clair"] #client-modal-content .fc-l input, :root[data-terrain="clair"] #client-modal-content .fc-l textarea { background:#FFFFFF!important; }
@@ -1766,7 +1771,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
 <script>try { if (localStorage.getItem('assawin_terrain') === 'clair') document.documentElement.dataset.terrain = 'clair'; } catch (e) {}</script>
 </head>
 <body>
-<script src="logo-anime.js?v=75"></script>
+<script src="logo-anime.js?v=76"></script>
 <div class="aurora"><i></i><i></i><i></i><i></i></div>
 <div id="msg-flash" role="status" aria-live="polite"></div>
 
@@ -2336,6 +2341,7 @@ body.logged header .header-right .bell-btn, :root[data-terrain="clair"] body.log
         </div>
         <div id="clients-list"><p style="color:var(--text-muted); font-size:0.85rem;">Chargement...</p></div>
             <p class="wl-cli-vide" id="clients-aucun" style="display:none">Aucun client ne correspond.</p>
+            <button type="button" class="nt-b" onclick="ntCorbeille()">Corbeille des notes</button>
             <div id="clients-hors" style="display:none;margin-top:10px"></div>
         </div>
         </div>
@@ -6134,16 +6140,6 @@ async function deletePhotoConfirm(photoId) {
         loadPhotos(currentProjetId);
     } catch (err) {}
 }
-async function loadComptesRendus(projetId) {
-    const list = document.getElementById('cr-list');
-    list.innerHTML = "Chargement...";
-    try {
-        const res = await fetch(API_URL + "/api/v1/comptes-rendus/projet/" + projetId, { headers: { "Authorization": "Bearer " + token } });
-        const crs = await res.json();
-        if (!res.ok || crs.length === 0) { list.innerHTML = "<p style='color:var(--text-muted); font-size:0.8rem;'>Aucun compte-rendu.</p>"; return; }
-        list.innerHTML = crs.map(c => '<div class="cr-item"><div class="cr-titre">' + c.titre + '</div>' + (c.contenu ? "<div class='cr-contenu'>" + c.contenu + "</div>" : "") + '<button class="btn-remove" onclick="deleteCR(\'' + c.id + '\')">Supprimer</button></div>').join("");
-    } catch (err) { list.innerHTML = "Erreur réseau."; }
-}
 async function createCompteRendu() {
     const titre = document.getElementById('cr-titre').value;
     const contenu = document.getElementById('cr-contenu').value;
@@ -6164,14 +6160,6 @@ async function createCompteRendu() {
         loadComptesRendus(currentProjetId);
     } catch (err) { statusDiv.textContent = "Erreur réseau : " + err.message; }
 }
-async function deleteCR(crId) {
-    if (!confirm("Supprimer ce compte-rendu ?")) return;
-    try {
-        await fetch(API_URL + "/api/v1/comptes-rendus/" + crId, { method: "DELETE", headers: { "Authorization": "Bearer " + token } });
-        loadComptesRendus(currentProjetId);
-    } catch (err) {}
-}
-
 /* ---------- Détail à l'écran + PDF complet du devis par lots ---------- */
 async function chargerDetailDevis(id) {
     const r = await fetch(API_URL + "/api/v1/devis/" + id + "/detail", { headers: authHeaders() });
@@ -7212,28 +7200,29 @@ async function rattacherClient(id, btn) {
     } catch (e) { btn.disabled = false; }
 }
 </script>
-<script src="laser.js?v=75"></script>
-<script src="ressort.js?v=75"></script>
-<script src="voix.js?v=75"></script>
-<script src="checking.js?v=75"></script>
-<script src="depenses.js?v=75"></script>
-<script src="lignes.js?v=75"></script>
-<script src="interventions.js?v=75"></script>
-<script src="budget.js?v=75"></script>
-<script src="delais.js?v=75"></script>
-<script src="pointage.js?v=75"></script>
-<script src="appro.js?v=75"></script>
-<script src="urgence.js?v=75"></script>
-<script src="stock.js?v=75"></script>
-<script src="materiel.js?v=75"></script>
-<script src="checkup.js?v=75"></script>
-<script src="camion.js?v=75"></script>
-<script src="epi.js?v=75"></script>
-<script src="effectif.js?v=75"></script>
-<script src="demandes.js?v=75"></script>
-<script src="fiche-client.js?v=75"></script>
-<script src="facturx.js?v=75"></script>
-<script src="accueil.js?v=75"></script>
-<script src="poste.js?v=75"></script>
+<script src="laser.js?v=76"></script>
+<script src="ressort.js?v=76"></script>
+<script src="voix.js?v=76"></script>
+<script src="checking.js?v=76"></script>
+<script src="depenses.js?v=76"></script>
+<script src="lignes.js?v=76"></script>
+<script src="interventions.js?v=76"></script>
+<script src="budget.js?v=76"></script>
+<script src="delais.js?v=76"></script>
+<script src="pointage.js?v=76"></script>
+<script src="appro.js?v=76"></script>
+<script src="urgence.js?v=76"></script>
+<script src="stock.js?v=76"></script>
+<script src="materiel.js?v=76"></script>
+<script src="checkup.js?v=76"></script>
+<script src="camion.js?v=76"></script>
+<script src="epi.js?v=76"></script>
+<script src="effectif.js?v=76"></script>
+<script src="demandes.js?v=76"></script>
+<script src="fiche-client.js?v=76"></script>
+<script src="notes.js?v=76"></script>
+<script src="facturx.js?v=76"></script>
+<script src="accueil.js?v=76"></script>
+<script src="poste.js?v=76"></script>
 </body>
 </html>
