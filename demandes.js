@@ -154,19 +154,22 @@ function tvOnglet(o) {
 async function tvCharger(cid) {
     const z = ckEl("client-travaux"); z.innerHTML = '<div class="vide">Chargement…</div>';
     try {
-        await Promise.all([fcFile, tvFile]); const r = await dmApi("/client/" + cid); if (!dmD) await dmCharger().catch(() => {});
-        if (currentClientId !== cid || z.hidden) return;
-        tvD = { cid, inter: r.intervention, tva: r.taux_tva, photos: r.photos, lots: TV_LOTS.map(([lot, nom, ex]) => { const x = r.travaux.find(t => t.lot === lot); return { lot, nom, ex, on: !!x, note: x ? x.note : "" }; }).concat(r.travaux.filter(t => t.lot === "autre").map(t => ({ lot: "autre", nom: t.nom, ex: "L'essentiel", on: true, note: t.note }))) };
-        tvRendre();
+        const d = await tvLire(cid); if (currentClientId !== cid || z.hidden) return;
+        tvD = d; tvRendre();
     } catch (e) { if (currentClientId === cid) z.innerHTML = '<div class="vide">' + tEsc(e.message) + '</div>'; }
 }
+async function tvLire(cid) {
+    await Promise.all([fcFile, tvFile]); const r = await dmApi("/client/" + cid); if (!dmD) await dmCharger().catch(() => {});
+    return { cid, inter: r.intervention, tva: r.taux_tva, photos: r.photos, lots: TV_LOTS.map(([lot, nom, ex]) => { const x = r.travaux.find(t => t.lot === lot); return { lot, nom, ex, on: !!x, note: x ? x.note : "" }; }).concat(r.travaux.filter(t => t.lot === "autre").map(t => ({ lot: "autre", nom: t.nom, ex: "L'essentiel", on: true, note: t.note }))) };
+}
 function tvRendre() {
+    if (pcActif()) { pcRendre(); return; }      // parcours en cartes (parcours.js)
     const sw = (id, on, f) => '<label class="switch"><input type="checkbox" role="switch" aria-labelledby="' + id + '"' + (on ? " checked" : "") + ' onchange="' + f + '"><i></i></label>', tx = dmD && dmD.tarifs ? " (" + dmTx(dmD.tarifs.taux_intervention_ht) + "\u00a0€\u00a0HT/h)" : "";
     ckEl("client-travaux").innerHTML = '<div class="tv-l tv-urg' + (tvD.inter ? " on" : "") + '"><b id="tv-u">Intervention rapide / Urgence' + tx + '</b>' + sw("tv-u", tvD.inter, "tvUrgence(this.checked)") + '</div>' +
         tvD.lots.map((l, i) => '<div class="tv-l' + (l.on ? " on" : "") + '"><b id="tv-n' + i + '">' + tEsc(l.nom) + '</b>' + (l.on ? '<span class="tv-s"><input id="tv-i' + i + '" maxlength="120" aria-labelledby="tv-n' + i + '" placeholder="' + tEsc(l.ex) + '" value="' + tEsc(l.note) + '" oninput="tvNote(' + i + ',this.value)"><button type="button" id="tv-m' + i + '" aria-label="Dicter : ' + tEsc(l.nom) + '" onclick="tvDicter(' + i + ')">' + TV_MIC + '</button></span>' : "") + sw("tv-n" + i, l.on, "tvBasculer(" + i + ",this.checked)") + (l.on ? tvPhotos(l, i) : "") + '</div>').join("") +
         '<div id="tv-plus"><button type="button" class="sk-lien" onclick="tvAjouter()">+ Ajouter un lot personnalisé</button></div><div class="tv-tva"><b id="tv-tva">TVA du devis</b><div class="po-vue" role="group" aria-labelledby="tv-tva">' + [null, 5.5, 10, 20].map(t => '<button type="button" aria-pressed="' + (tvD.tva === t) + '" onclick="tvTva(' + t + ')">' + (t ? dmTx(t).replace(",50", ",5") + ' %' : "Auto") + '</button>').join("") + '</div><p>' + (tvD.tva === 5.5 ? "5,5 % : travaux d'amélioration énergétique d'un logement de plus de 2 ans, sous conditions." : tvD.tva === 10 ? "10 % : rénovation d'un logement de plus de 2 ans." : tvD.tva === 20 ? "20 % : construction, extension, logement récent ou local professionnel." : "Calculée pour chaque ligne selon la préqualification de la fiche : logement d'habitation de plus de 2 ans, ou local professionnel.") + '</p></div><p id="tv-etat" role="status"></p><button type="button" class="btn" id="tv-go" onclick="tvGenerer()">Générer le devis IA →</button>';
 }
-const tvEtat = t => { const z = ckEl("tv-etat"); if (z) z.textContent = t; };
+const tvEtat = t => { const z = ckEl("pc-etat") || ckEl("tv-etat"); if (z) z.textContent = t; };
 const tvCorps = d => ({ intervention: d.inter, taux_tva: d.tva, travaux: d.lots.filter(l => l.on).map(l => ({ lot: l.lot, nom: l.lot === "autre" ? l.nom : "", note: l.note.trim() })) });
 /* Les envois se suivent dans l'ordre : une saisie ancienne n'écrase jamais la dernière */
 function tvEnvoyer() {
@@ -175,7 +178,7 @@ function tvEnvoyer() {
 }
 function tvPlusTard() { tvEtat(""); clearTimeout(tvT); tvT = setTimeout(tvEnvoyer, 700); }
 function tvFermer() { if (tvRec) try { tvRec.abort(); } catch (e) {} if (tvT) tvEnvoyer(); tvD = null; }
-function tvNote(i, v) { tvD.lots[i].note = v; tvPlusTard(); }
+function tvNote(i, v) { tvD.lots[i].note = v; if (pcActif()) pcMaj(); tvPlusTard(); }
 function tvUrgence(on) { tvD.inter = on; tvRendre(); tvPlusTard(); }
 function tvTva(t) { tvD.tva = t; tvRendre(); tvPlusTard(); }
 /* Photos d'un lot : réduites sur le téléphone, puis envoyées avec une miniature */
@@ -198,7 +201,7 @@ async function tvVoir(id) {
     try { const r = await dmApi("/client/" + d.cid + "/photos/" + id), z = ckEl("tv-grande"); if (z) z.src = r.image; } catch (e) { toast(e.message); }
 }
 const tvOter = id => { if (window.confirm("Supprimer cette photo ?")) dmFaire(async () => { const d = tvD; await dmApi("/client/" + d.cid + "/photos/" + id, "DELETE"); d.photos = d.photos.filter(p => p.id !== id); ckFermer(); if (tvD === d) tvRendre(); }); };
-function tvBasculer(i, on) { if (tvRec) try { tvRec.abort(); } catch (e) {} tvD.lots[i].on = on; tvRendre(); tvPlusTard(); if (on) ckEl("tv-i" + i).focus(); }
+function tvBasculer(i, on) { if (tvRec) try { tvRec.abort(); } catch (e) {} tvD.lots[i].on = on; tvRendre(); tvPlusTard(); const z = on && ckEl("tv-i" + i); if (z) z.focus(); }
 function tvAjouter() {
     ckEl("tv-plus").innerHTML = '<form class="tv-nouv" onsubmit="event.preventDefault();tvAjouterOk()"><span class="tv-s"><input id="tv-nom" maxlength="40" aria-label="Nom du lot" placeholder="Toiture, terrassement…"></span><button type="submit" class="chip-btn">Ajouter</button></form>'; ckEl("tv-nom").focus();
 }
@@ -208,13 +211,14 @@ function tvAjouterOk() {
     if (i < 0) { if (tvD.lots.length >= 20) { toast("20 lots au maximum."); return; } i = tvD.lots.push({ lot: "autre", nom, ex: "L'essentiel", on: true, note: "" }) - 1; }
     tvBasculer(i, true);
 }
+const tvUnites = t => t.trim().replace(/m[èe]tres? carr[ée]s?/gi, "m²").replace(/m[èe]tres? cubes?/gi, "m³").replace(/m[èe]tres? lin[ée]aires?/gi, "ml");
 function tvDicter(i) {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition, d = tvD; if (tvRec) { const meme = tvRec.i === i; try { tvRec.stop(); } catch (e) {} if (meme) return; }
     if (!SR) { toast("Dictée indisponible sur ce navigateur : utilisez Chrome."); return; }
     const r = tvRec = new SR(), base = d.lots[i].note.trim(), fini = () => { if (tvRec === r) tvRec = null; const m = ckEl("tv-m" + i); if (m) m.classList.remove("ecoute"); }; r.i = i; r.lang = "fr-FR"; r.continuous = false; r.interimResults = true;
     r.onresult = e => {
         if (tvD !== d) return; let t = ""; for (let k = 0; k < e.results.length; k++) t += e.results[k][0].transcript;
-        t = t.trim().replace(/m[èe]tres? carr[ée]s?/gi, "m²").replace(/m[èe]tres? cubes?/gi, "m³").replace(/m[èe]tres? lin[ée]aires?/gi, "ml"); if (!base) t = t.charAt(0).toUpperCase() + t.slice(1);
+        t = tvUnites(t); if (!base) t = t.charAt(0).toUpperCase() + t.slice(1);
         const v = ((base ? base + " " : "") + t).slice(0, 120), z = ckEl("tv-i" + i); if (z) z.value = v; tvNote(i, v);
     };
     r.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") toast("Micro refusé : autorisez-le dans le navigateur."); }; r.onend = fini;

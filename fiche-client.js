@@ -28,7 +28,7 @@ function fcClient(s) {
     return { nom: !s.touche.nom ? s.d.nom : estPro(s.type) ? s.nom.trim() || s.d.nom : n ? compose : s.d.nom, type_client: s.type, telephone: g(FC_TEL) || null, email: g(FC_MAIL) || null,
         adresse: s.touche.adr ? [g(FC_ADR), (g("coord:C.P.") + " " + g("coord:VILLE")).trim()].filter(Boolean).join(", ") || null : s.d.adresse, siret: s.siret.trim() || null };
 }
-const fcEtat = t => { const z = ckEl("fc-etat"); if (z) z.textContent = t; };
+const fcEtat = t => { const z = ckEl("pc-etat") || ckEl("fc-etat"); if (z) z.textContent = t; };
 function fcEnvoyer() {
     clearTimeout(fcT); fcT = null; const s = fcD, client = fcClient(s), n = s.n = (s.n || 0) + 1, ici = () => fcD === s && s.n === n;
     const fiche = { vals: Object.fromEntries(Object.entries(s.v).filter(([, v]) => String(v).trim())), checks: Array.from(s.k) };
@@ -57,6 +57,7 @@ function fcType(t) { fcD.type = t; fcRendre("type:" + t); fcPlusTard(); }
 function fcUrgence(on) { const s = fcD; s.inter = on; tvFile = tvFile.then(() => dmApi("/client/" + s.cid + "/intervention", "PUT", { intervention: on })).then(() => { if (fcD === s) fcEtat("Enregistré"); }, e => { if (fcD !== s) return; s.inter = !on; fcRendre("urgence"); fcEtat(e.message); }); fcRendre("urgence"); }
 /* ---------- Écran ---------- */
 function fcRendre(cible) {
+    if (pcActif()) { pcRendre(); return; }      // parcours en cartes (parcours.js)
     const s = fcD, z = ckEl("client-modal-content"), pro = estPro(s.type), feuille = z.closest(".modal-sheet"), haut = feuille.scrollTop;
     const V = (l, k, o) => { o = o || {}; let v = k === "nom" ? s.nom : k === "siret" ? s.siret : s.v[k] || "", t = o.t || "text";
         if (t === "date" && v) { const m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (m) v = m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0"); else t = "text"; }      // « mi-mars » reste lisible

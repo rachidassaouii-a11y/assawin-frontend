@@ -26,7 +26,7 @@ let efPlus = false, efVu = null;   // toutes les bannières de l'accueil dépli�
 const efPoint = m => m.pointages.filter(p => !p.annule && p.debut).pop() || null;   // où il est, ou où il a fini sa journée
 const efVise = (m, dest) => ivVise(m, dest) && (dest !== "tous" || m.regime === "chantier");   // « Toute l'équipe » ne fait pas attendre les bureaux sur le chantier
 function efCalcul() {   // un état par chantier programmé ou occupé aujourd'hui
-    if (!acPt || !acIv || typeof demoOn !== "undefined" && demoOn) return [];
+    if (typeof acPt === "undefined" || !acPt || !acIv || typeof demoOn !== "undefined" && demoOn) return [];
     const jour = acPt.jour, g = new Map(), de = (pid, nom) => { if (!g.has(pid)) g.set(pid, { pid, nom, iv: [] }); return g.get(pid); };
     acIv.filter(x => x.projet_id && ivTouche(x, jour, jour)).forEach(x => de(x.projet_id, x.chantier).iv.push(x));
     acPt.membres.forEach(m => { const p = efPoint(m); if (p && p.projet_id && m.regime === "chantier") de(p.projet_id, p.lieu_libelle); });
