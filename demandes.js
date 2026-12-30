@@ -87,6 +87,10 @@ function dmRetour() { if (dmVu) history.back(); else showView("entreprise"); }
 /* Bouton retour du téléphone : l'historique dit quelle fiche était ouverte, même après une fenêtre ou l'éditeur de devis */
 window.addEventListener("popstate", e => { const v = e.state && e.state.dm || null; if (dmVisible() && !ckEl("ck-modal") && v !== dmVu) { dmVu = v; dmRendre(); } });
 
+/* Prix repris d'articles proches : la mention « À vérifier » quitte le devis quand l'entreprise les a relus */
+const dmPrixVerifies = async id => { if (!window.confirm("Avez-vous relu ces prix ? La mention « À vérifier » sera retirée du devis.")) return null; const r = await dmApi("/" + id + "/prix-verifies", "POST"); toast("Prix vérifiés"); return r; };
+const dmPrixOk = id => dmFaire(async () => { const r = await dmPrixVerifies(id); if (r) { dmD.demandes = dmD.demandes.map(d => d.id === id ? r : d); dmRendre(); } });
+
 /* ---------- Fiche ---------- */
 function dmFiche(d) {
     const a = d.alertes_ia || {}, cours = dmEnCours(d), li = l => '<ul>' + l.map(x => '<li>' + tEsc(x).replace(/(\d) (?=\d{3}(?!\d)|€|m²|%)/g, "$1\u00a0") + '</li>').join("") + '</ul>', bloc = (t, h, i) => '<div class="po-carte"><h3 class="dm-h">' + (i ? '<i class="dm-c-' + i + '">' + urIco(DM_IC[i], 20) + '</i>' : "") + t + '</h3>' + h + '</div>';
@@ -98,7 +102,7 @@ function dmFiche(d) {
         if (d.resume_ia.length) ia += bloc("Résumé IA", li(d.resume_ia) + (d.score_coherence_budget ? '<p class="dm-coh">' + dmPuce.apply(null, DM_COH[d.score_coherence_budget]) + " " + tEsc(a.motif_coherence || "") + '</p>' : ""), "ia");
         if (aVerifier.length) ia += bloc("Points à vérifier avec le client", (a.informations_manquantes.length ? '<h4>Il manque</h4>' + li(a.informations_manquantes) : "") + (a.questions_client.length ? '<h4>À demander</h4>' + li(a.questions_client) : ""), "question");
     }
-    const dv = d.devis_brouillon_id ? bloc("Brouillon de devis", '<p class="dm-tot"><b>' + eur(d.devis_total_ht || 0) + ' HT</b> ' + (d.lignes_a_chiffrer ? d.lignes_a_chiffrer + " ligne" + (d.lignes_a_chiffrer > 1 ? "s" : "") + " à chiffrer sur " + d.lignes_total : ckS(d.lignes_total, "ligne")) + '</p>' + ((a.chiffrage || []).length ? li(a.chiffrage) : ""), "devis") : "";
+    const dv = d.devis_brouillon_id ? bloc("Brouillon de devis", '<p class="dm-tot"><b>' + eur(d.devis_total_ht || 0) + ' HT</b> ' + (d.lignes_a_chiffrer ? d.lignes_a_chiffrer + " ligne" + (d.lignes_a_chiffrer > 1 ? "s" : "") + " à chiffrer sur " + d.lignes_total : ckS(d.lignes_total, "ligne")) + (d.lignes_a_verifier ? ", " + d.lignes_a_verifier + " prix à vérifier" : "") + '</p>' + ((a.chiffrage || []).length ? li(a.chiffrage) : "") + (d.lignes_a_verifier ? '<button type="button" class="pt-go2" onclick="dmPrixOk(\'' + d.id + '\')">J\'ai vérifié les prix</button>' : ""), "devis") : "";
     const b = (t, f, c, i) => '<button type="button" class="' + (c || "pt-go2") + '" onclick="' + f + '">' + (i ? urIco(DM_IC[i], 20) : "") + t + '</button>', st = (k, t, i) => d.statut === k ? "" : b(t, "dmStatut('" + d.id + "','" + k + "')", "pt-go2 dm-st dm-" + k, i);
     const lieu = [d.adresse_chantier, ((d.code_postal || "") + " " + (d.ville || "")).trim()].filter(Boolean).join(", "), rang = { nouveau: 0, en_etude: 1, converti: 2 }[d.statut], client = d.profil_client === "client";
     const joindre = (h, i, t) => '<a href="' + tEsc(h) + '"' + (i === "lieu" ? ' target="_blank" rel="noopener"' : "") + '>' + urIco(DM_IC[i], 22) + t + '</a>', gestes = (d.telephone ? joindre("tel:" + d.telephone, "tel", "Appeler") : "") + (d.email ? joindre("mailto:" + d.email, "mail", "Écrire") : "") + (lieu ? joindre("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(lieu), "lieu", "Voir le lieu") : "");
